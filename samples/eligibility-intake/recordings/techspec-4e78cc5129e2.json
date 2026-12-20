@@ -1,0 +1,507 @@
+{
+  "key": "b0f2b921c7bd80e04d0e1abc48b2ff9a48092cad992548909ecf0c1cd2b324a9",
+  "nearKey": "4e78cc5129e220951045aeeeb36ffe4784bd623c682dc8442985c9e101b9fba7",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "8. Error Handling and Rejects",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Errors are handled at two levels. A file that cannot be accepted is rejected as a whole: it is quarantined, the clearinghouse receives a notice and Enrollment Operations receives a work item. A file that is accepted but contains records that fail validation continues to load, and the failing records go to an error suspense queue, where they are corrected, resubmitted or aged out. This replaces the e-mailed RPT-ELG-REJ report, the Enrollment Operations shared mailbox and the analysts' own reject trackers.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02",
+          "REQ-065",
+          "REQ-064",
+          "REQ-066",
+          "REQ-069"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.1 Unrecognised files",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-005"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Any file whose name does not follow the published naming pattern goes to an unrecognised-files folder and is not processed. The system cannot tie such a file to an employer group, so this is handled separately from whole-file rejection.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-005"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say who is told when a file lands in the unrecognised-files folder, or how. Confirm whether Enrollment Operations receives a work item for these files, as it does for rejected files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-005",
+          "REQ-066"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.2 Whole-file rejection",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Any file larger than 200 MB is rejected without being opened. Other whole-file rejection conditions are not yet listed in the graph.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-007"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The complete list of whole-file rejection reasons, with their reason codes, is not defined. Examples might include decryption failure, header or trailer errors and control-total mismatches. The list is needed for the work item and the clearinghouse notice.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-066",
+          "REQ-064"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When a file is rejected, the system takes these actions:",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Action",
+          "Detail"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Quarantine the file",
+              "Move the file to a quarantine folder. It is not loaded."
+            ],
+            "refs": [
+              "REQ-065"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Notify the clearinghouse",
+              "Send the clearinghouse a rejection notice. The channel and format of the notice are not yet defined."
+            ],
+            "refs": [
+              "REQ-064"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Create a work item",
+              "Create a work item for Enrollment Operations that states the reason for rejection."
+            ],
+            "refs": [
+              "REQ-066"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "An authorised user should be able to release a rejected file from quarantine for loading by an override. This is a 'should' requirement.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-067"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say who may approve an override, which rejection reasons may be overridden (for example, whether the 200 MB limit can be), or how an override is recorded for audit.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-067",
+          "REQ-007"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.3 Record-level rejects and the error suspense queue",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-069",
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A record that fails record-level validation is written to an error suspense queue, and the rest of the file continues to load. Each suspended record moves through the following lifecycle:",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-069",
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": true,
+        "items": [
+          {
+            "text": "The record is held in suspense with its failure reason.",
+            "refs": [
+              "REQ-069",
+              "FLW-02"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The record is corrected, or the employer group resubmits it, and it is loaded.",
+            "refs": [
+              "FLW-02"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "A record still in suspense after 30 calendar days is closed.",
+            "refs": [
+              "REQ-074"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Records closed after 30 calendar days in suspense are reported to the employer group.",
+            "refs": [
+              "REQ-075"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02",
+          "REQ-069",
+          "REQ-074",
+          "REQ-075"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not define several parts of the suspense process: who corrects suspended records and through what screen, how a resubmitted record is matched to its suspended original, and the channel and frequency of the report to employer groups. The group contact for that report is assumed to come from employer group set-up.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "FLW-02",
+          "REQ-075",
+          "FLW-04"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Today, analysts can key corrections directly into PlanCore 6 member screens. Nothing links those corrections to the rejected row, so a row can be corrected by hand and then loaded again from a resubmitted file. The graph does not say whether direct keying is still allowed, or how the suspense queue prevents this double correction.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.4 Member match review",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Some records go to Enrollment Operations for review before they are loaded. This happens when a match on name and date of birth finds more than one PlanCore 6 member, and when a record is a retroactive addition beyond 60 days. These records are held for review, not rejected.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-041",
+          "FLW-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.5 Monitoring and alerts",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-086"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "If an expected file has not arrived by its scheduled time, the system should alert the Enrollment Operations on-call analyst. Each group's schedule is set up during employer group set-up.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-086",
+          "FLW-04"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When an intake job ends abnormally, the job scheduler pages the on-call production operations analyst. Under the previous design, common causes were a decryption failure from a file encrypted with an old key, a file locked on the transfer server, and the end-of-day cycle running late. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-01"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.6 Error messages",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-071"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "REQ-071 asks for 'appropriate error messages to users' but cannot be tested as written. Each rejection, suspense and review reason needs a defined message catalogue with a code, text, audience (Enrollment Operations, clearinghouse or employer group) and the required action.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-071"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.7 What this replaces",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Prior generation",
+          "New solution"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "RPT-ELG-REJ report e-mailed to the shared mailbox at about 06:00",
+              "A work item for each rejected file, and a suspense queue for failing records"
+            ],
+            "refs": [
+              "FLW-02",
+              "REQ-066",
+              "REQ-069"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "An analyst e-mails the clearinghouse about format problems",
+              "The system notifies the clearinghouse automatically when a file is rejected"
+            ],
+            "refs": [
+              "REQ-064"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Analysts keep their own reject trackers",
+              "Status is tracked in work items and the suspense queue"
+            ],
+            "refs": [
+              "FLW-02",
+              "REQ-066"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Rejected rows have no ageing rule",
+              "Records in suspense for more than 30 calendar days are closed and reported to the employer group"
+            ],
+            "refs": [
+              "REQ-074",
+              "REQ-075"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "No alert when a file is missing",
+              "The on-call analyst is alerted when an expected file is late"
+            ],
+            "refs": [
+              "REQ-086"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "Abnormal-end paging is carried from the prior design. The e-mailed reject report and manual mailbox process are replaced by quarantine, automatic clearinghouse notices, work items and a record-level suspense queue with 30-day ageing. Override release and missing-file alerts are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:29:14.294Z"
+}

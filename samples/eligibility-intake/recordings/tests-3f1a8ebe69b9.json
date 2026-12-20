@@ -1,0 +1,645 @@
+{
+  "key": "5ad4aa3b739912237c05589c98752e87bef3e1dfe5550ec028a43d9877d503aa",
+  "nearKey": "3f1a8ebe69b9b4699b8cfbc76e5c6ef1f658d61af7fd7a38deff2ded7e07492e",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Analyst resubmits a corrected suspense record and it loads without a new employer file",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "Test system clock set to 2030-03-04",
+          "Employer group 0009990001 is configured with plan code PLNZZ1",
+          "A test file for group 0009990001 has been processed and one detail record is held in suspense",
+          "Tester is signed in as an Enrollment Operations analyst",
+          "The procedure for correcting suspended records (STO-120) is available to the tester"
+        ],
+        "steps": [
+          {
+            "action": "Open the suspense work queue and find subscriber 99900000001, suffix 00",
+            "expected": "The record is listed with status suspense and its suspense reason"
+          },
+          {
+            "action": "Correct the field that caused the suspense, following the agreed procedure",
+            "expected": "The correction is saved against the record"
+          },
+          {
+            "action": "Resubmit the record for loading",
+            "expected": "The record leaves the suspense queue and no new file from employer group 0009990001 is requested or received"
+          },
+          {
+            "action": "Look up subscriber 99900000001 in PlanCore 6",
+            "expected": "The member is loaded with the corrected value, plan PLNZZ1 and coverage effective date 20300301"
+          }
+        ],
+        "testData": "Source file: HDR Sender ID TIDEWATERDX, Receiver ID HARBORVIEWHP, Employer Group Number 0009990001, File Creation Date 20300304, File Creation Time 090000, File Control Number 000000101, Replaces Control Number spaces, File Type C, Layout Version 0200, Environment Indicator T. One DTL: Subscriber ID 99900000001, Member Suffix 00, Last Name MCFAKERSON, First Name TESTY, Date of Birth 20300101, Gender U, Relationship SU, Address Line 1 1 FAKE STREET, City TESTVILLE, State Code ZZ is not a postal code so use NY, ZIP 999990000, Employer Group Number 0009990001, Plan Code PLNZZ1, Coverage Level EMP, Coverage Effective Date 20300301, Maintenance Type A, Maintenance Reason 01, Employment Status A, COB Indicator N; the record is put into suspense by the suspense condition [to be confirmed]. TRL: Employer Group Number 0009990001, File Control Number 000000101, Total Record Count 000000003, Detail Record Count 000000001, Addition Count 000000001, Change Count 000000000, Termination Count 000000000, Control Total [to be confirmed].",
+        "expected": "The corrected record is loaded to PlanCore 6 from the analyst's resubmission alone, without a new file from the employer group.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-073"
+        ],
+        "storyRef": "STO-116"
+      },
+      {
+        "title": "Resubmitted suspense record that is still invalid is not loaded",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "Test system clock set to 2030-03-04",
+          "A detail record for subscriber 99900000002 from group 0009990001 is held in suspense",
+          "Tester is signed in as an Enrollment Operations analyst"
+        ],
+        "steps": [
+          {
+            "action": "Open subscriber 99900000002 in the suspense work queue and change Date of Birth to 20300231",
+            "expected": "The change is captured"
+          },
+          {
+            "action": "Resubmit the record for loading",
+            "expected": "The record is not accepted for loading and the analyst sees the reason [to be confirmed]"
+          },
+          {
+            "action": "Look up subscriber 99900000002 in PlanCore 6",
+            "expected": "No member record exists for 99900000002"
+          }
+        ],
+        "testData": "DTL as in the positive resubmission case but Subscriber ID 99900000002, First Name TESTINA, and the corrected Date of Birth set to 20300231 (not a valid calendar date).",
+        "expected": "An invalid resubmission is not loaded to PlanCore 6 and the record's resulting status is as defined [to be confirmed].",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-073"
+        ],
+        "storyRef": "STO-116"
+      },
+      {
+        "title": "Record in suspense for 29 calendar days stays open and is not reported as closed",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "A detail record for subscriber 99900000003, group 0009990001, entered suspense on 2030-03-01",
+          "Test system clock can be advanced"
+        ],
+        "steps": [
+          {
+            "action": "Advance the system clock to 2030-03-30 and run the suspense ageing process",
+            "expected": "The process completes"
+          },
+          {
+            "action": "Query the suspense status of subscriber 99900000003",
+            "expected": "Status is still suspense (29 calendar days)"
+          },
+          {
+            "action": "Open the closed-records report for employer group 0009990001",
+            "expected": "Subscriber 99900000003 is not listed"
+          }
+        ],
+        "testData": "Subscriber ID 99900000003, Member Suffix 00, Last Name MCFAKERSON, First Name TESTO, Employer Group Number 0009990001, Plan Code PLNZZ1; suspense start date 2030-03-01; check date 2030-03-30.",
+        "expected": "A record 29 days in suspense remains open and does not appear on the employer group's closed-records report.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-074",
+          "REQ-075"
+        ],
+        "storyRef": "STO-117"
+      },
+      {
+        "title": "Record in suspense for exactly 30 calendar days stays open and is not reported as closed",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "A detail record for subscriber 99900000004, group 0009990001, entered suspense on 2030-03-01",
+          "Test system clock can be advanced"
+        ],
+        "steps": [
+          {
+            "action": "Advance the system clock to 2030-03-31 and run the suspense ageing process",
+            "expected": "The process completes"
+          },
+          {
+            "action": "Query the suspense status of subscriber 99900000004",
+            "expected": "Status is still suspense (exactly 30 calendar days is not more than 30)"
+          },
+          {
+            "action": "Open the closed-records report for employer group 0009990001",
+            "expected": "Subscriber 99900000004 is not listed"
+          }
+        ],
+        "testData": "Subscriber ID 99900000004, Member Suffix 00, Last Name MCFAKERSON, First Name TESTA, Employer Group Number 0009990001, Plan Code PLNZZ1; suspense start date 2030-03-01; check date 2030-03-31. Whether the day count is by date or by elapsed hours [to be confirmed].",
+        "expected": "A record exactly 30 days in suspense is not closed and not reported to the employer group.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-074",
+          "REQ-075"
+        ],
+        "storyRef": "STO-117"
+      },
+      {
+        "title": "Record in suspense for 31 calendar days is closed and reported to the employer group",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "A detail record for subscriber 99900000005, group 0009990001, entered suspense on 2030-03-01",
+          "Test system clock can be advanced"
+        ],
+        "steps": [
+          {
+            "action": "Advance the system clock to 2030-04-01 and run the suspense ageing process",
+            "expected": "The process completes"
+          },
+          {
+            "action": "Query the status of subscriber 99900000005",
+            "expected": "The record is closed and no longer in the suspense queue"
+          },
+          {
+            "action": "Open the closed-records report sent to employer group 0009990001",
+            "expected": "Subscriber 99900000005 is listed as closed after more than 30 days in suspense; report format and delivery channel [to be confirmed]"
+          },
+          {
+            "action": "Look up subscriber 99900000005 in PlanCore 6",
+            "expected": "No member record was loaded"
+          }
+        ],
+        "testData": "Subscriber ID 99900000005, Member Suffix 00, Last Name MCFAKERSON, First Name TESTER, Employer Group Number 0009990001, Plan Code PLNZZ1; suspense start date 2030-03-01; check date 2030-04-01.",
+        "expected": "A record 31 days in suspense is closed and appears on the report to its employer group.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-074",
+          "REQ-075"
+        ],
+        "storyRef": "STO-119"
+      },
+      {
+        "title": "Accepted inbound file produces an acknowledgement file with correct record counts",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test system clock set to 2030-03-04",
+          "Employer group 0009990001 configured with plan code PLNZZ1",
+          "Acknowledgement file layout available [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Place inbound file FILE-ACK1 in the landing zone",
+            "expected": "The file is picked up and validated"
+          },
+          {
+            "action": "Locate the outbound acknowledgement file produced for File Control Number 000000101",
+            "expected": "Exactly one acknowledgement file exists for this inbound file and shows the file as accepted"
+          },
+          {
+            "action": "Read the record counts in the acknowledgement",
+            "expected": "Received 4, accepted 2, rejected 1, held in suspense 1"
+          }
+        ],
+        "testData": "FILE-ACK1: HDR Sender ID TIDEWATERDX, Receiver ID HARBORVIEWHP, Employer Group Number 0009990001, File Creation Date 20300304, Time 090000, File Control Number 000000101, Replaces spaces, File Type C, Layout Version 0200, Environment T. Four DTL records for group 0009990001, plan PLNZZ1, coverage level EMP, effective 20300301, maintenance A/01, employment status A, COB N, City TESTVILLE, State NY, ZIP 999990000: (1) Subscriber 99900000011 MCFAKERSON TESTY DOB 20300101 gender U relationship SU - valid; (2) Subscriber 99900000012 MCFAKERSON TESTINA - valid; (3) Subscriber 99900000013 MCFAKERSON TESTO with Gender Code Q (not an allowed value) - rejected; (4) Subscriber 99900000014 MCFAKERSON TESTA built to meet the suspense condition [to be confirmed]. TRL: group 0009990001, File Control Number 000000101, Total Record Count 000000006, Detail Record Count 000000004, Addition Count 000000004, Change Count 000000000, Termination Count 000000000, Control Total [to be confirmed].",
+        "expected": "An acknowledgement is produced for the accepted file and its counts are received 4, accepted 2, rejected 1, suspense 1.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-076",
+          "REQ-078"
+        ],
+        "storyRef": "STO-125"
+      },
+      {
+        "title": "Rejected inbound file still produces an acknowledgement file",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test system clock set to 2030-03-04",
+          "Employer group 0009990001 configured"
+        ],
+        "steps": [
+          {
+            "action": "Place inbound file FILE-ACK2 in the landing zone",
+            "expected": "The file is picked up and rejected at file level"
+          },
+          {
+            "action": "Locate the outbound acknowledgement for File Control Number 000000102",
+            "expected": "Exactly one acknowledgement file exists and shows the file as rejected with the reason [to be confirmed]"
+          },
+          {
+            "action": "Read the record counts in the acknowledgement",
+            "expected": "Counts reflect the rejected file; values to report for a file-level reject [to be confirmed]"
+          }
+        ],
+        "testData": "FILE-ACK2: same as FILE-ACK1 but File Control Number 000000102 in header and trailer, and header Layout Version 0100 instead of 0200 (only this field broken). Two valid DTL records, subscribers 99900000021 and 99900000022, TRL Total Record Count 000000004, Detail Record Count 000000002, Addition Count 000000002.",
+        "expected": "A rejected inbound file receives an acknowledgement file stating it was rejected.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-076"
+        ],
+        "storyRef": "STO-124"
+      },
+      {
+        "title": "Every inbound file in a batch has exactly one acknowledgement",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Test system clock set to 2030-03-05",
+          "FILE-ACK1 style test files prepared for groups 0009990001 and 0009990002"
+        ],
+        "steps": [
+          {
+            "action": "Place five inbound files in the landing zone: control numbers 000000201 to 000000205, of which 000000203 and 000000205 have header Environment Indicator Z (invalid)",
+            "expected": "All five files are picked up"
+          },
+          {
+            "action": "Compare the list of inbound file control numbers with the list of acknowledgement files produced",
+            "expected": "Each of the five control numbers has exactly one acknowledgement; 000000203 and 000000205 show rejected, the others accepted"
+          }
+        ],
+        "testData": "Five files, File Control Numbers 000000201-000000205, groups 0009990001 and 0009990002, each with one valid DTL (subscribers 99900000031 to 99900000035, last name MCFAKERSON, plan PLNZZ1); files 000000203 and 000000205 have Environment Indicator Z.",
+        "expected": "The number of acknowledgements equals the number of inbound files, with no file missing or duplicated.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-076"
+        ],
+        "storyRef": "STO-131"
+      },
+      {
+        "title": "Acknowledgement whose counts do not add up is stopped",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test environment allows injecting a count fault into acknowledgement generation",
+          "Test system clock set to 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Enable the fault so the accepted count is reported one lower than actual",
+            "expected": "Fault is active"
+          },
+          {
+            "action": "Process FILE-ACK1 with File Control Number 000000103",
+            "expected": "Received 4 does not equal accepted + rejected + suspense"
+          },
+          {
+            "action": "Check the outbound folder and the operations alerts",
+            "expected": "The acknowledgement is not sent and the handling defined in STO-126 occurs [to be confirmed]"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000103 in header and trailer; injected accepted count 1 instead of 2.",
+        "expected": "An acknowledgement whose received count does not equal accepted plus rejected plus suspense is not delivered.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-078"
+        ],
+        "storyRef": "STO-126"
+      },
+      {
+        "title": "Acknowledgement is delivered by SFTP to the agreed Tidewater outbound folder",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "SFTP connection to the Tidewater Data Exchange test endpoint is configured",
+          "Agreed outbound folder path is documented [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Process FILE-ACK1 with File Control Number 000000104",
+            "expected": "An acknowledgement is produced"
+          },
+          {
+            "action": "Check the transfer log",
+            "expected": "The acknowledgement was sent over SFTP to the clearinghouse"
+          },
+          {
+            "action": "List the agreed outbound folder on the Tidewater test endpoint",
+            "expected": "The acknowledgement for 000000104 is present and no copy is in any other folder"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000104.",
+        "expected": "The acknowledgement arrives at the clearinghouse by SFTP in the agreed outbound folder.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079"
+        ],
+        "storyRef": "STO-128"
+      },
+      {
+        "title": "Failed SFTP delivery of an acknowledgement is retried and escalated",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Ability to make the Tidewater test SFTP endpoint unavailable"
+        ],
+        "steps": [
+          {
+            "action": "Make the SFTP endpoint refuse connections, then process FILE-ACK1 with File Control Number 000000105",
+            "expected": "Delivery fails and the failure is logged"
+          },
+          {
+            "action": "Observe the system for the retry period",
+            "expected": "Delivery is retried per the agreed retry rule [to be confirmed] and operations are alerted when retries are exhausted"
+          },
+          {
+            "action": "Restore the endpoint",
+            "expected": "The acknowledgement is delivered once to the agreed folder, with no duplicate"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000105.",
+        "expected": "A failed acknowledgement delivery is not silently lost: it is retried, escalated and eventually delivered once.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079"
+        ],
+        "storyRef": "STO-129"
+      },
+      {
+        "title": "Clearinghouse confirms receipt and content of an acknowledgement end to end",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Tidewater Data Exchange contact available for joint test",
+          "SFTP connection live in the test environment"
+        ],
+        "steps": [
+          {
+            "action": "Send FILE-ACK1 with File Control Number 000000106 through the clearinghouse test route",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Ask the Tidewater contact to confirm receipt of the acknowledgement",
+            "expected": "Tidewater confirms it arrived in the agreed outbound folder"
+          },
+          {
+            "action": "Compare the counts Tidewater sees with the expected counts",
+            "expected": "Received 4, accepted 2, rejected 1, suspense 1"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000106.",
+        "expected": "The clearinghouse confirms it received the acknowledgement in the agreed folder with the correct counts.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079",
+          "REQ-078"
+        ],
+        "storyRef": "STO-132"
+      },
+      {
+        "title": "Acknowledgement sent 29 minutes after end of validation meets the target",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Ability to delay outbound delivery by a set time in the test environment",
+          "Validation end time and SFTP send time are logged"
+        ],
+        "steps": [
+          {
+            "action": "Set the delivery delay so the send occurs 29 minutes after validation ends, then process FILE-ACK1 with File Control Number 000000107",
+            "expected": "Validation end time is logged"
+          },
+          {
+            "action": "Compare validation end time with SFTP send time",
+            "expected": "Elapsed time is 29 minutes and the delivery is recorded as within target with no alert"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000107; delay 29 minutes.",
+        "expected": "An acknowledgement sent 29 minutes after validation is within the 30-minute target.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-080"
+        ],
+        "storyRef": "STO-130"
+      },
+      {
+        "title": "Acknowledgement sent exactly 30 minutes after end of validation meets the target",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Ability to delay outbound delivery by a set time in the test environment",
+          "Validation end time and SFTP send time are logged"
+        ],
+        "steps": [
+          {
+            "action": "Set the delivery delay to exactly 30 minutes and process FILE-ACK1 with File Control Number 000000108",
+            "expected": "Validation end time is logged"
+          },
+          {
+            "action": "Compare validation end time with SFTP send time",
+            "expected": "Elapsed time is 30 minutes and the delivery is recorded as within target"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000108; delay 30 minutes 00 seconds.",
+        "expected": "An acknowledgement sent exactly 30 minutes after validation is within target.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-080"
+        ],
+        "storyRef": "STO-130"
+      },
+      {
+        "title": "Acknowledgement sent 31 minutes after end of validation is flagged as late",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Ability to delay outbound delivery by a set time in the test environment",
+          "Operations alerting enabled"
+        ],
+        "steps": [
+          {
+            "action": "Set the delivery delay to 31 minutes and process FILE-ACK1 with File Control Number 000000109",
+            "expected": "Validation end time is logged"
+          },
+          {
+            "action": "Check operations alerts before the 30-minute mark",
+            "expected": "An alert warns that the acknowledgement is at risk of missing the target; alert lead time [to be confirmed]"
+          },
+          {
+            "action": "Compare validation end time with SFTP send time",
+            "expected": "Elapsed time is 31 minutes and the delivery is recorded as outside target"
+          }
+        ],
+        "testData": "FILE-ACK1 with File Control Number 000000109; delay 31 minutes.",
+        "expected": "An acknowledgement sent 31 minutes after validation is identified as missing the 30-minute target.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-080"
+        ],
+        "storyRef": "STO-130"
+      },
+      {
+        "title": "Daily reconciliation report shows received and loaded counts per employer group",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Test system clock set to 2030-03-04",
+          "Groups 0009990001 and 0009990002 configured with plan PLNZZ1",
+          "Tester has Enrollment Operations access to the report"
+        ],
+        "steps": [
+          {
+            "action": "Process FILE-REC1 (group 0009990001) and FILE-REC2 (group 0009990002) on 2030-03-04",
+            "expected": "Both files are processed"
+          },
+          {
+            "action": "Run or wait for the daily reconciliation report for 2030-03-04",
+            "expected": "The report is produced"
+          },
+          {
+            "action": "Read the line for group 0009990001",
+            "expected": "Received 3, loaded to PlanCore 6 3, in balance"
+          },
+          {
+            "action": "Read the line for group 0009990002",
+            "expected": "Received 4, loaded to PlanCore 6 2, shown as out of balance with suspense and reject counts explaining the difference"
+          }
+        ],
+        "testData": "FILE-REC1: group 0009990001, File Control Number 000000301, three valid DTL records subscribers 99900000041-99900000043 (MCFAKERSON, plan PLNZZ1, EMP, effective 20300301, maintenance A/01), TRL Total 000000005, Detail 000000003, Addition 000000003. FILE-REC2: group 0009990002, File Control Number 000000302, four DTL records subscribers 99900000051-99900000054; 99900000053 has Coverage Level Code XXX (rejected), 99900000054 meets the suspense condition [to be confirmed]; TRL Total 000000006, Detail 000000004, Addition 000000004.",
+        "expected": "The report lists each group with records received and records loaded to PlanCore 6 and correctly shows group 0009990002 as out of balance by 2.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082"
+        ],
+        "storyRef": "STO-135"
+      },
+      {
+        "title": "Reconciliation report counts match the source data for a group that sent nothing that day",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Test system clock set to 2030-03-05",
+          "Groups 0009990001 and 0009990002 configured; only group 0009990001 sends a file on 2030-03-05"
+        ],
+        "steps": [
+          {
+            "action": "Process one file for group 0009990001 with two valid DTL records",
+            "expected": "Both records load to PlanCore 6"
+          },
+          {
+            "action": "Produce the reconciliation report for 2030-03-05",
+            "expected": "Group 0009990001 shows received 2, loaded 2"
+          },
+          {
+            "action": "Check how group 0009990002 is shown",
+            "expected": "Group 0009990002 is either listed with zero received and zero loaded or omitted, as agreed [to be confirmed]; it is not shown with counts from a different day"
+          },
+          {
+            "action": "Query the intake and PlanCore 6 tables directly for 2030-03-05 counts",
+            "expected": "Report counts equal the database counts for each group"
+          }
+        ],
+        "testData": "File group 0009990001, File Control Number 000000303, subscribers 99900000061 and 99900000062 (MCFAKERSON, PLNZZ1), TRL Total 000000004, Detail 000000002, Addition 000000002.",
+        "expected": "Report counts for each group match the database for that day only, and a group with no file is handled as agreed.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082"
+        ],
+        "storyRef": "STO-133"
+      },
+      {
+        "title": "Analysts confirm the reconciliation report is easy to use against agreed criteria",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "Measurable ease-of-use criteria agreed with analysts under STO-141 [to be confirmed]; the requirement as written is not testable until these exist",
+          "Reconciliation report for 2030-03-04 available"
+        ],
+        "steps": [
+          {
+            "action": "Give two Enrollment Operations analysts the 2030-03-04 report and ask them to find the out-of-balance groups",
+            "expected": "Each analyst identifies group 0009990002 as out of balance within the agreed time [to be confirmed] without help"
+          },
+          {
+            "action": "Score the report against each agreed criterion",
+            "expected": "Every agreed criterion is met"
+          }
+        ],
+        "testData": "Report from FILE-REC1 and FILE-REC2 for 2030-03-04.",
+        "expected": "The report meets every ease-of-use criterion agreed with the analysts.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-083"
+        ],
+        "storyRef": "STO-141"
+      },
+      {
+        "title": "Daily reconciliation report is available to Enrollment Operations by 07:00",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "The timeliness target of 07:00 comes from STO-138; REQ-084 says only 'timely', so the target is [to be confirmed]",
+          "Test files processed on 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "At 07:00 on 2030-03-05, sign in as an Enrollment Operations analyst and open the reconciliation report for 2030-03-04",
+            "expected": "The report is published and opens"
+          },
+          {
+            "action": "Check the report publish timestamp",
+            "expected": "Published at or before 07:00 on 2030-03-05"
+          }
+        ],
+        "testData": "Report for business date 2030-03-04 built from FILE-REC1 and FILE-REC2.",
+        "expected": "The daily reconciliation report is available to Enrollment Operations by 07:00 the next morning.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-084"
+        ],
+        "storyRef": "STO-138"
+      },
+      {
+        "title": "Staff outside Enrollment Operations cannot open the reconciliation report",
+        "type": "non-functional",
+        "layer": "ui",
+        "preconditions": [
+          "'Appropriate staff' is taken as authorised Enrollment Operations staff per STO-140 [to be confirmed]",
+          "Test users: analyst Testy Mcfakerson in Enrollment Operations; user Testina Mcfakerson in another department"
+        ],
+        "steps": [
+          {
+            "action": "Sign in as Testy Mcfakerson and open the 2030-03-04 reconciliation report",
+            "expected": "The report opens"
+          },
+          {
+            "action": "Sign in as Testina Mcfakerson and try to open the same report by menu and by direct link",
+            "expected": "Access is denied both ways and no report content is shown"
+          },
+          {
+            "action": "Check the access log",
+            "expected": "The denied attempt is recorded [to be confirmed]"
+          }
+        ],
+        "testData": "Users testy.mcfakerson (role Enrollment Operations analyst) and testina.mcfakerson (role Claims, no report access); report for 2030-03-04.",
+        "expected": "Only authorised Enrollment Operations staff can see the reconciliation report.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-084"
+        ],
+        "storyRef": "STO-140"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:03:17.646Z"
+}

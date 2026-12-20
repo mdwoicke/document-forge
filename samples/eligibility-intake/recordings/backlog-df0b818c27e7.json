@@ -1,0 +1,383 @@
+{
+  "key": "36ae0ee7f35e3222c2b5e2b12a6c162329cc17a1aa73c936ca085cec035f5c9e",
+  "nearKey": "df0b818c27e7a1214ce7e27e123e4713ccff435b2a148fbe2ec9712eeaec92d0",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Harborview eligibility file validation",
+      "description": "Check every Harborview eligibility file and its records before they reach PlanCore 6: file-level checks, record-level checks and business rules. This backlog covers the business rule that ends coverage for a dependent child at the end of the month in which the child reaches age 26, unless the record carries a disabled dependent indicator of Y (REQ-124, BR-047)."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Business rule validation",
+        "description": "Apply Harborview business rules to records that have passed file-level and record-level checks. This includes the age-26 dependent child coverage end and its disabled dependent exception.",
+        "capabilityNumber": "2.3",
+        "requirementIds": [
+          "REQ-124"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Set up the dependent age-out rule",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the dependent child age limit and the relationship codes it applies to held as rule settings in the business-rule validator",
+        "soThat": "the age-out rule is applied the same way to every file and can be checked without reading code",
+        "acceptance": [
+          {
+            "given": "the rule settings hold age limit 26 and the dependent child relationship codes",
+            "when": "the business-rule validator starts a file",
+            "then": "it loads those settings and records the settings version against the file"
+          },
+          {
+            "given": "an analyst enters an invalid age limit such as 0, a negative number or letters",
+            "when": "they save the setting",
+            "then": "the save is refused with a message naming the invalid value and the previous setting stays in force"
+          },
+          {
+            "given": "no dependent child relationship codes are set (the setting is missing)",
+            "when": "a file reaches business-rule validation",
+            "then": "the file is held, an alert goes to the operations queue, and no age-out decision is made"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Small settings change in the existing validator; most of the effort is input checks and recording the settings version.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Add age-out rule settings",
+            "description": "Hold the age limit and dependent child relationship codes as rule settings."
+          },
+          {
+            "title": "Add input checks",
+            "description": "Refuse non-numeric or out-of-range age limits and empty relationship code lists."
+          },
+          {
+            "title": "Unit test settings load",
+            "description": "Test valid, invalid and missing settings."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "End coverage for dependent children at the end of the month they turn 26",
+        "asA": "Enrollment Hub",
+        "iWant": "to work out, for every dependent child record, the last day of the month in which the child reaches 26 and to cap coverage at that date",
+        "soThat": "Harborview does not carry dependent children past the age limit set by BR-047",
+        "acceptance": [
+          {
+            "given": "a dependent child born 15 March 2000 with no disabled dependent indicator",
+            "when": "the record is validated",
+            "then": "the coverage end date is set to 31 March 2026"
+          },
+          {
+            "given": "a dependent child born 29 February 2000",
+            "when": "the record is validated",
+            "then": "the coverage end date is set to 28 February 2026"
+          },
+          {
+            "given": "a dependent child born 10 June 1998 whose record requests coverage continuing into 2027, so it exceeds the limit",
+            "when": "the record is validated",
+            "then": "the coverage end date is set to 30 June 2024 and the record carries the warning code DEP-AGE-OUT"
+          },
+          {
+            "given": "a dependent child who is 25 on the record's effective date",
+            "when": "the record is validated",
+            "then": "the requested coverage is left unchanged and no age-out warning is raised"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Date logic with leap-year and month-end edge cases, plus a cap on requested coverage, makes this more than a simple rule.",
+        "workType": "validate",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Build age-out date calculation",
+            "description": "Work out the end of the month in which the child reaches the configured age limit."
+          },
+          {
+            "title": "Apply the coverage cap",
+            "description": "Cap requested coverage at the age-out date and add the DEP-AGE-OUT warning code."
+          },
+          {
+            "title": "Unit test date edge cases",
+            "description": "Cover leap-day births, month-end births, children already past 26 and children under 26."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Keep coverage for disabled dependents past age 26",
+        "asA": "Enrollment Hub",
+        "iWant": "to skip the age-out rule when a dependent child record carries a disabled dependent indicator of Y",
+        "soThat": "disabled dependents keep their coverage as BR-047 allows",
+        "acceptance": [
+          {
+            "given": "a dependent child who turned 26 last month with disabled dependent indicator Y",
+            "when": "the record is validated",
+            "then": "no coverage end date is applied and the record is marked as an age-out exception"
+          },
+          {
+            "given": "a dependent child who turned 26 last month with the indicator N or blank",
+            "when": "the record is validated",
+            "then": "the age-out coverage end date is applied"
+          },
+          {
+            "given": "a dependent child record with an invalid disabled dependent indicator such as X",
+            "when": "the record is validated",
+            "then": "the record is sent to the error suspense queue with reason code DEP-DISABLED-IND and no coverage end date is applied"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Adds one branch to the age-out rule; handling invalid indicator values adds a little.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Add disabled indicator exception",
+            "description": "Bypass the age-out cap when the indicator is Y and mark the record as an exception."
+          },
+          {
+            "title": "Add invalid indicator reason code",
+            "description": "Route values other than Y, N or blank to suspense with DEP-DISABLED-IND."
+          },
+          {
+            "title": "Unit test indicator values",
+            "description": "Test Y, N, blank and invalid values."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Hold dependent records the age-out rule cannot check",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "dependent records with a missing or unusable date of birth or relationship code to go to the suspense queue with a clear reason",
+        "soThat": "no dependent child keeps coverage past 26 just because the rule could not be applied",
+        "acceptance": [
+          {
+            "given": "a dependent child record with a missing date of birth",
+            "when": "business-rule validation runs",
+            "then": "the record is placed in the error suspense queue with reason code DEP-DOB-MISSING and the rest of the file continues"
+          },
+          {
+            "given": "a dependent record with a date of birth in the future",
+            "when": "business-rule validation runs",
+            "then": "the record is placed in suspense with reason code DEP-DOB-INVALID"
+          },
+          {
+            "given": "an analyst corrects the date of birth on a suspended record",
+            "when": "the record is resubmitted",
+            "then": "the age-out rule is applied to it and the record leaves the suspense queue"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the existing suspense queue and resubmission; the new work is two reason codes and the re-run of the rule.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Add age-out reason codes",
+            "description": "Add DEP-DOB-MISSING and DEP-DOB-INVALID to the suspense reason list."
+          },
+          {
+            "title": "Re-run rule on resubmission",
+            "description": "Apply the age-out rule when a corrected record is resubmitted."
+          },
+          {
+            "title": "Update work queue procedure",
+            "description": "Tell analysts how to resolve age-out reason codes."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Send age-out coverage end dates to PlanCore",
+        "asA": "Enrollment Hub",
+        "iWant": "the age-out coverage end date to be carried into the PlanCore 6 transaction for the dependent",
+        "soThat": "the dependent's coverage actually ends in the system of record on the right date",
+        "acceptance": [
+          {
+            "given": "a dependent record capped at 31 March 2026 by the age-out rule",
+            "when": "the PlanCore 6 transaction is built",
+            "then": "the transaction carries a coverage end date of 31 March 2026 for that dependent"
+          },
+          {
+            "given": "a dependent record marked as a disabled dependent exception",
+            "when": "the transaction is built",
+            "then": "no age-out end date is added to the transaction"
+          },
+          {
+            "given": "an age-out termination that PlanCore 6 rejects, for example because the dependent is not found",
+            "when": "the load result comes back",
+            "then": "the record is placed in the error suspense queue with PlanCore's reason and the termination is not marked as applied"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Touches the transaction builder and the handling of PlanCore load results, and needs testing in the masked test region.",
+        "workType": "load",
+        "dependsOn": [
+          "s2",
+          "s3"
+        ],
+        "componentRef": "CMP-18",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Map age-out end date",
+            "description": "Carry the capped coverage end date into the dependent's PlanCore 6 transaction."
+          },
+          {
+            "title": "Handle PlanCore rejects",
+            "description": "Send rejected age-out terminations to suspense with the PlanCore reason."
+          },
+          {
+            "title": "Test in masked region",
+            "description": "Run age-out, exception and reject cases against the PlanCore 6 masked test region."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Report age-out terminations and disabled dependent exceptions",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the daily reconciliation report to list dependents whose coverage was ended at 26 and those kept on because of the disabled indicator",
+        "soThat": "I can confirm the rule was applied and follow up on any exception",
+        "acceptance": [
+          {
+            "given": "a day on which three dependents were capped at age 26 and one was kept as a disabled exception",
+            "when": "the daily reconciliation report runs",
+            "then": "it lists the three age-out terminations with their end dates and the one exception, each with the file and employer group"
+          },
+          {
+            "given": "an age-out termination that was rejected by PlanCore 6 or is still in suspense",
+            "when": "the report runs",
+            "then": "it appears in an 'age-out not applied' section with its reason code"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Adds a section to an existing report; data comes from markers set by the validator and the load results.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Add age-out section to report",
+            "description": "List age-out terminations, exceptions and not-applied items."
+          },
+          {
+            "title": "Test report counts",
+            "description": "Check that report counts match the validator and load results for a test file."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Train analysts on the age-26 dependent rule",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on how the age-out rule, the disabled dependent exception and the related suspense reasons work",
+        "soThat": "I can answer employer group questions and clear age-out suspense items correctly",
+        "acceptance": [
+          {
+            "given": "an analyst completes the age-out training module",
+            "when": "they take the knowledge check",
+            "then": "a score of 80% or more is recorded as passed in the training log"
+          },
+          {
+            "given": "an analyst who fails the knowledge check",
+            "when": "the result is recorded",
+            "then": "they are booked for a refresher and do not get access to work age-out suspense items until they pass"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Short addition to existing analyst training; the content follows directly from the rule and reason codes.",
+        "workType": "training",
+        "dependsOn": [
+          "s4"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "cites": [
+          "S-162"
+        ],
+        "subtasks": [
+          {
+            "title": "Write age-out training module",
+            "description": "Cover the rule, the disabled exception, reason codes and worked examples."
+          },
+          {
+            "title": "Add knowledge check",
+            "description": "Five-question check with an 80% pass mark."
+          },
+          {
+            "title": "Deliver training",
+            "description": "Run the session for all Enrollment Operations analysts and record the results."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:58:15.061Z"
+}

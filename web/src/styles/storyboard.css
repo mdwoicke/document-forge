@@ -1,0 +1,82 @@
+/* Storyboard playback (screens/storyboard/Storyboard.tsx): a horizontal film strip with scroll-snap, one frame per
+   stage after a title frame. Amber marks a frame waiting for approval, grey one not run yet, green an approved gate,
+   teal an open stage with no gate. Tokens only, so both themes follow. */
+
+.storyboard { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.storyboard .page-head .actions a.btn { text-decoration: none; }
+
+.storyboard .page-head .lede { max-width: 62ch; }
+.sb-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
+.sb-counter { min-width: 6.5em; text-align: center; font-family: var(--font-mono); font-size: var(--fs-md); color: var(--ink); font-variant-numeric: tabular-nums; }
+.sb-hint { margin-left: var(--s2); }
+
+/* ---- the strip ---- */
+.sb-strip {
+  display: flex; gap: var(--s4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding: var(--s1) 4% var(--s3); margin: 0 calc(-1 * var(--s2)); border-radius: var(--radius-lg);
+  scrollbar-width: thin;
+}
+.sb-strip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sb-frame {
+  flex: 0 0 min(980px, 92%); scroll-snap-align: center; scroll-snap-stop: always; container-type: inline-size;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--s4) var(--s5); min-height: 400px; display: flex; flex-direction: column;
+  opacity: .55; transition: opacity var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
+  cursor: pointer;
+}
+.sb-frame.current { opacity: 1; border-color: var(--line-strong); cursor: default; box-shadow: 0 1px 0 var(--line); }
+@media (prefers-reduced-motion: reduce) { .sb-frame { transition: none; } .sb-strip { scroll-behavior: auto; } }
+
+/* ---- title frame ---- */
+.sb-title { display: flex; flex-direction: column; gap: var(--s3); justify-content: center; flex: 1; }
+.sb-title h2 { margin: 0; font-family: var(--font-serif); font-size: 2.2rem; line-height: 1.15; color: var(--ink); }
+.sb-sub { margin: 0; font-size: var(--fs-lg); color: var(--muted); }
+.sb-summary { margin: 0; font-size: var(--fs-lg); color: var(--ink); max-width: 60ch; }
+.sb-mini { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.sb-mini li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink); }
+.sb-mini li .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); color: var(--muted); }
+.sb-mini li.green .n { background: var(--green); color: var(--on-green); }
+.sb-mini li.amber .n { background: var(--amber); color: var(--on-amber); }
+.sb-mini li.teal .n { background: var(--teal-tint); color: var(--teal); }
+
+/* ---- stage frame ---- */
+.sb-stage { display: flex; flex-direction: column; gap: var(--s2); flex: 1; }
+.sb-head { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.sb-num { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); font-family: var(--font-mono); font-size: var(--fs-md); color: var(--muted); flex: none; }
+.sb-head h2 { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.2; color: var(--ink); flex: 1 1 auto; }
+.sb-badge { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; border: 1px solid transparent; }
+.sb-badge.green { background: var(--green-tint); color: var(--green); border-color: var(--green-line); }
+.sb-badge.amber { background: var(--amber-tint); color: var(--amber); border-color: var(--amber-line); }
+.sb-badge.grey { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+.sb-badge.teal { background: var(--teal-tint); color: var(--teal); border-color: var(--teal-line); }
+.sb-badge.red { background: var(--red-tint); color: var(--red); border-color: var(--red-line); }
+.sb-purpose { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; max-width: 90ch; }
+
+.sb-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s4); flex: 1; }
+@container (max-width: 560px) { .sb-body { grid-template-columns: minmax(0, 1fr); } }
+.sb-dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: var(--s2) var(--s3); margin: 0; align-content: start; }
+.sb-dl dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.sb-dl dd { margin: 0; color: var(--ink); font-size: var(--fs-sm); }
+.sb-dl ul { margin: 0; padding-left: 1.1em; }
+.sb-dl li { margin: 0 0 2px; }
+
+.sb-examples { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s3) var(--s4); align-self: start; }
+.sb-examples h3 { margin: 0 0 var(--s2); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sb-examples ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.sb-examples li { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-sm); color: var(--ink); line-height: 1.4; }
+.sb-chip { flex: none; font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--teal-tint); color: var(--teal); border: 1px solid var(--teal-line); white-space: nowrap; }
+
+.sb-gate { display: flex; align-items: center; gap: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line); color: var(--ink); }
+.sb-gate > svg { flex: none; color: var(--muted); }
+.sb-gate > div { flex: 1; min-width: 0; }
+.sb-gate p { margin: 0; font-size: var(--fs-sm); }
+.sb-gate .btn { flex: none; text-decoration: none; }
+
+/* ---- jump dots ---- */
+.sb-dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sb-dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 11px; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+.sb-dot:hover { background: var(--hover); }
+.sb-dot.green { border-color: var(--green-line); }
+.sb-dot.amber { border-color: var(--amber); color: var(--amber); }
+.sb-dot.on { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.sb-dot:focus-visible { outline: none; box-shadow: var(--focus-ring); }

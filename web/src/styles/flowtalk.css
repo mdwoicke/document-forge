@@ -1,0 +1,64 @@
+/* Talk to the diagram (screens/design/FlowTalk.tsx): the request box under a future-state flow and the proposal panel.
+   Added green, removed red and struck through, changed amber. Tokens only, so both themes follow. */
+
+.ft { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.ft-title { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
+.ft-lede { margin: 0; }
+.ft-ask { display: flex; gap: var(--s2); align-items: flex-start; }
+.ft-input {
+  flex: 1 1 auto; min-width: 0; min-height: 36px; max-height: 220px; resize: none; overflow-y: auto;
+  padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--fs-md); line-height: 1.4;
+}
+.ft-input::placeholder { color: var(--muted); }
+.ft-input:focus-visible { outline: none; box-shadow: var(--focus-ring); border-color: var(--teal-line); }
+.ft-input:disabled { background: var(--surface-2); color: var(--muted); }
+.ft-err { margin: 0; color: var(--red); }
+
+.ft-panel {
+  border: 1px solid var(--teal-line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--s4);
+  display: flex; flex-direction: column; gap: var(--s3);
+}
+.ft-panel-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.ft-panel-head h5 { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
+.ft-quote { margin: 0; padding: 6px 12px; border-left: 3px solid var(--teal); background: var(--surface-2); color: var(--ink); font-size: var(--fs-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ft-chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: var(--fs-xs);
+  border: 1px solid var(--line-strong); color: var(--muted); background: var(--surface); white-space: nowrap;
+}
+.ft-chip.teal { border-color: var(--teal-line); background: var(--teal-tint); color: var(--ink); }
+.ft-chip.green { border-color: var(--green-line); background: var(--green-tint); color: var(--ink); }
+.ft-chip.amber { border-color: var(--amber-line); background: var(--amber-tint); color: var(--ink); }
+.ft-chip.quiet { background: var(--surface-2); }
+
+.ft-edits { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; }
+.ft-edits legend { padding: 0; margin-bottom: 4px; color: var(--muted); }
+.ft-edit { display: flex; gap: var(--s2); align-items: flex-start; cursor: pointer; }
+.ft-edit input { margin-top: 3px; accent-color: var(--teal); }
+
+.ft-amber { border: 1px solid var(--amber-line); background: var(--amber-tint); border-radius: var(--radius); padding: var(--s2) var(--s3); display: flex; flex-direction: column; gap: 4px; }
+.ft-amber b { color: var(--ink); }
+.ft-amber ul { margin: 0; padding-left: 18px; }
+.ft-warn { margin: 0; padding: var(--s2) var(--s3); border: 1px solid var(--red-line); background: var(--red-tint); border-radius: var(--radius); color: var(--ink); }
+
+.ft-legend { gap: var(--s3); align-items: center; }
+.ft-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink); }
+.ft-key::before { content: ''; width: 18px; height: 12px; border-radius: 3px; border: 2px solid; }
+.ft-key.added::before { border-color: var(--green); background: var(--green-tint); }
+.ft-key.removed::before { border-color: var(--red); border-style: dashed; background: var(--red-tint); }
+.ft-key.removed { text-decoration: line-through; }
+.ft-key.changed::before { border-color: var(--amber); background: var(--amber-tint); }
+
+.ft-diagram { overflow: auto; max-height: min(640px, 70vh); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: var(--s3); }
+/* the drawing library does not always carry a strike-through into the label: removed steps get it here */
+.ft-diagram .node.removed .nodeLabel, .ft-diagram .node.removed foreignObject div, .ft-diagram .node.removed text { text-decoration: line-through; }
+
+.ft-support ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ft-support .id { margin-right: 4px; }
+.ft-actions { gap: var(--s2); }
+
+.ft-earlier summary { cursor: pointer; color: var(--muted); }
+.ft-earlier ul { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ft-earlier-row { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ft-earlier-row q { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }

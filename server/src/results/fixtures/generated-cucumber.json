@@ -1,0 +1,1179 @@
+[
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "receive-eligibility-file;tc-0001-valid-daily-file-with-25-members-is-accepted",
+        "keyword": "Scenario",
+        "line": 6,
+        "name": "TC-0001 Valid daily file with 25 members is accepted",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 8,
+            "name": "a valid file with 25 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2449299
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 9,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2684100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 10,
+            "name": "the file is accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:59"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 177500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 11,
+            "name": "25 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 90799
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0001",
+            "line": 5
+          },
+          {
+            "name": "@REQ-001",
+            "line": 5
+          },
+          {
+            "name": "@positive",
+            "line": 5
+          },
+          {
+            "name": "@file",
+            "line": 5
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "receive-eligibility-file;tc-0002-file-with-a-name-outside-the-pattern-is-rejected",
+        "keyword": "Scenario",
+        "line": 14,
+        "name": "TC-0002 File with a name outside the pattern is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 16,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 180100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 17,
+            "name": "the file name does not match the agreed pattern",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:50"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 148900
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 18,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 336599
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 19,
+            "name": "the file is rejected with reason \"E-FILENAME\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:64"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 164400
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0002",
+            "line": 13
+          },
+          {
+            "name": "@REQ-002",
+            "line": 13
+          },
+          {
+            "name": "@negative",
+            "line": 13
+          },
+          {
+            "name": "@file",
+            "line": 13
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "receive-eligibility-file;tc-0003-empty-file-is-rejected",
+        "keyword": "Scenario",
+        "line": 22,
+        "name": "TC-0003 Empty file is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 24,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 154800
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 25,
+            "name": "the file is empty",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:47"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 118000
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 26,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 87400
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 27,
+            "name": "the file is rejected with reason \"E-EMPTY\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:64"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 57800
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0003",
+            "line": 21
+          },
+          {
+            "name": "@REQ-003",
+            "line": 21
+          },
+          {
+            "name": "@negative",
+            "line": 21
+          },
+          {
+            "name": "@file",
+            "line": 21
+          }
+        ],
+        "type": "scenario"
+      }
+    ],
+    "id": "receive-eligibility-file",
+    "line": 3,
+    "keyword": "Feature",
+    "name": "Receive Eligibility File",
+    "tags": [],
+    "uri": "features\\1-receive-eligibility-file.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0004-detail-record-without-last-name-is-rejected",
+        "keyword": "Scenario",
+        "line": 6,
+        "name": "TC-0004 Detail record without Last Name is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 8,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 128100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 9,
+            "name": "the \"Last Name\" field of detail record 1 is blank",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:26"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 189999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 10,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 359199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 11,
+            "name": "detail record 1 is rejected with reason \"E-REQUIRED\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 152499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 12,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 34200
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0004",
+            "line": 5
+          },
+          {
+            "name": "@REQ-004",
+            "line": 5
+          },
+          {
+            "name": "@negative",
+            "line": 5
+          },
+          {
+            "name": "@file",
+            "line": 5
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0005-last-name-of-exactly-20-characters-is-accepted",
+        "keyword": "Scenario",
+        "line": 15,
+        "name": "TC-0005 Last Name of exactly 20 characters is accepted",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 17,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 110400
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 18,
+            "name": "the \"Last Name\" field of detail record 1 is filled to its maximum length",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:35"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 184399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 19,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 344699
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 20,
+            "name": "the file is accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:59"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 40200
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 21,
+            "name": "5 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 30900
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0005",
+            "line": 14
+          },
+          {
+            "name": "@REQ-004",
+            "line": 14
+          },
+          {
+            "name": "@boundary",
+            "line": 14
+          },
+          {
+            "name": "@file",
+            "line": 14
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0006-detail-record-longer-than-72-characters-is-rejected",
+        "keyword": "Scenario",
+        "line": 24,
+        "name": "TC-0006 Detail record longer than 72 characters is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 26,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 98399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 27,
+            "name": "detail record 1 is one character too long",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:38"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 129199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 28,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 254099
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 29,
+            "name": "detail record 1 is rejected with reason \"E-RECLEN\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 58899
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 30,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 117799
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0006",
+            "line": 23
+          },
+          {
+            "name": "@REQ-004",
+            "line": 23
+          },
+          {
+            "name": "@boundary",
+            "line": 23
+          },
+          {
+            "name": "@file",
+            "line": 23
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0007-invalid-date-of-birth-is-rejected",
+        "keyword": "Scenario",
+        "line": 33,
+        "name": "TC-0007 Invalid Date of Birth is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 35,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1930200
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 36,
+            "name": "the \"Date of Birth\" field of detail record 1 has an invalid date",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:29"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 357999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 37,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 317000
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 38,
+            "name": "detail record 1 is rejected with reason \"E-DATE\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 63199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 39,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 37799
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0007",
+            "line": 32
+          },
+          {
+            "name": "@REQ-005",
+            "line": 32
+          },
+          {
+            "name": "@negative",
+            "line": 32
+          },
+          {
+            "name": "@file",
+            "line": 32
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0008-effective-date-in-the-wrong-format-is-rejected",
+        "keyword": "Scenario",
+        "line": 42,
+        "name": "TC-0008 Effective Date in the wrong format is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 44,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 395899
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 45,
+            "name": "the \"Effective Date\" field of detail record 1 has an invalid date",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:29"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 74499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 46,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 321500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 47,
+            "name": "detail record 1 is rejected with reason \"E-DATE\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 73799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 48,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35500
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0008",
+            "line": 41
+          },
+          {
+            "name": "@REQ-005",
+            "line": 41
+          },
+          {
+            "name": "@negative",
+            "line": 41
+          },
+          {
+            "name": "@file",
+            "line": 41
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0009-coverage-code-outside-the-allowed-set-is-rejected",
+        "keyword": "Scenario",
+        "line": 51,
+        "name": "TC-0009 Coverage Code outside the allowed set is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 53,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 165200
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 54,
+            "name": "the \"Coverage Code\" field of detail record 1 has a value outside the allowed list",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 233399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 55,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 283800
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 56,
+            "name": "detail record 1 is rejected with reason \"E-ALLOWED\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 55500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 57,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 32100
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0009",
+            "line": 50
+          },
+          {
+            "name": "@REQ-006",
+            "line": 50
+          },
+          {
+            "name": "@negative",
+            "line": 50
+          },
+          {
+            "name": "@file",
+            "line": 50
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0010-each-allowed-coverage-code-is-accepted",
+        "keyword": "Scenario",
+        "line": 60,
+        "name": "TC-0010 Each allowed Coverage Code is accepted",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 62,
+            "name": "a valid file with 12 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 169399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 63,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 464799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 64,
+            "name": "the file is accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:59"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 28400
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 65,
+            "name": "12 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 49700
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0010",
+            "line": 59
+          },
+          {
+            "name": "@REQ-006",
+            "line": 59
+          },
+          {
+            "name": "@positive",
+            "line": 59
+          },
+          {
+            "name": "@file",
+            "line": 59
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0011-trailer-record-count-mismatch-rejects-the-file",
+        "keyword": "Scenario",
+        "line": 68,
+        "name": "TC-0011 Trailer record count mismatch rejects the file",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 70,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 121599
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 71,
+            "name": "the trailer record count is off by 1",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:44"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 125999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 72,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 235999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 73,
+            "name": "the file is rejected with reason \"E-COUNT\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:64"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 43099
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0011",
+            "line": 67
+          },
+          {
+            "name": "@REQ-007",
+            "line": 67
+          },
+          {
+            "name": "@negative",
+            "line": 67
+          },
+          {
+            "name": "@file",
+            "line": 67
+          }
+        ],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "validate-eligibility-records;tc-0012-duplicate-member-id-is-rejected",
+        "keyword": "Scenario",
+        "line": 76,
+        "name": "TC-0012 Duplicate Member ID is rejected",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 78,
+            "name": "a valid file with 5 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 96099
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 79,
+            "name": "detail record 2 repeats the key of detail record 1",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:41"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 112600
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 80,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 285399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 81,
+            "name": "detail record 2 is rejected with reason \"E-DUPLICATE\"",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:72"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 48600
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 82,
+            "name": "4 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 31700
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0012",
+            "line": 75
+          },
+          {
+            "name": "@REQ-008",
+            "line": 75
+          },
+          {
+            "name": "@negative",
+            "line": 75
+          },
+          {
+            "name": "@file",
+            "line": 75
+          }
+        ],
+        "type": "scenario"
+      }
+    ],
+    "id": "validate-eligibility-records",
+    "line": 3,
+    "keyword": "Feature",
+    "name": "Validate Eligibility Records",
+    "tags": [],
+    "uri": "features\\2-validate-eligibility-records.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "eligibility-load;tc-0013-file-of-50,000-records-validates-within-60-seconds",
+        "keyword": "Scenario",
+        "line": 6,
+        "name": "TC-0013 File of 50,000 records validates within 60 seconds",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 8,
+            "name": "a valid file with 50000 detail records",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:22"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 153574700
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 9,
+            "name": "the file is processed",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:53"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 901690500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 10,
+            "name": "the file is accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:59"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 135099
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 11,
+            "name": "50000 detail records are accepted",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:69"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 105399
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 12,
+            "name": "processing takes less than 60 seconds",
+            "match": {
+              "location": "features\\steps\\file.steps.ts:79"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 120499
+            }
+          }
+        ],
+        "tags": [
+          {
+            "name": "@TC-0013",
+            "line": 5
+          },
+          {
+            "name": "@REQ-009",
+            "line": 5
+          },
+          {
+            "name": "@non-functional",
+            "line": 5
+          },
+          {
+            "name": "@file",
+            "line": 5
+          }
+        ],
+        "type": "scenario"
+      }
+    ],
+    "id": "eligibility-load",
+    "line": 3,
+    "keyword": "Feature",
+    "name": "Eligibility Load",
+    "tags": [],
+    "uri": "features\\3-eligibility-load.feature"
+  }
+]

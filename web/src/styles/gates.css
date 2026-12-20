@@ -1,0 +1,71 @@
+/* Plan > Review gates (screens/plan/ReviewGates.tsx). Amber marks what a person has to look at: a placeholder lead
+   time, a suggestion, a request date that has passed. Every colour has a word and a shape beside it. Tokens only. */
+
+.gates { gap: var(--s4); }
+.gates-top p, .gates-headline p { margin: 0; max-width: 80ch; }
+.gates-top { display: flex; flex-direction: column; gap: var(--s1); }
+.gates-header { font-family: var(--font-serif); font-size: var(--fs-xl); line-height: 1.3; color: var(--ink); }
+.gates-controls { gap: var(--s3); align-items: center; }
+.gates-controls .spacer { flex: 1 1 auto; }
+.gates-pick { display: inline-flex; align-items: center; gap: var(--s2); }
+.gates-pick .select { width: auto; }
+
+.gates-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.gates-timing { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-xs); line-height: 20px; white-space: nowrap; color: var(--muted); background: var(--surface); }
+.gates-timing.overdue { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); font-weight: 600; }
+.gates-timing.due-soon { color: var(--ink); border-color: var(--amber-line); font-weight: 600; }
+.gates-timing.waiting { border-style: dashed; }
+
+/* ---- folds ---- */
+.gates h3 { margin: 0; font-size: var(--fs-lg); }
+.gates-fold { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s2); padding: var(--s1) 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.gates-fold .small { font-family: var(--font-sans); font-weight: 400; }
+.gates-fold:focus-visible, .gates-link:focus-visible, .gates-line-btn:focus-visible, .gates-row:focus { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+
+/* ---- lead times ---- */
+.gates-leads { padding: var(--s3) var(--s4); }
+.gates-leads-body { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s2); }
+.gates-leads-body p { margin: 0; max-width: 80ch; }
+.gates-leads tbody td, .gates-leads tbody th { vertical-align: middle; }
+.gates-leads tbody th { text-align: left; font-weight: 600; }
+.gates-leads tr.off th, .gates-leads tr.off td { color: var(--muted); }
+.gates-lead-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.gates-lead-form .input { width: 84px; }
+.gates-problem { color: var(--red); }
+.gates-placeholder, .gates-lead-note.placeholder { color: var(--amber); font-weight: 600; }
+.gates-used { display: inline-flex; align-items: center; gap: var(--s2); }
+
+/* ---- a review type and its request lines ---- */
+.gates-groups { display: flex; flex-direction: column; gap: var(--s3); }
+.gates-group { padding: var(--s3) var(--s4); }
+.gates-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.gates-group-head h3 { flex: 1 1 auto; }
+.gates-group-body { margin-top: var(--s2); display: flex; flex-direction: column; gap: var(--s2); }
+.gates-group-body > p { margin: 0; }
+.gates-lines { display: flex; flex-direction: column; }
+.gates-line { border-top: 1px solid var(--line); }
+.gates-line-btn { display: flex; align-items: flex-start; gap: var(--s2); width: 100%; padding: var(--s2) 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.gates-line-btn:hover { background: var(--hover); }
+.gates-line-btn > svg { flex: none; margin-top: 3px; }
+.gates-line-btn .gates-timing { flex: none; }
+.gates-line-text { min-width: 0; line-height: 22px; }
+.gates-line.real .gates-line-text { color: var(--ink); }
+
+.gates-rows { display: flex; flex-direction: column; gap: var(--s2); padding: 0 0 var(--s3) var(--s6); }
+.gates-row { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.gates-row p { margin: 0; }
+.gates-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.gates-row-head .spacer { flex: 1 1 auto; }
+.gates-actions { display: inline-flex; gap: var(--s1); }
+.gates-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; text-decoration: none; }
+.gates-link.xsmall { font-size: var(--fs-xs); text-decoration: underline; }
+.gates-link.underline { text-decoration: underline; }
+.gates-link:hover { text-decoration: underline; }
+.gates-note { color: var(--amber); }
+.gates-note svg { vertical-align: -3px; }
+.gates-hits { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s3); border-left: 2px solid var(--line-strong); }
+.gates-hits mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.gates-foot { display: flex; flex-wrap: wrap; gap: 2px var(--s4); }
+.gates-dismissed summary { cursor: pointer; padding: var(--s1) 0; }
+.gates-dismissed .gates-rows { margin-top: var(--s1); }
+.gates-notes { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: var(--s2); }

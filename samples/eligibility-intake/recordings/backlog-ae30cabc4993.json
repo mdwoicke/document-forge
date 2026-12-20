@@ -1,0 +1,210 @@
+{
+  "key": "5b3988393617252d9d7e0f42ebc6872c5b0790b7282c0b254498e5fea2eae1cb",
+  "nearKey": "ae30cabc4993d2628f3712bad7b822a1da8cac8049a5cdd25c73801e1ddb0067",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Acknowledgements and Reporting",
+      "description": "Give sending plans and Enrollment Operations clear evidence of what happened to every eligibility file: acknowledgement files back to the sender and a daily reconciliation, for each employer group, of the records received against the records loaded to PlanCore 6."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Acknowledgement File",
+        "description": "Send the acknowledgement file back to the sender for each eligibility file processed.",
+        "capabilityNumber": "6.1",
+        "requirementIds": []
+      },
+      {
+        "ref": "f2",
+        "title": "Reporting and Reconciliation",
+        "description": "Produce the daily reconciliation report that compares, for each employer group, the records received with the records loaded to PlanCore 6.",
+        "capabilityNumber": "6.2",
+        "requirementIds": [
+          "REQ-081"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f2",
+        "title": "Count records received per employer group each day",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the daily reconciliation to show how many records were received from each employer group that day",
+        "soThat": "I have a trusted starting figure to compare against what reached PlanCore 6",
+        "acceptance": [
+          {
+            "given": "employer group 4412 sent two files that day with 1,200 and 300 records",
+            "when": "the daily reconciliation runs",
+            "then": "the report shows 1,500 records received for group 4412 and lists both file names"
+          },
+          {
+            "given": "a file from employer group 4412 was rejected whole at the file level before record validation",
+            "when": "the daily reconciliation runs",
+            "then": "its records are counted as received for group 4412 and the file is flagged as rejected, so the count is not silently lower than what the sender sent"
+          },
+          {
+            "given": "the same file from employer group 4412 was picked up twice and marked as a duplicate in the file register",
+            "when": "the daily reconciliation runs",
+            "then": "its records are counted once and the duplicate pickup is shown as a note against the group"
+          },
+          {
+            "given": "an active employer group sent no file that day",
+            "when": "the daily reconciliation runs",
+            "then": "the group appears with 0 records received instead of being left out of the report"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reads counts already held in the file register; the extra work is grouping by employer group, handling duplicates and whole-file rejects, and including groups with no file.",
+        "workType": "reporting",
+        "dependsOn": [],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "cites": [
+          "S-201",
+          "B:S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Build received-count query",
+            "description": "Sum record counts from the file register by employer group and business day, counting each duplicate file once."
+          },
+          {
+            "title": "Include groups with no file",
+            "description": "Join to the employer group configuration so active groups with no file show zero."
+          },
+          {
+            "title": "Unit test received counts",
+            "description": "Cover multiple files, duplicate pickup, a rejected file and a group with no file."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f2",
+        "title": "Count records loaded to PlanCore 6 per employer group each day",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the daily reconciliation to show how many records from each employer group were loaded to PlanCore 6 that day",
+        "soThat": "I can see how much of what was received actually reached the member system",
+        "acceptance": [
+          {
+            "given": "1,480 of the 1,500 records received from employer group 4412 were confirmed loaded by the PlanCore 6 batch load",
+            "when": "the daily reconciliation runs",
+            "then": "the report shows 1,480 records loaded for group 4412"
+          },
+          {
+            "given": "the PlanCore 6 load results are unavailable when the reconciliation runs",
+            "when": "the loaded counts are gathered",
+            "then": "the report marks loaded counts for the affected groups as 'not available' rather than zero and an alert is raised to the Enrollment Operations queue"
+          },
+          {
+            "given": "a load for employer group 4412 failed part way and was restarted",
+            "when": "the daily reconciliation runs",
+            "then": "records loaded in both the first attempt and the restart are counted once each, with no record counted twice"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Depends on load confirmations from PlanCore 6 and has to cope with restarted loads and missing results, which makes it larger than the received count.",
+        "workType": "reporting",
+        "dependsOn": [],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "cites": [
+          "S-201",
+          "B:S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Collect load confirmations",
+            "description": "Read confirmed loads from the load sequencer results and PlanCore 6 batch load responses, grouped by employer group and business day."
+          },
+          {
+            "title": "Remove double counts after restarts",
+            "description": "Use the restart control keys so restarted loads count each record once."
+          },
+          {
+            "title": "Handle missing load results",
+            "description": "Show 'not available' and raise an alert when the load results cannot be read."
+          },
+          {
+            "title": "Unit test loaded counts",
+            "description": "Cover a full load, a restarted load and unavailable load results."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f2",
+        "title": "Compare received and loaded records for each employer group",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a daily report that sets records received beside records loaded to PlanCore 6 for each employer group and shows any difference",
+        "soThat": "I can see at the start of each day which groups are in balance and which need follow-up",
+        "acceptance": [
+          {
+            "given": "employer group 4412 has 1,500 records received and 1,500 loaded",
+            "when": "the daily reconciliation report is produced",
+            "then": "the group shows a difference of 0 and is marked in balance"
+          },
+          {
+            "given": "employer group 5120 has 900 records received and 870 loaded",
+            "when": "the daily reconciliation report is produced",
+            "then": "the group shows a difference of 30 and is marked out of balance at the top of the report"
+          },
+          {
+            "given": "the loaded counts for employer group 5120 are 'not available'",
+            "when": "the daily reconciliation report is produced",
+            "then": "the group is marked 'cannot reconcile' rather than in balance or out of balance"
+          },
+          {
+            "given": "the scheduled daily run fails or does not start",
+            "when": "the report is not produced by its scheduled time",
+            "then": "an alert is sent to the Enrollment Operations queue naming the business day that is missing"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Brings both counts together and adds the balance status, the report layout, the daily schedule and the missed-run alert.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s1",
+          "s2"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "cites": [
+          "S-201",
+          "B:S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Build the comparison",
+            "description": "Join received and loaded counts by employer group and business day and work out the difference and the status."
+          },
+          {
+            "title": "Lay out the report",
+            "description": "List out-of-balance and cannot-reconcile groups first, then in-balance groups, with totals."
+          },
+          {
+            "title": "Schedule the daily run",
+            "description": "Run the report once each business day and alert the operations queue if it fails or does not run."
+          },
+          {
+            "title": "Test the report end to end",
+            "description": "Check in-balance, out-of-balance, cannot-reconcile and missed-run cases in the test region."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:15:10.629Z"
+}

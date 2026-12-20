@@ -1,0 +1,74 @@
+[
+  {
+    "description": "",
+    "id": "validate-eligibility-records",
+    "keyword": "Feature",
+    "line": 1,
+    "name": "Validate Eligibility Records",
+    "tags": [{ "name": "@intake", "line": 1 }],
+    "uri": "features/2-validate-eligibility-records.feature",
+    "elements": [
+      {
+        "description": "", "keyword": "Background", "line": 4, "name": "", "type": "background",
+        "steps": [
+          { "arguments": [], "keyword": "Given ", "line": 5, "name": "a valid file with 5 detail records", "result": { "status": "passed", "duration": 1500000 } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;tc-0004", "keyword": "Scenario", "line": 8, "name": "TC-0004 Detail record without Last Name is rejected", "type": "scenario",
+        "tags": [{ "name": "@intake", "line": 1 }, { "name": "@TC-0004", "line": 7 }, { "name": "@REQ-004", "line": 7 }],
+        "before": [{ "keyword": "Before", "hidden": true, "result": { "status": "passed", "duration": 100000 } }],
+        "steps": [
+          { "arguments": [], "keyword": "When ", "line": 9, "name": "the \"Last Name\" field of detail record 1 is blank", "result": { "status": "passed", "duration": 200000 } },
+          { "arguments": [], "keyword": "And ", "line": 10, "name": "the file is processed", "result": { "status": "passed", "duration": 3000000 } },
+          { "arguments": [], "keyword": "Then ", "line": 11, "name": "detail record 1 is rejected with reason \"E-REQUIRED\"", "result": { "status": "passed", "duration": 400000 } }
+        ]
+      },
+      {
+        "description": "", "keyword": "Background", "line": 4, "name": "", "type": "background",
+        "steps": [
+          { "arguments": [], "keyword": "Given ", "line": 5, "name": "a valid file with 5 detail records", "result": { "status": "failed", "duration": 900000, "error_message": "Error: the layout file could not be read" } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;tc-0009", "keyword": "Scenario", "line": 14, "name": "TC-0009 Coverage Code outside the allowed set is rejected", "type": "scenario",
+        "tags": [{ "name": "@intake", "line": 1 }, { "name": "@TC-0009", "line": 13 }],
+        "steps": [
+          { "arguments": [], "keyword": "When ", "line": 15, "name": "the \"Coverage Code\" field of detail record 1 has a value outside the allowed list", "result": { "status": "skipped", "duration": 0 } },
+          { "arguments": [], "keyword": "Then ", "line": 16, "name": "detail record 1 is rejected with reason \"E-ALLOWED\"", "result": { "status": "skipped", "duration": 0 } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;dates;examples;2", "keyword": "Scenario Outline", "line": 25, "name": "Bad dates are rejected", "type": "scenario",
+        "tags": [{ "name": "@intake", "line": 1 }, { "name": "@TC-0007", "line": 18 }],
+        "steps": [
+          { "arguments": [], "keyword": "When ", "line": 20, "name": "the \"Date of Birth\" field of detail record 1 has an invalid date", "result": { "status": "passed", "duration": 100000 } },
+          { "arguments": [], "keyword": "Then ", "line": 21, "name": "detail record 1 is rejected with reason \"E-DATE\"", "result": { "status": "passed", "duration": 100000 } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;dates;examples;3", "keyword": "Scenario Outline", "line": 26, "name": "Bad dates are rejected", "type": "scenario",
+        "tags": [{ "name": "@intake", "line": 1 }, { "name": "@TC-0007", "line": 18 }],
+        "steps": [
+          { "arguments": [], "keyword": "When ", "line": 20, "name": "the \"Effective Date\" field of detail record 1 has an invalid date", "result": { "status": "passed", "duration": 100000 } },
+          { "arguments": [], "keyword": "Then ", "line": 21, "name": "detail record 1 is rejected with reason \"E-DATE\"", "result": { "status": "failed", "duration": 100000, "error_message": "AssertionError: Expected E-DATE; got E-TYPE." } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;tc-0019", "keyword": "Scenario", "line": 30, "name": "TC-0019 Operator sees rejected records", "type": "scenario",
+        "tags": [{ "name": "@TC-0019", "line": 29 }, { "name": "@pending", "line": 29 }],
+        "steps": [
+          { "arguments": [], "keyword": "Given ", "line": 31, "name": "the intake screen is open", "result": { "status": "undefined", "duration": 0 } }
+        ]
+      },
+      {
+        "description": "", "id": "validate-eligibility-records;no-id", "keyword": "Scenario", "line": 35, "name": "Unlabelled scenario", "type": "scenario",
+        "tags": [],
+        "steps": [
+          { "arguments": [], "keyword": "Given ", "line": 36, "name": "something", "result": { "status": "passed", "duration": 1000000 } }
+        ],
+        "after": [{ "keyword": "After", "hidden": true, "result": { "status": "failed", "duration": 50000, "error_message": "Error: cleanup failed" } }]
+      }
+    ]
+  }
+]

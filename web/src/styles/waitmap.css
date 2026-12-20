@@ -1,0 +1,178 @@
+/* Plan > Who waits on whom (screens/plan/waitmap). Existing tokens only, light and dark. Amber marks what a person has
+   to look at: something that moved, a link planned the wrong way round. Every colour has a word or a shape beside it. */
+
+.wm { gap: var(--s4); }
+.wm p { margin: 0; max-width: 90ch; }
+.wm h3 { margin: 0; font-size: var(--fs-lg); }
+.wm h3:focus, .wm h4:focus { outline: none; }
+.wm h3:focus-visible { box-shadow: var(--focus-ring); border-radius: 3px; }
+.wm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
+.wm-lead { font-size: var(--fs-lg); }
+.wm-note { color: var(--amber); }
+.wm-note svg { vertical-align: -3px; }
+.wm-notes { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: var(--s2); }
+.wm-plain { margin: var(--s1) 0 0; padding-left: var(--s5); display: grid; gap: 3px; }
+
+.wm-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.wm-link:hover, .wm-link.underline { text-decoration: underline; text-underline-offset: 2px; }
+.wm-link.xsmall { font-size: var(--fs-xs); align-self: flex-start; }
+.wm-link:focus-visible, .wm-fold-btn:focus-visible, .wm summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+.wm-check { display: inline-flex; align-items: center; gap: var(--s2); }
+
+/* ---- the rail and Home ---- */
+.wm-badge { padding: 0 5px; border: 1px solid var(--amber-line); border-radius: 999px; background: var(--amber-tint); color: var(--amber); font-weight: 600; line-height: 16px; white-space: nowrap; }
+.rail-collapsed .rail-item .st .wm-badge { position: absolute; right: 0; top: 20px; font-size: 9px; padding: 0 3px; line-height: 12px; }
+.wm-notice { display: flex; align-items: flex-start; gap: var(--s2); margin: 0; }
+.wm-notice svg { flex: none; margin-top: 2px; color: var(--amber); }
+
+/* ---- marks: a shape and a word ---- */
+.wm-mark { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: var(--fs-xs); line-height: 20px; white-space: nowrap; }
+.wm-mark.basis-drafted, .wm-mark.basis-suggested { color: var(--muted); }
+.wm-mark.dashed { border-style: dashed; }
+.wm-mark.slip { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); font-weight: 600; white-space: normal; }
+.wm-state { font-size: var(--fs-xs); color: var(--muted); }
+.wm-state.counted { color: var(--ink); }
+.wm-moved { font-size: var(--fs-xs); color: var(--muted); }
+.wm-moved.later { color: var(--amber); font-weight: 600; }
+
+/* ---- sections that open ---- */
+.wm-fold h3 { font-size: var(--fs-md); }
+.wm-fold-btn { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.wm-fold-btn .muted { font-weight: 400; }
+.wm-fold-body { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s2) 0 var(--s1) var(--s6); }
+.wm summary { cursor: pointer; }
+.wm-legends { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4) var(--s6); }
+.wm-legends h4, .wm-cols h4 { margin: 0 0 var(--s2); font-size: var(--fs-sm); }
+.wm-legends dl { margin: 0; display: grid; gap: var(--s2); font-size: var(--fs-xs); }
+.wm-legends dt { font-weight: 600; }
+.wm-legends dd { margin: 0 0 0 20px; color: var(--muted); }
+.wm-shape { display: inline-block; width: 16px; text-align: center; }
+
+/* ---- the saved plan ---- */
+.wm-baseline { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); }
+.wm-baseline.first { border-left: 3px solid var(--teal); }
+.wm-baseline-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
+.wm-baseline-row > :first-child { flex: 1 1 320px; min-width: 0; }
+.wm-baseline details { margin-top: var(--s1); color: var(--muted); }
+
+/* ---- alerts ---- */
+.wm-alerts { gap: var(--s3); }
+.wm-cards { display: grid; gap: var(--s3); }
+.wm-alert { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); border-left: 3px solid var(--amber); }
+.wm-alert.acked { border-left-color: var(--line-strong); }
+.wm-alert.lit { border-color: var(--amber); }
+.wm-alert:focus { outline: none; box-shadow: var(--focus-ring); }
+.wm-alert-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
+.wm-alert-head h4 { margin: 0; font-size: var(--fs-md); flex: 1 1 200px; min-width: 0; }
+.wm-what { font-family: var(--font-serif); font-size: var(--fs-lg); line-height: 1.4; }
+.wm-facts { margin: 0; display: grid; gap: 3px; }
+.wm-facts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--s3); }
+.wm-facts dt { color: var(--muted); }
+.wm-facts dd { margin: 0; max-width: 80ch; }
+.wm-facts dd.moved { color: var(--amber); font-weight: 600; }
+.wm-waiters { display: grid; gap: 3px; margin: var(--s1) 0; }
+.wm-waiters li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); padding-left: var(--s3); border-left: 2px solid var(--line-strong); }
+
+/* ---- the waiting board ---- */
+.wm-bar { gap: var(--s2) var(--s3); }
+.wm-map { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.wm-flag { color: var(--amber); font-weight: 600; }
+.wm-board { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; container-type: inline-size; }
+.wm-board h4 { font-size: var(--fs-lg); }
+/* small text here is read, not glanced at: nothing under 13px */
+.wm-board .xsmall, .wm-board .id, .wm-board .wm-moved { font-size: var(--fs-sm); }
+.wm-go { color: var(--ink); font-size: var(--fs-sm); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.wm-hold:hover .wm-go, .wm-wait:hover .wm-go, .wm-work-head .wm-link:hover .wm-go { color: var(--teal); }
+.wm-short { display: grid; gap: var(--s1); padding: var(--s3) var(--s4); border-left: 3px solid var(--line-strong); }
+.wm-short.alert { border-left-color: var(--amber); }
+.wm-short .wm-link { color: var(--teal); }
+.wm-holds { display: grid; gap: var(--s2); padding: var(--s3) var(--s2); }
+.wm-holds > h4, .wm-holds > p { padding: 0 var(--s2); }
+.wm-holds li + li { border-top: 1px solid var(--line); }
+.wm-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+
+/* a row: what is waited on, a bar, and the count in words. The bar and the count go under the title when it is narrow. */
+.wm-hold, .wm-wait { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 11em; align-items: center; gap: var(--s1) var(--s3); width: 100%; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wm-hold { padding: 10px var(--s2); }
+.wm-wait { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 7.5em 2.5em; padding: 5px var(--s2); font-size: var(--fs-sm); }
+.wm-wait.own { grid-template-columns: minmax(0, 1fr) 2.5em; color: var(--muted); }
+.wm-hold:hover, .wm-wait:hover { background: var(--hover); border-color: var(--line-strong); }
+.wm-hold:focus-visible, .wm-wait:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wm-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.wm-naming b { font-weight: 600; }
+.wm-kind { color: var(--muted); font-size: var(--fs-sm); }
+.wm-count { display: flex; flex-direction: column; font-size: var(--fs-sm); }
+.wm-count b { font-weight: 600; }
+.wm-bar-track { display: block; height: 10px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.wm-bar-track > span { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--teal); }
+
+.wm-works { display: grid; gap: var(--s2); }
+/* two columns of cards when there is room, so that cards of different heights leave no holes; else one under the other */
+.wm-work-grid { display: grid; gap: var(--s3); align-items: start; margin-top: var(--s1); }
+.wm-work-col { display: grid; gap: var(--s3); min-width: 0; }
+.wm-work { display: grid; gap: var(--s1); min-width: 0; padding: var(--s3) var(--s2); container-type: inline-size; }
+.wm-work-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); padding: 0 var(--s2); }
+.wm-work-head h5 { flex: 1 1 100%; margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; }
+.wm-wait + .wm-items { margin: var(--s1) var(--s2) var(--s3) var(--s5); }
+.wm-work p.wm-free, .wm-rest { margin: 0 var(--s2); }
+.wm-rest { justify-self: start; }
+.wm-work p.wm-unsure { margin: var(--s1) var(--s2) 0; padding-left: var(--s2); border-left: 2px dashed var(--line-strong); color: var(--muted); }
+@container (min-width: 54rem) {
+  .wm-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 560px) {
+  .wm-hold { grid-template-columns: minmax(0, 1fr) 11em; }
+  .wm-hold .wm-text { grid-column: 1 / -1; }
+}
+@container (max-width: 460px) {
+  .wm-wait:not(.own) { grid-template-columns: minmax(0, 1fr) 7.5em 2.5em; }
+  .wm-wait:not(.own) .wm-text { grid-column: 1 / -1; }
+}
+
+/* ---- a group or an item opened ---- */
+.wm-open { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3) var(--s4) var(--s4); }
+.wm-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.wm-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.wm-items { display: grid; gap: 6px; }
+.wm-step { display: grid; gap: 4px; margin-bottom: var(--s3); }
+.wm-item { display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 6px var(--s2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wm-item:hover { background: var(--hover); border-color: var(--line-strong); }
+.wm-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wm-item.direct { border-color: var(--teal); }
+.wm-item-title { font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
+.wm-centre { display: grid; gap: var(--s1); padding: var(--s3) var(--s4); border: 2px solid var(--teal); border-radius: var(--radius-lg); }
+.wm-unlinked { margin-top: var(--s3); }
+.wm-unlinked summary, .wm-why summary, .wm-suggested summary { margin-bottom: var(--s2); }
+.wm-suggested { padding: var(--s2) var(--s3); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+
+/* ---- one link written out ---- */
+.wm-lines, .wm-groups { display: grid; gap: var(--s2); }
+.wm-line { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.wm-line.suggested { border-style: dashed; border-color: var(--line-strong); }
+.wm-line:focus { outline: none; box-shadow: var(--focus-ring); }
+.wm-line-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.wm-evidence { display: flex; flex-direction: column; gap: 2px; }
+.wm-evidence mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.wm-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.wm-also { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
+.wm-actions:empty { display: none; }
+.wm-group { padding: var(--s2) var(--s3); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.wm-group details[open] > .btn { margin: var(--s2) 0; }
+.wm-group details[open] > .wm-lines { margin-top: var(--s2); }
+
+/* ---- the list ---- */
+.wm-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2) var(--s3); }
+.wm-filters > span { display: flex; flex-direction: column; gap: 3px; }
+.wm-filters > span label { font-size: var(--fs-xs); color: var(--muted); }
+.wm-filters .select { max-width: 220px; }
+.wm-filters .wm-check { min-height: 28px; }
+.wm-list .table { min-width: 700px; }
+.wm-end { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.wm-row.suggested td { background: var(--surface-2); }
+.wm-row.suggested td:first-child { box-shadow: inset 3px 0 0 var(--line-strong); }
+.wm-row.dismissed td { color: var(--muted); }
+.wm-pages { justify-content: center; }
+
+@media (max-width: 1100px) {
+  .wm-cols { grid-template-columns: minmax(0, 1fr); }
+}

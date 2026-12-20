@@ -1,0 +1,86 @@
+[
+  {
+    "file": "2026-11-23-run-01-junit.xml",
+    "date": "2026-11-23",
+    "ranAt": "2026-11-23T21:00:00.000Z",
+    "format": "junit",
+    "label": "Run 01, build 0.3.1, system test"
+  },
+  {
+    "file": "2026-11-24-run-02-playwright.json",
+    "date": "2026-11-24",
+    "ranAt": "2026-11-24T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 02, build 0.3.2, system test"
+  },
+  {
+    "file": "2026-11-26-run-03-junit.xml",
+    "date": "2026-11-26",
+    "ranAt": "2026-11-26T21:00:00.000Z",
+    "format": "junit",
+    "label": "Run 03, build 0.3.3, system test"
+  },
+  {
+    "file": "2026-11-27-run-04-playwright.json",
+    "date": "2026-11-27",
+    "ranAt": "2026-11-27T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 04, build 0.3.4, system test"
+  },
+  {
+    "file": "2026-11-30-run-05-junit.xml",
+    "date": "2026-11-30",
+    "ranAt": "2026-11-30T21:00:00.000Z",
+    "format": "junit",
+    "label": "Run 05, build 0.4.1, system test (PlanCore 6 test region down)"
+  },
+  {
+    "file": "2026-12-01-run-06-playwright.json",
+    "date": "2026-12-01",
+    "ranAt": "2026-12-01T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 06, build 0.4.2, system test"
+  },
+  {
+    "file": "2026-12-03-run-07-cucumber.json",
+    "date": "2026-12-03",
+    "ranAt": "2026-12-03T21:00:00.000Z",
+    "format": "cucumber-json",
+    "label": "Run 07, build 0.4.3, system test"
+  },
+  {
+    "file": "2026-12-04-run-08-playwright.json",
+    "date": "2026-12-04",
+    "ranAt": "2026-12-04T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 08, build 0.4.4, system test"
+  },
+  {
+    "file": "2026-12-07-run-09-junit.xml",
+    "date": "2026-12-07",
+    "ranAt": "2026-12-07T21:00:00.000Z",
+    "format": "junit",
+    "label": "Run 09, build 0.5.1, system test"
+  },
+  {
+    "file": "2026-12-08-run-10-playwright.json",
+    "date": "2026-12-08",
+    "ranAt": "2026-12-08T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 10, build 0.5.2, system test"
+  },
+  {
+    "file": "2026-12-10-run-11-junit.xml",
+    "date": "2026-12-10",
+    "ranAt": "2026-12-10T21:00:00.000Z",
+    "format": "junit",
+    "label": "Run 11, build 0.5.3, system test"
+  },
+  {
+    "file": "2026-12-11-run-12-playwright.json",
+    "date": "2026-12-11",
+    "ranAt": "2026-12-11T21:00:00.000Z",
+    "format": "playwright-json",
+    "label": "Run 12, build 0.5.4, system test"
+  }
+]

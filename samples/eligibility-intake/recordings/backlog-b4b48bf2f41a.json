@@ -1,0 +1,1071 @@
+{
+  "key": "09e0824cecf416321ff4a798d2c362f12a276a27bdf00363739991f5e7200c85",
+  "nearKey": "b4b48bf2f41acba72c17d3190dc8c1e696c978cec59953a603b2a055f24e73e0",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Error and Reject Handling for Harborview eligibility files",
+      "description": "Handle eligibility files and records that fail validation in the Meridian Enrollment Hub. When 10% or more of a file's detail records fail, the hub rejects the whole file. It then quarantines the file, notifies the clearinghouse, opens a work item for Enrollment Operations and allows an override release. In files that are not rejected, failing records go to an error suspense queue while the rest of the file loads. Analysts can correct suspended records and resubmit them without a new file. Records held more than 30 calendar days are closed and reported to the employer group. The epic also covers the procedures, training and measurement that support the goal of halving analyst hours spent on rejects within six months of go-live."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "File rejection",
+        "description": "Reject whole files that fail the 10% threshold, quarantine them, notify the clearinghouse, open a work item for Enrollment Operations, and allow controlled override release.",
+        "capabilityNumber": "5.1",
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066",
+          "REQ-067",
+          "REQ-068"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Record-level errors and suspense",
+        "description": "Hold failing records in an error suspense queue with clear error messages while the rest of the file loads.",
+        "capabilityNumber": "5.2",
+        "requirementIds": [
+          "REQ-069",
+          "REQ-070",
+          "REQ-071"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Correction and resubmission",
+        "description": "Let analysts correct and resubmit suspended records, close and report records held more than 30 days, and measure the reduction in analyst hours spent on rejects.",
+        "capabilityNumber": "5.3",
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073",
+          "REQ-074",
+          "REQ-075",
+          "REQ-099",
+          "REQ-121"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Reject a whole file when 10% or more of its records fail",
+        "asA": "Enrollment Hub",
+        "iWant": "to compare each file's count of failed detail records with its total detail records and reject the file when the failure rate is 10% or more",
+        "soThat": "badly formed files are not partly loaded into member records",
+        "acceptance": [
+          {
+            "given": "a file with 1,000 detail records of which 99 fail record-level validation",
+            "when": "the file-level check runs",
+            "then": "the file is accepted for loading, and the register records a 9.9% failure rate"
+          },
+          {
+            "given": "a file with 1,000 detail records of which 100 fail record-level validation",
+            "when": "the file-level check runs",
+            "then": "the file is marked rejected with reason 'failure rate 10.0% meets or exceeds the 10% limit', and none of its records are passed to loading"
+          },
+          {
+            "given": "a file with a header but zero detail records",
+            "when": "the file-level check runs",
+            "then": "the check does not divide by zero, and the file is routed to rejection with reason 'no detail records'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A single counting rule in the new file-level validator; the edge cases at exactly 10% and for empty files add some test effort.",
+        "workType": "validate",
+        "dependsOn": [],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "cites": [
+          "S-186",
+          "B:S-42"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement failure-rate rule",
+            "description": "Count detail records that failed record-level validation (CMP-12) against total detail records, and reject at 10% or more."
+          },
+          {
+            "title": "Record the rate on the file register",
+            "description": "Store the failed count, total count and percentage against the file in the file register (CMP-07)."
+          },
+          {
+            "title": "Unit test boundaries",
+            "description": "Test 9.9%, 10.0% and 100% failure rates and an empty file."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Monitor how close files come to the 10% reject limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see each file's failure rate against the 10% limit, and to be alerted when a group's files are close to or over it",
+        "soThat": "I can contact the employer group before more of its files are rejected",
+        "acceptance": [
+          {
+            "given": "a file with a 4% failure rate",
+            "when": "the monitoring dashboard is refreshed",
+            "then": "the file is listed with its group, its failure rate and a status of 'within limit'"
+          },
+          {
+            "given": "a file with an 8% failure rate",
+            "when": "the file-level check completes",
+            "then": "the dashboard shows the file as 'near limit', and an alert naming the group and the rate goes to the operations queue"
+          },
+          {
+            "given": "a file rejected at 12%",
+            "when": "the dashboard is refreshed",
+            "then": "the file shows as 'rejected - over limit' with its rate and the time of rejection"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Adds a panel and an alert rule to the existing monitoring dashboard; the warning level needs a business decision before build.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "cites": [
+          "S-186"
+        ],
+        "subtasks": [
+          {
+            "title": "Add failure-rate panel",
+            "description": "Show failure rate per file and per group from the file register."
+          },
+          {
+            "title": "Configure near-limit alert",
+            "description": "Agree the warning level (for example 8%) with Enrollment Operations, then route alerts to the operations queue."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Move rejected files to quarantine",
+        "asA": "Enrollment Hub",
+        "iWant": "to move every rejected file into a quarantine folder, recording where it is held",
+        "soThat": "a rejected file cannot be picked up or loaded again by mistake",
+        "acceptance": [
+          {
+            "given": "a file rejected by the file-level check",
+            "when": "rejection handling runs",
+            "then": "the file is in the quarantine folder, it is no longer in the inbound folder, and the register shows its quarantine location and time"
+          },
+          {
+            "given": "the quarantine folder is unavailable",
+            "when": "rejection handling tries to move a rejected file",
+            "then": "the file stays blocked from loading, the move is retried, and an alert goes to the operations queue after the retries are used up"
+          },
+          {
+            "given": "a file with the same name already exists in quarantine",
+            "when": "a new rejected file with that name is moved",
+            "then": "both files are kept under unique names, and neither is overwritten"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A simple file move, but retry and duplicate-name handling add effort.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-22",
+        "requirementIds": [
+          "REQ-065"
+        ],
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "subtasks": [
+          {
+            "title": "Build quarantine move",
+            "description": "Move the file and update the file register with its location and time."
+          },
+          {
+            "title": "Add retry and alert",
+            "description": "Retry failed moves, then alert operations."
+          },
+          {
+            "title": "Unit test name clashes",
+            "description": "Confirm that files with the same name are kept under unique names."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Tell the clearinghouse when a file is rejected",
+        "asA": "clearinghouse",
+        "iWant": "to receive a rejection notice for each rejected file, giving the file name, the employer group and the reason",
+        "soThat": "we can follow up with the employer group and arrange a corrected file",
+        "acceptance": [
+          {
+            "given": "a file rejected because 15% of its records failed",
+            "when": "rejection handling runs",
+            "then": "a rejection notice with the file name, group, reason and failure rate is placed in the clearinghouse's outbound folder"
+          },
+          {
+            "given": "the outbound SFTP connection is unavailable",
+            "when": "the notice is sent",
+            "then": "the send is retried, and if it still fails after the retries, the work item for the file is flagged 'clearinghouse not notified'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the existing outbound SFTP; the work is the notice content and the failure path.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-22",
+        "requirementIds": [
+          "REQ-064"
+        ],
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "subtasks": [
+          {
+            "title": "Define notice content",
+            "description": "Agree the notice fields with the clearinghouse."
+          },
+          {
+            "title": "Build notice send",
+            "description": "Send through the outbound SFTP in the acknowledgement generator (CMP-27)."
+          },
+          {
+            "title": "Test send failure",
+            "description": "Simulate an SFTP outage and check that the retry and flag work."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Open a work item stating why a file was rejected",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a work item in my queue for each rejected file that states the rejection reason",
+        "soThat": "I can act on rejected files without looking up logs",
+        "acceptance": [
+          {
+            "given": "a file rejected for a 12% failure rate",
+            "when": "rejection handling runs",
+            "then": "one work item is created in the Enrollment Operations queue with the file name, group, reason, failure rate and quarantine location"
+          },
+          {
+            "given": "the same rejected file is processed twice by mistake",
+            "when": "rejection handling runs again",
+            "then": "no duplicate work item is created, and the existing item is updated with the time it was seen again"
+          },
+          {
+            "given": "the work queue is unavailable",
+            "when": "a work item is created",
+            "then": "the request is held and retried, and an alert goes to operations if it is not created within 15 minutes"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Integration with the existing work queue, plus duplicate protection.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-22",
+        "requirementIds": [
+          "REQ-066"
+        ],
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "subtasks": [
+          {
+            "title": "Build work item creation",
+            "description": "Create the item with the reason and file details."
+          },
+          {
+            "title": "Add duplicate protection",
+            "description": "Key work items on the file register id."
+          },
+          {
+            "title": "Unit test outage",
+            "description": "Check that the hold, retry and alert work."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Release a rejected file for loading by override",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to release a quarantined file for loading by recording an override with a reason",
+        "soThat": "a file rejected only for a known, accepted issue can still update members on time",
+        "acceptance": [
+          {
+            "given": "a quarantined file and an analyst with override permission",
+            "when": "the analyst releases it and enters a reason",
+            "then": "the file goes to loading, its status shows 'released by override', and the analyst, time and reason are recorded in the audit trail"
+          },
+          {
+            "given": "an analyst without override permission",
+            "when": "they try to release a quarantined file",
+            "then": "the release is refused with a 'not authorised' message, and the file stays in quarantine"
+          },
+          {
+            "given": "an override with the reason left blank",
+            "when": "the analyst submits it",
+            "then": "the release is blocked until a reason is entered"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New release screen, permission check, audit entry and the hand-back to loading.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s3",
+          "s5"
+        ],
+        "componentRef": "CMP-23",
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "cites": [
+          "S-185",
+          "B:S-41"
+        ],
+        "subtasks": [
+          {
+            "title": "Build override release",
+            "description": "Return the quarantined file to the load path with an override status."
+          },
+          {
+            "title": "Restrict to permitted role",
+            "description": "Use Enrollment Operations role-based access (CMP-30)."
+          },
+          {
+            "title": "Write audit entry",
+            "description": "Record the user, time and reason in the audit trail (CMP-31)."
+          },
+          {
+            "title": "Close the work item",
+            "description": "Close the linked work item when the release succeeds."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Agree the procedure for working rejected files",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a written procedure for handling rejected-file work items, including when an override is allowed and who approves it",
+        "soThat": "every rejected file is handled the same way and overrides are controlled",
+        "acceptance": [
+          {
+            "given": "the procedure is published",
+            "when": "an analyst opens a rejected-file work item",
+            "then": "the procedure tells them the steps, the target time and the override approval rule"
+          },
+          {
+            "given": "an override is released without the approval the procedure requires",
+            "when": "the weekly override review runs",
+            "then": "the override is listed as non-compliant and raised with the team lead"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A procedure update and sign-off; no build work.",
+        "workType": "process",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-066",
+          "REQ-067"
+        ],
+        "cites": [
+          "S-184",
+          "S-185"
+        ],
+        "subtasks": [
+          {
+            "title": "Draft procedure",
+            "description": "Write the steps for rejected-file work items and the override approval rule."
+          },
+          {
+            "title": "Get sign-off",
+            "description": "Have the Enrollment Operations manager approve the procedure."
+          },
+          {
+            "title": "Set up weekly override review",
+            "description": "Add the review to the team's routine."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f2",
+        "title": "Hold failing records in the error suspense queue",
+        "asA": "Enrollment Hub",
+        "iWant": "to write each record that fails record-level validation to the error suspense queue with its file, group, original values and failed rules",
+        "soThat": "failed records are kept for correction rather than lost",
+        "acceptance": [
+          {
+            "given": "a file of 500 records in which 3 fail record-level validation",
+            "when": "validation completes",
+            "then": "the suspense queue holds exactly 3 entries, each linked to the file and group and listing its failed rules"
+          },
+          {
+            "given": "one record that fails two rules",
+            "when": "it is written to suspense",
+            "then": "there is one entry listing both rules, not two entries"
+          },
+          {
+            "given": "the suspense queue is unavailable",
+            "when": "failed records are written",
+            "then": "the file's loading is paused, no failed record is dropped, and operations is alerted"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "A new queue store with links back to the file and the validation results, plus the safe-failure path.",
+        "workType": "error-handling",
+        "dependsOn": [],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-069"
+        ],
+        "cites": [
+          "S-188",
+          "B:S-43"
+        ],
+        "subtasks": [
+          {
+            "title": "Build suspense store",
+            "description": "Store each record's original values, file id, group, failed rules and received date."
+          },
+          {
+            "title": "Connect to validator output",
+            "description": "Take failures from the record-level validator (CMP-12)."
+          },
+          {
+            "title": "Unit test multi-rule and outage cases",
+            "description": "Cover a record that fails several rules and a store outage."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f2",
+        "title": "Keep loading good records when some records fail",
+        "asA": "Employer group benefits administrator",
+        "iWant": "the valid records in my file to load even when some records fail validation",
+        "soThat": "most of my employees' changes take effect without waiting for a corrected file",
+        "acceptance": [
+          {
+            "given": "a file of 500 records in which 3 fail, below the 10% limit",
+            "when": "the file is processed",
+            "then": "497 records are passed to loading, 3 are in suspense, and the register shows 497 loaded and 3 suspended"
+          },
+          {
+            "given": "a file whose failure rate is 10% or more",
+            "when": "the file is processed",
+            "then": "no records are loaded, because the file-rejection rule takes priority"
+          },
+          {
+            "given": "a failed record is a member add, and a valid change for the same member follows it in the file",
+            "when": "the file is processed",
+            "then": "the dependent change is also held in suspense with reason 'depends on suspended record'"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Partial-file loading touches the load path and needs a dependent-record rule, which adds design and test effort.",
+        "workType": "load",
+        "dependsOn": [
+          "s8",
+          "s1"
+        ],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-070"
+        ],
+        "cites": [
+          "S-188",
+          "B:S-43"
+        ],
+        "subtasks": [
+          {
+            "title": "Split valid and suspended records",
+            "description": "Pass only valid records to the load sequencer (CMP-19)."
+          },
+          {
+            "title": "Hold dependent records",
+            "description": "Also suspend later records for the same member that depend on a suspended record."
+          },
+          {
+            "title": "Update file register counts",
+            "description": "Record loaded and suspended counts for each file."
+          },
+          {
+            "title": "Integration test",
+            "description": "Run mixed files through loading in the test region."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f2",
+        "title": "Show clear error messages on suspended records",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "each suspended record to show plain-language messages naming the field, the value received and what was expected",
+        "soThat": "I can fix the record without looking up rule codes",
+        "acceptance": [
+          {
+            "given": "a record suspended for an invalid date of birth '2026-13-40'",
+            "when": "the analyst opens it",
+            "then": "the message reads 'Date of birth 2026-13-40 is not a valid date' and shows the rule code"
+          },
+          {
+            "given": "a rule code that has no message set up",
+            "when": "a record fails that rule",
+            "then": "a default message showing the rule code and field is displayed, and the missing message is logged for follow-up"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A message catalogue for the existing rules plus display; most of the effort is writing and reviewing the wording.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-071"
+        ],
+        "cites": [
+          "S-189",
+          "B:S-44"
+        ],
+        "subtasks": [
+          {
+            "title": "Build message catalogue",
+            "description": "Map each rule code to a plain-language message template."
+          },
+          {
+            "title": "Review wording with analysts",
+            "description": "Have Enrollment Operations confirm the messages are clear."
+          },
+          {
+            "title": "Add fallback message",
+            "description": "Show a default message and log any missing rule codes."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f2",
+        "title": "Report what is waiting in suspense",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a daily view of suspended records by employer group, rule and age",
+        "soThat": "I can plan correction work and spot groups with recurring errors",
+        "acceptance": [
+          {
+            "given": "120 records in suspense across 6 groups",
+            "when": "the daily view is produced",
+            "then": "the counts by group, by rule and by age band (0-7, 8-20, 21-30 days) add up to 120"
+          },
+          {
+            "given": "the daily view fails to produce",
+            "when": "the scheduled run ends in error",
+            "then": "an alert goes to the operations queue, and the previous day's view is marked as out of date"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Simple counts from the suspense store, shown on the existing dashboard.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-069"
+        ],
+        "cites": [
+          "S-188"
+        ],
+        "subtasks": [
+          {
+            "title": "Build suspense summary",
+            "description": "Count suspended records by group, rule and age band."
+          },
+          {
+            "title": "Publish to dashboard",
+            "description": "Show the summary on the monitoring dashboard (CMP-29)."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f3",
+        "title": "Correct a record held in suspense",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to edit a suspended record's values and re-run validation on it",
+        "soThat": "I can fix errors without asking the employer group for a new file",
+        "acceptance": [
+          {
+            "given": "a record suspended for an invalid date of birth",
+            "when": "the analyst enters a valid date and saves",
+            "then": "the record is re-validated, its status becomes 'corrected - ready to resubmit', and the old and new values are kept in the audit trail"
+          },
+          {
+            "given": "a correction that still fails a rule",
+            "when": "the analyst saves",
+            "then": "the record stays in suspense, the new error message is shown, and the attempt is recorded"
+          },
+          {
+            "given": "two analysts open the same record",
+            "when": "the second analyst tries to save",
+            "then": "the save is refused with 'record changed by another analyst', and the record is not overwritten"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New edit screen with re-validation, audit trail and protection against two analysts editing at once.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-25",
+        "requirementIds": [
+          "REQ-072"
+        ],
+        "cites": [
+          "S-191",
+          "B:S-45"
+        ],
+        "subtasks": [
+          {
+            "title": "Build correction screen",
+            "description": "Show the original values and messages, and allow edits."
+          },
+          {
+            "title": "Re-validate on save",
+            "description": "Run the record-level (CMP-12) and business-rule (CMP-13) validators."
+          },
+          {
+            "title": "Audit and locking",
+            "description": "Record changes in the audit trail (CMP-31) and stop overlapping edits."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f3",
+        "title": "Resubmit corrected records for loading",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to send a corrected suspense record for loading without a new file from the employer group",
+        "soThat": "the member's change takes effect quickly",
+        "acceptance": [
+          {
+            "given": "a record with status 'corrected - ready to resubmit'",
+            "when": "the analyst resubmits it",
+            "then": "it is passed to loading, its status becomes 'loaded' after a successful load, and it leaves the open suspense list"
+          },
+          {
+            "given": "a record that has not passed re-validation",
+            "when": "the analyst tries to resubmit it",
+            "then": "resubmission is blocked with the message 'record must pass validation first'"
+          },
+          {
+            "given": "a resubmitted record that the load rejects",
+            "when": "the load result is returned",
+            "then": "the record goes back into suspense with the load error shown"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Hands single records to the existing load path and handles the result coming back; needs testing against PlanCore.",
+        "workType": "load",
+        "dependsOn": [
+          "s12",
+          "s9"
+        ],
+        "componentRef": "CMP-25",
+        "requirementIds": [
+          "REQ-073"
+        ],
+        "cites": [
+          "S-191",
+          "B:S-45"
+        ],
+        "subtasks": [
+          {
+            "title": "Build resubmit action",
+            "description": "Send single corrected records to the load sequencer (CMP-19)."
+          },
+          {
+            "title": "Handle load result",
+            "description": "Update the record status, or return it to suspense with the load error."
+          },
+          {
+            "title": "Integration test",
+            "description": "Resubmit corrected records in the PlanCore 6 masked test region (CMP-21)."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f3",
+        "title": "Close records left in suspense for more than 30 days",
+        "asA": "Enrollment Hub",
+        "iWant": "to close any suspended record that has been held more than 30 calendar days",
+        "soThat": "stale records do not pile up or load long after the event",
+        "acceptance": [
+          {
+            "given": "a record that entered suspense 31 calendar days ago",
+            "when": "the daily ageing job runs",
+            "then": "the record is closed with reason 'aged out - over 30 days' and can no longer be resubmitted"
+          },
+          {
+            "given": "a record that entered suspense exactly 30 days ago",
+            "when": "the daily ageing job runs",
+            "then": "the record stays open"
+          },
+          {
+            "given": "the ageing job fails partway through",
+            "when": "it is rerun",
+            "then": "records already closed are not closed twice, and the remaining eligible records are closed"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A scheduled job with a simple date rule; most of the effort is making reruns safe.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-25",
+        "requirementIds": [
+          "REQ-074"
+        ],
+        "cites": [
+          "S-192",
+          "B:S-46"
+        ],
+        "subtasks": [
+          {
+            "title": "Build ageing job",
+            "description": "Run daily and close records held more than 30 calendar days."
+          },
+          {
+            "title": "Make reruns safe",
+            "description": "Skip records that are already closed."
+          },
+          {
+            "title": "Unit test boundary",
+            "description": "Test records held 30 and 31 days."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f3",
+        "title": "Warn analysts before suspended records reach 30 days",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "an alert listing records that will reach the 30-day limit within the next 5 days",
+        "soThat": "I can correct them before they are closed",
+        "acceptance": [
+          {
+            "given": "a record that has been in suspense for 25 days",
+            "when": "the daily ageing check runs",
+            "then": "the record appears on the at-risk list in the operations queue with its group and days remaining"
+          },
+          {
+            "given": "a record that is closed after more than 30 days",
+            "when": "the monthly ageing summary is produced",
+            "then": "it is counted as a missed correction for its group"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Reuses the ageing job's date logic; adds an alert and a count.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-25",
+        "requirementIds": [
+          "REQ-074"
+        ],
+        "cites": [
+          "S-192"
+        ],
+        "subtasks": [
+          {
+            "title": "Add at-risk alert",
+            "description": "List records within 5 days of the limit in the operations queue."
+          },
+          {
+            "title": "Add monthly summary",
+            "description": "Count aged-out records by group."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f3",
+        "title": "Tell employer groups which records were closed after 30 days",
+        "asA": "Employer group benefits administrator",
+        "iWant": "a report of my records that were closed after more than 30 days in suspense, with the reason each one failed",
+        "soThat": "I can send corrected changes for those employees",
+        "acceptance": [
+          {
+            "given": "a group with 4 records closed by the ageing job",
+            "when": "the report is produced",
+            "then": "the group receives one report listing the 4 records, the date each was received and its error message"
+          },
+          {
+            "given": "a group with no contact address on file",
+            "when": "the report is due to be sent",
+            "then": "the report is not sent, and a work item is raised for Enrollment Operations to get the contact"
+          },
+          {
+            "given": "a group with no records closed in the period",
+            "when": "the reporting run happens",
+            "then": "no empty report is sent to that group"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Report content plus delivery to group contacts from the existing group set-up.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-25",
+        "requirementIds": [
+          "REQ-075"
+        ],
+        "cites": [
+          "S-192",
+          "B:S-46"
+        ],
+        "subtasks": [
+          {
+            "title": "Build closed-records report",
+            "description": "List aged-out records by group with their messages."
+          },
+          {
+            "title": "Deliver to group contact",
+            "description": "Use contacts from the employer group configuration (CMP-09)."
+          },
+          {
+            "title": "Handle missing contact",
+            "description": "Raise a work item when a group has no contact address."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f3",
+        "title": "Agree the procedure for correcting suspended records",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a written procedure for picking up, correcting and resubmitting suspended records, including when to contact the employer group instead",
+        "soThat": "corrections are done the same way and do not change data the group must confirm",
+        "acceptance": [
+          {
+            "given": "the procedure is published",
+            "when": "an analyst works a suspended record",
+            "then": "the procedure says which fields analysts may correct themselves and which need confirmation from the group"
+          },
+          {
+            "given": "a correction made to a field that needs group confirmation, without that confirmation",
+            "when": "the monthly audit sample is reviewed",
+            "then": "the correction is flagged as non-compliant and raised with the team lead"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A procedure update and sign-off; no build work.",
+        "workType": "process",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073"
+        ],
+        "cites": [
+          "S-191"
+        ],
+        "subtasks": [
+          {
+            "title": "Draft correction procedure",
+            "description": "Define the steps and the fields analysts may correct themselves."
+          },
+          {
+            "title": "Get sign-off",
+            "description": "Have the Enrollment Operations manager approve the procedure."
+          },
+          {
+            "title": "Set up monthly audit sample",
+            "description": "Add a review of sampled corrections to the team's routine."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f3",
+        "title": "Train analysts on reject and suspense handling",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "hands-on training in working rejected files, overrides, and suspense correction and resubmission",
+        "soThat": "I can handle rejects confidently from go-live",
+        "acceptance": [
+          {
+            "given": "all eleven analysts are scheduled",
+            "when": "training is delivered in the test environment",
+            "then": "each analyst completes the practice exercise covering a rejected file, an override, a correction and a resubmission"
+          },
+          {
+            "given": "an analyst fails the competency check",
+            "when": "results are reviewed",
+            "then": "the analyst is booked for a refresher, and is not given override permission until they pass"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Material and sessions for eleven analysts, plus a practice data set.",
+        "workType": "training",
+        "dependsOn": [
+          "s7",
+          "s17"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-066",
+          "REQ-067",
+          "REQ-072",
+          "REQ-073"
+        ],
+        "cites": [
+          "S-184",
+          "S-191"
+        ],
+        "subtasks": [
+          {
+            "title": "Build training material",
+            "description": "Cover the procedures and screens, with practice files."
+          },
+          {
+            "title": "Deliver sessions",
+            "description": "Train all eleven analysts."
+          },
+          {
+            "title": "Run competency check",
+            "description": "Record results and book refreshers for anyone who does not pass."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f3",
+        "title": "Record the baseline of analyst hours spent on rejects",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "to measure the hours analysts currently spend on rejected files and records before go-live",
+        "soThat": "the 50% reduction target has an agreed starting point",
+        "acceptance": [
+          {
+            "given": "four weeks of time records from the eleven analysts",
+            "when": "the baseline is calculated",
+            "then": "an approved figure of average weekly hours on rejects is recorded"
+          },
+          {
+            "given": "time records are missing for an analyst for one or more weeks",
+            "when": "the baseline is calculated",
+            "then": "the gap is noted, and the baseline is based only on complete weeks, with the method stated"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Data gathering and agreement on the method; no system build.",
+        "workType": "process",
+        "dependsOn": [],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-099",
+          "REQ-121"
+        ],
+        "cites": [
+          "S-50",
+          "S-229"
+        ],
+        "subtasks": [
+          {
+            "title": "Set up time capture",
+            "description": "Have analysts log their reject-handling time for four weeks."
+          },
+          {
+            "title": "Calculate and approve baseline",
+            "description": "Agree the figure with the Enrollment Operations manager."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f3",
+        "title": "Track progress toward halving analyst hours on rejects",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "monthly reporting of analyst hours spent on rejects compared with the baseline, for six months after go-live",
+        "soThat": "I can see whether the 50% reduction will be met, and act if it is behind",
+        "acceptance": [
+          {
+            "given": "the baseline and each month's time records",
+            "when": "the monthly report is produced",
+            "then": "it shows hours spent, the percentage reduction against the baseline, and the reduction still needed by month six"
+          },
+          {
+            "given": "the reduction at month three is less than 25%",
+            "when": "the report is produced",
+            "then": "the report flags the target as at risk, and an action review is raised with the manager"
+          },
+          {
+            "given": "the analyst headcount changes from eleven",
+            "when": "the report is produced",
+            "then": "the change is noted, and hours are also shown per analyst so the assumption can be reviewed"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A simple monthly comparison, but it needs an agreed at-risk rule and handling for a change in headcount.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s19"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-099",
+          "REQ-121"
+        ],
+        "cites": [
+          "S-50",
+          "S-229"
+        ],
+        "subtasks": [
+          {
+            "title": "Build monthly comparison",
+            "description": "Compare each month's hours with the baseline."
+          },
+          {
+            "title": "Define at-risk rule",
+            "description": "Agree the month-three checkpoint with the manager."
+          },
+          {
+            "title": "Monitor the headcount assumption",
+            "description": "Show hours per analyst and note any change from eleven."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:43:25.284Z"
+}

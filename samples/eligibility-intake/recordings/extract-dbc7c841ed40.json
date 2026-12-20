@@ -1,0 +1,1569 @@
+{
+  "key": "0be61cf6a2689e10f5f8f17a772368bb90ca59fe1c1d8c991e1db6039cf7301a",
+  "nearKey": "dbc7c841ed40e0e04bd7bdc691f5a3bbda9d7b8c020eb9fd4bb8546c69108f15",
+  "stage": "understand",
+  "task": "extract",
+  "promptVersion": "extract@2",
+  "output": {
+    "requirements": [
+      {
+        "statement": "The system shall receive eligibility files from Tidewater Data Exchange over SFTP into a dedicated inbound folder for each employer group.",
+        "type": "interface",
+        "priority": "must",
+        "capabilityRef": "1.1",
+        "sourceRef": "BR-001",
+        "actor": "The system",
+        "cites": [
+          "S-136",
+          "B:S-1"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall check the inbound folders for new files every 15 minutes between 05:00 and 22:00 Eastern Time on business days.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "1.1",
+        "sourceRef": "BR-002",
+        "actor": "The system",
+        "cites": [
+          "S-137",
+          "B:S-2"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall receive inbound eligibility files from Tidewater Data Exchange by SFTP, in a separate inbound folder for each employer group.",
+        "type": "interface",
+        "priority": "must",
+        "capabilityRef": "1.1",
+        "sourceRef": "IR-001",
+        "actor": "The system",
+        "cites": [
+          "S-222",
+          "B:S-3"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall accept only files whose names follow the naming pattern published in the clearinghouse companion guide.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-003",
+        "actor": "The system",
+        "cites": [
+          "S-139",
+          "B:S-4"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall move any file whose name does not follow the published naming pattern to an unrecognised-files folder without processing it.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-003",
+        "actor": "The system",
+        "cites": [
+          "S-139",
+          "B:S-4"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall register every file it picks up with a unique intake identifier, the date and time received, the employer group number, the file size and the record count.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-004",
+        "actor": "The system",
+        "cites": [
+          "S-140",
+          "B:S-5"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject any file larger than 200 MB without opening it.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-005",
+        "actor": "The system",
+        "cites": [
+          "S-141",
+          "B:S-6"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "A single inbound file shall contain no more than 250,000 detail records.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-006",
+        "actor": null,
+        "cites": [
+          "S-142",
+          "B:S-7"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall validate a file whose header environment indicator is T in test mode.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-051",
+        "actor": "The system",
+        "cites": [
+          "B:S-8"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall acknowledge a file whose header environment indicator is T in test mode.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-051",
+        "actor": "The system",
+        "cites": [
+          "B:S-8"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall never load a file whose header environment indicator is T to PlanCore 6.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-051",
+        "actor": "The system",
+        "cites": [
+          "B:S-8"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Enrollment Operations should be able to set up a new employer group for file intake through a user-friendly screen.",
+        "type": "functional",
+        "priority": "should",
+        "capabilityRef": "1.3",
+        "sourceRef": "BR-007",
+        "actor": "Enrollment Operations",
+        "cites": [
+          "S-144",
+          "B:S-9"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Each employer group shall be configured with its valid plan codes, its file type (full file or change-only), its expected file frequency and the name and e-mail address of its file contact.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "1.3",
+        "sourceRef": "BR-008",
+        "actor": null,
+        "cites": [
+          "S-145",
+          "B:S-10"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall confirm that each file has exactly one header record.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-009",
+        "actor": "The system",
+        "cites": [
+          "S-148",
+          "B:S-11"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall confirm that each file has exactly one trailer record.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-009",
+        "actor": "The system",
+        "cites": [
+          "S-148",
+          "B:S-11"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall confirm that the detail record count in the trailer equals the number of detail records received.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-009",
+        "actor": "The system",
+        "cites": [
+          "S-148",
+          "B:S-11"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Every record in an inbound file shall be exactly 300 bytes long, not counting the line terminator.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-010",
+        "actor": null,
+        "cites": [
+          "S-149",
+          "B:S-12"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject the whole file when more than 5% of its detail records fail record-level validation.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-011",
+        "actor": "The system",
+        "cites": [
+          "S-150",
+          "B:S-13"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Inbound files shall follow the next-generation 300-byte fixed-width layout, with one header record, one or more detail records and one trailer record.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "DR-001",
+        "actor": null,
+        "cites": [
+          "S-216",
+          "B:S-14"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject a file when the trailer control total does not equal the sum of the coverage effective dates on its detail records.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.1",
+        "sourceRef": "BR-052",
+        "actor": "The system",
+        "cites": [
+          "B:S-15"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall confirm that every field marked as required in the file layout is populated on each detail record.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-012",
+        "actor": "The system",
+        "cites": [
+          "S-152",
+          "B:S-16"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall confirm that every date field holds a valid calendar date in CCYYMMDD format.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-013",
+        "actor": "The system",
+        "cites": [
+          "S-153",
+          "B:S-17"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject any record whose coverage effective date is more than 90 days after the date the file is processed.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-014",
+        "actor": "The system",
+        "cites": [
+          "S-154",
+          "B:S-18"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall validate that the plan code on each record is valid for the employer group.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-015",
+        "actor": "The system",
+        "cites": [
+          "S-155",
+          "B:S-19"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall validate that the subscriber on each record already exists or is being added in the same file.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-015",
+        "actor": "The system",
+        "cites": [
+          "S-155",
+          "B:S-19"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall validate that the relationship code on each record is consistent with the member suffix.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "BR-015",
+        "actor": "The system",
+        "cites": [
+          "S-155",
+          "B:S-19"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The subscriber identifier shall be 11 alphanumeric characters.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "DR-002",
+        "actor": null,
+        "cites": [
+          "S-217",
+          "B:S-20"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The member suffix shall be two digits, with 00 used for the subscriber.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "2.2",
+        "sourceRef": "DR-002",
+        "actor": null,
+        "cites": [
+          "S-217",
+          "B:S-20"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should handle duplicate member records within a file appropriately.",
+        "type": "business-rule",
+        "priority": "should",
+        "capabilityRef": "2.3",
+        "sourceRef": "BR-016",
+        "actor": "The system",
+        "cites": [
+          "S-157",
+          "B:S-21"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject any record whose coverage termination date is earlier than its coverage effective date.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.3",
+        "sourceRef": "BR-017",
+        "actor": "The system",
+        "cites": [
+          "S-158",
+          "B:S-22"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall validate dependents against the dependent eligibility rules of the plan they are enrolled in.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.3",
+        "sourceRef": "BR-018",
+        "actor": "The system",
+        "cites": [
+          "S-159",
+          "B:S-23"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall translate the clearinghouse gender code to the PlanCore 6 code value.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-019",
+        "actor": "The system",
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall translate the clearinghouse relationship code to the PlanCore 6 code value.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-019",
+        "actor": "The system",
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall translate the clearinghouse coverage level code to the PlanCore 6 code value.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-019",
+        "actor": "The system",
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall translate the clearinghouse maintenance type code to the PlanCore 6 code value.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-019",
+        "actor": "The system",
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall perform code translation using translation tables that Enrollment Systems can maintain without a code release.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-019",
+        "actor": "The system",
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should convert member names to upper case.",
+        "type": "functional",
+        "priority": "should",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-020",
+        "actor": "The system",
+        "cites": [
+          "S-163",
+          "B:S-25"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should remove from member names any character that PlanCore 6 cannot store.",
+        "type": "functional",
+        "priority": "should",
+        "capabilityRef": "3.1",
+        "sourceRef": "BR-020",
+        "actor": "The system",
+        "cites": [
+          "S-163",
+          "B:S-25"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall match each incoming member to an existing PlanCore 6 member using the subscriber identifier and member suffix.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "3.2",
+        "sourceRef": "BR-021",
+        "actor": "The system",
+        "cites": [
+          "S-165",
+          "B:S-26"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Where no match is found on subscriber identifier and member suffix, the system shall match the incoming member to an existing PlanCore 6 member using last name, first name and date of birth.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "3.2",
+        "sourceRef": "BR-021",
+        "actor": "The system",
+        "cites": [
+          "S-165",
+          "B:S-26"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Where a match on name and date of birth finds more than one PlanCore 6 member, the system shall route the record to Enrollment Operations for review.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "3.2",
+        "sourceRef": "BR-022",
+        "actor": "The system",
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Where a match on name and date of birth finds more than one PlanCore 6 member, the system shall not load the record.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "3.2",
+        "sourceRef": "BR-022",
+        "actor": "The system",
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall derive the PlanCore 6 benefit package from the plan code and employer group number on each record.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "3.3",
+        "sourceRef": "BR-023",
+        "actor": "The system",
+        "cites": [
+          "S-168",
+          "B:S-28"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system could standardise member addresses where possible.",
+        "type": "functional",
+        "priority": "could",
+        "capabilityRef": "3.3",
+        "sourceRef": "BR-024",
+        "actor": "The system",
+        "cites": [
+          "S-169",
+          "B:S-29"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall apply additions to PlanCore 6 when the maintenance type code on the record indicates an addition.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-025",
+        "actor": "The system",
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall apply changes to PlanCore 6 when the maintenance type code on the record indicates a change.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-025",
+        "actor": "The system",
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall apply terminations to PlanCore 6 when the maintenance type code on the record indicates a termination.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-025",
+        "actor": "The system",
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "When a subscriber's coverage is terminated, the system shall end coverage for all of that subscriber's dependents on the same date.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-026",
+        "actor": "The system",
+        "cites": [
+          "S-173",
+          "B:S-31"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The plan shall receive each eligibility update within one business day of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "The plan",
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall validate each eligibility update within one business day of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "The plan",
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall translate and match each eligibility update to PlanCore 6 within one business day of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "The plan",
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall load each eligibility update to PlanCore 6 within one business day of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "The plan",
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall acknowledge each eligibility update to the clearinghouse within one business day of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "The plan",
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The system shall load files for the same employer group in the order of the sequence number in their file names.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.2",
+        "sourceRef": "BR-028",
+        "actor": "The system",
+        "cites": [
+          "S-176",
+          "B:S-33"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall not load any record from a file until the whole file has passed file-level validation.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.2",
+        "sourceRef": "BR-029",
+        "actor": "The system",
+        "cites": [
+          "S-177",
+          "B:S-34"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall process a file of 100,000 detail records from pickup to completion of the PlanCore 6 load within 60 minutes.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.2",
+        "sourceRef": "NFR-001",
+        "actor": "The system",
+        "cites": [
+          "S-209",
+          "B:S-35"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall make a load that fails part way through restartable from the point of failure.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.2",
+        "sourceRef": "NFR-006",
+        "actor": "The system",
+        "cites": [
+          "S-214",
+          "B:S-36"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall restart a failed load without creating duplicate member records in PlanCore 6.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.2",
+        "sourceRef": "NFR-006",
+        "actor": "The system",
+        "cites": [
+          "S-214",
+          "B:S-36"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall apply retroactive terminations in a timely manner.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.3",
+        "sourceRef": "BR-030",
+        "actor": "The system",
+        "cites": [
+          "S-179",
+          "B:S-37"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall limit retroactive terminations to the period allowed by the employer group agreement.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.3",
+        "sourceRef": "BR-030",
+        "actor": "The system",
+        "cites": [
+          "S-179",
+          "B:S-37"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should hold retroactive additions with a coverage effective date more than 60 days before the date of receipt for approval by Enrollment Operations before they are loaded.",
+        "type": "business-rule",
+        "priority": "should",
+        "capabilityRef": "4.3",
+        "sourceRef": "BR-031",
+        "actor": "The system",
+        "cites": [
+          "S-180",
+          "B:S-38"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall load changes with a future coverage effective date to PlanCore 6 when received.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.3",
+        "sourceRef": "BR-032",
+        "actor": "The system",
+        "cites": [
+          "S-181",
+          "B:S-39"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall make changes with a future coverage effective date take effect on their effective date.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "4.3",
+        "sourceRef": "BR-032",
+        "actor": "The system",
+        "cites": [
+          "S-181",
+          "B:S-39"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "When a file is rejected, the system shall notify the clearinghouse.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-033",
+        "actor": "The system",
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "When a file is rejected, the system shall move the file to a quarantine folder.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-033",
+        "actor": "The system",
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "When a file is rejected, the system shall create a work item for Enrollment Operations that states the reason for rejection.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-033",
+        "actor": "The system",
+        "cites": [
+          "S-184",
+          "B:S-40"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should allow a rejected file to be released for loading by an override.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-034",
+        "actor": null,
+        "cites": [
+          "S-185",
+          "B:S-41"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject the whole file when 10% or more of its detail records fail validation.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-035",
+        "actor": "The system",
+        "cites": [
+          "S-186",
+          "B:S-42"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall write records that fail record-level validation to an error suspense queue.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "5.2",
+        "sourceRef": "BR-036",
+        "actor": "The system",
+        "cites": [
+          "S-188",
+          "B:S-43"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall continue to load the remaining records in a file when some records fail record-level validation.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "5.2",
+        "sourceRef": "BR-036",
+        "actor": "The system",
+        "cites": [
+          "S-188",
+          "B:S-43"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should provide appropriate error messages to users.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "5.2",
+        "sourceRef": "BR-037",
+        "actor": "The system",
+        "cites": [
+          "S-189",
+          "B:S-44"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Enrollment Operations analysts shall be able to correct a record held in suspense.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "5.3",
+        "sourceRef": "BR-038",
+        "actor": "Enrollment Operations analysts",
+        "cites": [
+          "S-191",
+          "B:S-45"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Enrollment Operations analysts shall be able to resubmit a corrected suspense record for loading without a new file from the employer group.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "5.3",
+        "sourceRef": "BR-038",
+        "actor": "Enrollment Operations analysts",
+        "cites": [
+          "S-191",
+          "B:S-45"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should close records held in suspense for more than 30 calendar days.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "5.3",
+        "sourceRef": "BR-039",
+        "actor": "The system",
+        "cites": [
+          "S-192",
+          "B:S-46"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should report records closed after more than 30 calendar days in suspense to the employer group.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "5.3",
+        "sourceRef": "BR-039",
+        "actor": "The system",
+        "cites": [
+          "S-192",
+          "B:S-46"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall produce an outbound acknowledgement file for every inbound file, whether it is accepted or rejected.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "6.1",
+        "sourceRef": "BR-040",
+        "actor": "The system",
+        "cites": [
+          "S-195",
+          "B:S-47"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall send each outbound acknowledgement file to the clearinghouse.",
+        "type": "interface",
+        "priority": "must",
+        "capabilityRef": "6.1",
+        "sourceRef": "BR-040",
+        "actor": "The system",
+        "cites": [
+          "S-195",
+          "B:S-47"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall report in the acknowledgement file the number of detail records received, accepted, rejected and held in suspense.",
+        "type": "data-element",
+        "priority": "must",
+        "capabilityRef": "6.1",
+        "sourceRef": "BR-041",
+        "actor": "The system",
+        "cites": [
+          "S-196",
+          "B:S-48"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall deliver the outbound acknowledgement file to the clearinghouse by SFTP into the outbound folder agreed with Tidewater Data Exchange.",
+        "type": "interface",
+        "priority": "must",
+        "capabilityRef": "6.1",
+        "sourceRef": "IR-002",
+        "actor": "The system",
+        "cites": [
+          "S-223",
+          "B:S-49"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should send the acknowledgement file to the clearinghouse within 30 minutes of the end of validation.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": "6.1",
+        "sourceRef": "BR-053",
+        "actor": "The system",
+        "cites": [
+          "B:S-50"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall produce a daily reconciliation report comparing, for each employer group, the records received with the records loaded to PlanCore 6.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "6.2",
+        "sourceRef": "BR-042",
+        "actor": "The system",
+        "cites": [
+          "S-198",
+          "B:S-51"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should show in the daily reconciliation report the number of records received and the number of records loaded to PlanCore 6 for each employer group.",
+        "type": "data-element",
+        "priority": "should",
+        "capabilityRef": "6.2",
+        "sourceRef": "BR-043",
+        "actor": "The system",
+        "cites": [
+          "S-199",
+          "B:S-52"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should make reports easy to use.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": "6.2",
+        "sourceRef": "BR-044",
+        "actor": "The system",
+        "cites": [
+          "S-200",
+          "B:S-53"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should make reports available to appropriate staff in a timely manner.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": "6.2",
+        "sourceRef": "BR-044",
+        "actor": "The system",
+        "cites": [
+          "S-200",
+          "B:S-53"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall publish the daily reconciliation report to the Enrollment Operations reporting area by 07:00 Eastern Time each business day.",
+        "type": "interface",
+        "priority": "must",
+        "capabilityRef": "6.2",
+        "sourceRef": "IR-003",
+        "actor": "The system",
+        "cites": [
+          "S-224",
+          "B:S-54"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should alert the Enrollment Operations on-call analyst when an expected file has not arrived by its scheduled time.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "7.1",
+        "sourceRef": "BR-045",
+        "actor": "The system",
+        "cites": [
+          "S-203",
+          "B:S-55"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The intake service shall be available 99.5% of the time between 05:00 and 22:00 Eastern Time on business days, measured monthly.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.1",
+        "sourceRef": "NFR-002",
+        "actor": "The intake service",
+        "cites": [
+          "S-210",
+          "B:S-56"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The operations dashboard could show the status of every file received in the last 30 days.",
+        "type": "functional",
+        "priority": "could",
+        "capabilityRef": "7.1",
+        "sourceRef": "BR-054",
+        "actor": "The operations dashboard",
+        "cites": [
+          "B:S-57"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall encrypt eligibility files in transit using SFTP.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.2",
+        "sourceRef": "NFR-003",
+        "actor": "The system",
+        "cites": [
+          "S-211",
+          "B:S-58"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall encrypt eligibility files at rest using AES-256 encryption in every folder and database where they are stored.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.2",
+        "sourceRef": "NFR-003",
+        "actor": "The system",
+        "cites": [
+          "S-211",
+          "B:S-58"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall record every manual action on a file or record, including overrides, corrections and releases, with the user, date and time, and values before and after the change.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.3",
+        "sourceRef": "NFR-004",
+        "actor": "The system",
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall allow only users with an Enrollment Operations role to correct records.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.2",
+        "sourceRef": "NFR-004",
+        "actor": "The system",
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall allow only users with an Enrollment Operations role to resubmit records.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.2",
+        "sourceRef": "NFR-004",
+        "actor": "The system",
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall retain inbound eligibility files and acknowledgement files for 10 years from the date of receipt.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.3",
+        "sourceRef": "NFR-005",
+        "actor": "The system",
+        "cites": [
+          "S-213",
+          "B:S-60"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall retain inbound eligibility files and acknowledgement files for 7 years.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.3",
+        "sourceRef": "DR-003",
+        "actor": "The system",
+        "cites": [
+          "S-218",
+          "B:S-61"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall securely destroy inbound eligibility files and acknowledgement files after the 7-year retention period.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "7.3",
+        "sourceRef": "DR-003",
+        "actor": "The system",
+        "cites": [
+          "S-218",
+          "B:S-61"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The intake solution should reduce the median time from file receipt to load in PlanCore 6 from 31 hours to under 8 hours.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": null,
+        "sourceRef": "OBJ-1",
+        "actor": "The intake solution",
+        "cites": [
+          "S-48"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The intake solution should send an acknowledgement for 100% of inbound files.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": null,
+        "sourceRef": "OBJ-2",
+        "actor": "The intake solution",
+        "cites": [
+          "S-49"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The intake solution should reduce analyst hours spent on rejects by 50% within six months of go-live.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": null,
+        "sourceRef": "OBJ-3",
+        "actor": "The intake solution",
+        "cites": [
+          "S-50"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The intake solution should detect truncated and duplicated files before they are loaded, so that zero truncated or duplicated files are loaded after go-live.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": null,
+        "sourceRef": "OBJ-4",
+        "actor": "The intake solution",
+        "cites": [
+          "S-51"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The intake solution should pass the annual Information Security review with no high findings.",
+        "type": "non-functional",
+        "priority": "should",
+        "capabilityRef": null,
+        "sourceRef": "OBJ-5",
+        "actor": "The intake solution",
+        "cites": [
+          "S-52"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The project will not handle files sent directly by employer groups without the clearinghouse.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-73"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not handle individual (non-group) enrollment received through the plan's member portal.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-74"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not change premium billing and invoicing, which continue to run from PlanCore 6.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-75"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not change the PlanCore 6 member data model.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-76",
+          "S-232"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not decommission the legacy pipe-delimited intake.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-77"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not provide outbound eligibility extracts to pharmacy, dental and vision vendors.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-78"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "PlanCore 6 shall remain the system of record for membership until at least 2029.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "PlanCore 6",
+        "cites": [
+          "S-232"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The FTP with PGP transfer must be retired by 31 December 2027 under the Information Security transfer standard.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-233"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall not run any load inside the PlanCore 6 end-of-day cycle between 23:00 and 05:00 Eastern Time.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-234"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall not store member data outside the plan's own data centre or its approved cloud tenancy.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-235"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The project will not make changes to employer group systems.",
+        "type": "constraint",
+        "priority": "wont",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-236"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Tidewater Data Exchange must build and test the next-generation file format and the SFTP connection.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Tidewater Data Exchange",
+        "cites": [
+          "S-238"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The Meridian programme must install the Meridian Enrollment Hub base platform in the test and production environments.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Meridian programme",
+        "cites": [
+          "S-239"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The PlanCore 6 team must provide a test region with a copy of production membership data, masked for testing.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "PlanCore 6 team",
+        "cites": [
+          "S-240"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Information Security must issue SFTP keys and approve the firewall rules for the clearinghouse connection.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Information Security",
+        "cites": [
+          "S-241"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "Employer Group Account Managers must confirm the file contact for every group before go-live.",
+        "type": "constraint",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Employer Group Account Managers",
+        "cites": [
+          "S-242"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "It is assumed that Tidewater Data Exchange will deliver all participating employer groups in the next-generation layout before the legacy layout is switched off.",
+        "type": "assumption",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Tidewater Data Exchange",
+        "cites": [
+          "S-226"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "It is assumed that PlanCore 6 load programs can accept transactions from Meridian Enrollment Hub through the existing batch load interface without changes to the PlanCore 6 member data model.",
+        "type": "assumption",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "PlanCore 6 load programs",
+        "cites": [
+          "S-227"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "It is assumed that employer groups will continue to send files through the clearinghouse and will not send files directly to the plan.",
+        "type": "assumption",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Employer groups",
+        "cites": [
+          "S-228"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "It is assumed that the current number of Enrollment Operations analysts (eleven) will remain the same through go-live.",
+        "type": "assumption",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": null,
+        "cites": [
+          "S-229"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "It is assumed that the clearinghouse will continue to apply its own format checks before forwarding a file, so files that reach the plan are readable.",
+        "type": "assumption",
+        "priority": "must",
+        "capabilityRef": null,
+        "sourceRef": null,
+        "actor": "Tidewater Data Exchange",
+        "cites": [
+          "S-230"
+        ],
+        "confidence": "high"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-13T23:55:14.685Z"
+}

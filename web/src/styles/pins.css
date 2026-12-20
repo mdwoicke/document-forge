@@ -1,0 +1,85 @@
+/* Impact pins on future-state flows (screens/design/Pins.tsx). Teal pins; amber when some item on the pin has no
+   source sentence behind it; the chosen pin and its items are lit. Tokens only, so both themes follow. */
+
+.pin-stage { position: relative; }
+.pin-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.pin {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 999px; border: 2px solid var(--surface); background: var(--teal); color: var(--on-teal);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; line-height: 1; cursor: pointer;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.pin-layer .pin { position: absolute; transform: translate(-60%, -40%); pointer-events: auto; }
+.pin.amber { background: var(--amber); color: var(--on-amber); }
+.pin:hover { box-shadow: 0 0 0 3px var(--teal-line); }
+.pin.amber:hover { box-shadow: 0 0 0 3px var(--amber-line); }
+.pin:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.pin.lit { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.pin-layer .pin.lit { transform: translate(-60%, -40%) scale(1.15); z-index: 1; }
+
+.pin-head { margin-top: var(--s2); }
+.pin.pin-whole { height: 26px; padding: 0 10px; font-family: var(--font-sans); font-weight: 500; }
+
+/* filter chips and trays */
+.pin-trays-wrap { display: flex; flex-direction: column; gap: var(--s3); }
+.pin-filters { gap: var(--s2); align-items: center; }
+.pin-summary { flex: 1 1 260px; }
+.pin-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: var(--fs-sm); cursor: pointer;
+}
+.pin-chip.on { border-color: var(--teal-line); background: var(--teal-tint); color: var(--ink); }
+.pin-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.pin-count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.pin-trays { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s3); }
+.pin-tray { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: var(--s3); min-width: 0; }
+.pin-tray h4 { margin: 0 0 var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); display: flex; gap: 6px; align-items: baseline; }
+.pin-tray ul { max-height: 360px; overflow-y: auto; }
+.pin-tray ul, .pin-aside ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.pin-item {
+  display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; padding: 4px 6px; border-radius: var(--radius);
+  border: 1px solid transparent; background: transparent; color: var(--ink); font-size: var(--fs-sm); cursor: pointer;
+}
+.pin-item:hover { background: var(--hover); }
+.pin-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.pin-item.lit { background: var(--teal-tint); border-color: var(--teal-line); }
+.pin-item .id { flex: none; }
+.pin-item-title { flex: 1 1 0; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.pin-dot {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+  background: var(--teal); color: var(--on-teal); font-family: var(--font-mono); font-size: 11px; font-weight: 600; line-height: 1;
+}
+.pin-dot.amber { background: var(--amber); color: var(--on-amber); }
+
+.pin-aside summary { cursor: pointer; color: var(--muted); padding: 2px 0; }
+.pin-aside p { margin: 4px 0; }
+.pin-note { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+
+/* steps table */
+.pin-cell {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: var(--teal-tint); border: 1px solid var(--teal-line); color: var(--teal); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+}
+.pin-cell.amber { background: var(--amber-tint); border-color: var(--amber-line); color: var(--amber); }
+
+/* the pin panel */
+.pin-panel-tray { margin: 0; font-size: var(--fs-sm); font-weight: 600; display: flex; gap: 6px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.pin-card { display: flex; flex-direction: column; gap: 6px; padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.pin-card.amber { border-left: 3px solid var(--amber); }
+.pin-card.lit { border-color: var(--teal-line); box-shadow: inset 0 0 0 1px var(--teal-line); }
+.pin-card-title { margin: 0; font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
+.pin-why-label { color: var(--ink); }
+.pin-tag.suggested { color: var(--teal); border-color: var(--teal-line); background: var(--teal-tint); }
+.pin-tag.unplaced { color: var(--muted); border-style: dashed; }
+.pin-tag.person { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); }
+.pin-move { align-items: center; }
+.pin-select { max-width: 100%; min-width: 0; flex: 1 1 200px; }
+
+/* A tray item was chosen: its pin on the flow pulses once, like a bookmark landing. */
+.pin.ping { animation: pin-ping 0.6s ease-out 3; }
+@keyframes pin-ping { 0% { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink), 0 0 0 5px var(--teal-line); } 100% { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink), 0 0 0 16px transparent; } }
+@media (prefers-reduced-motion: reduce) { .pin.ping { animation: none; outline: 3px solid var(--teal-line); outline-offset: 3px; } }

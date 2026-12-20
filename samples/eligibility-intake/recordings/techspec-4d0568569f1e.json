@@ -1,0 +1,812 @@
+{
+  "key": "7439cd92cba1bb6bdbfc7e950172030b0347729566680d21819f2bdd725675b1",
+  "nearKey": "4d0568569f1ea8424f13a3097967553ff49e97e897a910b2df8ad0310c46cfe1",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "12. Operations and Monitoring",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The new intake runs on the Meridian Enrollment Hub base platform. Files on the new 300-byte layout are picked up during the day rather than in a nightly batch. They are tracked in a file register and reconciled to PlanCore 6 every business day. Enrollment Operations works exceptions from a work queue instead of from an e-mailed reject report.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-01",
+          "CMP-05",
+          "CMP-07",
+          "CMP-24",
+          "CMP-26",
+          "CMP-28"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.1 Processing Schedule",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-05",
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Activity",
+          "Schedule",
+          "Notes"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "File pickup",
+              "Every inbound group folder is polled every 15 minutes from 05:00 to 22:00 Eastern Time on business days",
+              "Files ending in .part are ignored. This replaces the 02:00 nightly pickup (ELGIN010) for groups on the new layout."
+            ],
+            "refs": [
+              "CMP-05"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 load",
+              "Loads run only after the file passes file-level validation, and never between 23:00 and 05:00 Eastern Time",
+              "Each group's files load in sequence-number order, allowing for the wrap from 999 to 001."
+            ],
+            "refs": [
+              "CMP-19",
+              "CMP-11"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Acknowledgement file",
+              "Sent by SFTP to the agreed /outbound/ folder within 30 minutes of the end of validation",
+              "Sent for every inbound file, whether it is accepted or rejected."
+            ],
+            "refs": [
+              "CMP-27",
+              "REQ-080",
+              "REQ-098"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Suspense ageing",
+              "Daily job",
+              "Closes records held more than 30 calendar days and reports them to the employer group."
+            ],
+            "refs": [
+              "CMP-25",
+              "REQ-075"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Daily reconciliation report",
+              "Published by 07:00 Eastern Time each business day",
+              "Published to the Enrollment Operations reporting area."
+            ],
+            "refs": [
+              "CMP-28",
+              "REQ-085"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-05",
+          "CMP-19",
+          "CMP-25",
+          "CMP-27",
+          "CMP-28"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Three scheduling facts are still open: the business-day calendar the scheduler uses, how files arriving on a Saturday are handled, and the expected arrival time for each group. The missing-file alert cannot be configured until the arrival times are loaded into the group configuration.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-05",
+          "CMP-09"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.2 Monitoring and Alerting",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-29"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Condition",
+          "Detection",
+          "Action"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Expected file not received",
+              "The expected arrival time held for the group in the employer group configuration passes with no file in the file register",
+              "Alert the Enrollment Operations on-call analyst"
+            ],
+            "refs": [
+              "REQ-086",
+              "CMP-29",
+              "CMP-09",
+              "CMP-07"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File name does not match the naming standard or the header",
+              "File name check at pickup",
+              "Move the file to the unrecognised-files folder without processing it. No notification is defined for this case."
+            ],
+            "refs": [
+              "CMP-06"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File rejected (size, record count, structure, error threshold or duplicate file control number)",
+              "File size gate and file-level validator",
+              "Move the file to quarantine, notify the clearinghouse and create an Enrollment Operations work item that states the reason"
+            ],
+            "refs": [
+              "CMP-08",
+              "CMP-11",
+              "CMP-22"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Record fails validation",
+              "Record-level and business-rule validators",
+              "Hold the record in the error suspense queue with an error message; the rest of the file continues"
+            ],
+            "refs": [
+              "CMP-12",
+              "CMP-13",
+              "CMP-24"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Intake service availability",
+              "Measured monthly against 99.5% between 05:00 and 22:00 Eastern Time on business days",
+              "Monitored by the monitoring component; reporting route to be confirmed"
+            ],
+            "refs": [
+              "REQ-087",
+              "CMP-29"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Abnormal end of a legacy ELGIN010 to ELGIN040 step (pipe-delimited groups)",
+              "Job scheduler",
+              "Page production operations (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "CMP-34"
+            ],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-29",
+          "CMP-22",
+          "CMP-24"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The prior generation did not check whether expected files arrived; a group that stopped sending was usually noticed when members called. The missing-file alert closes this gap.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-086",
+          "CMP-29"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "An optional dashboard shows the status of every file received in the last 30 days. It is fed from the file register, which holds the intake id, date and time received, group number, file size, record count, sequence number, file control number, Replaces Control Number and status.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-29",
+          "CMP-07"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say who is alerted when a component of the new intake fails, for example when a load stops part way or the acknowledgement is not sent within 30 minutes. The paging route and the support team need to be agreed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-19",
+          "CMP-27",
+          "CMP-29"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.3 Service Levels",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-049",
+          "REQ-056"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Measure",
+          "Target",
+          "Type"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Receive, validate, translate and match, load to PlanCore 6, and acknowledge each eligibility update",
+              "Within one business day of receipt",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-049",
+              "REQ-050",
+              "REQ-051",
+              "REQ-052",
+              "REQ-053"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Throughput",
+              "100,000 detail records from pickup to completion of the PlanCore 6 load within 60 minutes",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-056"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Acknowledgement timing",
+              "Within 30 minutes of the end of validation",
+              "Requirement (should)"
+            ],
+            "refs": [
+              "REQ-080",
+              "CMP-27"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Service availability",
+              "99.5%, 05:00 to 22:00 Eastern Time on business days, measured monthly",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-087"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Median time from receipt to PlanCore 6 load",
+              "Under 8 hours (from 31 hours today)",
+              "Business outcome"
+            ],
+            "refs": [
+              "REQ-097"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Files acknowledged",
+              "100% of inbound files",
+              "Business outcome"
+            ],
+            "refs": [
+              "REQ-098"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Truncated or duplicated files loaded",
+              "Zero after go-live",
+              "Business outcome"
+            ],
+            "refs": [
+              "REQ-100",
+              "CMP-11"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Analyst hours on rejects",
+              "50% reduction within six months of go-live",
+              "Business outcome"
+            ],
+            "refs": [
+              "REQ-099"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-049",
+          "REQ-056",
+          "REQ-087",
+          "REQ-097"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.4 Restart and Recovery",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-057",
+          "REQ-058",
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The load sequencer checkpoints each record. When a load fails part way, operations corrects the cause and restarts the load. The load resumes from the point of failure and does not create duplicate member records in PlanCore 6. The restart still respects the group's sequence-number order and the 23:00 to 05:00 Eastern Time no-load window. This replaces the prior procedure of rerunning from ELGIN010 for the failed file.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-057",
+          "REQ-058",
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A file that has already been received cannot be reprocessed by accident. The file-level validator detects a duplicate file by its file control number and rejects it.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-11",
+          "CMP-07",
+          "REQ-100"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "An authorised Enrollment Operations user can release a quarantined file for loading, and the release is audited. The allowed reasons and the approver are still to be confirmed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-23",
+          "CMP-31"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Groups that still send the legacy pipe-delimited file stay on ELGIN010 to ELGIN040. For these groups the existing restart applies: correct the cause, then rerun from ELGIN010 for the failed file. Files already processed in the same run are moved to the archive folder by ELGIN010 and are not reprocessed (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-34"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.5 Reconciliation and Reporting",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-28"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each business day the system produces a reconciliation report. For each employer group it shows the number of records received and the number of records loaded to PlanCore 6. The report is published to the Enrollment Operations reporting area by 07:00 Eastern Time. For groups on the new intake, it replaces the monthly manual spreadsheet reconciliation.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-085",
+          "CMP-28",
+          "CMP-35"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each acknowledgement file reports the number of detail records received, accepted, rejected and held in suspense. Operations can use these counts to check the clearinghouse view against the reconciliation report.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-078",
+          "CMP-27"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "REQ-083 (reports easy to use) and REQ-084 (reports available to appropriate staff in a timely manner) cannot be tested as written. This section treats the 07:00 publication time in REQ-085 and the Enrollment Operations role as the measurable form of these requirements. Confirm this, or restate the requirements.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-083",
+          "REQ-084",
+          "REQ-085"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.6 Enrollment Operations Work Queue",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-26"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Work type",
+          "Raised by",
+          "Analyst action"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Rejected file",
+              "File reject handler",
+              "Review the reason, contact the group or clearinghouse, or release the file through the audited override"
+            ],
+            "refs": [
+              "CMP-22",
+              "CMP-23"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Multiple-match record",
+              "Member matching service",
+              "Choose the correct PlanCore 6 member, or reject the record"
+            ],
+            "refs": [
+              "CMP-16"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Retroactive addition awaiting approval",
+              "Retro and future-dated change rules (additions effective more than 60 days before receipt)",
+              "Approve or decline"
+            ],
+            "refs": [
+              "CMP-17"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Suspense record",
+              "Error suspense queue",
+              "Correct the record and resubmit it without a new file; records still held after 30 calendar days are closed and reported to the group"
+            ],
+            "refs": [
+              "CMP-24",
+              "CMP-25",
+              "REQ-075"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-26"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "These work types replace reviewing the RPT-ELG-REJ report in the shared mailbox and e-mailing group contacts. Only users with an Enrollment Operations role can correct or resubmit records. Every override, correction, release and approval is recorded with the user, date and time, and the values before and after the change.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-24",
+          "CMP-26",
+          "REQ-092",
+          "REQ-093",
+          "CMP-30",
+          "REQ-091",
+          "CMP-31"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Enrollment Systems maintains the code translation tables (gender, relationship, coverage level and maintenance type) without a code release. Enrollment Operations maintains employer group set-up, including the expected arrival times used by the missing-file alert.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-036",
+          "CMP-14",
+          "CMP-09"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Two operational details are not yet decided: the work-queue tool, and the channel used to report aged suspense records to the group.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-26",
+          "CMP-25"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.7 Security and Retention Operations",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-32",
+          "CMP-33"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Files move in and out by SFTP with key-based authentication. Every folder and database that holds eligibility files is encrypted at rest with AES-256 and stays in the plan's data centre or its approved cloud tenancy. Information Security issues the SFTP keys and approves the firewall rules for the Tidewater Data Exchange connection. The solution is expected to pass the annual Information Security review with no high findings.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-089",
+          "REQ-090",
+          "CMP-02",
+          "CMP-03",
+          "CMP-32",
+          "REQ-101"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A retention job keeps inbound eligibility files and acknowledgement files for the retention period, then destroys them securely.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-33",
+          "REQ-096"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The retention period conflicts: REQ-094 requires 10 years from receipt, while REQ-095 and REQ-096 require 7 years followed by secure destruction. The retention job cannot be configured until one period is approved.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096",
+          "CMP-33"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "12.8 Run Book and Training",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-36"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The run book for the eligibility intake is held in the Core Systems operations library (carried from the prior-generation specification; confirm). It needs new procedures for the missing-file alert, restart from checkpoint, quarantine release and the daily reconciliation report.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Enrollment Operations analysts are trained on the work queue, suspense correction, overrides, match review and the reconciliation report before go-live.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-36"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "Scheduler paging for the legacy ELGIN programs, the legacy restart and the run book location are carried. Nightly pickup becomes 15-minute polling, and rerun-from-ELGIN010 becomes checkpoint restart. Missing-file alerting, availability monitoring, the daily reconciliation report and the operations work queue are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:31:58.467Z"
+}

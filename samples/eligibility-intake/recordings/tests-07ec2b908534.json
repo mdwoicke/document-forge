@@ -1,0 +1,587 @@
+{
+  "key": "07839e40be5b42cfe7eed855bbac6a29fb6047a50d851e49b00b02db4d6e7ea2",
+  "nearKey": "07ec2b9085340f3a077a052de92f80cebee1ba168808615a94c43a464bf957bc",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Lower and mixed case member names are stored in upper case",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Build a change-only file with a standard header, one DTL record and a trailer whose counts match",
+            "expected": "The file is built with one detail record"
+          },
+          {
+            "action": "Submit the file to the landing zone",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up member ZZ999000001 suffix 00 in PlanCore 6",
+            "expected": "Last name is MCFAKERSON, first name is TESTY and middle initial is Q"
+          }
+        ],
+        "testData": "HDR: Sender ID TIDEWATERDX; Receiver ID HARBORVIEWHP; Employer Group Number 0000099901; File Creation Date 20301201; File Creation Time 090000; File Control Number 000000101; Replaces Control Number spaces; File Type C; Layout Version 0200; Environment Indicator T. DTL: Subscriber ID ZZ999000001; Member Suffix 00; Member Last Name 'mcFakerson'; Member First Name 'testy'; Member Middle Initial 'q'; Date of Birth 20300115; Gender Code U; Relationship Code SU; Address Line 1 '1 Fake Street'; City 'Testville'; State Code ZZ (test value, [to be confirmed] valid test state); ZIP Code 999990000; Employer Group Number 0000099901; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code A; Maintenance Reason Code 01; Employment Status Code A; COB Indicator N. TRL: Employer Group Number 0000099901; File Control Number 000000101; Total Record Count 000000003; Detail Record Count 000000001; Addition Count 000000001; Change Count 000000000; Termination Count 000000000; Control Total [to be confirmed].",
+        "expected": "The member's names are held in PlanCore 6 entirely in upper case.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-037"
+        ],
+        "storyRef": "STO-058"
+      },
+      {
+        "title": "Names with only storable characters are upper-cased and otherwise unchanged",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition DTL record whose names contain a space, a hyphen and an apostrophe, and a second whose names are already in upper case",
+            "expected": "The file is accepted and both records are processed"
+          },
+          {
+            "action": "Look up member ZZ999000002 suffix 00 in PlanCore 6",
+            "expected": "Last name is O'FAKERSON-MC TEST and first name is ANNE-TESTY"
+          },
+          {
+            "action": "Look up member ZZ999000003 suffix 00 in PlanCore 6",
+            "expected": "Last name is MCTESTERSON and first name is FAKEY, exactly as sent"
+          }
+        ],
+        "testData": "Standard test HDR as for group 0000099901, File Control Number 000000102, File Type C. DTL 1: Subscriber ID ZZ999000002; Member Suffix 00; Member Last Name \"o'Fakerson-Mc Test\"; Member First Name 'Anne-testy'; Date of Birth 20300201; Relationship Code SU; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01; other required fields as in the standard test addition record. DTL 2: Subscriber ID ZZ999000003; Member Suffix 00; Member Last Name 'MCTESTERSON'; Member First Name 'FAKEY'; Date of Birth 20300202; otherwise as DTL 1. TRL counts: Total 000000004, Detail 000000002, Addition 000000002.",
+        "expected": "No storable character (letters, space, hyphen, apostrophe) is removed and only the letter case changes.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038"
+        ],
+        "storyRef": "STO-059"
+      },
+      {
+        "title": "Characters PlanCore 6 cannot store are removed from member names",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "The list of characters PlanCore 6 cannot store is confirmed [to be confirmed]; this case assumes the accented letter é is one of them"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition DTL record whose last name contains é",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up member ZZ999000004 suffix 00 in PlanCore 6",
+            "expected": "Last name is MCFAKRSON and first name is TESTY"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000103, File Type C. DTL: Subscriber ID ZZ999000004; Member Suffix 00; Member Last Name 'Mcfakérson'; Member First Name 'Testy'; Date of Birth 20300301; Relationship Code SU; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01; other required fields as in the standard test addition record. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "The unstorable character is removed and the rest of the name is loaded in upper case.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-038",
+          "REQ-037"
+        ],
+        "storyRef": "STO-059"
+      },
+      {
+        "title": "Incoming member is matched to the existing member on subscriber id and suffix",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds member ZZ999000010 suffix 00, TESTY MCFAKERSON, born 20300110, address 1 FAKE STREET"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one change DTL record for ZZ999000010 suffix 00 carrying a new last name and new address",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Check the matching result for the record",
+            "expected": "The record is matched to the existing member on subscriber id and suffix"
+          },
+          {
+            "action": "Search PlanCore 6 for subscriber ZZ999000010",
+            "expected": "Only one member with suffix 00 exists and it shows last name MCFAKERSON-TEST and address 2 FAKE STREET"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000110, File Type C. DTL: Subscriber ID ZZ999000010; Member Suffix 00; Member Last Name 'Mcfakerson-Test'; Member First Name 'Testy'; Date of Birth 20300110; Address Line 1 '2 Fake Street'; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 04; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "The record updates the existing PlanCore 6 member and no new member is created.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-039"
+        ],
+        "storyRef": "STO-061"
+      },
+      {
+        "title": "Same subscriber id with an unknown suffix does not match an existing member",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds ZZ999000011 suffix 00 (TESTY MCFAKERSON, born 20300111) and suffix 01 (FAKEY MCFAKERSON, born 20300211) and no suffix 02"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition DTL record for ZZ999000011 suffix 02 with a name and date of birth held by no PlanCore 6 member",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Check the matching result for the record",
+            "expected": "No match is found on subscriber id and suffix, nor on name and date of birth"
+          },
+          {
+            "action": "Look up subscriber ZZ999000011 in PlanCore 6",
+            "expected": "Suffixes 00 and 01 are unchanged and a new member with suffix 02, TESTA MCFAKERSON, has been added"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000111, File Type C. DTL: Subscriber ID ZZ999000011; Member Suffix 02; Member Last Name 'Mcfakerson'; Member First Name 'Testa'; Date of Birth 20300311; Relationship Code CH; Plan Code PLNZZ1; Coverage Level Code FAM; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 02; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "The record is not matched to either existing member of the subscriber and is added as a new member.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-045"
+        ],
+        "storyRef": "STO-061"
+      },
+      {
+        "title": "Identifier match is used even when name and date of birth would match several members",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds ZZ999000012 suffix 00, TESTY MCFAKERSON born 20300112, plus two other members ZZ999000013-00 and ZZ999000014-00 both named TESTY MCFAKERSON born 20300112"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one change DTL record for ZZ999000012 suffix 00, TESTY MCFAKERSON, born 20300112, with a new phone number",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Check the matching result and the Enrollment Operations review queue",
+            "expected": "The record is matched on subscriber id and suffix and is not in the review queue"
+          },
+          {
+            "action": "Look up ZZ999000012, ZZ999000013 and ZZ999000014 in PlanCore 6",
+            "expected": "Only ZZ999000012-00 shows phone 9995550100; the other two are unchanged"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000112, File Type C. DTL: Subscriber ID ZZ999000012; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300112; Phone Number 9995550100; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 04; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "The identifier match is applied and the name and date of birth match is not attempted.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041"
+        ],
+        "storyRef": "STO-061"
+      },
+      {
+        "title": "Exactly one name and date of birth match is loaded to that member",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds exactly one member named FAKEY MCTESTERSON born 20300120 (ZZ999000020 suffix 00) and no member with subscriber id ZZ999000777"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one change DTL record for subscriber ZZ999000777 suffix 00, FAKEY MCTESTERSON, born 20300120, with a new address",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Check the matching result and the Enrollment Operations review queue",
+            "expected": "The record is matched on name and date of birth to ZZ999000020-00 and is not in the review queue"
+          },
+          {
+            "action": "Look up ZZ999000020 suffix 00 in PlanCore 6",
+            "expected": "The address shows 3 FAKE STREET"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000120, File Type C. DTL: Subscriber ID ZZ999000777; Member Suffix 00; Member Last Name 'Mctesterson'; Member First Name 'Fakey'; Date of Birth 20300120; Address Line 1 '3 Fake Street'; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 04; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "With one match (not more than one) the record is matched on name and date of birth and loaded, not routed for review.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-040",
+          "REQ-041",
+          "REQ-042"
+        ],
+        "storyRef": "STO-062"
+      },
+      {
+        "title": "Change for a member matching neither identifiers nor name and date of birth is not applied to anyone",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds FAKEY MCTESTERSON born 20300121 (ZZ999000021-00) and no member with subscriber id ZZ999000778"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one change DTL record for ZZ999000778 suffix 00, FAKEY MCTESTERSON, born 20300122 (one day different)",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Check the matching result",
+            "expected": "No match is found by either method"
+          },
+          {
+            "action": "Look up ZZ999000021-00 in PlanCore 6 and check where the record went",
+            "expected": "ZZ999000021-00 is unchanged; the record is handled as [to be confirmed]"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000121, File Type C. DTL: Subscriber ID ZZ999000778; Member Suffix 00; Member Last Name 'Mctesterson'; Member First Name 'Fakey'; Date of Birth 20300122; Address Line 1 '4 Fake Street'; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 04; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "A near match on date of birth is not treated as a match and no existing member is changed.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-040",
+          "REQ-046"
+        ],
+        "storyRef": "STO-062"
+      },
+      {
+        "title": "Two name and date of birth matches are routed to Enrollment Operations and not loaded",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds two members named TESTY MCFAKERSON born 20300130 (ZZ999000030-00 and ZZ999000031-00) and no member with subscriber id ZZ999000779",
+          "An Enrollment Operations test user can open the review queue"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one change DTL record for ZZ999000779 suffix 00, TESTY MCFAKERSON, born 20300130, with a new address",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "As the Enrollment Operations user, open the review queue",
+            "expected": "The record for ZZ999000779-00 is listed for review"
+          },
+          {
+            "action": "Look up ZZ999000030-00 and ZZ999000031-00 in PlanCore 6",
+            "expected": "Neither member has changed and no member ZZ999000779 exists"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000130, File Type C. DTL: Subscriber ID ZZ999000779; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300130; Address Line 1 '5 Fake Street'; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 04; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "With more than one match the record appears in the Enrollment Operations review queue and nothing is loaded to PlanCore 6.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-041",
+          "REQ-042"
+        ],
+        "storyRef": "STO-063"
+      },
+      {
+        "title": "Benefit package is derived from plan code and employer group number",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Benefit package lookup holds PLNZZ1 + 0000099901 = BPKG-ZZ1 and PLNZZ1 + 0000099902 = BPKG-ZZ2"
+        ],
+        "steps": [
+          {
+            "action": "Submit file A for group 0000099901 with one addition for ZZ999000040-00 on plan PLNZZ1",
+            "expected": "The file is accepted and the record is loaded"
+          },
+          {
+            "action": "Submit file B for group 0000099902 with one addition for ZZ999000041-00 on plan PLNZZ1",
+            "expected": "The file is accepted and the record is loaded"
+          },
+          {
+            "action": "Look up both members' coverage in PlanCore 6",
+            "expected": "ZZ999000040-00 has benefit package BPKG-ZZ1 and ZZ999000041-00 has BPKG-ZZ2"
+          }
+        ],
+        "testData": "File A: standard test HDR with Employer Group Number 0000099901, File Control Number 000000140; DTL Subscriber ID ZZ999000040, Member Suffix 00, name TESTY MCFAKERSON, DOB 20300140 is invalid so use 20300210, Employer Group Number 0000099901, Plan Code PLNZZ1, Coverage Level Code EMP, Coverage Effective Date 20300101, Maintenance Type Code A, Reason 01. File B: HDR Employer Group Number 0000099902, File Control Number 000000141; DTL Subscriber ID ZZ999000041, Member Suffix 00, name FAKEY MCTESTERSON, DOB 20300211, Employer Group Number 0000099902, Plan Code PLNZZ1, otherwise as file A. Both trailers: Total 000000003, Detail 000000001, Addition 000000001, group and control numbers matching their headers.",
+        "expected": "The same plan code yields the benefit package configured for each employer group.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-043"
+        ],
+        "storyRef": "STO-070"
+      },
+      {
+        "title": "Record whose plan code and group have no benefit package is not loaded with a package",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Plan code PLNZZ9 is configured for group 0000099901 but the benefit package lookup has no entry for PLNZZ9 + 0000099901"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition for ZZ999000042-00 on plan PLNZZ9",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000042 in PlanCore 6 and check the record's outcome",
+            "expected": "No coverage with a benefit package is created; the record is handled as [to be confirmed]"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000142, File Type C. DTL: Subscriber ID ZZ999000042; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300212; Employer Group Number 0000099901; Plan Code PLNZZ9; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "No benefit package is guessed for an unconfigured plan and group combination.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-043"
+        ],
+        "storyRef": "STO-070"
+      },
+      {
+        "title": "Member address is standardised when standardisation is possible",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Address standardisation rules and reference data are confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition whose address uses abbreviations and mixed case",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000050-00 in PlanCore 6",
+            "expected": "The address is held in the standardised form [to be confirmed]"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000150, File Type C. DTL: Subscriber ID ZZ999000050; Member Suffix 00; name TESTY MCFAKERSON; Date of Birth 20300215; Address Line 1 '10 fake st apt 4'; Address Line 2 spaces; City 'testville'; State Code ZZ [to be confirmed]; ZIP Code 99999    ; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "The loaded address matches the confirmed standard form.",
+        "priority": "low",
+        "uat": true,
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "storyRef": "STO-071"
+      },
+      {
+        "title": "Address that cannot be standardised does not stop the record loading",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "Address standardisation reference data does not recognise the test address"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one addition whose address is not in the standardisation reference data",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000051-00 in PlanCore 6",
+            "expected": "The member is added and the address is held as [to be confirmed] (expected as sent, upper-cased or not)"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000151, File Type C. DTL: Subscriber ID ZZ999000051; Member Suffix 00; name FAKEY MCTESTERSON; Date of Birth 20300216; Address Line 1 '999 Nowhere Testlane'; City 'Faketown'; State Code ZZ [to be confirmed]; ZIP Code 999980000; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "The member is loaded even though the address could not be standardised.",
+        "priority": "low",
+        "uat": false,
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "storyRef": "STO-071"
+      },
+      {
+        "title": "Addition record adds a new member to PlanCore 6",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds no member ZZ999000060 and no TESTY MCFAKERSON born 20300301",
+          "Benefit package lookup holds PLNZZ1 + 0000099901 = BPKG-ZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL record with Maintenance Type Code A",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000060-00 in PlanCore 6",
+            "expected": "The member exists as TESTY MCFAKERSON, born 20300301, coverage EMP on BPKG-ZZ1 effective 20300101"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000160, File Type C. DTL: Subscriber ID ZZ999000060; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300301; Gender Code U; Relationship Code SU; Address Line 1 '6 Fake Street'; City 'Testville'; ZIP Code 999990000; Employer Group Number 0000099901; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code A; Maintenance Reason Code 01; Employment Status Code A; COB Indicator N. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "The new member and coverage appear in PlanCore 6 as sent.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-045"
+        ],
+        "storyRef": "STO-073"
+      },
+      {
+        "title": "Addition for a member who already exists does not create a duplicate",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds ZZ999000061-00, TESTY MCFAKERSON, born 20300302"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with an addition record for ZZ999000061 suffix 00",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Search PlanCore 6 for subscriber ZZ999000061",
+            "expected": "Only one member with suffix 00 exists; the record is handled as [to be confirmed]"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000161, File Type C. DTL: Subscriber ID ZZ999000061; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300302; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Maintenance Type Code A; Maintenance Reason Code 01; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Addition 000000001.",
+        "expected": "A duplicate addition does not create a second PlanCore 6 member.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-045"
+        ],
+        "storyRef": "STO-073"
+      },
+      {
+        "title": "Change record updates the existing member in PlanCore 6",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds ZZ999000062-00, FAKEY MCTESTERSON, born 20300303, coverage EMP effective 20300101, address 7 FAKE STREET"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL record with Maintenance Type Code C changing the coverage level to ESP and the address",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000062-00 in PlanCore 6",
+            "expected": "Coverage level is ESP and address is 8 FAKE STREET; no new member is created"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000162, File Type C. DTL: Subscriber ID ZZ999000062; Member Suffix 00; Member Last Name 'Mctesterson'; Member First Name 'Fakey'; Date of Birth 20300303; Address Line 1 '8 Fake Street'; Plan Code PLNZZ1; Coverage Level Code ESP; Coverage Effective Date 20300101; Maintenance Type Code C; Maintenance Reason Code 02; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Change 000000001.",
+        "expected": "The changes on the record are applied to the existing PlanCore 6 member.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-046"
+        ],
+        "storyRef": "STO-074"
+      },
+      {
+        "title": "Terminating a dependent ends only that dependent's coverage",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds subscriber ZZ999000070-00 and dependents -01 and -02, all with open FAM coverage effective 20300101"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL record terminating ZZ999000070 suffix 01 on 20300630",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000070-01 in PlanCore 6",
+            "expected": "Coverage ends 20300630"
+          },
+          {
+            "action": "Look up ZZ999000070-00 and ZZ999000070-02",
+            "expected": "Both still have open coverage"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000170, File Type C. DTL: Subscriber ID ZZ999000070; Member Suffix 01; Member Last Name 'Mcfakerson'; Member First Name 'Fakey'; Date of Birth 20300401; Relationship Code SP; Plan Code PLNZZ1; Coverage Level Code FAM; Coverage Effective Date 20300101; Coverage Termination Date 20300630; Maintenance Type Code T; Maintenance Reason Code 07; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Termination 000000001.",
+        "expected": "The dependent's coverage ends on 20300630 and no other family member is terminated.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-047",
+          "REQ-048"
+        ],
+        "storyRef": "STO-075"
+      },
+      {
+        "title": "Terminating a subscriber ends all dependents' coverage on the same date",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds subscriber ZZ999000071-00 and dependents -01 and -02, all with open FAM coverage effective 20300101"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL record terminating ZZ999000071 suffix 00 on 20300630 and no dependent records",
+            "expected": "The file is accepted and the record is processed"
+          },
+          {
+            "action": "Look up ZZ999000071-00 in PlanCore 6",
+            "expected": "Coverage ends 20300630"
+          },
+          {
+            "action": "Look up ZZ999000071-01 and ZZ999000071-02",
+            "expected": "Both dependents' coverage ends 20300630"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000171, File Type C. DTL: Subscriber ID ZZ999000071; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300402; Relationship Code SU; Plan Code PLNZZ1; Coverage Level Code FAM; Coverage Effective Date 20300101; Coverage Termination Date 20300630; Maintenance Type Code T; Maintenance Reason Code 05; Employment Status Code A; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Termination 000000001.",
+        "expected": "The subscriber and every dependent have coverage ending on 20300630.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-048",
+          "REQ-047"
+        ],
+        "storyRef": "STO-076"
+      },
+      {
+        "title": "Record with an unrecognised maintenance type code is not applied",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Eligibility intake is deployed in the test environment with the system date set to 2030-12-31",
+          "PlanCore 6 holds ZZ999000072-00, TESTY MCFAKERSON, born 20300403, with open EMP coverage"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL record for ZZ999000072-00 with Maintenance Type Code X and a termination date",
+            "expected": "The file is received"
+          },
+          {
+            "action": "Look up ZZ999000072-00 in PlanCore 6 and check the record's outcome",
+            "expected": "The member is unchanged with open coverage; the record is handled as [to be confirmed]"
+          }
+        ],
+        "testData": "Standard test HDR for group 0000099901, File Control Number 000000172, File Type C. DTL: Subscriber ID ZZ999000072; Member Suffix 00; Member Last Name 'Mcfakerson'; Member First Name 'Testy'; Date of Birth 20300403; Plan Code PLNZZ1; Coverage Level Code EMP; Coverage Effective Date 20300101; Coverage Termination Date 20300630; Maintenance Type Code X (not A, C or T); Maintenance Reason Code 05; other required fields as in the standard test record. TRL counts: Total 000000003, Detail 000000001, Addition/Change/Termination counts [to be confirmed].",
+        "expected": "No addition, change or termination is applied to PlanCore 6 for the record.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047"
+        ],
+        "storyRef": null
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:57:30.763Z"
+}

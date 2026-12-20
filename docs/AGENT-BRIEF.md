@@ -1,0 +1,12 @@
+# Rules for every sub-agent working on Document Forge
+
+Repo root: `C:\Users\mdwoi\Projects\delivery-forge` (Windows 11, PowerShell, Node 24.15, npm 9). Read `SPEC.md`, `shared/types.ts`, `server/src/context.ts` and `server/src/providers/types.ts` first: they are the contract. Several agents are working in this repo at the same time.
+
+1. **Stay in your folders.** Only create or edit files in the folders your brief names. Never edit `shared/types.ts`, `server/src/context.ts`, `server/src/providers/types.ts`, `SPEC.md`, the root `package.json`, or another area's files. If the contract is missing something you need, work around it locally (a local type, a cast) and list it under "Contract gaps" in your final report.
+2. **Dependencies.** Root `node_modules` already has: express 5, multer 2, zod 4, mammoth, unpdf, exceljs, fast-xml-parser 5, jszip, pako, docx 9, pdfkit, @anthropic-ai/sdk 1.x, diff 9, typescript 7, vitest 5, @playwright/test. Do not run `npm install` in the root. If you truly need another package, say so in your report instead of installing it.
+3. **Server TypeScript runs directly on Node** (type stripping): erasable syntax only (no `enum`, no `namespace`, no constructor parameter properties, no decorators), ES modules, relative imports end in `.ts`, type-only imports use `import type`. Node built-ins as `node:fs` etc. Use `node:sqlite` (`DatabaseSync`), never a native module. ESM has no `__dirname`: derive paths from `import.meta.url`.
+4. **Tests.** Write vitest unit tests beside your code as `*.test.ts`. They must pass with `npx vitest run <your folder>` and must not need internet, a model key, or a running server (start your own on port 0 if needed). Type-check with `npx tsc --noEmit -p server/tsconfig.json` and fix every error in your own files (errors in other areas' unfinished files are not yours).
+5. **Synthetic data only.** No real company, payer, patient, member or program names anywhere, including tests and comments. Invented organisations only.
+6. **Copy for humans.** Any text a user will read (API error messages, document text, UI) is plain, specific English in full sentences. No placeholder copy, no lorem ipsum, no "TODO" visible to users.
+7. **No long-running processes left behind.** Do not start the app server and leave it running. Do not `git commit`. Do not touch anything outside this repo.
+8. **Final report** (short): files written, what works and is tested, what is stubbed or not done, contract gaps, extra packages needed.

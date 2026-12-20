@@ -1,0 +1,455 @@
+{
+  "key": "d9d8a5ae56b17ac944ee247ccada169802103f830191603465df79e0eb4f5dde",
+  "nearKey": "11e705e36595f570ebcccad073bbd909f28ff29305194e18f8563e83c34c6d92",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Clearinghouse connects over SFTP with the Information Security-issued key through the approved firewall rule",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Information Security has issued the SFTP key pair for the Tidewater Data Exchange connection",
+          "Information Security has approved the firewall rules for the clearinghouse connection",
+          "Test SFTP endpoint for Harborview is available"
+        ],
+        "steps": [
+          {
+            "action": "Obtain the SFTP key issuance record and the firewall rule approval record from Information Security",
+            "expected": "Both records exist, name Information Security as issuer or approver, and cover the clearinghouse connection"
+          },
+          {
+            "action": "From the approved clearinghouse test source address, connect to the Harborview SFTP endpoint using the issued key",
+            "expected": "The connection is established"
+          },
+          {
+            "action": "Upload the test file TESTFILE_9990000001_20300304.txt",
+            "expected": "The file lands in the inbound area"
+          }
+        ],
+        "testData": "Key alias TEST-TDX-KEY-ZZ1; source address from the approved firewall rule; one-record test file for employer group 9990000001",
+        "expected": "The clearinghouse connection works only with the key issued and the firewall rules approved by Information Security, and both approvals are on record.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-116"
+        ],
+        "storyRef": "STO-002"
+      },
+      {
+        "title": "SFTP connection with a key not issued by Information Security is refused",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "The clearinghouse SFTP connection is configured with the Information Security-issued key"
+        ],
+        "steps": [
+          {
+            "action": "From the approved clearinghouse test source address, connect to the Harborview SFTP endpoint using a self-generated key that Information Security did not issue",
+            "expected": "Authentication fails and no session is opened"
+          },
+          {
+            "action": "Check the SFTP server security log",
+            "expected": "The failed attempt is logged"
+          }
+        ],
+        "testData": "Self-generated key alias TEST-ROGUE-KEY-ZZ9",
+        "expected": "A key not issued by Information Security cannot be used to connect.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-116"
+        ],
+        "storyRef": "STO-002"
+      },
+      {
+        "title": "SFTP connection from a source address outside the approved firewall rules is blocked",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Firewall rules approved by Information Security are in place for the clearinghouse connection"
+        ],
+        "steps": [
+          {
+            "action": "Using the Information Security-issued key, attempt to connect to the Harborview SFTP endpoint from a test host whose address is not in the approved firewall rules",
+            "expected": "The connection is blocked at the firewall"
+          },
+          {
+            "action": "Check the firewall log",
+            "expected": "The blocked attempt is recorded"
+          }
+        ],
+        "testData": "Test host TESTHOST-ZZ2 on a source address not in the approved rule set; key alias TEST-TDX-KEY-ZZ1",
+        "expected": "Connections from outside the approved firewall rules are blocked even with a valid key.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-116"
+        ],
+        "storyRef": "STO-002"
+      },
+      {
+        "title": "Every configured employer group has a confirmed file contact before go-live",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The list of employer groups configured for go-live is available",
+          "Employer Group Account Managers have recorded file contact confirmations"
+        ],
+        "steps": [
+          {
+            "action": "Export the list of configured employer groups",
+            "expected": "The list includes test groups 9990000001, 9990000002 and 9990000003"
+          },
+          {
+            "action": "Compare the list against the file contact confirmations recorded by Employer Group Account Managers",
+            "expected": "Each group has a named file contact confirmed by an Employer Group Account Manager, with the confirmation dated before the go-live date"
+          }
+        ],
+        "testData": "Groups 9990000001, 9990000002, 9990000003; contact Testy Mcfakerson, testy.mcfakerson@example.invalid; go-live date 2030-03-01",
+        "expected": "Every configured group has a file contact confirmed by an Employer Group Account Manager before go-live.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-117"
+        ],
+        "storyRef": "STO-020"
+      },
+      {
+        "title": "Group without a confirmed file contact is identified before go-live",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Test group 9990000004 is configured with no file contact confirmation recorded"
+        ],
+        "steps": [
+          {
+            "action": "Run the go-live readiness check of file contact confirmations",
+            "expected": "Group 9990000004 is listed as having no confirmed file contact"
+          },
+          {
+            "action": "Review what happens to go-live sign-off for the group",
+            "expected": "The outcome follows the agreed readiness process [to be confirmed: whether the group is held back or go-live is blocked]"
+          }
+        ],
+        "testData": "Group 9990000004 with no contact confirmation; go-live date 2030-03-01",
+        "expected": "A group with no confirmed file contact is reported before go-live and not shown as ready.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-117"
+        ],
+        "storyRef": "STO-020"
+      },
+      {
+        "title": "Every participating group delivers a layout version 0200 file before legacy switch-off",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "The list of participating employer groups is available",
+          "The legacy layout switch-off date is agreed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "For each participating group, receive a test file from Tidewater Data Exchange",
+            "expected": "One file is received per group"
+          },
+          {
+            "action": "Check the header of each file",
+            "expected": "Each header has Record Type HDR, Sender ID TIDEWATERDX and Layout Version 0200"
+          },
+          {
+            "action": "Compare the groups with a layout 0200 file against the participating group list",
+            "expected": "No participating group is missing, and every file arrived before the switch-off date"
+          }
+        ],
+        "testData": "HDR record (300 bytes): 1-3 'HDR'; 4-18 'TIDEWATERDX    '; 19-33 'HARBORVIEWHP   '; 34-43 '9990000001'; 44-51 '20300304'; 52-57 '093000'; 58-66 '000000001'; 67-75 9 spaces; 76 'F'; 77-80 '0200'; 81 'T'; 82-300 spaces. Repeat for groups 9990000002 and 9990000003 with control numbers 000000002 and 000000003",
+        "expected": "All participating groups have delivered a file in layout version 0200 before the legacy layout is switched off.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-118"
+        ],
+        "storyRef": "STO-034"
+      },
+      {
+        "title": "Group still sending a non-0200 layout is identified before switch-off",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test group 9990000005 is a participating group"
+        ],
+        "steps": [
+          {
+            "action": "Submit a file for group 9990000005 whose header Layout Version is 0100",
+            "expected": "The file is not treated as the next-generation layout [to be confirmed: reject code or handling]"
+          },
+          {
+            "action": "Run the layout readiness check for legacy switch-off",
+            "expected": "Group 9990000005 is listed as not yet sending layout 0200"
+          }
+        ],
+        "testData": "HDR record as the positive case but 34-43 '9990000005', 58-66 '000000005' and 77-80 '0100' (only Layout Version broken)",
+        "expected": "A participating group not sending layout 0200 is reported before the legacy layout is switched off.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-118"
+        ],
+        "storyRef": "STO-034"
+      },
+      {
+        "title": "New member addition from the hub loads into PlanCore 6 through the existing batch interface",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Meridian Enrollment Hub and PlanCore 6 test environments are connected through the existing batch load interface",
+          "Group 9990000001 and plan code PLNZZ1 are configured in PlanCore 6",
+          "Member 99900000001 does not exist in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Submit the test file containing one addition detail record to the hub",
+            "expected": "The hub accepts the record and produces a PlanCore 6 load transaction"
+          },
+          {
+            "action": "Run the existing PlanCore 6 batch load",
+            "expected": "The load completes without errors"
+          },
+          {
+            "action": "Query the PlanCore 6 member record for subscriber 99900000001 suffix 00",
+            "expected": "The member exists with name Testy Mcfakerson, group 9990000001, plan PLNZZ1, coverage EMP effective 20300101"
+          }
+        ],
+        "testData": "HDR as layout 0200 test header for group 9990000001, control 000000001, File Type C. DTL: 1-3 'DTL'; 4-14 '99900000001'; 15-16 '00'; 17-51 'MCFAKERSON' space-filled; 52-76 'TESTY' space-filled; 77 space; 78-85 '19900101'; 86 'U'; 87-88 'SU'; 89 'N'; 90-129 '1 TEST LANE' space-filled; 130-169 spaces; 170-194 'TESTVILLE' space-filled; 195-196 'VT'; 197-205 '99999    '; 206-215 '5550100000'; 216-225 '9990000001'; 226-231 'PLNZZ1'; 232-234 'EMP'; 235-242 '20300101'; 243-250 spaces; 251 'A'; 252-253 '01'; 254 'A'; 255-262 '20291215'; 263-272 spaces; 273 'N'; 274-283 spaces; 284 'N'; 285-287 'ENG'; 288-300 spaces. TRL: 'TRL'; '9990000001'; '000000001'; total '000000003'; detail '000000001'; additions '000000001'; changes '000000000'; terminations '000000000'; control total [to be confirmed]; filler spaces",
+        "expected": "The hub addition is loaded into PlanCore 6 as a new member using the existing batch load interface.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-119"
+        ],
+        "storyRef": "STO-073"
+      },
+      {
+        "title": "PlanCore 6 member data model is unchanged after hub change and termination transactions load",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "A schema snapshot of the PlanCore 6 member data model was taken before the hub was deployed",
+          "Member 99900000001 exists in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Submit a hub file with a change record (Maintenance Type C, reason 04) for 99900000001 updating Address Line 1 to '2 TEST LANE', then run the batch load",
+            "expected": "The address is updated in PlanCore 6"
+          },
+          {
+            "action": "Submit a hub file with a termination record (Maintenance Type T, reason 05, Coverage Termination Date 20300630) for 99900000001, then run the batch load",
+            "expected": "The coverage shows terminated on 20300630"
+          },
+          {
+            "action": "Compare the current PlanCore 6 member data model schema with the pre-deployment snapshot",
+            "expected": "No tables, columns or data types have been added, removed or changed"
+          }
+        ],
+        "testData": "DTL records as the addition case for subscriber 99900000001 with only the stated fields changed; trailer counts changes '000000001' or terminations '000000001' accordingly",
+        "expected": "Hub transactions load through the existing interface and the PlanCore 6 member data model has no changes.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-119"
+        ],
+        "storyRef": "STO-072"
+      },
+      {
+        "title": "Duplicate addition from the hub is handled by the existing PlanCore 6 load error process",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000001 suffix 00 already exists in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Submit the same addition record for 99900000001 again and run the existing batch load",
+            "expected": "PlanCore 6 does not create a second member record"
+          },
+          {
+            "action": "Check the existing PlanCore 6 load error output",
+            "expected": "The transaction is reported through the existing error output [to be confirmed: error code]"
+          }
+        ],
+        "testData": "DTL addition record identical to the positive addition case, File Control Number 000000002",
+        "expected": "A duplicate hub addition does not create a duplicate member and is reported through the existing load process without model changes.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-119"
+        ],
+        "storyRef": "STO-072"
+      },
+      {
+        "title": "File sent through the clearinghouse is delivered to the group's own inbound folder",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Inbound folders exist for groups 9990000001 and 9990000002"
+        ],
+        "steps": [
+          {
+            "action": "Have the clearinghouse send a layout 0200 file for group 9990000001",
+            "expected": "The file arrives in the inbound folder for group 9990000001 only"
+          },
+          {
+            "action": "Check the intake log",
+            "expected": "The file is logged with Sender ID TIDEWATERDX and group 9990000001"
+          }
+        ],
+        "testData": "HDR with Sender ID 'TIDEWATERDX    ', group '9990000001', control '000000010', Layout Version '0200', Environment 'T'",
+        "expected": "Clearinghouse files are received into the correct group inbound folder.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-120"
+        ],
+        "storyRef": "STO-001"
+      },
+      {
+        "title": "File sent directly by an employer group instead of through the clearinghouse is identified",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The clearinghouse is the only configured sender"
+        ],
+        "steps": [
+          {
+            "action": "Submit a file for group 9990000001 whose header Sender ID is EMPLOYERZZ1 rather than TIDEWATERDX",
+            "expected": "The file is not processed as a normal clearinghouse file [to be confirmed: reject code or routing]"
+          },
+          {
+            "action": "Check the intake log or reject report",
+            "expected": "The file is recorded as not coming from the clearinghouse"
+          }
+        ],
+        "testData": "HDR as the positive case with only 4-18 changed to 'EMPLOYERZZ1    '",
+        "expected": "A file that did not come through the clearinghouse is flagged rather than loaded as normal.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-120"
+        ],
+        "storyRef": "STO-001"
+      },
+      {
+        "title": "Analyst headcount of exactly eleven is confirmed when the baseline is recorded",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The Enrollment Operations staffing roster is available",
+          "The baseline of analyst hours spent on rejects is being recorded"
+        ],
+        "steps": [
+          {
+            "action": "Count the Enrollment Operations analysts on the roster at the baseline date 2030-01-15",
+            "expected": "The count is 11"
+          },
+          {
+            "action": "Check that the recorded baseline of analyst hours on rejects states it is based on 11 analysts",
+            "expected": "The baseline states 11 analysts"
+          }
+        ],
+        "testData": "Roster of 11 test analysts TEST-ANALYST-01 to TEST-ANALYST-11; baseline date 2030-01-15",
+        "expected": "The baseline is recorded with the assumed headcount of eleven analysts.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-121"
+        ],
+        "storyRef": "STO-122"
+      },
+      {
+        "title": "Analyst headcount of ten or twelve is flagged as a change to the go-live assumption",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The baseline was recorded with 11 analysts",
+          "Progress toward halving analyst hours on rejects is being tracked"
+        ],
+        "steps": [
+          {
+            "action": "At the progress checkpoint on 2030-02-15, record a roster of 10 analysts",
+            "expected": "The headcount differs from 11 and is raised as a change to the assumption [to be confirmed: how it is raised and how progress figures are adjusted]"
+          },
+          {
+            "action": "At the next checkpoint on 2030-02-28, record a roster of 12 analysts",
+            "expected": "The headcount differs from 11 and is raised the same way"
+          }
+        ],
+        "testData": "Rosters of 10 analysts (TEST-ANALYST-01 to 10) and 12 analysts (TEST-ANALYST-01 to 12)",
+        "expected": "Any headcount other than eleven before go-live is identified as a broken assumption.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-121"
+        ],
+        "storyRef": "STO-123"
+      },
+      {
+        "title": "Readable file forwarded by the clearinghouse is read in full",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "The clearinghouse applies its format checks in the test environment"
+        ],
+        "steps": [
+          {
+            "action": "Have the clearinghouse forward a three-record file (HDR, one DTL, TRL) for group 9990000001",
+            "expected": "The file is received"
+          },
+          {
+            "action": "Check the hub intake result",
+            "expected": "All three records are read with no unreadable-file error"
+          }
+        ],
+        "testData": "HDR, DTL and TRL records as in the PlanCore 6 addition case, each 300 characters long",
+        "expected": "A file that passed the clearinghouse checks is read by the hub without errors.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-122"
+        ],
+        "storyRef": "STO-028"
+      },
+      {
+        "title": "Unreadable file that gets past the clearinghouse is not loaded and is reported",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "A test route allows a file to reach the hub without clearinghouse format checks"
+        ],
+        "steps": [
+          {
+            "action": "Place a file for group 9990000001 whose detail record is truncated to 150 characters instead of 300",
+            "expected": "The hub does not load the file as normal"
+          },
+          {
+            "action": "Check the reject report or alert",
+            "expected": "The file is reported as unreadable [to be confirmed: reject code and who is notified]"
+          }
+        ],
+        "testData": "HDR and TRL as the readable case; DTL record cut off after position 150 (all other fields correct)",
+        "expected": "An unreadable file that reaches the plan is caught and reported rather than loaded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-122"
+        ],
+        "storyRef": "STO-028"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:10:19.788Z"
+}

@@ -1,0 +1,529 @@
+{
+  "key": "ecf131425d5ff7e8301c6c03d179cd9e8ca8a093d7c15a0b96b5df9cb3e922f7",
+  "nearKey": "6fc4f228222d2b0e4fc84482cafae62a676d992e230489616e4ddf2a588d99fe",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "11. Security",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Data Protected",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each eligibility file carries personal information about every member it lists. The controls in this section apply to the whole file wherever it is transferred or stored, and to any report or extract that repeats these fields.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-089",
+          "REQ-090",
+          "DE-014",
+          "DE-016",
+          "DE-019"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Field",
+          "Record",
+          "Positions",
+          "Content"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Subscriber ID and Member Suffix",
+              "Detail",
+              "4-16",
+              "Harborview member identifier"
+            ],
+            "refs": [
+              "DE-014",
+              "DE-015"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Last Name, First Name, Middle Initial",
+              "Detail",
+              "17-77",
+              "Member name"
+            ],
+            "refs": [
+              "DE-016",
+              "DE-017",
+              "DE-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Date of Birth",
+              "Detail",
+              "78-85",
+              "Member date of birth"
+            ],
+            "refs": [
+              "DE-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Gender Code, Relationship Code, Disabled Dependent Indicator",
+              "Detail",
+              "86-89",
+              "Demographic and disability status"
+            ],
+            "refs": [
+              "DE-020",
+              "DE-021",
+              "DE-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Address Line 1, Address Line 2, City, State Code, ZIP Code",
+              "Detail",
+              "90-205",
+              "Residential address"
+            ],
+            "refs": [
+              "DE-023",
+              "DE-024",
+              "DE-025",
+              "DE-026",
+              "DE-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Phone Number",
+              "Detail",
+              "206-215",
+              "Primary telephone number"
+            ],
+            "refs": [
+              "DE-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PCP Identifier, COB Indicator, Other Coverage Carrier ID, Government Coverage Indicator",
+              "Detail",
+              "263-284",
+              "Provider choice and other health coverage"
+            ],
+            "refs": [
+              "DE-038",
+              "DE-039",
+              "DE-040",
+              "DE-041"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "DE-014",
+          "DE-016",
+          "DE-019",
+          "DE-023",
+          "DE-028",
+          "DE-039"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Encryption in Transit",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Eligibility files are transferred from the clearinghouse to Harborview over SFTP, so the transfer session is encrypted. This replaces the prior FTP transfer, where the session was not encrypted and protection relied only on PGP encryption of the file.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-089"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say whether the clearinghouse continues to PGP-encrypt each file with the plan's public key in addition to SFTP. Confirm whether file-level PGP encryption is kept, since key management and the decryption step below depend on it.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-089"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Encryption at Rest",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Eligibility files are encrypted at rest with AES-256 in every folder and database where they are stored. The prior generation stated only that the PlanCore 6 database was encrypted at rest and did not name an algorithm. The other storage locations were protected by PGP alone, or were not protected.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-090"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Location",
+          "Holds",
+          "At-rest protection"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "SFTP inbound folder",
+              "Files as received from the clearinghouse",
+              "AES-256"
+            ],
+            "refs": [
+              "REQ-090"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Batch server work directory",
+              "Files being validated and staged",
+              "AES-256"
+            ],
+            "refs": [
+              "REQ-090"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Archive folder",
+              "Received files kept for the retention period",
+              "AES-256"
+            ],
+            "refs": [
+              "REQ-090",
+              "REQ-094",
+              "REQ-095"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Staging table in the PlanCore 6 database",
+              "Detail records before load",
+              "AES-256"
+            ],
+            "refs": [
+              "REQ-090"
+            ],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-090"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The storage locations in the table come from the prior generation. The new solution may add or rename locations; each one must meet the AES-256 requirement. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-090"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Access Control",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "The SFTP account used by the clearinghouse can write to the inbound folder only. (carried from the prior-generation specification; confirm)",
+            "refs": [
+              "REQ-089"
+            ],
+            "assumption": true
+          },
+          {
+            "text": "The batch service account can read and delete files in the inbound folder. (carried from the prior-generation specification; confirm)",
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-089"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Working Files and Test Files",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Decrypted or working copies of a file exist only in the batch server work directory. The intake job deletes them after the records are staged. The prior generation did this in job ELGIN010; the job name in the new solution is to be confirmed. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-090"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A file whose Environment Indicator is T is validated and acknowledged in test mode and is never loaded to PlanCore 6.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "DE-011"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Retention and Destruction",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Inbound eligibility files and acknowledgement files are retained from the date of receipt and then securely destroyed. Retention now covers acknowledgement files as well as inbound files. The prior generation kept encrypted inbound files for 7 years in an archive folder on the FTP server and did not state how they were destroyed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The requirements conflict on the retention period. REQ-094 requires 10 years from the date of receipt. REQ-095 requires 7 years, and REQ-096 requires secure destruction after 7 years. One period must be confirmed before the archive and destruction jobs are built. The destruction method and the archive location under SFTP also need to be defined.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Reports Containing Personal Data",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The reject report contains member names and dates of birth. It is sent by internal e-mail only. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "DE-016",
+          "DE-017",
+          "DE-019"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Key Management",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "If PGP file encryption is kept, the PGP key pair is rotated every two years. The last rotation was in March 2024, so the next rotation is due by March 2026 and should be checked. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not define who owns or how often to rotate the SFTP credentials and the AES-256 encryption keys.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-089",
+          "REQ-090"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Security Review",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The intake solution is expected to pass the annual Information Security review with no high findings.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-101"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "Access rules, working-file deletion and reject-report handling are carried; transfer moves from unencrypted FTP to SFTP, at-rest encryption becomes AES-256 in every location, and retention now covers acknowledgement files with secure destruction, with the retention period still to be settled between 7 and 10 years."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:51:04.597Z"
+}

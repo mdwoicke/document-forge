@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Harborview eligibility intake system tests: Run 11, build 0.5.3, system test" tests="232" failures="3" errors="0" skipped="0" time="836.312" timestamp="2026-12-10T21:00:00">
+  <testsuite name="1.0 File Receipt" tests="35" failures="0" errors="0" skipped="0" time="106.448" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0001 Files for two employer groups arrive over SFTP in each group's own inbound folder" classname="eligibility.file-receipt" time="4.131" />
+    <testcase name="TC-0002 Unauthorised and non-SFTP connections cannot deliver files to the inbound folders" classname="eligibility.file-receipt" time="5.927" />
+    <testcase name="TC-0003 No pickup runs at 04:59 Eastern Time, just before the pickup window opens" classname="eligibility.file-receipt" time="2.580" />
+    <testcase name="TC-0004 Pickup runs at exactly 05:00 Eastern Time and then every 15 minutes" classname="eligibility.file-receipt" time="3.255" />
+    <testcase name="TC-0005 Pickup runs at 21:45 Eastern Time, inside the end of the window" classname="eligibility.file-receipt" time="3.815" />
+    <testcase name="TC-0006 Pickup at exactly 22:00 Eastern Time follows the confirmed window end" classname="eligibility.file-receipt" time="0.407" />
+    <testcase name="TC-0007 File placed at 22:01 Eastern Time waits until 05:00 on the next business day" classname="eligibility.file-receipt" time="2.970" />
+    <testcase name="TC-0008 No pickups run on a non-business day" classname="eligibility.file-receipt" time="3.774" />
+    <testcase name="TC-0009 File named to the companion guide pattern is accepted for processing" classname="eligibility.file-receipt" time="2.863" />
+    <testcase name="TC-0010 File with an unrecognised name is set aside without processing" classname="eligibility.file-receipt" time="2.376" />
+    <testcase name="TC-0011 Picked-up file is registered with intake id, time received, group, size and record count" classname="eligibility.file-receipt" time="1.520" />
+    <testcase name="TC-0012 Each pickup gets its own intake identifier, including a resubmitted file" classname="eligibility.file-receipt" time="5.147" />
+    <testcase name="TC-0013 File one byte under 200 MB is not rejected for size" classname="eligibility.file-receipt" time="2.917" />
+    <testcase name="TC-0014 File of exactly 200 MB is not rejected for size" classname="eligibility.file-receipt" time="5.172" />
+    <testcase name="TC-0015 File one byte over 200 MB is rejected without being opened" classname="eligibility.file-receipt" time="1.115" />
+    <testcase name="TC-0017 File with exactly 250,000 detail records passes the record limit" classname="eligibility.file-receipt" time="1.113" />
+    <testcase name="TC-0018 File with 250,001 detail records is stopped by the record limit" classname="eligibility.file-receipt" time="5.067" />
+    <testcase name="TC-0019 Test-indicator file is validated and acknowledged in test mode and never loaded to PlanCore 6" classname="eligibility.file-receipt" time="5.450" />
+    <testcase name="TC-0020 Test-indicator file with an invalid record reports the error in test mode and loads nothing" classname="eligibility.file-receipt" time="4.489" />
+    <testcase name="TC-0021 Enrollment Operations sets up a new employer group on screen and its files are taken in" classname="eligibility.file-receipt" time="0.681" />
+    <testcase name="TC-0022 Setup screen blocks a duplicate group number and a missing required field" classname="eligibility.file-receipt" time="1.282" />
+    <testcase name="TC-0023 Enrollment Operations user finds the group setup screen easy to use" classname="eligibility.file-receipt" time="1.319" />
+    <testcase name="TC-0024 Employer group is configured with all required intake settings" classname="eligibility.file-receipt" time="1.392" />
+    <testcase name="TC-0025 Employer group set-up missing the file contact e-mail is not accepted as complete" classname="eligibility.file-receipt" time="3.563" />
+    <testcase name="TC-0213 Old FTP with PGP transfer is retired by 31 December 2027" classname="eligibility.file-receipt" time="2.040" />
+    <testcase name="TC-0214 File sent over the old FTP route is not received after retirement" classname="eligibility.file-receipt" time="2.351" />
+    <testcase name="TC-0223 File with the wrong layout version is rejected" classname="eligibility.file-receipt" time="5.477" />
+    <testcase name="TC-0224 SFTP login with an unregistered key is refused" classname="eligibility.file-receipt" time="1.152" />
+    <testcase name="TC-0230 Clearinghouse connects over SFTP with the Information Security-issued key through the approved firewall rule" classname="eligibility.file-receipt" time="1.543" />
+    <testcase name="TC-0231 SFTP connection with a key not issued by Information Security is refused" classname="eligibility.file-receipt" time="1.942" />
+    <testcase name="TC-0232 SFTP connection from a source address outside the approved firewall rules is blocked" classname="eligibility.file-receipt" time="1.374" />
+    <testcase name="TC-0233 Every configured employer group has a confirmed file contact before go-live" classname="eligibility.file-receipt" time="3.524" />
+    <testcase name="TC-0234 Group without a confirmed file contact is identified before go-live" classname="eligibility.file-receipt" time="5.272" />
+    <testcase name="TC-0240 File sent through the clearinghouse is delivered to the group's own inbound folder" classname="eligibility.file-receipt" time="3.404" />
+    <testcase name="TC-0241 File sent directly by an employer group instead of through the clearinghouse is identified" classname="eligibility.file-receipt" time="6.044" />
+  </testsuite>
+  <testsuite name="2.0 Validation" tests="52" failures="0" errors="0" skipped="0" time="177.044" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0026 Well-formed next-generation file with one header, two details and one balanced trailer is accepted" classname="eligibility.validation" time="1.570" />
+    <testcase name="TC-0027 File with no detail records is rejected" classname="eligibility.validation" time="3.159" />
+    <testcase name="TC-0028 File not in the next-generation fixed-width layout is sent to the reject process" classname="eligibility.validation" time="1.367" />
+    <testcase name="TC-0029 File with no header record is rejected" classname="eligibility.validation" time="4.493" />
+    <testcase name="TC-0030 File with two header records is rejected" classname="eligibility.validation" time="0.685" />
+    <testcase name="TC-0031 File with no trailer record is rejected" classname="eligibility.validation" time="3.736" />
+    <testcase name="TC-0032 File with two trailer records is rejected" classname="eligibility.validation" time="2.812" />
+    <testcase name="TC-0033 Truncated file whose trailer detail count is higher than the records received is rejected" classname="eligibility.validation" time="1.999" />
+    <testcase name="TC-0034 File whose trailer detail count is lower than the records received is rejected" classname="eligibility.validation" time="3.644" />
+    <testcase name="TC-0035 Detail record of exactly 300 bytes plus CRLF is accepted" classname="eligibility.validation" time="5.512" />
+    <testcase name="TC-0036 Detail record of 299 bytes causes the file to be rejected" classname="eligibility.validation" time="5.349" />
+    <testcase name="TC-0037 Detail record of 301 bytes causes the file to be rejected" classname="eligibility.validation" time="7.056" />
+    <testcase name="TC-0038 File with 49 of 1,000 detail records failing (4.9%) is not rejected" classname="eligibility.validation" time="1.991" />
+    <testcase name="TC-0039 File with 50 of 1,000 detail records failing (exactly 5%) is not rejected" classname="eligibility.validation" time="5.223" />
+    <testcase name="TC-0040 File with 51 of 1,000 detail records failing (5.1%) is rejected as a whole" classname="eligibility.validation" time="2.875" />
+    <testcase name="TC-0041 File whose trailer control total does not equal the sum of coverage effective dates is rejected" classname="eligibility.validation" time="2.960" />
+    <testcase name="TC-0043 Detail record with a blank required field is rejected with its reason" classname="eligibility.validation" time="2.136" />
+    <testcase name="TC-0044 Valid CCYYMMDD dates, including a leap day, are accepted" classname="eligibility.validation" time="3.749" />
+    <testcase name="TC-0045 Record with an impossible calendar date is rejected" classname="eligibility.validation" time="1.577" />
+    <testcase name="TC-0046 Coverage effective 89 days after processing is accepted" classname="eligibility.validation" time="3.114" />
+    <testcase name="TC-0047 Coverage effective exactly 90 days after processing is accepted" classname="eligibility.validation" time="4.409" />
+    <testcase name="TC-0048 Coverage effective 91 days after processing is rejected" classname="eligibility.validation" time="2.904" />
+    <testcase name="TC-0049 Plan code configured for the employer group is accepted" classname="eligibility.validation" time="5.861" />
+    <testcase name="TC-0050 Plan code not offered by the employer group is rejected" classname="eligibility.validation" time="3.017" />
+    <testcase name="TC-0051 Subscriber ID of exactly 11 alphanumeric characters is accepted" classname="eligibility.validation" time="4.740" />
+    <testcase name="TC-0052 Subscriber ID of 10 characters is rejected" classname="eligibility.validation" time="1.928" />
+    <testcase name="TC-0053 Subscriber ID of 12 characters is rejected" classname="eligibility.validation" time="1.210" />
+    <testcase name="TC-0054 Subscriber ID containing a non-alphanumeric character is rejected" classname="eligibility.validation" time="2.714" />
+    <testcase name="TC-0055 Two-digit suffixes consistent with relationship are accepted (00 subscriber, 01 child)" classname="eligibility.validation" time="5.102" />
+    <testcase name="TC-0056 Member suffix of one digit is rejected" classname="eligibility.validation" time="2.516" />
+    <testcase name="TC-0057 Member suffix of three digits is rejected" classname="eligibility.validation" time="4.791" />
+    <testcase name="TC-0058 Member suffix containing a letter is rejected" classname="eligibility.validation" time="4.972" />
+    <testcase name="TC-0059 Relationship code inconsistent with suffix is rejected" classname="eligibility.validation" time="1.794" />
+    <testcase name="TC-0061 Dependent of a subscriber already in PlanCore is accepted" classname="eligibility.validation" time="1.403" />
+    <testcase name="TC-0062 Dependent of a subscriber added in the same file is accepted" classname="eligibility.validation" time="0.331" />
+    <testcase name="TC-0063 Dependent whose subscriber neither exists nor is in the file is rejected" classname="eligibility.validation" time="2.497" />
+    <testcase name="TC-0064 Agreed duplicate-handling rule is documented and approved" classname="eligibility.validation" time="6.646" />
+    <testcase name="TC-0065 Duplicate member records in one file are detected and handled per the agreed rule" classname="eligibility.validation" time="4.131" />
+    <testcase name="TC-0066 Coverage termination date earlier than effective date is rejected" classname="eligibility.validation" time="6.930" />
+    <testcase name="TC-0067 Coverage termination date equal to effective date passes the date rule" classname="eligibility.validation" time="2.430" />
+    <testcase name="TC-0068 Coverage with later or blank termination date passes the date rule" classname="eligibility.validation" time="2.408" />
+    <testcase name="TC-0069 Dependent meeting its plan's dependent eligibility rule is accepted" classname="eligibility.validation" time="3.788" />
+    <testcase name="TC-0070 Dependent failing the enrolled plan's rule is rejected even though another plan would allow it" classname="eligibility.validation" time="6.093" />
+    <testcase name="TC-0203 File whose trailer counts match its contents is loaded" classname="eligibility.validation" time="3.148" />
+    <testcase name="TC-0204 File with fewer detail records than the trailer count is rejected before load" classname="eligibility.validation" time="2.338" />
+    <testcase name="TC-0205 File with no trailer record is rejected as truncated" classname="eligibility.validation" time="5.629" />
+    <testcase name="TC-0206 Resent identical file is stopped as a duplicate before load" classname="eligibility.validation" time="5.337" />
+    <testcase name="TC-0207 Report proves zero truncated or duplicated files were loaded" classname="eligibility.validation" time="0.446" />
+    <testcase name="TC-0235 Every participating group delivers a layout version 0200 file before legacy switch-off" classname="eligibility.validation" time="0.600" />
+    <testcase name="TC-0236 Group still sending a non-0200 layout is identified before switch-off" classname="eligibility.validation" time="3.861" />
+    <testcase name="TC-0244 Readable file forwarded by the clearinghouse is read in full" classname="eligibility.validation" time="4.931" />
+    <testcase name="TC-0245 Unreadable file that gets past the clearinghouse is not loaded and is reported" classname="eligibility.validation" time="3.132" />
+  </testsuite>
+  <testsuite name="3.0 Transformation" tests="17" failures="0" errors="0" skipped="0" time="53.484" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0071 Every gender code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="4.026" />
+    <testcase name="TC-0072 Every relationship code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="1.557" />
+    <testcase name="TC-0073 Every coverage level code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="5.122" />
+    <testcase name="TC-0074 Every maintenance type code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="4.826" />
+    <testcase name="TC-0075 Records with a code that has no translation are held and not loaded" classname="eligibility.transformation" time="2.727" />
+    <testcase name="TC-0076 Enrollment Systems changes a code mapping and it takes effect without a code release" classname="eligibility.transformation" time="1.677" />
+    <testcase name="TC-0077 User outside Enrollment Systems cannot change a code mapping" classname="eligibility.transformation" time="4.122" />
+    <testcase name="TC-0078 Lower and mixed case member names are stored in upper case" classname="eligibility.transformation" time="1.743" />
+    <testcase name="TC-0079 Names with only storable characters are upper-cased and otherwise unchanged" classname="eligibility.transformation" time="4.406" />
+    <testcase name="TC-0080 Characters PlanCore 6 cannot store are removed from member names" classname="eligibility.transformation" time="3.931" />
+    <testcase name="TC-0081 Incoming member is matched to the existing member on subscriber id and suffix" classname="eligibility.transformation" time="1.784" />
+    <testcase name="TC-0083 Identifier match is used even when name and date of birth would match several members" classname="eligibility.transformation" time="2.616" />
+    <testcase name="TC-0085 Change for a member matching neither identifiers nor name and date of birth is not applied to anyone" classname="eligibility.transformation" time="3.971" />
+    <testcase name="TC-0086 Two name and date of birth matches are routed to Enrollment Operations and not loaded" classname="eligibility.transformation" time="3.406" />
+    <testcase name="TC-0087 Benefit package is derived from plan code and employer group number" classname="eligibility.transformation" time="0.339" />
+    <testcase name="TC-0088 Record whose plan code and group have no benefit package is not loaded with a package" classname="eligibility.transformation" time="2.715" />
+    <testcase name="TC-0089 Member address is standardised when standardisation is possible" classname="eligibility.transformation" time="4.516" />
+  </testsuite>
+  <testsuite name="4.0 Load to Core" tests="47" failures="1" errors="0" skipped="0" time="222.130" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0091 Addition record adds a new member to PlanCore 6" classname="eligibility.load-to-core" time="14.847" />
+    <testcase name="TC-0092 Addition for a member who already exists does not create a duplicate" classname="eligibility.load-to-core" time="8.211" />
+    <testcase name="TC-0093 Change record updates the existing member in PlanCore 6" classname="eligibility.load-to-core" time="10.314" />
+    <testcase name="TC-0094 Terminating a dependent ends only that dependent's coverage" classname="eligibility.load-to-core" time="19.334" />
+    <testcase name="TC-0095 Terminating a subscriber ends all dependents' coverage on the same date" classname="eligibility.load-to-core" time="12.616" />
+    <testcase name="TC-0096 Record with an unrecognised maintenance type code is not applied" classname="eligibility.load-to-core" time="15.268" />
+    <testcase name="TC-0097 Eligibility update received Friday afternoon completes all five stages within one business day" classname="eligibility.load-to-core" time="11.488" />
+    <testcase name="TC-0098 Update completed one minute before the one-business-day limit is recorded as on time" classname="eligibility.load-to-core" time="11.687" />
+    <testcase name="TC-0099 Update completed exactly at the one-business-day limit is recorded as on time" classname="eligibility.load-to-core" time="4.044" />
+    <testcase name="TC-0100 Update loaded one minute after the one-business-day limit is recorded as a breach" classname="eligibility.load-to-core" time="1.084" />
+    <testcase name="TC-0101 Public holiday is not counted as a business day in the one-day clock" classname="eligibility.load-to-core" time="6.659" />
+    <testcase name="TC-0102 Group files that arrive out of order are loaded in sequence-number order" classname="eligibility.load-to-core" time="3.947" />
+    <testcase name="TC-0103 Later file is held when an earlier sequence number for the group is missing" classname="eligibility.load-to-core" time="6.784" />
+    <testcase name="TC-0104 File that passes file-level validation has all its records loaded" classname="eligibility.load-to-core" time="2.800" />
+    <testcase name="TC-0105 No records load when the trailer fails file-level validation" classname="eligibility.load-to-core" time="1.979" />
+    <testcase name="TC-0106 File of 99,999 detail records loads within 60 minutes" classname="eligibility.load-to-core" time="5.191" />
+    <testcase name="TC-0107 File of 100,000 detail records loads within 60 minutes" classname="eligibility.load-to-core" time="0.876" />
+    <testcase name="TC-0109 Pickup-to-load time of 59 minutes 59 seconds is reported as within the limit" classname="eligibility.load-to-core" time="1.014" />
+    <testcase name="TC-0111 Pickup-to-load time of 60 minutes 1 second is reported as exceeding the limit" classname="eligibility.load-to-core" time="1.917" />
+    <testcase name="TC-0112 Failed load restarts from the point of failure" classname="eligibility.load-to-core" time="2.243">
+      <failure message="Timed out after 30000 ms waiting for the file to leave the inbound folder." type="AssertionError">AssertionError: Timed out after 30000 ms waiting for the file to leave the inbound folder.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0113 Restarted load does not create duplicate member records" classname="eligibility.load-to-core" time="1.417" />
+    <testcase name="TC-0114 Repeated restart request after a failure does not reload or duplicate members" classname="eligibility.load-to-core" time="0.760" />
+    <testcase name="TC-0115 Retroactive termination is applied to the member record promptly" classname="eligibility.load-to-core" time="1.841" />
+    <testcase name="TC-0116 Duplicate retroactive termination in a later file does not change the member again" classname="eligibility.load-to-core" time="2.244" />
+    <testcase name="TC-0117 Retroactive termination 59 days back, inside the group's allowed period, is applied" classname="eligibility.load-to-core" time="4.150" />
+    <testcase name="TC-0118 Retroactive termination exactly 60 days back, on the group's allowed period, is applied" classname="eligibility.load-to-core" time="5.380" />
+    <testcase name="TC-0119 Retroactive termination 61 days back, beyond the group's allowed period, is not applied" classname="eligibility.load-to-core" time="6.349" />
+    <testcase name="TC-0121 Retroactive addition exactly 60 days before receipt is loaded without a hold" classname="eligibility.load-to-core" time="5.298" />
+    <testcase name="TC-0122 Retroactive addition 61 days before receipt is held until Enrollment Operations approves it" classname="eligibility.load-to-core" time="1.526" />
+    <testcase name="TC-0123 Future-dated change is loaded to PlanCore 6 on the day it is received" classname="eligibility.load-to-core" time="2.805" />
+    <testcase name="TC-0125 Future-dated change is not in force the day before its effective date" classname="eligibility.load-to-core" time="1.474" />
+    <testcase name="TC-0191 Median receipt-to-load time of 7 hours 59 minutes is reported as meeting the 8-hour target" classname="eligibility.load-to-core" time="1.450" />
+    <testcase name="TC-0192 Median receipt-to-load time of exactly 8 hours is reported as missing the target" classname="eligibility.load-to-core" time="3.234" />
+    <testcase name="TC-0193 Median receipt-to-load time of 8 hours 1 minute is reported as missing the target" classname="eligibility.load-to-core" time="0.744" />
+    <testcase name="TC-0194 Representative two-week run achieves a median receipt-to-load time under 8 hours without manual holds" classname="eligibility.load-to-core" time="2.384" />
+    <testcase name="TC-0211 Hub transactions load into PlanCore 6 as the membership record" classname="eligibility.load-to-core" time="4.188" />
+    <testcase name="TC-0212 PlanCore 6 data model is unchanged after hub loads" classname="eligibility.load-to-core" time="5.390" />
+    <testcase name="TC-0215 Load scheduled at 22:59 ET runs" classname="eligibility.load-to-core" time="3.885" />
+    <testcase name="TC-0216 Load ready at exactly 23:00 ET does not run in the end-of-day cycle" classname="eligibility.load-to-core" time="3.307" />
+    <testcase name="TC-0217 Load ready at 04:59 ET does not run" classname="eligibility.load-to-core" time="2.250" />
+    <testcase name="TC-0218 Load ready at exactly 05:00 ET runs or waits as agreed" classname="eligibility.load-to-core" time="2.128" />
+    <testcase name="TC-0219 Load ready at 05:01 ET runs" classname="eligibility.load-to-core" time="4.300" />
+    <testcase name="TC-0228 Masked PlanCore 6 test region holds a full copy of production membership" classname="eligibility.load-to-core" time="3.797" />
+    <testcase name="TC-0229 Sample from the test region contains no unmasked member data" classname="eligibility.load-to-core" time="0.583" />
+    <testcase name="TC-0237 New member addition from the hub loads into PlanCore 6 through the existing batch interface" classname="eligibility.load-to-core" time="5.429" />
+    <testcase name="TC-0238 PlanCore 6 member data model is unchanged after hub change and termination transactions load" classname="eligibility.load-to-core" time="2.462" />
+    <testcase name="TC-0239 Duplicate addition from the hub is handled by the existing PlanCore 6 load error process" classname="eligibility.load-to-core" time="1.052" />
+  </testsuite>
+  <testsuite name="5.0 Error and Reject Handling" tests="24" failures="0" errors="0" skipped="0" time="82.346" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0126 Rejected file is quarantined, reported to the clearinghouse and raised as a work item" classname="eligibility.error-and-reject-handling" time="4.560" />
+    <testcase name="TC-0127 Accepted file triggers no rejection notice, quarantine or work item" classname="eligibility.error-and-reject-handling" time="5.879" />
+    <testcase name="TC-0128 Rejected file is released for loading by override" classname="eligibility.error-and-reject-handling" time="2.179" />
+    <testcase name="TC-0129 Rejected file without an override is not loaded" classname="eligibility.error-and-reject-handling" time="3.183" />
+    <testcase name="TC-0130 File with 99 of 1,000 detail records failing (9.9%) is not rejected" classname="eligibility.error-and-reject-handling" time="2.365" />
+    <testcase name="TC-0131 File with 100 of 1,000 detail records failing (exactly 10%) is rejected" classname="eligibility.error-and-reject-handling" time="2.100" />
+    <testcase name="TC-0132 File with 101 of 1,000 detail records failing (10.1%) is rejected" classname="eligibility.error-and-reject-handling" time="3.738" />
+    <testcase name="TC-0133 Failing record goes to the error suspense queue while the rest of the file loads" classname="eligibility.error-and-reject-handling" time="5.088" />
+    <testcase name="TC-0134 No records go to suspense when every record passes validation" classname="eligibility.error-and-reject-handling" time="6.015" />
+    <testcase name="TC-0135 Suspended record shows an error message explaining why it failed" classname="eligibility.error-and-reject-handling" time="1.241" />
+    <testcase name="TC-0136 Analyst corrects a suspended record" classname="eligibility.error-and-reject-handling" time="0.623" />
+    <testcase name="TC-0137 Invalid correction to a suspended record is refused with an error message" classname="eligibility.error-and-reject-handling" time="6.326" />
+    <testcase name="TC-0138 User who is not an Enrollment Operations analyst cannot correct a suspended record" classname="eligibility.error-and-reject-handling" time="2.325" />
+    <testcase name="TC-0139 Analyst resubmits a corrected suspense record and it loads without a new employer file" classname="eligibility.error-and-reject-handling" time="5.098" />
+    <testcase name="TC-0140 Resubmitted suspense record that is still invalid is not loaded" classname="eligibility.error-and-reject-handling" time="3.435" />
+    <testcase name="TC-0141 Record in suspense for 29 calendar days stays open and is not reported as closed" classname="eligibility.error-and-reject-handling" time="3.218" />
+    <testcase name="TC-0142 Record in suspense for exactly 30 calendar days stays open and is not reported as closed" classname="eligibility.error-and-reject-handling" time="4.358" />
+    <testcase name="TC-0143 Record in suspense for 31 calendar days is closed and reported to the employer group" classname="eligibility.error-and-reject-handling" time="1.056" />
+    <testcase name="TC-0199 Baseline of analyst hours spent on rejects is recorded before go-live" classname="eligibility.error-and-reject-handling" time="6.938" />
+    <testcase name="TC-0200 Reduction of 51% at six months is reported as meeting the halving target" classname="eligibility.error-and-reject-handling" time="0.555" />
+    <testcase name="TC-0201 Reduction of exactly 50% at six months is reported as meeting the halving target" classname="eligibility.error-and-reject-handling" time="2.666" />
+    <testcase name="TC-0202 Reduction of 49% at six months is reported as missing the halving target" classname="eligibility.error-and-reject-handling" time="3.326" />
+    <testcase name="TC-0242 Analyst headcount of exactly eleven is confirmed when the baseline is recorded" classname="eligibility.error-and-reject-handling" time="5.617" />
+    <testcase name="TC-0243 Analyst headcount of ten or twelve is flagged as a change to the go-live assumption" classname="eligibility.error-and-reject-handling" time="0.457" />
+  </testsuite>
+  <testsuite name="6.0 Acknowledgements and Reporting" tests="22" failures="0" errors="0" skipped="0" time="88.041" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0144 Accepted inbound file produces an acknowledgement file with correct record counts" classname="eligibility.acknowledgements-and-reporting" time="0.496" />
+    <testcase name="TC-0145 Rejected inbound file still produces an acknowledgement file" classname="eligibility.acknowledgements-and-reporting" time="4.396" />
+    <testcase name="TC-0146 Every inbound file in a batch has exactly one acknowledgement" classname="eligibility.acknowledgements-and-reporting" time="5.559" />
+    <testcase name="TC-0147 Acknowledgement whose counts do not add up is stopped" classname="eligibility.acknowledgements-and-reporting" time="4.845" />
+    <testcase name="TC-0148 Acknowledgement is delivered by SFTP to the agreed Tidewater outbound folder" classname="eligibility.acknowledgements-and-reporting" time="0.736" />
+    <testcase name="TC-0149 Failed SFTP delivery of an acknowledgement is retried and escalated" classname="eligibility.acknowledgements-and-reporting" time="1.846" />
+    <testcase name="TC-0150 Clearinghouse confirms receipt and content of an acknowledgement end to end" classname="eligibility.acknowledgements-and-reporting" time="1.148" />
+    <testcase name="TC-0151 Acknowledgement sent 29 minutes after end of validation meets the target" classname="eligibility.acknowledgements-and-reporting" time="3.438" />
+    <testcase name="TC-0152 Acknowledgement sent exactly 30 minutes after end of validation meets the target" classname="eligibility.acknowledgements-and-reporting" time="3.829" />
+    <testcase name="TC-0153 Acknowledgement sent 31 minutes after end of validation is flagged as late" classname="eligibility.acknowledgements-and-reporting" time="2.308" />
+    <testcase name="TC-0154 Daily reconciliation report shows received and loaded counts per employer group" classname="eligibility.acknowledgements-and-reporting" time="6.633" />
+    <testcase name="TC-0155 Reconciliation report counts match the source data for a group that sent nothing that day" classname="eligibility.acknowledgements-and-reporting" time="5.133" />
+    <testcase name="TC-0156 Analysts confirm the reconciliation report is easy to use against agreed criteria" classname="eligibility.acknowledgements-and-reporting" time="4.967" />
+    <testcase name="TC-0157 Daily reconciliation report is available to Enrollment Operations by 07:00" classname="eligibility.acknowledgements-and-reporting" time="2.676" />
+    <testcase name="TC-0158 Staff outside Enrollment Operations cannot open the reconciliation report" classname="eligibility.acknowledgements-and-reporting" time="4.448" />
+    <testcase name="TC-0159 Daily reconciliation report is published to the Enrollment Operations reporting area by 07:00 ET on a business day" classname="eligibility.acknowledgements-and-reporting" time="4.929" />
+    <testcase name="TC-0160 Report schedule follows the business-day calendar across a holiday" classname="eligibility.acknowledgements-and-reporting" time="3.573" />
+    <testcase name="TC-0161 Report that cannot be ready by 07:00 ET raises an alert before the deadline is missed" classname="eligibility.acknowledgements-and-reporting" time="6.055" />
+    <testcase name="TC-0195 An accepted file receives an acknowledgement once its outcome is known" classname="eligibility.acknowledgements-and-reporting" time="6.544" />
+    <testcase name="TC-0196 A rejected file also receives an acknowledgement" classname="eligibility.acknowledgements-and-reporting" time="5.526" />
+    <testcase name="TC-0197 Acknowledgement report shows 100% when every inbound file was acknowledged" classname="eligibility.acknowledgements-and-reporting" time="4.793" />
+    <testcase name="TC-0198 Acknowledgement report shows below 100% when one file has no acknowledgement" classname="eligibility.acknowledgements-and-reporting" time="4.163" />
+  </testsuite>
+  <testsuite name="7.0 Operations and Security" tests="35" failures="2" errors="0" skipped="0" time="106.819" timestamp="2026-12-10T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0162 On-call analyst is alerted when an expected file has not arrived by its scheduled time" classname="eligibility.operations-and-security" time="0.427" />
+    <testcase name="TC-0163 No missing-file alert is sent when the file arrives before its scheduled time" classname="eligibility.operations-and-security" time="0.574" />
+    <testcase name="TC-0164 Monthly availability just inside target (99.6%) is reported as meeting 99.5%" classname="eligibility.operations-and-security" time="3.025" />
+    <testcase name="TC-0165 Monthly availability exactly on target (99.5%) is reported as meeting 99.5%" classname="eligibility.operations-and-security" time="4.461" />
+    <testcase name="TC-0166 Monthly availability just outside target (99.4%) is reported as missing 99.5%" classname="eligibility.operations-and-security" time="0.437" />
+    <testcase name="TC-0167 Outages outside service hours and on non-business days do not count against availability" classname="eligibility.operations-and-security" time="5.207" />
+    <testcase name="TC-0168 File received 29 days ago is shown on the operations dashboard" classname="eligibility.operations-and-security" time="1.761" />
+    <testcase name="TC-0169 File received exactly 30 days ago is shown on the operations dashboard" classname="eligibility.operations-and-security" time="0.865" />
+    <testcase name="TC-0170 File received 31 days ago is not required on the operations dashboard" classname="eligibility.operations-and-security" time="1.524" />
+    <testcase name="TC-0171 Eligibility file sent over SFTP is accepted and its acknowledgement is returned over SFTP" classname="eligibility.operations-and-security" time="5.155" />
+    <testcase name="TC-0172 Eligibility file sent over an unencrypted protocol is refused" classname="eligibility.operations-and-security" time="0.954" />
+    <testcase name="TC-0173 SFTP connection with an unregistered key is refused" classname="eligibility.operations-and-security" time="2.369" />
+    <testcase name="TC-0175 Eligibility data in hub databases is encrypted at rest with AES-256" classname="eligibility.operations-and-security" time="3.394" />
+    <testcase name="TC-0176 Raw copies of stored files and database data are unreadable without the key" classname="eligibility.operations-and-security" time="5.431" />
+    <testcase name="TC-0177 Every folder and database that stores eligibility files is on the approved encrypted inventory" classname="eligibility.operations-and-security" time="2.435" />
+    <testcase name="TC-0178 Override and release of a rejected file are recorded with user, date, time and before and after values" classname="eligibility.operations-and-security" time="1.209" />
+    <testcase name="TC-0179 Correction and resubmission of a record are recorded and can be found by an auditor" classname="eligibility.operations-and-security" time="1.640" />
+    <testcase name="TC-0180 A manual action is blocked when it cannot be recorded" classname="eligibility.operations-and-security" time="4.428" />
+    <testcase name="TC-0181 Enrollment Operations user can correct and resubmit a record" classname="eligibility.operations-and-security" time="5.252" />
+    <testcase name="TC-0182 User without the Enrollment Operations role cannot correct a record" classname="eligibility.operations-and-security" time="2.862" />
+    <testcase name="TC-0183 User without the Enrollment Operations role cannot resubmit a record" classname="eligibility.operations-and-security" time="4.260" />
+    <testcase name="TC-0184 File and acknowledgement 1 day short of 7 years are retained" classname="eligibility.operations-and-security" time="2.248" />
+    <testcase name="TC-0185 File and acknowledgement exactly 7 years old are retained" classname="eligibility.operations-and-security" time="4.202" />
+    <testcase name="TC-0186 File and acknowledgement 1 day past 7 years are securely destroyed" classname="eligibility.operations-and-security" time="3.807" />
+    <testcase name="TC-0187 File and acknowledgement 1 day short of 10 years are retained" classname="eligibility.operations-and-security" time="5.255" />
+    <testcase name="TC-0188 File and acknowledgement exactly 10 years old are retained" classname="eligibility.operations-and-security" time="3.517" />
+    <testcase name="TC-0189 File and acknowledgement 1 day past 10 years are no longer required to be retained" classname="eligibility.operations-and-security" time="0.679">
+      <failure message="Timed out after 30000 ms waiting for the file to leave the inbound folder." type="AssertionError">AssertionError: Timed out after 30000 ms waiting for the file to leave the inbound folder.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0190 Destroyed files cannot be recovered and appear on the destruction report" classname="eligibility.operations-and-security" time="3.764" />
+    <testcase name="TC-0209 Unauthorised access attempts against the hub are refused" classname="eligibility.operations-and-security" time="4.672" />
+    <testcase name="TC-0210 Evidence pack for the annual security review is complete" classname="eligibility.operations-and-security" time="5.288" />
+    <testcase name="TC-0220 Member data from a processed file is held only in approved locations" classname="eligibility.operations-and-security" time="1.853" />
+    <testcase name="TC-0221 Writing member data to an unapproved location is stopped or flagged" classname="eligibility.operations-and-security" time="2.914" />
+    <testcase name="TC-0225 Enrollment Hub base platform is installed and working in test" classname="eligibility.operations-and-security" time="5.401">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0226 Enrollment Hub base platform is installed and working in production" classname="eligibility.operations-and-security" time="2.126" />
+    <testcase name="TC-0227 Production-flagged file sent to the test hub is handled as agreed" classname="eligibility.operations-and-security" time="3.423" />
+  </testsuite>
+</testsuites>

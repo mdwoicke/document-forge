@@ -1,0 +1,411 @@
+{
+  "key": "394c97da79585ab30c313f2cd3351f15e595b97ca9ce67b6f7837574b83e6a0c",
+  "nearKey": "58186a6a6bd1143d3500aeab696e7e45dde6f0f9cb46792d9da8218d9a2a0e46",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "File Receipt for Harborview eligibility files",
+      "description": "Receive eligibility files from Tidewater Data Exchange over SFTP into a separate inbound folder for each employer group. Pick them up on a fixed schedule. Stop oversized, overfull and duplicate files before any detail processing starts. This re-run updates the pickup and record-limit stories to the current source text and adds the duplicate file control number check."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Secure Transfer and Pickup",
+        "description": "Inbound SFTP folders for each employer group, and scheduled pickup of new files every 15 minutes during business hours, Monday to Saturday.",
+        "capabilityNumber": "1.1",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "File Identification and Registration",
+        "description": "File-level gates applied before a file is opened for processing: the 200 MB size limit, the 400,000 detail record limit, and rejection of files whose control number repeats one already received for the group in the previous 12 months.",
+        "capabilityNumber": "1.2",
+        "requirementIds": [
+          "REQ-007",
+          "REQ-008",
+          "REQ-123"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Set the pickup schedule to every 15 minutes in business hours",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the inbound folders to be checked every 15 minutes between 05:00 and 22:00 Eastern Time, Monday to Saturday",
+        "soThat": "files from Tidewater are picked up promptly during the agreed hours and not outside them",
+        "acceptance": [
+          {
+            "given": "the schedule is active on a Wednesday",
+            "when": "the time moves from 05:00 to 06:00 Eastern Time",
+            "then": "exactly four folder checks are logged, at 05:00, 05:15, 05:30 and 05:45"
+          },
+          {
+            "given": "the schedule is active on a Sunday",
+            "when": "10:00 Eastern Time is reached",
+            "then": "no folder check runs and none is logged as missed"
+          },
+          {
+            "given": "it is 22:01 Eastern Time on a Saturday",
+            "when": "the scheduler evaluates its next run",
+            "then": "no check runs until 05:00 Eastern Time on Monday"
+          },
+          {
+            "given": "an administrator enters an invalid interval of 0 minutes or a window end before its start",
+            "when": "they try to save the schedule",
+            "then": "the change is refused with a message and the existing 15-minute schedule stays in force"
+          },
+          {
+            "given": "the clocks change for daylight saving time",
+            "when": "the first business day after the change begins",
+            "then": "the first check still runs at 05:00 Eastern local time"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Settings on the new scheduler; the main work is handling Eastern Time and daylight saving correctly.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "cites": [
+          "S-138"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure schedule window and interval",
+            "description": "Set a 15-minute interval, a 05:00 to 22:00 window and Monday to Saturday days in the America/New_York time zone."
+          },
+          {
+            "title": "Validate schedule settings on save",
+            "description": "Refuse an interval of zero or less, a window end before its start, or no days selected."
+          },
+          {
+            "title": "Test daylight saving and boundary times",
+            "description": "Check runs at 05:00 and 21:45, no run at 22:00 or on Sunday, and correct behaviour across both clock changes."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Document the schedule and how to change it safely."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Pick up new files from every group folder",
+        "asA": "Enrollment Hub",
+        "iWant": "to collect every new eligibility file that Tidewater has delivered by SFTP into each employer group's inbound folder on every scheduled check",
+        "soThat": "each file is taken in once, linked to the right employer group, and its arrival time is recorded",
+        "acceptance": [
+          {
+            "given": "files are waiting in the inbound folders of two different employer groups",
+            "when": "the scheduled check runs",
+            "then": "both files are picked up, each is linked to its own folder's employer group, and each has its pickup time logged"
+          },
+          {
+            "given": "a file is still being written by Tidewater when the check runs",
+            "when": "the scheduler sees that the file is incomplete or locked",
+            "then": "the file is left in place and picked up on a later check once it is complete"
+          },
+          {
+            "given": "a file was already picked up on an earlier check",
+            "when": "the next check runs",
+            "then": "the file is not picked up a second time"
+          },
+          {
+            "given": "one group's inbound folder is unavailable",
+            "when": "the scheduled check runs",
+            "then": "the other folders are still processed and the failed folder is logged with an error naming the group"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Scanning many folders, detecting complete files and preventing double pickup adds moderate complexity.",
+        "workType": "receive",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003",
+          "REQ-002"
+        ],
+        "cites": [
+          "S-137",
+          "S-224",
+          "S-138"
+        ],
+        "subtasks": [
+          {
+            "title": "Build folder scan",
+            "description": "List new files in each group's inbound folder on the SFTP server."
+          },
+          {
+            "title": "Detect complete files",
+            "description": "Skip files that are still being written or are locked."
+          },
+          {
+            "title": "Record pickup and move file",
+            "description": "Log the file name, group and pickup time, then move the file out of the inbound folder so it is not picked up twice."
+          },
+          {
+            "title": "Handle unreachable folders",
+            "description": "Log the error and continue with the remaining folders."
+          },
+          {
+            "title": "Unit and integration tests",
+            "description": "Cover multiple groups, files written mid-check, repeat checks and folder failures."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Alert operations when scheduled pickups are missed",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to be alerted when a scheduled folder check does not run or fails during the 05:00 to 22:00 Monday to Saturday window",
+        "soThat": "files do not sit unnoticed in the inbound folders",
+        "acceptance": [
+          {
+            "given": "a check was due at 10:15 Eastern Time on a Tuesday",
+            "when": "no completed check is logged by 10:30",
+            "then": "an alert naming the missed run time is sent to the Enrollment Operations queue"
+          },
+          {
+            "given": "checks run on time all day",
+            "when": "the day ends at 22:00",
+            "then": "no missed-pickup alert is raised"
+          },
+          {
+            "given": "it is a Sunday or outside 05:00 to 22:00",
+            "when": "no checks run",
+            "then": "no missed-pickup alert is raised"
+          },
+          {
+            "given": "a check runs but fails for one employer group's folder",
+            "when": "the failure is logged",
+            "then": "an alert naming the group and the failed run time is sent to the Enrollment Operations queue"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Builds on the scheduler's run log; the work is the missed-run rule and its schedule-aware suppression.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "cites": [
+          "S-138"
+        ],
+        "subtasks": [
+          {
+            "title": "Log each scheduled run",
+            "description": "Record the start, finish and outcome of each run, with the outcome for each folder."
+          },
+          {
+            "title": "Build missed-run detection",
+            "description": "Compare expected runs inside the schedule window with completed runs."
+          },
+          {
+            "title": "Route alerts to operations",
+            "description": "Send missed and failed run alerts to the Enrollment Operations queue."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Describe how to respond to a missed-pickup alert."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f2",
+        "title": "Stop files with more than 400,000 records",
+        "asA": "Enrollment Hub",
+        "iWant": "to count the detail records in each inbound file and stop any file with more than 400,000",
+        "soThat": "oversized files do not go on to detail processing",
+        "acceptance": [
+          {
+            "given": "a file with 400,000 detail records",
+            "when": "it passes through the file gate",
+            "then": "it continues to file-level validation"
+          },
+          {
+            "given": "a file with 400,001 detail records",
+            "when": "it passes through the file gate",
+            "then": "it is rejected with a reason stating the record limit was exceeded and the count found, and no records are processed"
+          },
+          {
+            "given": "a file with header and trailer records plus 400,000 detail records",
+            "when": "records are counted",
+            "then": "only the detail records count toward the limit and the file continues"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Single count rule in the new gate; the limit changes from 250,000 to 400,000 and tests must be updated.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "cites": [
+          "S-143"
+        ],
+        "subtasks": [
+          {
+            "title": "Update record limit to 400,000",
+            "description": "Change the configured detail record limit from 250,000."
+          },
+          {
+            "title": "Count detail records only",
+            "description": "Exclude header and trailer records from the count."
+          },
+          {
+            "title": "Add reject reason",
+            "description": "Record the record-limit reason code with the count found."
+          },
+          {
+            "title": "Update boundary tests",
+            "description": "Test 400,000 and 400,001 detail records."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f2",
+        "title": "Reject a file already received for the same employer group",
+        "asA": "Enrollment Hub",
+        "iWant": "to compare each file's header file control number with the files received for the same employer group in the previous 12 months",
+        "soThat": "a duplicate file is never processed twice",
+        "acceptance": [
+          {
+            "given": "employer group A sent a file with control number 000123 four months ago",
+            "when": "a new file for group A arrives with control number 000123",
+            "then": "the file is rejected as a duplicate with the reason and the date of the earlier file recorded, and no records are processed"
+          },
+          {
+            "given": "employer group B sent a file with control number 000123 last month",
+            "when": "a file for group A arrives with control number 000123",
+            "then": "the file is not treated as a duplicate and continues"
+          },
+          {
+            "given": "group A sent a file with control number 000123 thirteen months ago",
+            "when": "a new group A file arrives with control number 000123",
+            "then": "the file is not treated as a duplicate and continues"
+          },
+          {
+            "given": "a file for group A arrives with a control number not used in the last 12 months",
+            "when": "it is validated",
+            "then": "it passes the duplicate check and its control number is kept for future checks"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New rule that needs a 12-month lookup of earlier files for each group, plus the boundary tests.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-123"
+        ],
+        "cites": [
+          "S-144"
+        ],
+        "subtasks": [
+          {
+            "title": "Read header control number",
+            "description": "Extract the file control number from the header record."
+          },
+          {
+            "title": "Look up previous 12 months",
+            "description": "Query earlier files received for the same employer group within the 12-month window."
+          },
+          {
+            "title": "Reject duplicates with reason",
+            "description": "Record the duplicate reason code and a reference to the earlier file."
+          },
+          {
+            "title": "Unit tests",
+            "description": "Cover a duplicate in the same group, the same number in a different group, and the 12-month boundary."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f2",
+        "title": "Report files stopped by size and record limits",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see every file stopped for being over 200 MB or over 400,000 detail records, with its group, name, time and reason",
+        "soThat": "I can contact the employer group and arrange a corrected file",
+        "acceptance": [
+          {
+            "given": "a file over 200 MB was rejected today",
+            "when": "I open the stopped-files report",
+            "then": "it lists the file name, employer group, received time and the size-limit reason with the size found"
+          },
+          {
+            "given": "a file with 400,001 detail records was rejected today",
+            "when": "I open the stopped-files report",
+            "then": "it lists the file with the record-limit reason and the count found"
+          },
+          {
+            "given": "no files were stopped today",
+            "when": "I open the report",
+            "then": "it shows no stopped files rather than an error"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reads reasons the gate already records; the work is the report layout and filters.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s4"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-007",
+          "REQ-008"
+        ],
+        "cites": [
+          "S-142",
+          "S-143"
+        ],
+        "subtasks": [
+          {
+            "title": "Expose gate reject records",
+            "description": "Make the size and record-limit rejections available to the report."
+          },
+          {
+            "title": "Build the report",
+            "description": "Show file, group, time, reason and the value found, with a date filter."
+          },
+          {
+            "title": "Update limit wording",
+            "description": "Show the 400,000 record limit in the report text."
+          },
+          {
+            "title": "Test report",
+            "description": "Check results with rejections and with none."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:37:12.553Z"
+}

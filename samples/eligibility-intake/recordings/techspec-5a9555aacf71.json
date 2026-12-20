@@ -1,0 +1,513 @@
+{
+  "key": "9212f93ec6fd8b45b64d5a0f2aca0ab50dcf286c131dcc183e84a8888141711b",
+  "nearKey": "5a9555aacf71ad65c199388718a89ab5c8248d48f30ac113adb81467c7f24160",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "1. Purpose and Scope",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Purpose",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This specification describes how inbound eligibility files from employer groups, sent through the clearinghouse Tidewater Data Exchange, are received, validated, translated, matched and loaded to PlanCore 6. It also covers how the result of each file is reported back to the clearinghouse. The intake is built on the Meridian Enrollment Hub base platform. PlanCore 6 remains the system of record for membership.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-001",
+          "REQ-019",
+          "REQ-076",
+          "REQ-108",
+          "REQ-114"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "It is the reference for developers building and maintaining the intake, for the operations team running it, for Enrollment Operations analysts who work rejected and suspended records, and for testers verifying the solution.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-066",
+          "REQ-072"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "What changes from the prior generation",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Area",
+          "Prior generation",
+          "This specification"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "File transfer",
+              "FTP with PGP",
+              "SFTP into a dedicated inbound folder for each employer group. FTP with PGP must be retired by 31 December 2027."
+            ],
+            "refs": [
+              "REQ-001",
+              "REQ-089",
+              "REQ-109"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File format",
+              "Pipe-delimited eligibility file",
+              "Next-generation 300-byte fixed-width layout: one header, one or more detail records, one trailer"
+            ],
+            "refs": [
+              "REQ-019",
+              "REQ-017"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Processing schedule",
+              "Nightly intake batch (jobs ELGIN010 to ELGIN040)",
+              "Inbound folders checked every 15 minutes from 05:00 to 22:00 Eastern Time on business days. No load runs during the PlanCore 6 end-of-day cycle (23:00 to 05:00)."
+            ],
+            "refs": [
+              "REQ-002",
+              "REQ-110"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Error handling",
+              "Reject report worked by Enrollment Operations",
+              "Rejected files go to quarantine and raise a work item. Failed records go to an error suspense queue, where analysts can correct and resubmit them."
+            ],
+            "refs": [
+              "REQ-065",
+              "REQ-066",
+              "REQ-069",
+              "REQ-072",
+              "REQ-073"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Feedback to the clearinghouse",
+              "Not described in the prior specification",
+              "An outbound acknowledgement file for every inbound file, delivered by SFTP"
+            ],
+            "refs": [
+              "REQ-076",
+              "REQ-077",
+              "REQ-079"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-019",
+          "REQ-069",
+          "REQ-076",
+          "REQ-109"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not state what happens to jobs ELGIN010 to ELGIN040 and to the staging tables they update. Are these jobs and tables retired, or do they remain in use for the nine direct-feed employer groups? This must be confirmed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "In scope",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Receipt of files from Tidewater Data Exchange over SFTP, including file name checks, handling of unrecognised files and registration of every file picked up.",
+            "refs": [
+              "REQ-001",
+              "REQ-003",
+              "REQ-002",
+              "REQ-004",
+              "REQ-005",
+              "REQ-006"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The next-generation 300-byte fixed-width file layout and its size limits: at most 200 MB and at most 250,000 detail records.",
+            "refs": [
+              "REQ-019",
+              "REQ-017",
+              "REQ-007",
+              "REQ-008"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Employer group configuration: valid plan codes, file type, expected frequency and file contact.",
+            "refs": [
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "File-level and record-level validation, including test-mode files, which are validated and acknowledged but never loaded.",
+            "refs": [
+              "REQ-014",
+              "REQ-015",
+              "REQ-016",
+              "REQ-020",
+              "REQ-021",
+              "REQ-022",
+              "REQ-023",
+              "REQ-024",
+              "REQ-025",
+              "REQ-026",
+              "REQ-027",
+              "REQ-028",
+              "REQ-030",
+              "REQ-031",
+              "REQ-009",
+              "REQ-010",
+              "REQ-011"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Translation of clearinghouse code values to PlanCore 6 values, using tables that Enrollment Systems can maintain.",
+            "refs": [
+              "REQ-032",
+              "REQ-033",
+              "REQ-034",
+              "REQ-035",
+              "REQ-036"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Member matching and benefit package derivation.",
+            "refs": [
+              "REQ-039",
+              "REQ-040",
+              "REQ-041",
+              "REQ-042",
+              "REQ-043"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Loading additions, changes and terminations to PlanCore 6. This includes dependent terminations, retroactive and future-dated changes, sequence ordering and restart after failure.",
+            "refs": [
+              "REQ-045",
+              "REQ-046",
+              "REQ-047",
+              "REQ-048",
+              "REQ-054",
+              "REQ-055",
+              "REQ-057",
+              "REQ-058",
+              "REQ-059",
+              "REQ-060",
+              "REQ-062",
+              "REQ-063"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Rejection of whole files, the error suspense queue, and correction and resubmission of suspended records.",
+            "refs": [
+              "REQ-018",
+              "REQ-068",
+              "REQ-064",
+              "REQ-065",
+              "REQ-066",
+              "REQ-069",
+              "REQ-070",
+              "REQ-072",
+              "REQ-073"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Outbound acknowledgement files and the daily reconciliation report.",
+            "refs": [
+              "REQ-076",
+              "REQ-077",
+              "REQ-078",
+              "REQ-079",
+              "REQ-081",
+              "REQ-085"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Service levels: one-business-day turnaround, throughput and availability.",
+            "refs": [
+              "REQ-049",
+              "REQ-050",
+              "REQ-051",
+              "REQ-052",
+              "REQ-053",
+              "REQ-056",
+              "REQ-087"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Security, audit, access control, data location and retention.",
+            "refs": [
+              "REQ-089",
+              "REQ-090",
+              "REQ-091",
+              "REQ-092",
+              "REQ-093",
+              "REQ-094",
+              "REQ-095",
+              "REQ-096",
+              "REQ-111"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-001",
+          "REQ-019",
+          "REQ-045",
+          "REQ-076"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Out of scope",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Individual enrollment through the member portal (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "text": "Premium billing (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "text": "Outbound eligibility extracts to vendors (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "text": "Direct file feeds from the nine employer groups that do not use the clearinghouse. These are described in separate specifications (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Dependencies and assumptions",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Owner",
+          "Dependency"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Tidewater Data Exchange",
+              "Build and test the next-generation file format and the SFTP connection."
+            ],
+            "refs": [
+              "REQ-113"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Meridian programme",
+              "Install the Meridian Enrollment Hub base platform in the test and production environments."
+            ],
+            "refs": [
+              "REQ-114"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 team",
+              "Provide a test region with a masked copy of production membership data."
+            ],
+            "refs": [
+              "REQ-115"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Information Security",
+              "Issue SFTP keys and approve firewall rules for the clearinghouse connection."
+            ],
+            "refs": [
+              "REQ-116"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Account Managers",
+              "Confirm the file contact for every group before go-live."
+            ],
+            "refs": [
+              "REQ-117"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-113",
+          "REQ-114",
+          "REQ-115",
+          "REQ-116",
+          "REQ-117"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Assumption: Tidewater Data Exchange delivers all participating employer groups in the next-generation layout before the legacy layout is switched off.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "assumption",
+        "refs": [
+          "REQ-118"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Two pairs of approved requirements conflict and must be resolved before build. First, the whole-file rejection threshold: more than 5% of detail records failing (REQ-018) versus 10% or more (REQ-068). Second, the retention period for inbound and acknowledgement files: 10 years from receipt (REQ-094) versus 7 years followed by secure destruction (REQ-095, REQ-096).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-018",
+          "REQ-068",
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The purpose (clearinghouse eligibility intake into PlanCore 6), the audience and the exclusions are carried. Transfer, file format and scheduling change: SFTP replaces FTP with PGP, a fixed-width layout replaces pipe-delimited files, and 15-minute polling replaces the nightly batch. Acknowledgement files, the suspense queue and the reconciliation report are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:21:58.165Z"
+}

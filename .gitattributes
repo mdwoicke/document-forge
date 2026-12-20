@@ -1,0 +1,2 @@
+# keep every file byte for byte: samples and fixtures are compared by hash
+* -text

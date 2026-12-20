@@ -1,0 +1,1107 @@
+{
+  "key": "c197ddf8ce623bf261d005f4da7954d2843ab245f7448dc87ffb69d8d4597ce9",
+  "nearKey": "8691690eccd8646671d83ee059abf075ea32dce09a19eaf0a4c6050272182b3e",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Median receipt-to-load time of 7 hours 59 minutes is reported as meeting the 8-hour target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The Enrollment Hub is installed in test and connected to the masked PlanCore 6 test region",
+          "The median receipt-to-load report is available",
+          "Employer group 0000ZZ0001 and plan code ZZPLN1 are configured",
+          "No other files are in the reporting period"
+        ],
+        "steps": [
+          {
+            "action": "Place five copies of file BF-1 in the landing zone at 08:00 ET on each day from 2030-03-04 to 2030-03-08, giving each a new File Control Number (000000101 to 000000105)",
+            "expected": "Each file's receipt time is logged as 08:00 ET"
+          },
+          {
+            "action": "Hold each load and release it so the loads finish at 15:00, 15:30, 15:59, 16:30 and 17:00 ET",
+            "expected": "The load completion times are logged"
+          },
+          {
+            "action": "Run the median receipt-to-load report for 2030-03-04 to 2030-03-08",
+            "expected": "The report shows a median of 7 hours 59 minutes and shows it as meeting the under-8-hour target"
+          }
+        ],
+        "testData": "File BF-1 (300-byte fixed records). HDR: Record Type HDR; Sender ID TIDEWATERDX followed by 4 spaces; Receiver ID HARBORVIEWHP followed by 3 spaces; Employer Group Number 0000ZZ0001; File Creation Date 20300304; File Creation Time 093000; File Control Number 000000101; Replaces Control Number 9 spaces; File Type C; Layout Version 0200; Environment Indicator T; Filler spaces. Three DTL records: Subscriber IDs 99900000001, 99900000002 and 99900000003; Member Suffix 00; Last Name Mcfakerson; First Names Testy, Testa and Testo; Middle Initial space; DOB 20300101; Gender U; Relationship SU; Disabled Dependent space; Address Line 1 '1 Nowhere Test Lane'; Address Line 2 spaces; City Testville; State DE; ZIP '99999' followed by 4 spaces; Phone spaces; Employer Group 0000ZZ0001; Plan Code ZZPLN1; Coverage Level EMP; Coverage Effective 20300401; Coverage Termination spaces; Maintenance Type A; Maintenance Reason 01; Employment Status A; Hire Date 20300301; PCP spaces; COB N; Other Coverage Carrier spaces; Government Coverage space; Language spaces; Filler spaces. TRL: TRL; 0000ZZ0001; 000000101; Total Record Count 000000005; Detail Record Count 000000003; Addition Count 000000003; Change Count 000000000; Termination Count 000000000; Control Total [to be confirmed: the calculation rule is not stated]. Load durations: 7h00, 7h30, 7h59, 8h30 and 9h00.",
+        "expected": "The report shows a median of 7 hours 59 minutes, which meets the target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-097"
+        ],
+        "storyRef": "STO-084"
+      },
+      {
+        "title": "Median receipt-to-load time of exactly 8 hours is reported as missing the target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Same set-up as the 7 hours 59 minutes case, with no other files in the reporting period"
+        ],
+        "steps": [
+          {
+            "action": "Place five copies of file BF-1 (File Control Numbers 000000111 to 000000115) in the landing zone at 08:00 ET on each day from 2030-03-11 to 2030-03-15",
+            "expected": "Each file's receipt time is logged as 08:00 ET"
+          },
+          {
+            "action": "Release the loads so they finish at 15:00, 15:30, 16:00, 16:30 and 17:00 ET",
+            "expected": "The load completion times are logged"
+          },
+          {
+            "action": "Run the median receipt-to-load report for 2030-03-11 to 2030-03-15",
+            "expected": "The report shows a median of 8 hours 00 minutes and does not show it as meeting the under-8-hour target"
+          }
+        ],
+        "testData": "File BF-1 as built in the 7 hours 59 minutes case. File Control Numbers 000000111 to 000000115. Load durations: 7h00, 7h30, 8h00, 8h30 and 9h00.",
+        "expected": "A median of exactly 8 hours is reported as not meeting the under-8-hour target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-097"
+        ],
+        "storyRef": "STO-084"
+      },
+      {
+        "title": "Median receipt-to-load time of 8 hours 1 minute is reported as missing the target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Same set-up as the 7 hours 59 minutes case, with no other files in the reporting period"
+        ],
+        "steps": [
+          {
+            "action": "Place five copies of file BF-1 (File Control Numbers 000000121 to 000000125) in the landing zone at 08:00 ET on each day from 2030-03-18 to 2030-03-22",
+            "expected": "Each file's receipt time is logged as 08:00 ET"
+          },
+          {
+            "action": "Release the loads so they finish at 15:00, 15:30, 16:01, 16:30 and 17:00 ET",
+            "expected": "The load completion times are logged"
+          },
+          {
+            "action": "Run the median receipt-to-load report for 2030-03-18 to 2030-03-22",
+            "expected": "The report shows a median of 8 hours 01 minutes and shows it as missing the target"
+          }
+        ],
+        "testData": "File BF-1 as built in the 7 hours 59 minutes case. File Control Numbers 000000121 to 000000125. Load durations: 7h00, 7h30, 8h01, 8h30 and 9h00.",
+        "expected": "A median of 8 hours 1 minute is reported as not meeting the target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-097"
+        ],
+        "storyRef": "STO-084"
+      },
+      {
+        "title": "Representative two-week run achieves a median receipt-to-load time under 8 hours without manual holds",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "The Enrollment Hub is installed in test and connected to the masked PlanCore 6 test region",
+          "Loads run on the normal schedule, outside 23:00 to 05:00 ET",
+          "The business-day calendar is loaded with the 2030 holidays"
+        ],
+        "steps": [
+          {
+            "action": "Each business day from 2030-04-01 to 2030-04-12, have Tidewater test send one change file over SFTP at varied times (for example 07:00, 12:00, 16:30 and 22:30 ET)",
+            "expected": "Ten files are received and their receipt times are logged"
+          },
+          {
+            "action": "Let the hub process the files with no manual intervention",
+            "expected": "Each file is loaded to the PlanCore 6 test region and its load completion time is logged"
+          },
+          {
+            "action": "Run the median receipt-to-load report for 2030-04-01 to 2030-04-12",
+            "expected": "The median shown is under 8 hours"
+          }
+        ],
+        "testData": "Ten change files (File Type C), each 500 DTL records built like BF-1, with Subscriber IDs from 99900001001 upward, Employer Group 0000ZZ0001, Plan Code ZZPLN1 and File Control Numbers 000000201 to 000000210",
+        "expected": "The median time from receipt to load across the run is under 8 hours.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-097"
+        ],
+        "storyRef": "STO-084"
+      },
+      {
+        "title": "An accepted file receives an acknowledgement once its outcome is known",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "The acknowledgement return path to Tidewater test is configured"
+        ],
+        "steps": [
+          {
+            "action": "Send file BF-1 with File Control Number 000000301 over SFTP",
+            "expected": "The file is received and validated"
+          },
+          {
+            "action": "Wait for processing to finish",
+            "expected": "The file outcome is recorded as accepted"
+          },
+          {
+            "action": "Check the acknowledgement outbox for Tidewater test",
+            "expected": "One acknowledgement exists for File Control Number 000000301 and shows the accepted outcome"
+          }
+        ],
+        "testData": "File BF-1 as built in the 7 hours 59 minutes case, with File Control Number 000000301 in both the HDR and the TRL",
+        "expected": "Exactly one acknowledgement showing the accepted outcome is sent for the file.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-098"
+        ],
+        "storyRef": "STO-124"
+      },
+      {
+        "title": "A rejected file also receives an acknowledgement",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "The acknowledgement return path to Tidewater test is configured"
+        ],
+        "steps": [
+          {
+            "action": "Send a truncated version of BF-1 (File Control Number 000000302) whose TRL says 3 detail records but which contains only 2 DTL records",
+            "expected": "The file is received and fails validation"
+          },
+          {
+            "action": "Check the acknowledgement outbox",
+            "expected": "One acknowledgement exists for File Control Number 000000302 and shows a rejected outcome with the reason [to be confirmed: acknowledgement reject code or wording]"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000302, with the DTL for Subscriber ID 99900000003 removed and the TRL left unchanged (Total Record Count 000000005, Detail Record Count 000000003)",
+        "expected": "The rejected file still receives exactly one acknowledgement showing its outcome.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-098"
+        ],
+        "storyRef": "STO-124"
+      },
+      {
+        "title": "Acknowledgement report shows 100% when every inbound file was acknowledged",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The acknowledgement coverage report is available",
+          "No other files are in the reporting period"
+        ],
+        "steps": [
+          {
+            "action": "Send 20 files on 2030-05-06: 18 valid copies of BF-1 and 2 truncated copies (File Control Numbers 000000401 to 000000420)",
+            "expected": "All 20 files are received and logged"
+          },
+          {
+            "action": "Wait for processing to finish",
+            "expected": "20 acknowledgements are sent"
+          },
+          {
+            "action": "Run the acknowledgement coverage report for 2030-05-06",
+            "expected": "The report shows 20 received, 20 acknowledged, 100%"
+          }
+        ],
+        "testData": "18 copies of BF-1 and 2 copies of BF-1 with the third DTL removed, with File Control Numbers 000000401 to 000000420",
+        "expected": "The report shows 100% of inbound files acknowledged.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-098"
+        ],
+        "storyRef": "STO-131"
+      },
+      {
+        "title": "Acknowledgement report shows below 100% when one file has no acknowledgement",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The acknowledgement coverage report is available",
+          "The acknowledgement for one file can be suppressed in test"
+        ],
+        "steps": [
+          {
+            "action": "Send 20 valid copies of BF-1 on 2030-05-07 (File Control Numbers 000000421 to 000000440), with the acknowledgement for 000000440 suppressed",
+            "expected": "20 files are received; 19 acknowledgements are sent"
+          },
+          {
+            "action": "Run the acknowledgement coverage report for 2030-05-07",
+            "expected": "The report shows 20 received, 19 acknowledged, 95%, and does not show 100%"
+          },
+          {
+            "action": "Look for the file without an acknowledgement in the report",
+            "expected": "File Control Number 000000440 can be identified as unacknowledged [to be confirmed: whether the report lists files individually]"
+          }
+        ],
+        "testData": "20 copies of BF-1 with File Control Numbers 000000421 to 000000440; acknowledgement suppressed for 000000440",
+        "expected": "The report shows that fewer than 100% of files were acknowledged.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-098"
+        ],
+        "storyRef": "STO-131"
+      },
+      {
+        "title": "Baseline of analyst hours spent on rejects is recorded before go-live",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The analyst reject time-tracking source is agreed [to be confirmed: source system]"
+        ],
+        "steps": [
+          {
+            "action": "Open the reject-hours baseline record",
+            "expected": "It shows the monthly analyst hours on rejects for the agreed pre-go-live period, with the source and the period stated"
+          },
+          {
+            "action": "Check that the baseline was signed off by the business owner",
+            "expected": "The sign-off name and date are present"
+          }
+        ],
+        "testData": "Test baseline entry: 200 analyst hours per month, period 2030-01 to 2030-03, entered by test user Testy Mcfakerson",
+        "expected": "A signed-off baseline of analyst hours on rejects exists to measure the 50% reduction against.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-099"
+        ],
+        "storyRef": "STO-122"
+      },
+      {
+        "title": "Reduction of 51% at six months is reported as meeting the halving target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The baseline of 200 hours per month is recorded",
+          "The progress tracking report is available",
+          "Go-live date is set to 2030-06-01 in test"
+        ],
+        "steps": [
+          {
+            "action": "Enter 98 analyst hours on rejects for month 6 after go-live (2030-11)",
+            "expected": "The hours are saved"
+          },
+          {
+            "action": "Run the progress report at the six-month point",
+            "expected": "The report shows a 51% reduction and shows the target as met"
+          }
+        ],
+        "testData": "Baseline 200 hours per month; month 6 (2030-11) 98 hours",
+        "expected": "A 51% reduction is shown as meeting the 50% target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-099"
+        ],
+        "storyRef": "STO-123"
+      },
+      {
+        "title": "Reduction of exactly 50% at six months is reported as meeting the halving target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The baseline of 200 hours per month is recorded",
+          "Go-live date is set to 2030-06-01 in test"
+        ],
+        "steps": [
+          {
+            "action": "Enter 100 analyst hours on rejects for 2030-11",
+            "expected": "The hours are saved"
+          },
+          {
+            "action": "Run the progress report at the six-month point",
+            "expected": "The report shows a 50% reduction and shows the target as met"
+          }
+        ],
+        "testData": "Baseline 200 hours per month; 2030-11 100 hours",
+        "expected": "A 50% reduction is shown as meeting the target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-099"
+        ],
+        "storyRef": "STO-123"
+      },
+      {
+        "title": "Reduction of 49% at six months is reported as missing the halving target",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The baseline of 200 hours per month is recorded",
+          "Go-live date is set to 2030-06-01 in test"
+        ],
+        "steps": [
+          {
+            "action": "Enter 102 analyst hours on rejects for 2030-11",
+            "expected": "The hours are saved"
+          },
+          {
+            "action": "Run the progress report at the six-month point",
+            "expected": "The report shows a 49% reduction and shows the target as not met"
+          }
+        ],
+        "testData": "Baseline 200 hours per month; 2030-11 102 hours",
+        "expected": "A 49% reduction is shown as missing the 50% target.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-099"
+        ],
+        "storyRef": "STO-123"
+      },
+      {
+        "title": "File whose trailer counts match its contents is loaded",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The Enrollment Hub is installed in test and connected to the masked PlanCore 6 test region",
+          "Employer group 0000ZZ0001 and plan code ZZPLN1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Send file BF-1 with File Control Number 000000501",
+            "expected": "The file passes the trailer count check (3 DTL records, Total Record Count 000000005)"
+          },
+          {
+            "action": "Query the PlanCore 6 test region for Subscriber IDs 99900000001 to 99900000003",
+            "expected": "All three members exist with plan ZZPLN1, coverage EMP, effective 2030-04-01"
+          }
+        ],
+        "testData": "File BF-1 with File Control Number 000000501 in the HDR and the TRL",
+        "expected": "A complete, non-duplicate file is loaded in full.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "storyRef": "STO-026"
+      },
+      {
+        "title": "File with fewer detail records than the trailer count is rejected before load",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "The reject process is configured"
+        ],
+        "steps": [
+          {
+            "action": "Send BF-1 with File Control Number 000000502 and the third DTL record removed, with the TRL unchanged",
+            "expected": "The trailer count check fails (2 DTL records found, Detail Record Count 000000003)"
+          },
+          {
+            "action": "Open the reject queue",
+            "expected": "The file is in the reject process with a reason stating a record count mismatch [to be confirmed: reject code]"
+          },
+          {
+            "action": "Query the PlanCore 6 test region for Subscriber IDs 99900000001 and 99900000002 from this file",
+            "expected": "No records from this file are loaded"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000502, the DTL for 99900000003 removed, and the TRL still showing Total Record Count 000000005 and Detail Record Count 000000003",
+        "expected": "The truncated file is sent to the reject process with its reason, and nothing from it is loaded.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "storyRef": "STO-032"
+      },
+      {
+        "title": "File with no trailer record is rejected as truncated",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "The reject process is configured"
+        ],
+        "steps": [
+          {
+            "action": "Send BF-1 with File Control Number 000000503 and the TRL record removed",
+            "expected": "The file fails the truncation check"
+          },
+          {
+            "action": "Open the reject queue",
+            "expected": "The file is listed with a missing-trailer reason [to be confirmed: reject code]"
+          },
+          {
+            "action": "Query the PlanCore 6 test region",
+            "expected": "No records from this file are loaded"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000503: the HDR and 3 DTL records, with no TRL record",
+        "expected": "A file cut off before its trailer is not loaded and is sent to the reject process.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "storyRef": "STO-026"
+      },
+      {
+        "title": "Resent identical file is stopped as a duplicate before load",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "BF-1 with File Control Number 000000504 has already been loaded successfully"
+        ],
+        "steps": [
+          {
+            "action": "Send the same BF-1 file (File Control Number 000000504) again, byte for byte",
+            "expected": "The file is identified as a duplicate [to be confirmed: duplicate detection rule]"
+          },
+          {
+            "action": "Open the reject queue",
+            "expected": "The second file is listed with a duplicate reason [to be confirmed: reject code]"
+          },
+          {
+            "action": "Query the PlanCore 6 test region for Subscriber ID 99900000001",
+            "expected": "The member appears once, with no second set of transactions from the resent file"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000504, sent twice on 2030-05-13",
+        "expected": "The duplicated file is rejected before load, and members are not loaded twice.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "storyRef": "STO-029"
+      },
+      {
+        "title": "Report proves zero truncated or duplicated files were loaded",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "The truncated, missing-trailer and duplicate cases above have been run",
+          "The load integrity report is available"
+        ],
+        "steps": [
+          {
+            "action": "Run the load integrity report for the test period 2030-05-01 to 2030-05-31",
+            "expected": "It lists the files received, rejected as truncated, rejected as duplicate, and loaded"
+          },
+          {
+            "action": "Cross-check File Control Numbers 000000502, 000000503 and the second 000000504",
+            "expected": "Each is shown as rejected and none is shown as loaded"
+          },
+          {
+            "action": "Read the count of truncated or duplicated files loaded",
+            "expected": "The count is 0"
+          }
+        ],
+        "testData": "File Control Numbers 000000501 to 000000504 from the cases above",
+        "expected": "The report shows zero truncated or duplicated files loaded.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "storyRef": "STO-033"
+      },
+      {
+        "title": "Pre-review security testing finds no open high findings",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "The Enrollment Hub is in the test environment with production-equivalent security settings",
+          "The Information Security scanning and penetration test tools are approved for use"
+        ],
+        "steps": [
+          {
+            "action": "Run the vulnerability scan and penetration test against the hub, its SFTP endpoint and its interfaces",
+            "expected": "A findings report is produced"
+          },
+          {
+            "action": "Review the findings by severity",
+            "expected": "There are no open high findings; any high finding raised has been fixed and retested as closed"
+          }
+        ],
+        "testData": "Test run dated 2030-08-05 against the test hub instance; test accounts only (for example test user Testy Mcfakerson)",
+        "expected": "The pre-review security results show no open high findings.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-101"
+        ],
+        "storyRef": "STO-166"
+      },
+      {
+        "title": "Unauthorised access attempts against the hub are refused",
+        "type": "negative",
+        "layer": "api",
+        "preconditions": [
+          "The Enrollment Hub is installed in test",
+          "SFTP and user access controls are configured"
+        ],
+        "steps": [
+          {
+            "action": "Connect to the hub SFTP endpoint with an unregistered key for user zz-fake-sender",
+            "expected": "The connection is refused and the attempt is logged"
+          },
+          {
+            "action": "Call a hub interface or screen without credentials",
+            "expected": "Access is denied"
+          },
+          {
+            "action": "Sign in as the read-only test user zz-readonly-01 and try to change a file status",
+            "expected": "The action is refused"
+          }
+        ],
+        "testData": "SFTP user zz-fake-sender with an unregistered test key; test user zz-readonly-01",
+        "expected": "Every unauthorised attempt is refused and logged.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-101"
+        ],
+        "storyRef": "STO-166"
+      },
+      {
+        "title": "Evidence pack for the annual security review is complete",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The Information Security review checklist is available [to be confirmed: checklist version]"
+        ],
+        "steps": [
+          {
+            "action": "Compare the evidence pack against each checklist item",
+            "expected": "Every item has evidence attached"
+          },
+          {
+            "action": "Check that the latest scan and penetration test results are included",
+            "expected": "They are included and show no open high findings"
+          }
+        ],
+        "testData": "Evidence pack draft dated 2030-08-15",
+        "expected": "The evidence pack covers every checklist item and shows no open high findings.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-101"
+        ],
+        "storyRef": "STO-167"
+      },
+      {
+        "title": "Hub transactions load into PlanCore 6 as the membership record",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The masked PlanCore 6 test region is available",
+          "The hub is connected to it"
+        ],
+        "steps": [
+          {
+            "action": "Send file BF-1 with File Control Number 000000601",
+            "expected": "The file is accepted and loaded"
+          },
+          {
+            "action": "Look up Subscriber ID 99900000001 in PlanCore 6",
+            "expected": "PlanCore 6 holds the member Testy Mcfakerson with plan ZZPLN1, coverage EMP, effective 2030-04-01"
+          }
+        ],
+        "testData": "File BF-1 with File Control Number 000000601",
+        "expected": "PlanCore 6 holds the loaded membership and serves as the record of it.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-108",
+          "REQ-115"
+        ],
+        "storyRef": "STO-072"
+      },
+      {
+        "title": "PlanCore 6 data model is unchanged after hub loads",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "A schema snapshot of the PlanCore 6 test region was taken before hub testing began"
+        ],
+        "steps": [
+          {
+            "action": "Load files BF-1 with File Control Number 000000602 (additions) and a change version with Maintenance Type C and Reason 04",
+            "expected": "Both files load"
+          },
+          {
+            "action": "Take a new schema snapshot and compare it with the earlier one",
+            "expected": "There are no differences in tables, fields or member data structures"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000602; change file 000000603 for Subscriber ID 99900000001 with Maintenance Type C, Maintenance Reason 04 and Address Line 1 '2 Nowhere Test Lane'",
+        "expected": "PlanCore 6 accepts hub transactions without any change to its data model.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-108"
+        ],
+        "storyRef": "STO-072"
+      },
+      {
+        "title": "Old FTP with PGP transfer is retired by 31 December 2027",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "SFTP intake from Tidewater is live"
+        ],
+        "steps": [
+          {
+            "action": "Review the decommission record for the FTP with PGP transfer",
+            "expected": "It shows the retirement date as no later than 2027-12-31, with Information Security sign-off"
+          },
+          {
+            "action": "Check the live intake configuration",
+            "expected": "Only the SFTP route is configured"
+          }
+        ],
+        "testData": "Decommission record reference DECOM-ZZ-001",
+        "expected": "The FTP with PGP transfer is recorded as retired on or before 31 December 2027.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-109"
+        ],
+        "storyRef": "STO-007"
+      },
+      {
+        "title": "File sent over the old FTP route is not received after retirement",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The FTP with PGP route has been retired"
+        ],
+        "steps": [
+          {
+            "action": "Try to connect to the old FTP endpoint and upload a PGP-encrypted BF-1 file (File Control Number 000000701)",
+            "expected": "The connection is refused"
+          },
+          {
+            "action": "Check the landing zone and the intake log",
+            "expected": "No file 000000701 has been received or processed"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000701, PGP-encrypted with the test key ZZ-TEST-PGP",
+        "expected": "The retired FTP route accepts no files.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-109"
+        ],
+        "storyRef": "STO-007"
+      },
+      {
+        "title": "Load scheduled at 22:59 ET runs",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment clock is set to Eastern Time",
+          "The PlanCore 6 end-of-day window of 23:00 to 05:00 ET is configured"
+        ],
+        "steps": [
+          {
+            "action": "Make file BF-1 (File Control Number 000000801) ready for load at 22:59 ET on 2030-06-03",
+            "expected": "The load starts at 22:59 ET"
+          },
+          {
+            "action": "Check the load log",
+            "expected": "The load start time is 22:59 ET"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000801",
+        "expected": "A load ready at 22:59 ET is allowed to start.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "storyRef": "STO-088"
+      },
+      {
+        "title": "Load ready at exactly 23:00 ET does not run in the end-of-day cycle",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment clock is set to Eastern Time"
+        ],
+        "steps": [
+          {
+            "action": "Make BF-1 (File Control Number 000000802) ready for load at 23:00 ET on 2030-06-03",
+            "expected": "No load starts"
+          },
+          {
+            "action": "Check the load log until 05:00 ET on 2030-06-04",
+            "expected": "No load of 000000802 starts between 23:00 and 05:00 ET; when it then runs is [to be confirmed]"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000802",
+        "expected": "No load runs at or after 23:00 ET during the end-of-day cycle.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "storyRef": "STO-088"
+      },
+      {
+        "title": "Load ready at 04:59 ET does not run",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment clock is set to Eastern Time"
+        ],
+        "steps": [
+          {
+            "action": "Make BF-1 (File Control Number 000000803) ready for load at 04:59 ET on 2030-06-04",
+            "expected": "No load starts at 04:59 ET"
+          },
+          {
+            "action": "Check the load log",
+            "expected": "The load does not start before 05:00 ET"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000803",
+        "expected": "No load runs at 04:59 ET.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "storyRef": "STO-088"
+      },
+      {
+        "title": "Load ready at exactly 05:00 ET runs or waits as agreed",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment clock is set to Eastern Time"
+        ],
+        "steps": [
+          {
+            "action": "Make BF-1 (File Control Number 000000804) ready for load at 05:00 ET on 2030-06-04",
+            "expected": "The load starts or waits as agreed [to be confirmed: whether 05:00 ET is inside the end-of-day cycle]"
+          },
+          {
+            "action": "Check the load log",
+            "expected": "The start time matches the confirmed rule"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000804",
+        "expected": "Behaviour at exactly 05:00 ET matches the confirmed end of the end-of-day cycle.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "storyRef": "STO-088"
+      },
+      {
+        "title": "Load ready at 05:01 ET runs",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment clock is set to Eastern Time"
+        ],
+        "steps": [
+          {
+            "action": "Make BF-1 (File Control Number 000000805) ready for load at 05:01 ET on 2030-06-04",
+            "expected": "The load starts at 05:01 ET"
+          },
+          {
+            "action": "Check the PlanCore 6 test region for Subscriber ID 99900000001 from this file",
+            "expected": "The records are loaded"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000000805",
+        "expected": "A load ready at 05:01 ET is allowed to run.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "storyRef": "STO-088"
+      },
+      {
+        "title": "Member data from a processed file is held only in approved locations",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The approved list of locations (plan data centre and approved cloud tenancy) is available",
+          "The hub is installed in test"
+        ],
+        "steps": [
+          {
+            "action": "Process BF-1 (File Control Number 000000901) and a truncated copy (000000902)",
+            "expected": "One file loads and one is rejected"
+          },
+          {
+            "action": "Trace Subscriber ID 99900000001 through the landing zone, hub database, reject store, acknowledgements, logs and backups",
+            "expected": "Every location holding the data is on the approved list"
+          },
+          {
+            "action": "Check each location's encryption setting as required by STO-162",
+            "expected": "Each location is shown as encrypted"
+          }
+        ],
+        "testData": "BF-1 with File Control Numbers 000000901 and 000000902 (the second with the third DTL removed)",
+        "expected": "Member data exists only in the plan data centre or approved cloud tenancy.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-111"
+        ],
+        "storyRef": "STO-161"
+      },
+      {
+        "title": "Writing member data to an unapproved location is stopped or flagged",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "A test storage location outside the approved tenancy exists (zz-unapproved-store)"
+        ],
+        "steps": [
+          {
+            "action": "Configure the hub archive target to zz-unapproved-store and process BF-1 (File Control Number 000000903)",
+            "expected": "The write is blocked or flagged [to be confirmed: blocked or alerted]"
+          },
+          {
+            "action": "Inspect zz-unapproved-store",
+            "expected": "No member data from 000000903 is present, or an alert has been raised as agreed"
+          }
+        ],
+        "testData": "Storage location zz-unapproved-store; BF-1 with File Control Number 000000903",
+        "expected": "Member data is not left stored outside approved locations without detection.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-111"
+        ],
+        "storyRef": "STO-162"
+      },
+      {
+        "title": "Tidewater sends a next-generation format file over SFTP and it is received and parsed",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "The Tidewater test SFTP connection is set up with a registered key",
+          "The hub is installed in test"
+        ],
+        "steps": [
+          {
+            "action": "Tidewater test sends BF-1 (Layout Version 0200, File Control Number 000001001) over SFTP",
+            "expected": "The file arrives in the landing zone"
+          },
+          {
+            "action": "Check validation results",
+            "expected": "The HDR, 3 DTL records and TRL are parsed with no layout errors"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000001001, Sender ID TIDEWATERDX and Layout Version 0200",
+        "expected": "A file in the next-generation format arrives over SFTP and passes layout validation.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-113"
+        ],
+        "storyRef": "STO-003"
+      },
+      {
+        "title": "File with the wrong layout version is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The Tidewater test SFTP connection is live"
+        ],
+        "steps": [
+          {
+            "action": "Send BF-1 with the HDR Layout Version set to 0100 (File Control Number 000001002)",
+            "expected": "The file fails layout validation"
+          },
+          {
+            "action": "Open the reject queue",
+            "expected": "The file is listed with a layout version reason [to be confirmed: reject code]"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000001002, HDR positions 77-80 set to 0100, and all other fields valid",
+        "expected": "A file not in layout 0200 is rejected and not loaded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-113"
+        ],
+        "storyRef": "STO-003"
+      },
+      {
+        "title": "SFTP login with an unregistered key is refused",
+        "type": "negative",
+        "layer": "api",
+        "preconditions": [
+          "The Tidewater test SFTP connection is live"
+        ],
+        "steps": [
+          {
+            "action": "Connect as user zz-tidewater-test with an unregistered key",
+            "expected": "Authentication fails"
+          },
+          {
+            "action": "Check the landing zone",
+            "expected": "No file has been received"
+          }
+        ],
+        "testData": "User zz-tidewater-test; unregistered test key ZZ-BAD-KEY",
+        "expected": "The SFTP connection accepts only registered credentials.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-113"
+        ],
+        "storyRef": "STO-003"
+      },
+      {
+        "title": "Enrollment Hub base platform is installed and working in test",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The installation is reported complete by the Meridian programme"
+        ],
+        "steps": [
+          {
+            "action": "Complete the installation verification checklist in test",
+            "expected": "All items pass"
+          },
+          {
+            "action": "Process BF-1 (File Control Number 000001101) end to end",
+            "expected": "The file is received, validated and loaded"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000001101 and Environment Indicator T",
+        "expected": "The base platform is installed and processes a file in test.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "storyRef": "STO-148"
+      },
+      {
+        "title": "Enrollment Hub base platform is installed and working in production",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The production installation is reported complete",
+          "A production smoke test is approved"
+        ],
+        "steps": [
+          {
+            "action": "Complete the installation verification checklist in production",
+            "expected": "All items pass"
+          },
+          {
+            "action": "Run the approved smoke test without loading member data",
+            "expected": "The platform services respond"
+          }
+        ],
+        "testData": "Approved smoke test script SMOKE-ZZ-01; no member data",
+        "expected": "The base platform is installed and running in production.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "storyRef": "STO-149"
+      },
+      {
+        "title": "Production-flagged file sent to the test hub is handled as agreed",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The hub is installed in test"
+        ],
+        "steps": [
+          {
+            "action": "Send BF-1 with Environment Indicator P (File Control Number 000001102) to the test hub",
+            "expected": "The file is handled as agreed [to be confirmed: reject or other handling]"
+          },
+          {
+            "action": "Check the PlanCore 6 test region",
+            "expected": "The outcome matches the confirmed rule"
+          }
+        ],
+        "testData": "BF-1 with File Control Number 000001102, with HDR position 81 set to P",
+        "expected": "The test installation handles an environment mismatch as confirmed.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "storyRef": "STO-148"
+      },
+      {
+        "title": "Masked PlanCore 6 test region holds a full copy of production membership",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The PlanCore 6 team reports that the test region refresh is complete",
+          "An authorised data owner is available"
+        ],
+        "steps": [
+          {
+            "action": "Compare the member count in the test region with the production snapshot count",
+            "expected": "The counts match [to be confirmed: allowed tolerance]"
+          },
+          {
+            "action": "Check the snapshot date",
+            "expected": "The snapshot date is recorded"
+          }
+        ],
+        "testData": "Snapshot reference SNAP-ZZ-2030-01",
+        "expected": "The test region holds a copy of production membership.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-115"
+        ],
+        "storyRef": "STO-091"
+      },
+      {
+        "title": "Sample from the test region contains no unmasked member data",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "An authorised data owner has production access"
+        ],
+        "steps": [
+          {
+            "action": "Pick 50 members at random in the test region",
+            "expected": "A list is produced"
+          },
+          {
+            "action": "The data owner compares names, dates of birth, addresses and phone numbers with production",
+            "expected": "No values match production"
+          }
+        ],
+        "testData": "A 50-member random sample from SNAP-ZZ-2030-01",
+        "expected": "Sampled member data is masked.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-115"
+        ],
+        "storyRef": "STO-091"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:09:06.592Z"
+}

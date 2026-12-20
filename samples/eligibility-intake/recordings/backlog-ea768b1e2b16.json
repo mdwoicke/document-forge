@@ -1,0 +1,1099 @@
+{
+  "key": "2c004935fccaba858e1a5aeefec85e5f8af38c28513c328bd49a6b9dc55ba4dd",
+  "nearKey": "ea768b1e2b16abfdcb5ed50c7d8ebfd354c06d2a887d9df3ec6f6faf2036bde7",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Harborview Eligibility File Intake: File Receipt",
+      "description": "Receive employer group eligibility files from Tidewater Data Exchange securely over SFTP and pick them up on a fixed schedule. Recognise and register every file, stop files that break the size, record-count or naming rules, and keep test files out of PlanCore 6. Let Enrollment Operations set up employer groups for intake. The legacy FTP with PGP transfer is retired by 31 December 2027. Assumption: employer groups keep sending files through the clearinghouse and never send them directly to the plan (REQ-120)."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Secure Transfer and Pickup",
+        "description": "Inbound SFTP folders for each employer group, clearinghouse keys and firewall rules, the Tidewater connection, scheduled pickup with monitoring of missed runs, and retirement of FTP with PGP.",
+        "capabilityNumber": "1.1",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-109",
+          "REQ-113",
+          "REQ-116",
+          "REQ-120"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "File Identification and Registration",
+        "description": "Naming-pattern check and routing of unrecognised files, the file register, the size and record-count limits with monitoring, and test-mode handling.",
+        "capabilityNumber": "1.2",
+        "requirementIds": [
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Employer Group Set-up",
+        "description": "Employer group intake configuration, the set-up screen, confirmation of file contacts before go-live, and analyst training.",
+        "capabilityNumber": "1.3",
+        "requirementIds": [
+          "REQ-012",
+          "REQ-013",
+          "REQ-117"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Give each employer group its own inbound folder",
+        "asA": "Enrollment Hub",
+        "iWant": "a dedicated inbound SFTP folder for each employer group",
+        "soThat": "files from different groups never mix and each file's group is known from where it lands",
+        "acceptance": [
+          {
+            "given": "employer group 40017 is configured for intake",
+            "when": "the folder structure is built",
+            "then": "a folder for group 40017 exists, Tidewater can write to it, and Tidewater cannot read any other group's folder"
+          },
+          {
+            "given": "a file is placed at the root of the inbound area and not in any group folder",
+            "when": "the pickup runs",
+            "then": "the file is not picked up and an entry is logged naming the misplaced file"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Standard folder and permission set-up on a new server; the effort is the permission model for each group.",
+        "workType": "infrastructure",
+        "dependsOn": [],
+        "componentRef": "CMP-02",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003",
+          "REQ-120"
+        ],
+        "cites": [
+          "S-136",
+          "S-222",
+          "S-228"
+        ],
+        "subtasks": [
+          {
+            "title": "Define folder naming convention",
+            "description": "Agree the folder path convention for each employer group with Tidewater."
+          },
+          {
+            "title": "Build inbound folders and permissions",
+            "description": "Create the group folders with write-only access for Tidewater and read access for the Enrollment Hub."
+          },
+          {
+            "title": "Document folder set-up in runbook",
+            "description": "Describe how to add a folder when a new group is set up."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Secure the clearinghouse connection with approved keys and firewall rules",
+        "asA": "Information Security Analyst",
+        "iWant": "to issue SFTP keys to Tidewater Data Exchange and approve the firewall rules for its connection",
+        "soThat": "only the clearinghouse can reach the inbound folders",
+        "acceptance": [
+          {
+            "given": "keys are issued and firewall rules are approved",
+            "when": "Tidewater connects from its approved address with its key",
+            "then": "the connection succeeds and is logged"
+          },
+          {
+            "given": "a connection attempt from an address that is not approved or with a missing or wrong key",
+            "when": "it reaches the SFTP server",
+            "then": "the connection is refused and the refusal is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Depends on Information Security lead times, but the technical change is small.",
+        "workType": "access",
+        "dependsOn": [],
+        "componentRef": "CMP-03",
+        "requirementIds": [
+          "REQ-116"
+        ],
+        "cites": [
+          "S-241"
+        ],
+        "subtasks": [
+          {
+            "title": "Request key issue",
+            "description": "Raise the key request with Information Security and exchange public keys with Tidewater."
+          },
+          {
+            "title": "Submit firewall rule request",
+            "description": "Request approval of the inbound rule for Tidewater's addresses."
+          },
+          {
+            "title": "Test refused connections",
+            "description": "Confirm that unknown addresses and wrong keys are refused."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Receive eligibility files from Tidewater over SFTP",
+        "asA": "Tidewater Data Exchange",
+        "iWant": "to deliver next-generation eligibility files over the new SFTP connection into each group's folder",
+        "soThat": "Harborview receives files through the approved secure route",
+        "acceptance": [
+          {
+            "given": "Tidewater has built the next-generation format and the SFTP connection",
+            "when": "it sends a test file for group 40017",
+            "then": "the file arrives complete in group 40017's inbound folder with a size matching Tidewater's sent size"
+          },
+          {
+            "given": "a transfer is interrupted part way",
+            "when": "Tidewater retries",
+            "then": "only the complete file remains in the folder and the partial attempt is logged as failed"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Joint testing with an outside party and a new file format make coordination the main effort.",
+        "workType": "receive",
+        "dependsOn": [
+          "s1",
+          "s2"
+        ],
+        "componentRef": "CMP-04",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003",
+          "REQ-113"
+        ],
+        "cites": [
+          "S-136",
+          "S-222",
+          "S-238"
+        ],
+        "subtasks": [
+          {
+            "title": "Agree connection test plan with Tidewater",
+            "description": "Schedule connectivity and sample-file tests."
+          },
+          {
+            "title": "Run connectivity test",
+            "description": "Confirm login, write and folder isolation."
+          },
+          {
+            "title": "Exchange and check sample files",
+            "description": "Confirm next-generation sample files arrive intact."
+          },
+          {
+            "title": "Record test sign-off",
+            "description": "Capture Tidewater and Harborview sign-off."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Set the pickup schedule to every 15 minutes in business hours",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the pickup scheduler set to check folders every 15 minutes from 05:00 to 22:00 Eastern Time on business days",
+        "soThat": "files are collected promptly during the working window",
+        "acceptance": [
+          {
+            "given": "the schedule is configured",
+            "when": "it is Tuesday at 05:00 Eastern Time",
+            "then": "a pickup run starts, and further runs start at 05:15, 05:30 and so on until the last run at 22:00"
+          },
+          {
+            "given": "it is a public holiday in the business-day calendar or 22:15 on a business day",
+            "when": "the scheduler evaluates its next run",
+            "then": "no pickup run starts"
+          },
+          {
+            "given": "an administrator enters an interval other than 15 minutes or a window outside 05:00 to 22:00",
+            "when": "they save the schedule",
+            "then": "the change is refused with a message stating the required values"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Configuration of an existing scheduler plus a business-day calendar; the time zone handling adds a little.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "cites": [
+          "S-137"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure schedule and time zone",
+            "description": "Set the 15-minute interval and the window using Eastern Time, including daylight saving changes."
+          },
+          {
+            "title": "Load business-day calendar",
+            "description": "Load the holiday calendar the scheduler uses."
+          },
+          {
+            "title": "Add value checks",
+            "description": "Prevent saving an interval or window that differs from the requirement."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Pick up new files from every group folder",
+        "asA": "Enrollment Hub",
+        "iWant": "to collect every new file from all inbound group folders on each scheduled run",
+        "soThat": "no delivered file is left waiting",
+        "acceptance": [
+          {
+            "given": "two new files are in group 40017's folder and one is in group 40022's folder",
+            "when": "the 10:15 run executes",
+            "then": "all three files are picked up, each tagged with its group from the folder, and no file is picked up twice"
+          },
+          {
+            "given": "a file is still being written when the run starts",
+            "when": "the run checks it",
+            "then": "the file is skipped and picked up on a later run once it is complete"
+          },
+          {
+            "given": "the SFTP server is unavailable",
+            "when": "a run starts",
+            "then": "the run is logged as failed with the reason and the next run tries again"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New pickup logic with completeness and duplicate checks across many folders.",
+        "workType": "receive",
+        "dependsOn": [
+          "s1",
+          "s4"
+        ],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003"
+        ],
+        "cites": [
+          "S-136",
+          "S-137",
+          "S-222"
+        ],
+        "subtasks": [
+          {
+            "title": "Build folder scan",
+            "description": "Scan all group folders and list new complete files."
+          },
+          {
+            "title": "Handle partial and repeated files",
+            "description": "Skip files still being written and avoid picking the same file twice."
+          },
+          {
+            "title": "Log each run",
+            "description": "Record start time, end time, files found and outcome."
+          },
+          {
+            "title": "Unit test pickup",
+            "description": "Test multiple folders, partial files and an unavailable server."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Alert operations when scheduled pickups are missed",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see that every 15-minute pickup ran and be alerted when runs are missed or failing",
+        "soThat": "files are not left uncollected during business hours",
+        "acceptance": [
+          {
+            "given": "all runs between 05:00 and 22:00 complete",
+            "when": "I view the pickup dashboard",
+            "then": "each run shows as completed with its time and file count"
+          },
+          {
+            "given": "no pickup run has completed for 30 minutes during the business-hours window",
+            "when": "the monitor checks",
+            "then": "an alert is sent to the operations queue stating the last successful run time"
+          },
+          {
+            "given": "three runs in a row fail",
+            "when": "the third failure is logged",
+            "then": "an alert is sent naming the failure reason"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the monitoring and alerting service; the work is the missed-run rule and dashboard tile.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "cites": [
+          "S-137"
+        ],
+        "subtasks": [
+          {
+            "title": "Publish run results to monitoring",
+            "description": "Send each run's outcome to the monitoring service."
+          },
+          {
+            "title": "Configure missed-run and failure alerts",
+            "description": "Route alerts to the Enrollment Operations queue."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Add steps to follow when a pickup alert fires."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Retire the old FTP with PGP transfer",
+        "asA": "Information Security Analyst",
+        "iWant": "the legacy FTP with PGP intake switched off once all groups have moved to SFTP",
+        "soThat": "Harborview meets the transfer standard by 31 December 2027",
+        "acceptance": [
+          {
+            "given": "all employer groups have delivered files successfully over SFTP",
+            "when": "the FTP route is decommissioned",
+            "then": "FTP logins are refused, the firewall rule is removed and the retirement is recorded before 31 December 2027"
+          },
+          {
+            "given": "a group is still sending by FTP within 60 days of the deadline",
+            "when": "the retirement check runs",
+            "then": "the group is listed as at risk and escalated to the project lead"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Cut-over must be coordinated group by group and needs a fallback plan.",
+        "workType": "infrastructure",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-34",
+        "requirementIds": [
+          "REQ-109"
+        ],
+        "cites": [
+          "S-233"
+        ],
+        "subtasks": [
+          {
+            "title": "Track groups still on FTP",
+            "description": "Keep a list of groups not yet moved to SFTP."
+          },
+          {
+            "title": "Plan cut-over and fallback",
+            "description": "Agree the switch-off date and fallback steps."
+          },
+          {
+            "title": "Decommission FTP and firewall rule",
+            "description": "Switch off FTP access and remove the rule."
+          },
+          {
+            "title": "Record retirement evidence",
+            "description": "Store evidence for Information Security."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f2",
+        "title": "Accept only files named to the companion guide pattern",
+        "asA": "Enrollment Hub",
+        "iWant": "to check each picked-up file's name against the naming pattern in the clearinghouse companion guide",
+        "soThat": "only recognised files go forward",
+        "acceptance": [
+          {
+            "given": "a file whose name matches the published pattern",
+            "when": "the name check runs",
+            "then": "the file passes and continues to registration"
+          },
+          {
+            "given": "a file whose name is invalid, for example missing the group number or with a wrong date format",
+            "when": "the name check runs",
+            "then": "the file fails the check and is passed to unrecognised-file routing"
+          },
+          {
+            "given": "an administrator enters a naming pattern that does not match the guide's sample names",
+            "when": "they save it",
+            "then": "the save is refused and the failing sample name is shown"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "One rule, but the pattern must be configurable and tested against the guide's samples.",
+        "workType": "validate",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-06",
+        "requirementIds": [
+          "REQ-004"
+        ],
+        "cites": [
+          "S-139"
+        ],
+        "subtasks": [
+          {
+            "title": "Capture pattern from companion guide",
+            "description": "Translate the published naming pattern into a configurable rule."
+          },
+          {
+            "title": "Implement name check",
+            "description": "Apply the rule to each picked-up file."
+          },
+          {
+            "title": "Unit test with guide samples",
+            "description": "Test valid and invalid sample names."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f2",
+        "title": "Set aside files with unrecognised names",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "files that fail the name check moved to an unrecognised-files folder without being processed",
+        "soThat": "unknown files cannot enter processing and I can find them",
+        "acceptance": [
+          {
+            "given": "a file fails the name check",
+            "when": "routing runs",
+            "then": "the file is in the unrecognised-files folder, no records from it are read, and the move is logged with time and original folder"
+          },
+          {
+            "given": "a file with the same name already exists in the unrecognised-files folder",
+            "when": "another failing file is moved",
+            "then": "both are kept and neither is overwritten"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Simple move with logging; the duplicate-name case adds slight effort.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-06",
+        "requirementIds": [
+          "REQ-005"
+        ],
+        "cites": [
+          "S-139"
+        ],
+        "subtasks": [
+          {
+            "title": "Build move to unrecognised-files folder",
+            "description": "Move failing files without opening them and keep names unique."
+          },
+          {
+            "title": "Log routing",
+            "description": "Record each move with time and source folder."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Explain how analysts review unrecognised files."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f2",
+        "title": "Register every file picked up",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "every picked-up file recorded with a unique intake identifier, time received, employer group number, file size and record count",
+        "soThat": "I can trace any file from arrival onwards",
+        "acceptance": [
+          {
+            "given": "a file for group 40017 is picked up at 10:15",
+            "when": "it is registered",
+            "then": "the register shows a new unique intake identifier, received 10:15 with date, group 40017, its size in bytes and its detail record count"
+          },
+          {
+            "given": "the same file is delivered twice",
+            "when": "both copies are registered",
+            "then": "each gets its own intake identifier and neither entry overwrites the other"
+          },
+          {
+            "given": "the register is unavailable",
+            "when": "a file is picked up",
+            "then": "the file is held unprocessed and an alert is raised until it is registered"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New data store and identifier scheme, plus counting records without loading them.",
+        "workType": "other",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-07",
+        "requirementIds": [
+          "REQ-006"
+        ],
+        "cites": [
+          "S-140"
+        ],
+        "subtasks": [
+          {
+            "title": "Create file register",
+            "description": "Build the register with identifier, time received, group, size and record count."
+          },
+          {
+            "title": "Generate unique intake identifiers",
+            "description": "Issue identifiers that never repeat."
+          },
+          {
+            "title": "Count detail records",
+            "description": "Count detail records for registration."
+          },
+          {
+            "title": "Unit test registration",
+            "description": "Test duplicates and an unavailable register."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f2",
+        "title": "Reject files over 200 MB without opening them",
+        "asA": "Enrollment Hub",
+        "iWant": "to reject any file larger than 200 MB before opening it",
+        "soThat": "oversized files cannot overload processing",
+        "acceptance": [
+          {
+            "given": "a file of exactly 200 MB",
+            "when": "the size check runs",
+            "then": "the file passes"
+          },
+          {
+            "given": "a file that exceeds the limit at 200 MB plus 1 byte",
+            "when": "the size check runs",
+            "then": "the file is rejected without being opened and the register shows status rejected with reason size over 200 MB"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Single size rule using file metadata.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-007"
+        ],
+        "cites": [
+          "S-141"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement size check",
+            "description": "Compare file size from metadata to the 200 MB limit before opening."
+          },
+          {
+            "title": "Record rejection in register",
+            "description": "Set status and reason."
+          },
+          {
+            "title": "Unit test boundaries",
+            "description": "Test at, just below and just over 200 MB."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f2",
+        "title": "Stop files with more than 250,000 records",
+        "asA": "Enrollment Hub",
+        "iWant": "to check each file's detail record count against the 250,000-record limit",
+        "soThat": "no file over the limit goes forward",
+        "acceptance": [
+          {
+            "given": "a file with 250,000 detail records",
+            "when": "the count check runs",
+            "then": "the file passes"
+          },
+          {
+            "given": "a file that exceeds the limit with 250,001 detail records",
+            "when": "the count check runs",
+            "then": "the file is stopped before validation and the register shows the count and reason record limit exceeded"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Rule is simple but depends on reliable counting of detail records only.",
+        "workType": "validate",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "cites": [
+          "S-142"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement record-count check",
+            "description": "Compare the registered detail count to 250,000."
+          },
+          {
+            "title": "Record outcome in register",
+            "description": "Set status and reason for over-limit files."
+          },
+          {
+            "title": "Unit test boundaries",
+            "description": "Test 249,999, 250,000 and 250,001 records."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f2",
+        "title": "Report files stopped by size and record limits",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a daily view and an alert for files stopped by the 200 MB or 250,000-record limits",
+        "soThat": "I can follow up with the group and Tidewater the same day",
+        "acceptance": [
+          {
+            "given": "two files were stopped by the size limit and one by the record limit today",
+            "when": "I open the limits view",
+            "then": "I see three entries with intake identifier, group, size, record count and reason"
+          },
+          {
+            "given": "a file is stopped for exceeding a limit",
+            "when": "the rejection is registered",
+            "then": "an alert is sent to the operations queue within 15 minutes naming the file, group and limit"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reads existing register data and reuses alerting; the work is the view and alert rule.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s11",
+          "s12"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-007",
+          "REQ-008"
+        ],
+        "cites": [
+          "S-141",
+          "S-142"
+        ],
+        "subtasks": [
+          {
+            "title": "Build limits view",
+            "description": "List files stopped by size or record limits."
+          },
+          {
+            "title": "Configure limit alerts",
+            "description": "Send alerts to the operations queue."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Describe follow-up with the group and Tidewater."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Recognise test files from the header indicator",
+        "asA": "Enrollment Hub",
+        "iWant": "to read the header environment indicator of each file and mark files with T as test files",
+        "soThat": "test files are handled in test mode from the start",
+        "acceptance": [
+          {
+            "given": "a file whose header environment indicator is T",
+            "when": "the gate reads the header",
+            "then": "the register marks the file as test mode"
+          },
+          {
+            "given": "a file whose header environment indicator is missing or invalid",
+            "when": "the gate reads the header",
+            "then": "the file is not treated as production, it is held, and the register shows reason environment indicator missing or invalid"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Reads one header field; the safe handling of missing values is the only nuance.",
+        "workType": "validate",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "cites": [
+          "B:S-8"
+        ],
+        "subtasks": [
+          {
+            "title": "Read header indicator",
+            "description": "Extract the environment indicator from the header."
+          },
+          {
+            "title": "Flag test files in register",
+            "description": "Store test mode against the intake identifier."
+          },
+          {
+            "title": "Unit test indicator values",
+            "description": "Test T, production value, missing and invalid."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Validate test files in test mode",
+        "asA": "Tidewater Data Exchange",
+        "iWant": "files I mark as test to be fully validated in test mode",
+        "soThat": "I can check the next-generation format before sending live files",
+        "acceptance": [
+          {
+            "given": "a test-mode file with valid records",
+            "when": "it is validated",
+            "then": "validation results are produced and labelled test mode"
+          },
+          {
+            "given": "a test-mode file with an invalid record",
+            "when": "it is validated",
+            "then": "the record is reported with its reason, labelled test mode, and no production work queue item is created"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the file-level validator; the work is passing and honouring the test flag.",
+        "workType": "validate",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-009"
+        ],
+        "cites": [
+          "B:S-8"
+        ],
+        "subtasks": [
+          {
+            "title": "Pass test flag to validator",
+            "description": "Send the test mode flag with the file."
+          },
+          {
+            "title": "Label results as test",
+            "description": "Mark all results and errors as test mode."
+          },
+          {
+            "title": "Test with sample test files",
+            "description": "Run valid and invalid test files."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Acknowledge test files as test",
+        "asA": "Tidewater Data Exchange",
+        "iWant": "an acknowledgement for each test file that is clearly marked as test",
+        "soThat": "I can confirm my test results without confusing them with live files",
+        "acceptance": [
+          {
+            "given": "a validated test-mode file",
+            "when": "the acknowledgement is produced",
+            "then": "it carries the test indicator and the accepted and rejected counts"
+          },
+          {
+            "given": "a test-mode file whose acknowledgement fails to send",
+            "when": "the send is retried and still fails",
+            "then": "the failure is logged against the intake identifier and an alert is sent to the operations queue"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the acknowledgement generator; adds the test marking and checks.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-010"
+        ],
+        "cites": [
+          "B:S-8"
+        ],
+        "subtasks": [
+          {
+            "title": "Add test marking to acknowledgement",
+            "description": "Set the test indicator on acknowledgements for test files."
+          },
+          {
+            "title": "Test acknowledgement output",
+            "description": "Confirm marking and counts for test files."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Keep test files out of PlanCore 6",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "every file marked as test to be blocked from loading to PlanCore 6",
+        "soThat": "test data never changes real member records",
+        "acceptance": [
+          {
+            "given": "a test-mode file has passed validation",
+            "when": "the load step is reached",
+            "then": "no transaction is sent to PlanCore 6 and the register shows status test complete"
+          },
+          {
+            "given": "someone tries to release a test-mode file for load",
+            "when": "the release is attempted",
+            "then": "it is refused, the attempt is logged with the person's name, and the file stays unloaded"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Guard at the gate plus a second check at load; testing must prove no path loads test data.",
+        "workType": "load",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-08",
+        "requirementIds": [
+          "REQ-011"
+        ],
+        "cites": [
+          "B:S-8"
+        ],
+        "subtasks": [
+          {
+            "title": "Block test files at gate",
+            "description": "Stop test files from going to the transaction builder."
+          },
+          {
+            "title": "Add load-time check",
+            "description": "Refuse any load request for a test-mode file."
+          },
+          {
+            "title": "Test all release paths",
+            "description": "Prove no path loads a test file to PlanCore 6."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f3",
+        "title": "Store each employer group's intake settings",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "each employer group held with its valid plan codes, file type, expected file frequency and file contact name and e-mail",
+        "soThat": "intake can use the correct settings for every group",
+        "acceptance": [
+          {
+            "given": "group 40017 with plan codes, file type change-only, frequency weekly and a contact name and e-mail",
+            "when": "the settings are saved",
+            "then": "all values are stored and can be retrieved for group 40017"
+          },
+          {
+            "given": "a group with a missing plan code list, a file type other than full file or change-only, or an invalid e-mail",
+            "when": "the settings are saved",
+            "then": "the save is refused and the invalid field is named"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "New configuration table with a small set of fields and checks.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-09",
+        "requirementIds": [
+          "REQ-013"
+        ],
+        "cites": [
+          "S-145"
+        ],
+        "subtasks": [
+          {
+            "title": "Create group configuration table",
+            "description": "Hold plan codes, file type, frequency, contact name and e-mail."
+          },
+          {
+            "title": "Add field checks",
+            "description": "Enforce required fields and allowed values."
+          },
+          {
+            "title": "Unit test configuration",
+            "description": "Test valid and invalid group set-ups."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f3",
+        "title": "Set up a new employer group on screen",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a clear screen to set up a new employer group for file intake",
+        "soThat": "I can add groups without asking IT",
+        "acceptance": [
+          {
+            "given": "I am an analyst with set-up access",
+            "when": "I enter a new group's details and save",
+            "then": "the group is created, shown in the group list, and every required field was labelled with help text"
+          },
+          {
+            "given": "I leave a required field empty or enter a group number that already exists",
+            "when": "I save",
+            "then": "the screen keeps my entries, highlights the problem field and explains how to fix it"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New screen with guidance and checks; user testing with analysts adds effort.",
+        "workType": "config",
+        "dependsOn": [
+          "s18"
+        ],
+        "componentRef": "CMP-09",
+        "requirementIds": [
+          "REQ-012"
+        ],
+        "cites": [
+          "S-144"
+        ],
+        "subtasks": [
+          {
+            "title": "Design screen with analysts",
+            "description": "Agree layout and help text with Enrollment Operations."
+          },
+          {
+            "title": "Build set-up screen",
+            "description": "Create, edit and list groups."
+          },
+          {
+            "title": "Run usability test",
+            "description": "Have two analysts set up a group without help and record issues."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f3",
+        "title": "Confirm every group's file contact before go-live",
+        "asA": "Employer Group Account Manager",
+        "iWant": "to confirm the file contact for each of my groups before go-live",
+        "soThat": "file issues reach the right person from day one",
+        "acceptance": [
+          {
+            "given": "I confirm the contact for group 40017",
+            "when": "I record the confirmation",
+            "then": "the group shows contact confirmed with my name and the date"
+          },
+          {
+            "given": "a group's contact is not confirmed",
+            "when": "go-live readiness is checked",
+            "then": "the group is listed as not ready and its go-live is blocked until confirmed"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Business process with a simple tracking step.",
+        "workType": "process",
+        "dependsOn": [
+          "s18"
+        ],
+        "componentRef": "CMP-10",
+        "requirementIds": [
+          "REQ-117"
+        ],
+        "cites": [
+          "S-242"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare contact confirmation list",
+            "description": "List each group's configured contact for account managers."
+          },
+          {
+            "title": "Record confirmations",
+            "description": "Capture who confirmed and when."
+          },
+          {
+            "title": "Add readiness check",
+            "description": "Include contact confirmation in go-live readiness."
+          }
+        ]
+      },
+      {
+        "ref": "s21",
+        "featureRef": "f3",
+        "title": "Train analysts to set up employer groups",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on setting up and maintaining employer group intake settings",
+        "soThat": "I can configure groups correctly on my own",
+        "acceptance": [
+          {
+            "given": "an analyst completes the training",
+            "when": "they set up a practice group in the test environment",
+            "then": "all settings are correct and they are recorded as trained"
+          },
+          {
+            "given": "a trainee enters wrong settings in the practice check",
+            "when": "the check is reviewed",
+            "then": "the trainee is marked as not passed and repeats the exercise before getting set-up access"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Short training session once the screen is built.",
+        "workType": "training",
+        "dependsOn": [
+          "s19"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "cites": [
+          "S-144",
+          "S-145"
+        ],
+        "subtasks": [
+          {
+            "title": "Write set-up guide",
+            "description": "Step-by-step guide for group set-up."
+          },
+          {
+            "title": "Deliver training session",
+            "description": "Run the session with the practice exercise."
+          },
+          {
+            "title": "Record training results",
+            "description": "Track who passed and who must repeat."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:35:08.733Z"
+}

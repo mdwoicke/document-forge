@@ -1,0 +1,426 @@
+{
+  "key": "7cd5f0ac36e03429490f535f4d990809637f9544a13de19e3c35c62fadb084bd",
+  "nearKey": "b11aa538ab4ae57fd5ce882e62769dd9f86ad08f435e42244eeea953e1cb0e72",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Load to Core",
+      "description": "Apply validated, translated and matched eligibility updates to PlanCore 6 in the right order, within the 4-hour processing commitment for files received on a business day before 14:00, and within each employer group's allowed period for retroactive terminations."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Maintenance Application",
+        "description": "Apply eligibility updates to PlanCore 6 and make every step from receipt to acknowledgement meet the 4-hour commitment for files received on a business day before 14:00.",
+        "capabilityNumber": "4.1",
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Retroactive and Future-Dated Changes",
+        "description": "Apply retroactive and future-dated changes, keeping retroactive terminations within each employer group's agreed period.",
+        "capabilityNumber": "4.3",
+        "requirementIds": [
+          "REQ-060"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Time-stamp file receipt to start the 4-hour clock",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "every eligibility file to be time-stamped on arrival and checked for whether it falls under the 4-hour commitment",
+        "soThat": "each step after receipt can be measured against the same starting point",
+        "acceptance": [
+          {
+            "given": "a file that arrives at 10:15 on a business day",
+            "when": "the pickup scheduler registers it",
+            "then": "the file register shows a receipt time of 10:15, marks the file as under the 4-hour commitment and sets its due time to 14:15"
+          },
+          {
+            "given": "a file that arrives at 14:05 on a business day",
+            "when": "the pickup scheduler registers it",
+            "then": "the file register records the receipt time and marks the file as not under the 4-hour commitment because it arrived at or after 14:00"
+          },
+          {
+            "given": "a file that arrives at 09:00 on a public holiday",
+            "when": "the pickup scheduler registers it",
+            "then": "the business-day calendar identifies the day as a non-business day and the file is marked as not under the 4-hour commitment"
+          },
+          {
+            "given": "the business-day calendar has no entry for the current year",
+            "when": "a file arrives",
+            "then": "the receipt time is still recorded, the file is flagged for review and an alert is sent to the operations queue that the calendar is missing"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "The time stamp and register already exist under the intake capability; the work is the 14:00 cut-off and the business-day check.",
+        "workType": "receive",
+        "dependsOn": [],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-049"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Record receipt time and due time",
+            "description": "Write the receipt time and the 4-hour due time to the file register when the scheduler picks up a file."
+          },
+          {
+            "title": "Apply the 14:00 business-day cut-off",
+            "description": "Use the business-day calendar to decide whether a file is under the 4-hour commitment."
+          },
+          {
+            "title": "Unit test cut-off cases",
+            "description": "Test files at 13:59, 14:00 and 14:05, on weekends and on holidays."
+          },
+          {
+            "title": "Confirm the rule with Enrollment Operations",
+            "description": "Walk through the cut-off with the operations lead and record agreement."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Time validation against the 4-hour limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the start and end of validation to be time-stamped and compared with the file's 4-hour due time",
+        "soThat": "I can see whether validation is putting the commitment at risk",
+        "acceptance": [
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "file, record and business-rule validation finish at 10:40",
+            "then": "the file register shows the validation start and end times and 40 minutes elapsed, marked on time"
+          },
+          {
+            "given": "a file under the 4-hour commitment whose validation has not finished",
+            "when": "the elapsed time since receipt passes the validation step's share of the limit",
+            "then": "the step is marked late in the file register and a notice naming the file and group is sent to the operations queue"
+          },
+          {
+            "given": "a file rejected at file level during validation",
+            "when": "the reject is recorded",
+            "then": "the validation end time is still written and the file is shown as rejected rather than late"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds time stamps around an existing step and reuses the receipt clock from the first story.",
+        "workType": "validate",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-050"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp the validation step",
+            "description": "Record start and end times in the file register for the file, record and business-rule validators."
+          },
+          {
+            "title": "Add the late-step check",
+            "description": "Compare elapsed time with the step's share of the 4-hour limit and flag late steps."
+          },
+          {
+            "title": "Unit test on-time, late and rejected files",
+            "description": "Cover all three outcomes."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Time translation and matching against the 4-hour limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the translation and member matching steps to be time-stamped and compared with the file's 4-hour due time",
+        "soThat": "slow matching against PlanCore 6 is spotted before the commitment is missed",
+        "acceptance": [
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "translation and member matching finish at 11:20",
+            "then": "the file register shows the step's start and end times and 80 minutes elapsed, marked on time"
+          },
+          {
+            "given": "the PlanCore 6 member lookup is unavailable during matching",
+            "when": "the step's share of the 4-hour limit is exceeded",
+            "then": "the step is marked late, the reason 'member lookup unavailable' is recorded and a notice is sent to the operations queue"
+          },
+          {
+            "given": "a file not under the 4-hour commitment",
+            "when": "matching finishes",
+            "then": "the times are recorded but the step is not marked on time or late"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Covers two components and needs a clear reason when the PlanCore 6 lookup is slow or down.",
+        "workType": "transform",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-051"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp translation and matching",
+            "description": "Record start and end times for the transformation step and the member matching service."
+          },
+          {
+            "title": "Record lookup outage as the late reason",
+            "description": "Capture when the member lookup is unavailable or timing out."
+          },
+          {
+            "title": "Unit test timing cases",
+            "description": "Test on-time, late and out-of-scope files."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Time the PlanCore 6 load against the 4-hour limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "each file's load to PlanCore 6 to be time-stamped and compared with its 4-hour due time",
+        "soThat": "loads that run late or are held in the queue are visible straight away",
+        "acceptance": [
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "the load sequencer completes its PlanCore 6 load at 12:30",
+            "then": "the file register shows the load start and end times and the file marked as loaded on time"
+          },
+          {
+            "given": "a file waiting behind an earlier file for the same group",
+            "when": "its wait pushes it past the load step's share of the 4-hour limit",
+            "then": "the file is marked late with the reason 'held for sequence' and a notice is sent to the operations queue"
+          },
+          {
+            "given": "a load that fails and is restarted",
+            "when": "the restart completes",
+            "then": "the end time reflects the completed restart and both attempts are listed against the file"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Built into the new load sequencer, but sequence holds and restarts add cases to cover.",
+        "workType": "load",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-052"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp load start and end",
+            "description": "Record load times, including restart attempts, in the file register."
+          },
+          {
+            "title": "Record sequence holds as a late reason",
+            "description": "Flag files that wait behind earlier files past their share of the limit."
+          },
+          {
+            "title": "Unit test load timing",
+            "description": "Test on-time, held, failed and restarted loads."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Time the acknowledgement to the clearinghouse against the 4-hour limit",
+        "asA": "clearinghouse",
+        "iWant": "to receive the acknowledgement for each file within 4 hours of receipt when it arrives on a business day before 14:00",
+        "soThat": "I can confirm the plan has processed the update on time",
+        "acceptance": [
+          {
+            "given": "a file received at 10:00 on a business day and loaded at 12:30",
+            "when": "the acknowledgement is sent by outbound SFTP at 12:45",
+            "then": "the file register records the send time and marks the acknowledgement on time"
+          },
+          {
+            "given": "the outbound SFTP connection to the clearinghouse is unavailable",
+            "when": "the send fails",
+            "then": "the send is retried, each attempt is logged, and if the due time passes the acknowledgement is marked late and the operations queue is notified"
+          },
+          {
+            "given": "an acknowledgement sent at 14:20 for a file received at 10:00 on a business day",
+            "when": "the send completes",
+            "then": "the file is marked as having missed the 4-hour commitment by 20 minutes"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Built into the new acknowledgement generator; retry handling for the outbound connection adds some work.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s4"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-053"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Record the acknowledgement send time",
+            "description": "Write the confirmed send time to the file register."
+          },
+          {
+            "title": "Add retry and late flag for failed sends",
+            "description": "Retry outbound SFTP and flag late acknowledgements."
+          },
+          {
+            "title": "Unit test send outcomes",
+            "description": "Test on-time, retried and late sends."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Alert operations before a file misses the 4-hour commitment",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see the receipt-to-acknowledgement time of every file under the commitment and be alerted when one is at risk",
+        "soThat": "no file received on a business day before 14:00 misses the 4-hour commitment unnoticed",
+        "acceptance": [
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "it is acknowledged at 13:00",
+            "then": "the dashboard shows it as on time with 3 hours elapsed and the time of each step"
+          },
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "it is not yet acknowledged at 14:00 minus the alert margin",
+            "then": "an at-risk alert is sent to the operations queue naming the file, the group and the step it is in"
+          },
+          {
+            "given": "a file received at 10:00 on a business day",
+            "when": "it is still not acknowledged at 14:00",
+            "then": "the dashboard marks it as having missed the commitment and a second alert is sent"
+          },
+          {
+            "given": "an alert margin is set to zero or a negative value",
+            "when": "the setting is saved",
+            "then": "the change is refused with a message asking for a positive number of minutes"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Uses the existing monitoring tool, but needs the end-to-end timing rule, two alert levels, a configurable margin and dashboard changes.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s1",
+          "s5"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "cites": [
+          "S-177"
+        ],
+        "subtasks": [
+          {
+            "title": "Add the end-to-end timing rule",
+            "description": "Measure receipt to acknowledgement for files under the commitment."
+          },
+          {
+            "title": "Configure at-risk and missed alerts",
+            "description": "Route both alert levels to the operations queue with a configurable margin."
+          },
+          {
+            "title": "Show step times on the dashboard",
+            "description": "Show the time each step took and whether the file is on time, at risk or late."
+          },
+          {
+            "title": "Update the runbook",
+            "description": "Describe what analysts do when an at-risk or missed alert arrives."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f3",
+        "title": "Train analysts on retroactive termination limits",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on how each group's allowed retroactive termination period is applied and what to do when a termination is stopped",
+        "soThat": "I handle stopped retroactive terminations consistently and in line with the group agreement",
+        "acceptance": [
+          {
+            "given": "an analyst who has completed the training",
+            "when": "they are shown a termination dated outside the group's allowed period",
+            "then": "they correctly identify that it will be stopped and name the next step in the work queue procedure"
+          },
+          {
+            "given": "an analyst who scores below the pass mark on the training check",
+            "when": "the results are recorded",
+            "then": "they are marked as not passed and booked for a repeat session before they work stopped terminations"
+          },
+          {
+            "given": "a group whose allowed period is missing from the set-up screen",
+            "when": "the analyst reviews a stopped termination for that group",
+            "then": "they follow the training step to refer the gap to group set-up rather than releasing the termination"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One short session with a check, built on the rules already delivered.",
+        "workType": "training",
+        "dependsOn": [],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "cites": [
+          "S-182",
+          "B:S-37"
+        ],
+        "subtasks": [
+          {
+            "title": "Write the training material",
+            "description": "Explain how allowed periods are set per group and how stopped terminations appear in the queue."
+          },
+          {
+            "title": "Build the training check",
+            "description": "Prepare scenario questions and a pass mark."
+          },
+          {
+            "title": "Deliver the session and record results",
+            "description": "Run the session and record who passed."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:37:59.260Z"
+}

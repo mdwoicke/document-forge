@@ -1,0 +1,2643 @@
+{
+  "key": "ab1b5c42f2f1bc7940c92a02fac09c039b87dc511c9cf14f448856da7091ea22",
+  "nearKey": "3da8bfd58aa79c50d6c118c3759448e5f2ffd1a6b59efd7ed785e4f6c1ca9f2e",
+  "stage": "design",
+  "task": "design",
+  "promptVersion": "design@2",
+  "output": {
+    "capabilities": [
+      {
+        "number": "1",
+        "title": "File Receipt",
+        "level": 1,
+        "description": "Receive inbound files securely, identify them and register them.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-63"
+        ]
+      },
+      {
+        "number": "1.1",
+        "title": "Secure Transfer and Pickup",
+        "level": 2,
+        "description": "Collect files from the per-group SFTP landing folders on a schedule. Pickup ignores .part files that are still being written.",
+        "parent": "1",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-109",
+          "REQ-113",
+          "REQ-116",
+          "REQ-120"
+        ],
+        "cites": [
+          "B:S-64",
+          "F:S-16",
+          "F:S-17",
+          "F:S-18"
+        ]
+      },
+      {
+        "number": "1.2",
+        "title": "File Identification and Registration",
+        "level": 2,
+        "description": "Recognise the sender and group from the file name and record each file received. Apply the size and record-count limits and handle test-mode files.",
+        "parent": "1",
+        "requirementIds": [
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "cites": [
+          "B:S-65",
+          "F:S-5",
+          "F:S-12",
+          "F:S-14"
+        ]
+      },
+      {
+        "number": "1.3",
+        "title": "Employer Group Set-up",
+        "level": 2,
+        "description": "Configure each employer group for file intake: plan codes, file type, expected frequency and file contact.",
+        "parent": "1",
+        "requirementIds": [
+          "REQ-012",
+          "REQ-013",
+          "REQ-117"
+        ],
+        "cites": [
+          "B:S-66"
+        ]
+      },
+      {
+        "number": "2",
+        "title": "Validation",
+        "level": 1,
+        "description": "Decide whether a file and each of its records can be accepted.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-67"
+        ]
+      },
+      {
+        "number": "2.1",
+        "title": "File-Level Validation",
+        "level": 2,
+        "description": "Check the structure, completeness and control totals of the whole file, and detect truncated and duplicated files.",
+        "parent": "2",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-019",
+          "REQ-020",
+          "REQ-100",
+          "REQ-118",
+          "REQ-122"
+        ],
+        "cites": [
+          "B:S-68",
+          "F:S-32",
+          "F:S-33",
+          "F:S-38"
+        ]
+      },
+      {
+        "number": "2.2",
+        "title": "Record-Level Validation",
+        "level": 2,
+        "description": "Check required fields, formats and permitted values on each record.",
+        "parent": "2",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028"
+        ],
+        "cites": [
+          "B:S-69"
+        ]
+      },
+      {
+        "number": "2.3",
+        "title": "Business Rule Validation",
+        "level": 2,
+        "description": "Apply rules that depend on more than one field or on plan data.",
+        "parent": "2",
+        "requirementIds": [
+          "REQ-029",
+          "REQ-030",
+          "REQ-031"
+        ],
+        "cites": [
+          "B:S-70"
+        ]
+      },
+      {
+        "number": "3",
+        "title": "Transformation",
+        "level": 1,
+        "description": "Turn accepted records into PlanCore 6 transactions.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-71"
+        ]
+      },
+      {
+        "number": "3.1",
+        "title": "Code Translation",
+        "level": 2,
+        "description": "Convert clearinghouse code values to PlanCore 6 code values using maintainable tables, and cleanse member names.",
+        "parent": "3",
+        "requirementIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035",
+          "REQ-036",
+          "REQ-037",
+          "REQ-038"
+        ],
+        "cites": [
+          "B:S-72"
+        ]
+      },
+      {
+        "number": "3.2",
+        "title": "Member Matching",
+        "level": 2,
+        "description": "Find the existing PlanCore 6 member for each incoming record.",
+        "parent": "3",
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041",
+          "REQ-042"
+        ],
+        "cites": [
+          "B:S-73"
+        ]
+      },
+      {
+        "number": "3.3",
+        "title": "Derivation and Enrichment",
+        "level": 2,
+        "description": "Derive values PlanCore 6 needs that are not on the file, such as the benefit package.",
+        "parent": "3",
+        "requirementIds": [
+          "REQ-043",
+          "REQ-044"
+        ],
+        "cites": [
+          "B:S-74"
+        ]
+      },
+      {
+        "number": "4",
+        "title": "Load to Core",
+        "level": 1,
+        "description": "Apply accepted changes to PlanCore 6.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-75"
+        ]
+      },
+      {
+        "number": "4.1",
+        "title": "Maintenance Application",
+        "level": 2,
+        "description": "Apply additions, changes and terminations through the existing PlanCore 6 batch load interface, within one business day of receipt.",
+        "parent": "4",
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "REQ-048",
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-105",
+          "REQ-108",
+          "REQ-115",
+          "REQ-119"
+        ],
+        "cites": [
+          "B:S-76"
+        ]
+      },
+      {
+        "number": "4.2",
+        "title": "Load Sequencing and Control",
+        "level": 2,
+        "description": "Load files in sequence order, only when the file is fit to load and outside the PlanCore 6 end-of-day cycle. Failed loads can be restarted.",
+        "parent": "4",
+        "requirementIds": [
+          "REQ-054",
+          "REQ-055",
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-097",
+          "REQ-110"
+        ],
+        "cites": [
+          "B:S-77"
+        ]
+      },
+      {
+        "number": "4.3",
+        "title": "Retroactive and Future-Dated Changes",
+        "level": 2,
+        "description": "Handle changes that take effect in the past or the future.",
+        "parent": "4",
+        "requirementIds": [
+          "REQ-059",
+          "REQ-060",
+          "REQ-061",
+          "REQ-062",
+          "REQ-063"
+        ],
+        "cites": [
+          "B:S-78"
+        ]
+      },
+      {
+        "number": "5",
+        "title": "Error and Reject Handling",
+        "level": 1,
+        "description": "Deal with files and records that cannot be loaded.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-79"
+        ]
+      },
+      {
+        "number": "5.1",
+        "title": "File Rejection",
+        "level": 2,
+        "description": "Reject a whole file, quarantine it and tell the people who need to know.",
+        "parent": "5",
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066",
+          "REQ-067",
+          "REQ-068"
+        ],
+        "cites": [
+          "B:S-80"
+        ]
+      },
+      {
+        "number": "5.2",
+        "title": "Record-Level Errors and Suspense",
+        "level": 2,
+        "description": "Hold failed records for correction while the rest of the file loads.",
+        "parent": "5",
+        "requirementIds": [
+          "REQ-069",
+          "REQ-070",
+          "REQ-071"
+        ],
+        "cites": [
+          "B:S-81"
+        ]
+      },
+      {
+        "number": "5.3",
+        "title": "Correction and Resubmission",
+        "level": 2,
+        "description": "Correct held records and load them; close stale suspense records.",
+        "parent": "5",
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073",
+          "REQ-074",
+          "REQ-075",
+          "REQ-099",
+          "REQ-121"
+        ],
+        "cites": [
+          "B:S-82"
+        ]
+      },
+      {
+        "number": "6",
+        "title": "Acknowledgements and Reporting",
+        "level": 1,
+        "description": "Tell senders and the plan what happened.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-83"
+        ]
+      },
+      {
+        "number": "6.1",
+        "title": "Acknowledgement File",
+        "level": 2,
+        "description": "Send an outbound acknowledgement to the clearinghouse for every inbound file.",
+        "parent": "6",
+        "requirementIds": [
+          "REQ-076",
+          "REQ-077",
+          "REQ-078",
+          "REQ-079",
+          "REQ-080",
+          "REQ-098"
+        ],
+        "cites": [
+          "B:S-84",
+          "F:S-46"
+        ]
+      },
+      {
+        "number": "6.2",
+        "title": "Reporting and Reconciliation",
+        "level": 2,
+        "description": "Produce the daily reconciliation report and operational reports.",
+        "parent": "6",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-083",
+          "REQ-084",
+          "REQ-085"
+        ],
+        "cites": [
+          "B:S-85"
+        ]
+      },
+      {
+        "number": "7",
+        "title": "Operations and Security",
+        "level": 1,
+        "description": "Run the intake safely and prove it.",
+        "parent": null,
+        "requirementIds": [],
+        "cites": [
+          "B:S-86"
+        ]
+      },
+      {
+        "number": "7.1",
+        "title": "Monitoring and Alerting",
+        "level": 2,
+        "description": "Watch for missing, late and failed files, and keep the service available.",
+        "parent": "7",
+        "requirementIds": [
+          "REQ-086",
+          "REQ-087",
+          "REQ-088",
+          "REQ-114"
+        ],
+        "cites": [
+          "B:S-87"
+        ]
+      },
+      {
+        "number": "7.2",
+        "title": "Access and Security",
+        "level": 2,
+        "description": "Control who can see and change eligibility data, and encrypt it in transit and at rest.",
+        "parent": "7",
+        "requirementIds": [
+          "REQ-089",
+          "REQ-090",
+          "REQ-092",
+          "REQ-093",
+          "REQ-101",
+          "REQ-111"
+        ],
+        "cites": [
+          "B:S-88"
+        ]
+      },
+      {
+        "number": "7.3",
+        "title": "Audit and Retention",
+        "level": 2,
+        "description": "Record manual actions and keep files for the required period.",
+        "parent": "7",
+        "requirementIds": [
+          "REQ-091",
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "cites": [
+          "B:S-89"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "ref": "c1",
+        "title": "Meridian Enrollment Hub base platform (test and production)",
+        "type": "infrastructure",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "reused",
+        "description": "The Meridian programme installs the base platform that all intake components run on. This is an external dependency, not built by this project.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "dependsOn": [],
+        "cites": [
+          "S-239"
+        ]
+      },
+      {
+        "ref": "c2",
+        "title": "SFTP server inbound folders per employer group",
+        "type": "infrastructure",
+        "system": "Harborview SFTP server",
+        "changeType": "new",
+        "description": "Create /inbound/<group>/ folders on the Harborview SFTP server with key-based authentication only and no password login. Add the quarantine and unrecognised-files folders. All folders are encrypted at rest.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003",
+          "REQ-089",
+          "REQ-090"
+        ],
+        "dependsOn": [
+          "c3"
+        ],
+        "cites": [
+          "F:S-16",
+          "F:S-17"
+        ]
+      },
+      {
+        "ref": "c3",
+        "title": "SFTP keys and firewall rules for the clearinghouse",
+        "type": "access",
+        "system": "Harborview SFTP server",
+        "changeType": "new",
+        "description": "Information Security issues the SFTP keys and approves the firewall rules for the Tidewater Data Exchange connection, both inbound and outbound.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-116",
+          "REQ-089"
+        ],
+        "dependsOn": [],
+        "cites": [
+          "S-241"
+        ]
+      },
+      {
+        "ref": "c4",
+        "title": "Tidewater next-generation file and SFTP connection",
+        "type": "interface",
+        "system": "Tidewater Data Exchange",
+        "changeType": "new",
+        "description": "Tidewater builds and tests the 300-byte fixed-width layout and the SFTP delivery for all participating groups. This is an external dependency.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-113",
+          "REQ-118",
+          "REQ-019"
+        ],
+        "dependsOn": [
+          "c3"
+        ],
+        "cites": [
+          "S-238",
+          "S-226"
+        ]
+      },
+      {
+        "ref": "c5",
+        "title": "File pickup scheduler",
+        "type": "configuration",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Polls every inbound folder every 15 minutes from 05:00 to 22:00 Eastern Time on business days. It ignores files ending in .part. The business-day calendar and the handling of Saturday files are [to be confirmed]. This replaces the 02:00 nightly batch pickup (ELGIN010) for groups on the new layout.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "dependsOn": [
+          "c1",
+          "c2"
+        ],
+        "cites": [
+          "F:S-18",
+          "F:S-24",
+          "E:S-9"
+        ]
+      },
+      {
+        "ref": "c6",
+        "title": "File name check and unrecognised-files routing",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Checks names against HHP_ELIG_<10-character group number>_<creation date>_<3-digit sequence>.dat. Moves non-matching files to the unrecognised-files folder without processing them. Checks that the name parts match the header group number and creation date.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-004",
+          "REQ-005"
+        ],
+        "dependsOn": [
+          "c5"
+        ],
+        "cites": [
+          "F:S-5",
+          "F:S-7",
+          "F:S-8",
+          "F:S-9",
+          "F:S-10",
+          "F:S-11",
+          "F:S-12",
+          "F:S-13"
+        ]
+      },
+      {
+        "ref": "c7",
+        "title": "File register",
+        "type": "data",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Records each picked-up file with an intake id, date and time received, group number, file size, record count, sequence number, file control number, Replaces Control Number and status. It feeds duplicate detection, sequencing, the dashboard and reconciliation.",
+        "effortDays": 4,
+        "requirementIds": [
+          "REQ-006",
+          "REQ-100",
+          "REQ-088"
+        ],
+        "dependsOn": [
+          "c6"
+        ],
+        "cites": [
+          "F:S-39",
+          "F:S-44"
+        ]
+      },
+      {
+        "ref": "c8",
+        "title": "File size, record-count and test-mode gate",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Rejects files over 200 MB without opening them and enforces the 250,000 detail-record limit. When the header environment indicator is T, it validates and acknowledges the file in test mode and never passes it to the PlanCore 6 load.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "dependsOn": [
+          "c7"
+        ],
+        "cites": [
+          "F:S-14",
+          "F:S-29",
+          "F:S-30"
+        ]
+      },
+      {
+        "ref": "c9",
+        "title": "Employer group configuration table and set-up screen",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "A screen for Enrollment Operations to set up groups. Each group holds its valid plan codes, file type (full or change-only), expected frequency and file contact name and e-mail. Added fields: expected arrival times for missing-file alerts, and the retroactive termination limit from the group agreement [to be confirmed].",
+        "effortDays": 8,
+        "requirementIds": [
+          "REQ-012",
+          "REQ-013",
+          "REQ-060",
+          "REQ-086"
+        ],
+        "dependsOn": [
+          "c1"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c10",
+        "title": "Group file contact confirmation",
+        "type": "business-process",
+        "system": "Employer Group Account Management",
+        "changeType": "new",
+        "description": "Account Managers confirm the file contact for every group before go-live. Enrollment Operations then loads the confirmed contacts into the group configuration.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-117"
+        ],
+        "dependsOn": [
+          "c9"
+        ],
+        "cites": [
+          "S-242"
+        ]
+      },
+      {
+        "ref": "c11",
+        "title": "File-level validator",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Checks for one HDR and one TRL record, a 300-byte length on every record (excluding CRLF), detail and total counts against the trailer, A/C/T counts and the control total (sum of coverage effective dates). It detects duplicate files by file control number. It applies the whole-file error threshold, which is open: 5% in BR-011 versus 10% in BR-035.",
+        "effortDays": 6,
+        "requirementIds": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-019",
+          "REQ-020",
+          "REQ-068",
+          "REQ-100",
+          "REQ-055"
+        ],
+        "dependsOn": [
+          "c8"
+        ],
+        "cites": [
+          "F:S-32",
+          "F:S-33",
+          "F:S-35",
+          "F:S-36",
+          "F:S-37",
+          "F:S-38",
+          "F:S-39"
+        ]
+      },
+      {
+        "ref": "c12",
+        "title": "Record-level validator",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Checks required fields, valid CCYYMMDD dates, effective date no more than 90 days after processing, plan code valid for the group, subscriber existing or added in the file, relationship code consistent with suffix, an 11-character alphanumeric subscriber id and a 2-digit suffix (00 = subscriber). It replaces row validation in ELGIN020 for new-layout files.",
+        "effortDays": 8,
+        "requirementIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028"
+        ],
+        "dependsOn": [
+          "c11",
+          "c9",
+          "c20"
+        ],
+        "cites": [
+          "E:S-10"
+        ]
+      },
+      {
+        "ref": "c13",
+        "title": "Business-rule validator",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Rejects records with a termination date before the effective date. Validates dependents against the plan's dependent eligibility rules (source of the rules [to be confirmed]). Handles duplicate member records within a file (rule [to be confirmed]).",
+        "effortDays": 6,
+        "requirementIds": [
+          "REQ-029",
+          "REQ-030",
+          "REQ-031"
+        ],
+        "dependsOn": [
+          "c12",
+          "c20"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c14",
+        "title": "Code translation tables",
+        "type": "configuration",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Tables that Enrollment Systems maintain without a code release. They translate the clearinghouse gender, relationship, coverage level and maintenance type codes to PlanCore 6 values. The code values themselves are [to be confirmed].",
+        "effortDays": 4,
+        "requirementIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035",
+          "REQ-036"
+        ],
+        "dependsOn": [
+          "c1"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c15",
+        "title": "Transformation and enrichment step",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Applies the translation tables, puts names in upper case, removes characters PlanCore 6 cannot store (character set [to be confirmed]) and derives the benefit package from plan code and group number. Optional address standardisation uses a service that is [to be confirmed].",
+        "effortDays": 6,
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038",
+          "REQ-043",
+          "REQ-044"
+        ],
+        "dependsOn": [
+          "c14",
+          "c13"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c16",
+        "title": "Member matching service",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Matches on subscriber id and suffix first, then on last name, first name and date of birth. When more than one member matches, it holds the record and routes it to Enrollment Operations. The outcome when no member matches is [to be confirmed].",
+        "effortDays": 6,
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041",
+          "REQ-042"
+        ],
+        "dependsOn": [
+          "c20",
+          "c15"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c17",
+        "title": "Retro and future-dated change rules",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Holds retroactive additions effective more than 60 days before receipt for approval. Limits retroactive terminations to the group agreement period. Loads future-dated changes on receipt so they take effect on their effective date.",
+        "effortDays": 5,
+        "requirementIds": [
+          "REQ-059",
+          "REQ-060",
+          "REQ-061",
+          "REQ-062",
+          "REQ-063"
+        ],
+        "dependsOn": [
+          "c16",
+          "c9"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c18",
+        "title": "PlanCore 6 transaction builder",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Builds add, change and termination transactions for the existing PlanCore 6 batch load interface. When a subscriber is terminated, it ends coverage for all of that subscriber's dependents on the same date. No change is made to the PlanCore 6 member data model.",
+        "effortDays": 8,
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "REQ-048",
+          "REQ-105",
+          "REQ-119"
+        ],
+        "dependsOn": [
+          "c17",
+          "c21"
+        ],
+        "cites": [
+          "S-227",
+          "S-76"
+        ]
+      },
+      {
+        "ref": "c19",
+        "title": "Load sequencer and restart control",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Loads each group's files in sequence-number order, allowing for the wrap from 999 to 001. It loads only after the file passes file-level validation and never between 23:00 and 05:00 ET. It checkpoints each record so a failed load restarts from the point of failure without duplicating members.",
+        "effortDays": 8,
+        "requirementIds": [
+          "REQ-054",
+          "REQ-055",
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-110",
+          "REQ-049",
+          "REQ-052",
+          "REQ-097"
+        ],
+        "dependsOn": [
+          "c18",
+          "c7"
+        ],
+        "cites": [
+          "F:S-10"
+        ]
+      },
+      {
+        "ref": "c20",
+        "title": "PlanCore 6 batch load and member lookup interface",
+        "type": "interface",
+        "system": "PlanCore 6",
+        "changeType": "reused",
+        "description": "The existing batch load interface takes Hub transactions. A read access path provides member lookup for matching, subscriber checks and plan rules (mechanism [to be confirmed]).",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-119",
+          "REQ-108",
+          "REQ-039",
+          "REQ-040",
+          "REQ-025"
+        ],
+        "dependsOn": [],
+        "cites": [
+          "S-227",
+          "S-232"
+        ]
+      },
+      {
+        "ref": "c21",
+        "title": "PlanCore 6 masked test region",
+        "type": "data",
+        "system": "PlanCore 6",
+        "changeType": "new",
+        "description": "The PlanCore 6 team provides a test region with a masked copy of production membership, used to test matching and loads.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-115"
+        ],
+        "dependsOn": [],
+        "cites": [
+          "S-240"
+        ]
+      },
+      {
+        "ref": "c22",
+        "title": "File reject handler",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "When a file is rejected, it moves the file to quarantine, notifies the clearinghouse (through the acknowledgement file or another channel [to be confirmed]) and creates an Enrollment Operations work item stating the reason.",
+        "effortDays": 4,
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066"
+        ],
+        "dependsOn": [
+          "c11",
+          "c26"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c23",
+        "title": "Rejected file override release",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Lets an authorised Enrollment Operations user release a quarantined file for loading, with the action audited. The allowed reasons and approver are [to be confirmed].",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-067",
+          "REQ-091"
+        ],
+        "dependsOn": [
+          "c22",
+          "c30",
+          "c31"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c24",
+        "title": "Error suspense queue",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Holds records that fail record-level validation, with a clear error message per failure, while the rest of the file continues to load. It replaces the RPT-ELG-REJ report that is e-mailed at 06:00 for new-layout files.",
+        "effortDays": 5,
+        "requirementIds": [
+          "REQ-069",
+          "REQ-070",
+          "REQ-071"
+        ],
+        "dependsOn": [
+          "c12"
+        ],
+        "cites": [
+          "E:S-13"
+        ]
+      },
+      {
+        "ref": "c25",
+        "title": "Suspense correction, resubmission and ageing",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "A screen for analysts to correct a held record and resubmit it for loading without a new file. A daily job closes records held more than 30 calendar days and reports them to the group (channel [to be confirmed]).",
+        "effortDays": 8,
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073",
+          "REQ-074",
+          "REQ-075"
+        ],
+        "dependsOn": [
+          "c24",
+          "c30",
+          "c31"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c26",
+        "title": "Enrollment Operations work queue procedures",
+        "type": "business-process",
+        "system": "Enrollment Operations",
+        "changeType": "changed",
+        "description": "New work types: rejected files, multiple-match records, retro additions awaiting approval and suspense records. These replace reviewing the reject report in the shared mailbox and e-mailing contacts. The work-queue tool is [to be confirmed].",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-041",
+          "REQ-061",
+          "REQ-066",
+          "REQ-072",
+          "REQ-099"
+        ],
+        "dependsOn": [],
+        "cites": [
+          "E:S-14",
+          "E:S-15"
+        ]
+      },
+      {
+        "ref": "c27",
+        "title": "Acknowledgement file generator and outbound SFTP",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Produces an acknowledgement for every inbound file, accepted or rejected, with counts of records received, accepted, rejected and held in suspense. It sends the file by SFTP to the agreed /outbound/ folder within 30 minutes of the end of validation. The layout is agreed with Tidewater and is [to be confirmed].",
+        "effortDays": 5,
+        "requirementIds": [
+          "REQ-076",
+          "REQ-077",
+          "REQ-078",
+          "REQ-079",
+          "REQ-080",
+          "REQ-053",
+          "REQ-098"
+        ],
+        "dependsOn": [
+          "c11",
+          "c3"
+        ],
+        "cites": [
+          "F:S-46",
+          "F:S-47",
+          "E:S-17"
+        ]
+      },
+      {
+        "ref": "c28",
+        "title": "Daily reconciliation report",
+        "type": "report",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Shows records received and records loaded to PlanCore 6 for each group. It is published to the Enrollment Operations reporting area by 07:00 ET each business day.",
+        "effortDays": 4,
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-083",
+          "REQ-084",
+          "REQ-085"
+        ],
+        "dependsOn": [
+          "c7",
+          "c19"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c29",
+        "title": "Monitoring, missing-file alert and dashboard",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Alerts the on-call analyst when an expected file has not arrived by its scheduled time. Monitors the 99.5% availability target. An optional dashboard shows the status of every file received in the last 30 days.",
+        "effortDays": 6,
+        "requirementIds": [
+          "REQ-086",
+          "REQ-087",
+          "REQ-088"
+        ],
+        "dependsOn": [
+          "c7",
+          "c9"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c30",
+        "title": "Enrollment Operations role-based access",
+        "type": "access",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Only users with an Enrollment Operations role can correct or resubmit records.",
+        "effortDays": 2,
+        "requirementIds": [
+          "REQ-092",
+          "REQ-093"
+        ],
+        "dependsOn": [
+          "c1"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c31",
+        "title": "Audit trail of manual actions",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Records every override, correction, release and approval with the user, date and time, and the values before and after.",
+        "effortDays": 4,
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "dependsOn": [
+          "c1"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c32",
+        "title": "Encryption at rest and data residency",
+        "type": "configuration",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "AES-256 encryption for every folder and database holding eligibility files. All storage stays in the plan's data centre or its approved cloud tenancy.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-090",
+          "REQ-111",
+          "REQ-101"
+        ],
+        "dependsOn": [
+          "c1"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c33",
+        "title": "Retention and secure destruction job",
+        "type": "code",
+        "system": "Meridian Enrollment Hub",
+        "changeType": "new",
+        "description": "Retains inbound and acknowledgement files and destroys them securely at the end of the retention period. The period is open: 10 years (NFR-005) versus 7 years (DR-003).",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "dependsOn": [
+          "c32"
+        ],
+        "cites": []
+      },
+      {
+        "ref": "c34",
+        "title": "Retire FTP with PGP transfer",
+        "type": "infrastructure",
+        "system": "Harborview FTP / legacy intake",
+        "changeType": "retired",
+        "description": "Retire the FTP plus PGP route by 31 December 2027. The legacy pipe-delimited ELGIN programs are not decommissioned by this project.",
+        "effortDays": null,
+        "requirementIds": [
+          "REQ-109",
+          "REQ-106"
+        ],
+        "dependsOn": [
+          "c4",
+          "c2"
+        ],
+        "cites": [
+          "E:S-8",
+          "S-233",
+          "S-77"
+        ]
+      },
+      {
+        "ref": "c35",
+        "title": "Retire monthly manual spreadsheet reconciliation",
+        "type": "business-process",
+        "system": "Enrollment Operations",
+        "changeType": "retired",
+        "description": "The daily reconciliation report replaces the monthly spreadsheet count for groups on the new intake.",
+        "effortDays": 1,
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "dependsOn": [
+          "c28"
+        ],
+        "cites": [
+          "E:S-18"
+        ]
+      },
+      {
+        "ref": "c36",
+        "title": "Enrollment Operations analyst training",
+        "type": "training",
+        "system": "Enrollment Operations",
+        "changeType": "new",
+        "description": "Trains the analysts on the work queue, suspense correction, overrides, match review and the reconciliation report.",
+        "effortDays": 3,
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073",
+          "REQ-099",
+          "REQ-121"
+        ],
+        "dependsOn": [
+          "c25",
+          "c26"
+        ],
+        "cites": []
+      }
+    ],
+    "interfaces": [
+      {
+        "title": "Inbound eligibility file",
+        "direction": "inbound",
+        "source": "Tidewater Data Exchange",
+        "target": "Meridian Enrollment Hub",
+        "protocol": "SFTP with key-based authentication; files written as .part and renamed when complete",
+        "format": "300-byte fixed-width; one HDR, one or more DTL, one TRL; CRLF after each record",
+        "frequency": "Weekday windows 05:30-09:00, 12:00-13:30 and 18:00-21:00 ET; Saturday 08:00-12:00 for full files by arrangement; none on Sundays",
+        "volume": "Up to 250,000 detail records and 200 MB per file (requirements); companion guide states 150 MB maximum",
+        "errorHandling": "Bad names go to the unrecognised-files folder. Oversize or failed files are quarantined, the clearinghouse is notified and a work item is created. Failed records go to suspense.",
+        "security": "Encrypted in transit by SFTP and at rest with AES-256. Keys and firewall rules approved by Information Security.",
+        "fileNamePattern": "HHP_ELIG_<10-char group number>_<creation date CCYYMMDD>_<3-digit sequence>.dat, e.g. HHP_ELIG_0000041872_20270412_037.dat",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003",
+          "REQ-004",
+          "REQ-007",
+          "REQ-008",
+          "REQ-019",
+          "REQ-089",
+          "REQ-090"
+        ],
+        "cites": [
+          "F:S-12",
+          "F:S-16",
+          "F:S-17",
+          "F:S-18",
+          "F:S-21",
+          "F:S-22",
+          "F:S-23",
+          "F:S-24",
+          "F:S-29",
+          "F:S-33"
+        ]
+      },
+      {
+        "title": "Outbound acknowledgement file",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "Tidewater Data Exchange",
+        "protocol": "SFTP to /outbound/<folder> on the clearinghouse SFTP server",
+        "format": "[to be confirmed] (agreed separately with Tidewater); must carry counts received, accepted, rejected and in suspense",
+        "frequency": "One per inbound file, within 30 minutes of the end of validation",
+        "volume": null,
+        "errorHandling": "Retry on transfer failure and alert the on-call analyst (retry policy [to be confirmed]).",
+        "security": "SFTP keys issued by Information Security; AES-256 at rest while retained.",
+        "fileNamePattern": "[to be confirmed]",
+        "requirementIds": [
+          "REQ-064",
+          "REQ-076",
+          "REQ-077",
+          "REQ-078",
+          "REQ-079",
+          "REQ-080"
+        ],
+        "cites": [
+          "F:S-46",
+          "F:S-47"
+        ]
+      },
+      {
+        "title": "PlanCore 6 batch load",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "PlanCore 6",
+        "protocol": "Existing PlanCore 6 batch load interface (mechanism [to be confirmed])",
+        "format": "[to be confirmed] (existing load transaction format)",
+        "frequency": "Per accepted file, in sequence order, outside the 23:00-05:00 ET end-of-day cycle",
+        "volume": "Must complete a 100,000-detail-record file within 60 minutes of pickup",
+        "errorHandling": "Checkpointed. A failed load restarts from the point of failure without creating duplicate members.",
+        "security": "Within the plan's data centre or approved cloud tenancy.",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-110",
+          "REQ-119"
+        ],
+        "cites": [
+          "S-227",
+          "S-234"
+        ]
+      },
+      {
+        "title": "PlanCore 6 member and plan lookup",
+        "direction": "inbound",
+        "source": "PlanCore 6",
+        "target": "Meridian Enrollment Hub",
+        "protocol": "[to be confirmed]",
+        "format": "[to be confirmed]",
+        "frequency": "On demand during validation and matching",
+        "volume": null,
+        "errorHandling": "If the lookup is unavailable, hold the file and alert (policy [to be confirmed]).",
+        "security": "Read-only service account; data stays in the approved hosting.",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-025",
+          "REQ-031",
+          "REQ-039",
+          "REQ-040"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Daily reconciliation report publication",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "Enrollment Operations reporting area",
+        "protocol": "[to be confirmed]",
+        "format": "Report showing received versus loaded counts per employer group",
+        "frequency": "Daily by 07:00 ET on business days",
+        "volume": null,
+        "errorHandling": "Alert the on-call analyst if not published by 07:00.",
+        "security": "Visible only to Enrollment Operations roles.",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-085"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Enrollment Operations work item creation",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "Enrollment Operations work queue ([to be confirmed])",
+        "protocol": "[to be confirmed]",
+        "format": "Work item with intake id, group, reason and record reference",
+        "frequency": "Per rejected file, multiple-match record or retro addition hold",
+        "volume": null,
+        "errorHandling": "Retry and alert if the work item cannot be created.",
+        "security": "Enrollment Operations roles only.",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-041",
+          "REQ-061",
+          "REQ-066"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Missing-file alert",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "Enrollment Operations on-call analyst",
+        "protocol": "[to be confirmed]",
+        "format": "Alert naming the group and the expected time",
+        "frequency": "When an expected file is late",
+        "volume": null,
+        "errorHandling": "Escalation path [to be confirmed].",
+        "security": "No member data in the alert.",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Suspense closure notice to employer group",
+        "direction": "outbound",
+        "source": "Meridian Enrollment Hub",
+        "target": "Employer group file contact",
+        "protocol": "[to be confirmed] (contact e-mail is held in group configuration)",
+        "format": "[to be confirmed]",
+        "frequency": "When records are closed after 30 days in suspense",
+        "volume": null,
+        "errorHandling": "[to be confirmed]",
+        "security": "Member data must be protected in the chosen channel [to be confirmed].",
+        "fileNamePattern": null,
+        "requirementIds": [
+          "REQ-075",
+          "REQ-013"
+        ],
+        "cites": []
+      }
+    ],
+    "dataElements": [],
+    "mappings": [],
+    "flows": [
+      {
+        "title": "Eligibility file intake (future state)",
+        "description": "From employer extract through SFTP receipt, validation, transformation, sequenced load to PlanCore 6, acknowledgement and daily reconciliation.",
+        "steps": [
+          {
+            "id": "s1",
+            "lane": "Employer Group",
+            "laneType": "people",
+            "label": "HR system produces enrollment change or full extract",
+            "kind": "start",
+            "change": "unchanged",
+            "next": [
+              {
+                "to": "s2",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "lane": "Employer Group",
+            "laneType": "people",
+            "label": "Upload extract to clearinghouse portal",
+            "kind": "step",
+            "change": "unchanged",
+            "next": [
+              {
+                "to": "s3",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "lane": "Tidewater Data Exchange",
+            "laneType": "system",
+            "label": "Convert to 300-byte fixed-width layout",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s4",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "lane": "Tidewater Data Exchange",
+            "laneType": "system",
+            "label": "Send by SFTP to the group inbound folder (.part, then rename)",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s5",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s5",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Pick up completed files every 15 minutes",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s6",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s6",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "File name matches pattern?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s7",
+                "label": "Yes"
+              },
+              {
+                "to": "s20",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s7",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Register file with intake id",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s8",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s8",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Size within limit and file-level checks pass?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s9",
+                "label": "Yes"
+              },
+              {
+                "to": "s21",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s9",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Environment indicator T?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s10",
+                "label": "Yes"
+              },
+              {
+                "to": "s11",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s10",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Validate and acknowledge in test mode; never load",
+            "kind": "end",
+            "change": "new",
+            "next": []
+          },
+          {
+            "id": "s11",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Record-level and business-rule validation",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s12",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s12",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Failed records over whole-file threshold?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s21",
+                "label": "Yes"
+              },
+              {
+                "to": "s13",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s13",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Send failed records to suspense; translate codes, cleanse names, derive benefit package",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s14",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s14",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Match members to PlanCore 6",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s15",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s15",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Previous sequence loaded and outside 23:00-05:00?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s16",
+                "label": "Yes"
+              },
+              {
+                "to": "s15",
+                "label": "No - wait"
+              }
+            ]
+          },
+          {
+            "id": "s16",
+            "lane": "PlanCore 6",
+            "laneType": "system",
+            "label": "Apply additions, changes and terminations",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s17",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s17",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Send acknowledgement file by SFTP",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s18",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s18",
+            "lane": "Tidewater Data Exchange",
+            "laneType": "system",
+            "label": "Receive acknowledgement",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s19",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s19",
+            "lane": "Enrollment Operations",
+            "laneType": "people",
+            "label": "Review daily reconciliation report by 07:00",
+            "kind": "end",
+            "change": "changed",
+            "next": []
+          },
+          {
+            "id": "s20",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Move to unrecognised-files folder unprocessed",
+            "kind": "error",
+            "change": "new",
+            "next": []
+          },
+          {
+            "id": "s21",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Reject file (see error and reject handling)",
+            "kind": "error",
+            "change": "new",
+            "next": []
+          }
+        ],
+        "requirementIds": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-004",
+          "REQ-006",
+          "REQ-007",
+          "REQ-011",
+          "REQ-014",
+          "REQ-021",
+          "REQ-032",
+          "REQ-039",
+          "REQ-045",
+          "REQ-054",
+          "REQ-055",
+          "REQ-076",
+          "REQ-081"
+        ],
+        "cites": [
+          "E:S-5",
+          "E:S-6",
+          "E:S-7",
+          "E:S-8",
+          "E:S-9",
+          "E:S-10",
+          "E:S-12",
+          "E:S-17",
+          "E:S-18",
+          "F:S-18"
+        ]
+      },
+      {
+        "title": "Error and reject handling (future state)",
+        "description": "Whole-file rejection with quarantine, notice and work item, plus record-level suspense, correction, resubmission and ageing. This replaces the e-mailed reject report and shared mailbox.",
+        "steps": [
+          {
+            "id": "s1",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "File rejected",
+            "kind": "start",
+            "change": "new",
+            "next": [
+              {
+                "to": "s2",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Move file to quarantine",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s3",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Notify clearinghouse and create work item with reason",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s4",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "lane": "Enrollment Operations work queue",
+            "laneType": "process",
+            "label": "Analyst reviews rejected file",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s5",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s5",
+            "lane": "Enrollment Operations",
+            "laneType": "people",
+            "label": "Override justified?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s6",
+                "label": "Yes"
+              },
+              {
+                "to": "s7",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s6",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Release file for loading; audit override",
+            "kind": "end",
+            "change": "new",
+            "next": []
+          },
+          {
+            "id": "s7",
+            "lane": "Tidewater Data Exchange",
+            "laneType": "system",
+            "label": "Obtain corrected data from group; send full replacement file with Replaces Control Number",
+            "kind": "end",
+            "change": "changed",
+            "next": []
+          },
+          {
+            "id": "s8",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Record fails record-level validation",
+            "kind": "start",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s9",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s9",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Write to error suspense queue; continue loading other records",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s10",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s10",
+            "lane": "Enrollment Operations work queue",
+            "laneType": "process",
+            "label": "Analyst corrects record in suspense",
+            "kind": "step",
+            "change": "changed",
+            "next": [
+              {
+                "to": "s11",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s11",
+            "lane": "Enrollment Operations",
+            "laneType": "people",
+            "label": "Corrected within 30 days?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s12",
+                "label": "Yes"
+              },
+              {
+                "to": "s13",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s12",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Resubmit record and load to PlanCore 6; audit change",
+            "kind": "end",
+            "change": "new",
+            "next": []
+          },
+          {
+            "id": "s13",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Close record and report it to the employer group",
+            "kind": "error",
+            "change": "new",
+            "next": []
+          }
+        ],
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066",
+          "REQ-067",
+          "REQ-069",
+          "REQ-070",
+          "REQ-072",
+          "REQ-073",
+          "REQ-074",
+          "REQ-075",
+          "REQ-091"
+        ],
+        "cites": [
+          "E:S-13",
+          "E:S-14",
+          "E:S-15",
+          "E:S-16",
+          "F:S-42",
+          "F:S-43",
+          "F:S-44"
+        ]
+      },
+      {
+        "title": "Member match review and retro addition approval (future state)",
+        "description": "Records with ambiguous matches or retroactive additions beyond 60 days go to Enrollment Operations before loading.",
+        "steps": [
+          {
+            "id": "s1",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Match on subscriber id and suffix",
+            "kind": "start",
+            "change": "new",
+            "next": [
+              {
+                "to": "s2",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Match found?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s5",
+                "label": "Yes"
+              },
+              {
+                "to": "s3",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Match on last name, first name and date of birth",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s4",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "How many members found?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s5",
+                "label": "One or none [no-match rule to be confirmed]"
+              },
+              {
+                "to": "s7",
+                "label": "More than one"
+              }
+            ]
+          },
+          {
+            "id": "s5",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Retro addition more than 60 days before receipt?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s7",
+                "label": "Yes"
+              },
+              {
+                "to": "s6",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s6",
+            "lane": "PlanCore 6",
+            "laneType": "system",
+            "label": "Load record",
+            "kind": "end",
+            "change": "changed",
+            "next": []
+          },
+          {
+            "id": "s7",
+            "lane": "Enrollment Operations work queue",
+            "laneType": "process",
+            "label": "Hold record and create review work item",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s8",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s8",
+            "lane": "Enrollment Operations",
+            "laneType": "people",
+            "label": "Approve or resolve?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s6",
+                "label": "Yes"
+              },
+              {
+                "to": "s9",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s9",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Record not loaded; reported as rejected",
+            "kind": "error",
+            "change": "new",
+            "next": []
+          }
+        ],
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041",
+          "REQ-042",
+          "REQ-061"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Employer group set-up (future state)",
+        "description": "Onboarding a group for intake: contact confirmation, configuration and inbound folder.",
+        "steps": [
+          {
+            "id": "s1",
+            "lane": "Employer Group Account Managers",
+            "laneType": "people",
+            "label": "Confirm group file contact",
+            "kind": "start",
+            "change": "new",
+            "next": [
+              {
+                "to": "s2",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "lane": "Enrollment Operations",
+            "laneType": "people",
+            "label": "Enter plan codes, file type, frequency and contact on set-up screen",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s3",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Configuration complete?",
+            "kind": "decision",
+            "change": "new",
+            "next": [
+              {
+                "to": "s4",
+                "label": "Yes"
+              },
+              {
+                "to": "s2",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "lane": "Group onboarding procedure",
+            "laneType": "process",
+            "label": "Create inbound folder for the group",
+            "kind": "step",
+            "change": "new",
+            "next": [
+              {
+                "to": "s5",
+                "label": null
+              }
+            ]
+          },
+          {
+            "id": "s5",
+            "lane": "Meridian Enrollment Hub",
+            "laneType": "system",
+            "label": "Group active for intake and missing-file alerts",
+            "kind": "end",
+            "change": "new",
+            "next": []
+          }
+        ],
+        "requirementIds": [
+          "REQ-012",
+          "REQ-013",
+          "REQ-117",
+          "REQ-001"
+        ],
+        "cites": [
+          "S-242",
+          "F:S-17"
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "title": "Conflicting whole-file reject threshold",
+        "raidType": "issue",
+        "description": "BR-011 rejects the whole file at more than 5% record failures; BR-035 rejects it at 10% or more. The validator cannot implement both.",
+        "probability": "high",
+        "impact": "high",
+        "mitigation": "The business owner chooses one threshold before build. Hold it as a configuration value.",
+        "owner": "Business Analyst",
+        "requirementIds": [
+          "REQ-018",
+          "REQ-068"
+        ],
+        "cites": [
+          "S-150",
+          "S-186"
+        ]
+      },
+      {
+        "title": "Conflicting retention period",
+        "raidType": "issue",
+        "description": "NFR-005 requires 10 years of retention. DR-003 requires 7 years followed by destruction.",
+        "probability": "high",
+        "impact": "medium",
+        "mitigation": "Records management and Legal confirm the period; build the destruction job with a configurable period.",
+        "owner": "Product Owner",
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "cites": [
+          "S-213",
+          "S-218"
+        ]
+      },
+      {
+        "title": "Record limit lower than the clearinghouse split point",
+        "raidType": "risk",
+        "description": "The plan limits a file to 250,000 detail records. Tidewater only splits full files above 500,000, so files of 250,001 to 500,000 records could arrive and be rejected. The size limits also differ: 200 MB versus 150 MB.",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Agree a split threshold of 250,000 with Tidewater, or raise the plan limit and test performance at that volume.",
+        "owner": "Solution Architect",
+        "requirementIds": [
+          "REQ-007",
+          "REQ-008",
+          "REQ-056"
+        ],
+        "cites": [
+          "F:S-29",
+          "F:S-30"
+        ]
+      },
+      {
+        "title": "Pickup schedule misses Saturday and clearinghouse holiday files",
+        "raidType": "risk",
+        "description": "Pickup runs on business days only. Tidewater sends full files on Saturdays and keeps its own holiday list, so files may wait and breach the one-business-day target.",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Decide on Saturday pickup and load the clearinghouse holiday list into the scheduler calendar each November.",
+        "owner": "Product Owner",
+        "requirementIds": [
+          "REQ-002",
+          "REQ-049",
+          "REQ-086"
+        ],
+        "cites": [
+          "F:S-24",
+          "F:S-26",
+          "F:S-27"
+        ]
+      },
+      {
+        "title": "Sequence gaps and wrap can block loads",
+        "raidType": "risk",
+        "description": "Sequence-order loading may stall a group when a file is rejected, quarantined or never arrives. The sequence also wraps from 999 to 001.",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Define the rules for skipping a rejected sequence and for replacement files (Replaces Control Number), plus a stall alert. Test the wrap.",
+        "owner": "Solution Architect",
+        "requirementIds": [
+          "REQ-054",
+          "REQ-055"
+        ],
+        "cites": [
+          "F:S-10",
+          "F:S-40",
+          "F:S-44"
+        ]
+      },
+      {
+        "title": "Override release conflicts with full-replacement model",
+        "raidType": "risk",
+        "description": "Releasing a rejected file by override could load data that Tidewater later resends as a replacement, which risks duplicates.",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Use the Replaces Control Number and file register to block a replacement of a released file, or the reverse. Define who may approve an override.",
+        "owner": "Business Analyst",
+        "requirementIds": [
+          "REQ-067",
+          "REQ-100"
+        ],
+        "cites": [
+          "F:S-42",
+          "F:S-44"
+        ]
+      },
+      {
+        "title": "Vague requirements cannot be tested",
+        "raidType": "issue",
+        "description": "Several requirements have no testable measure: duplicate handling 'appropriately', retro terminations 'timely', error messages 'appropriate', reports 'easy' and 'timely', address standardisation 'where possible', and a 'user-friendly' screen.",
+        "probability": "high",
+        "impact": "medium",
+        "mitigation": "Run a requirements workshop to agree measurable acceptance criteria for each before design sign-off.",
+        "owner": "Business Analyst",
+        "requirementIds": [
+          "REQ-012",
+          "REQ-029",
+          "REQ-044",
+          "REQ-059",
+          "REQ-071",
+          "REQ-083",
+          "REQ-084"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Acknowledgement layout not yet agreed",
+        "raidType": "dependency",
+        "description": "The companion guide leaves response file content to a separate agreement with each receiver.",
+        "probability": "high",
+        "impact": "medium",
+        "mitigation": "Agree the layout and file name with the Tidewater Account Manager early. Include the four record counts and the reject reason.",
+        "owner": "Project Manager",
+        "requirementIds": [
+          "REQ-076",
+          "REQ-078",
+          "REQ-079"
+        ],
+        "cites": [
+          "F:S-47",
+          "F:S-50"
+        ]
+      },
+      {
+        "title": "External dependencies on platform, test data and clearinghouse build",
+        "raidType": "dependency",
+        "description": "Delivery depends on several outside parties: the Meridian base platform, the PlanCore 6 masked test region, the Tidewater format and SFTP build, and Information Security keys and firewall rules.",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Track each dependency with a dated milestone in the plan and hold a fortnightly check with each owning team.",
+        "owner": "Project Manager",
+        "requirementIds": [
+          "REQ-113",
+          "REQ-114",
+          "REQ-115",
+          "REQ-116"
+        ],
+        "cites": [
+          "S-238",
+          "S-239",
+          "S-240",
+          "S-241"
+        ]
+      },
+      {
+        "title": "PlanCore 6 batch load may not support restart or the volume",
+        "raidType": "assumption",
+        "description": "The design assumes the existing batch load interface accepts Hub transactions unchanged. It also needs record-level restart and a 100,000-record load within 60 minutes.",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Run an early technical spike against the test region, and measure throughput and duplicate-safe restart.",
+        "owner": "Solution Architect",
+        "requirementIds": [
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-119"
+        ],
+        "cites": [
+          "S-227"
+        ]
+      },
+      {
+        "title": "Legacy and new intake run in parallel",
+        "raidType": "risk",
+        "description": "The legacy pipe-delimited intake is not decommissioned, but the FTP with PGP transfer must be retired by 31 December 2027. A group could be loaded by both routes.",
+        "probability": "medium",
+        "impact": "high",
+        "mitigation": "Keep a per-group cut-over register, and block a group on one route once it is live on the other.",
+        "owner": "Project Manager",
+        "requirementIds": [
+          "REQ-106",
+          "REQ-109",
+          "REQ-118"
+        ],
+        "cites": [
+          "S-77",
+          "S-233",
+          "S-226"
+        ]
+      },
+      {
+        "title": "No-match outcome and dependent rule source undefined",
+        "raidType": "issue",
+        "description": "The requirements do not say what happens when no PlanCore 6 member matches. They also do not say where the dependent eligibility rules come from.",
+        "probability": "high",
+        "impact": "medium",
+        "mitigation": "Confirm with Enrollment Operations, for example: additions create a member, while changes and terminations go to suspense.",
+        "owner": "Business Analyst",
+        "requirementIds": [
+          "REQ-031",
+          "REQ-040"
+        ],
+        "cites": []
+      },
+      {
+        "title": "Unclear channel for notices to groups",
+        "raidType": "risk",
+        "description": "The suspense closure report goes to the employer group, but groups work through the clearinghouse and their systems are out of scope. Sending member data by e-mail may breach security.",
+        "probability": "medium",
+        "impact": "medium",
+        "mitigation": "Agree a secure channel with Information Security, possibly through Tidewater.",
+        "owner": "Information Security",
+        "requirementIds": [
+          "REQ-075",
+          "REQ-112",
+          "REQ-120"
+        ],
+        "cites": [
+          "S-236",
+          "S-228"
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "term": "Meridian Enrollment Hub",
+        "definition": "Base platform installed by the Meridian programme on which the new intake runs. Referred to as 'the system' in the requirements.",
+        "aliases": [
+          "the system",
+          "intake service"
+        ],
+        "cites": [
+          "S-239",
+          "S-227"
+        ]
+      },
+      {
+        "term": "PlanCore 6",
+        "definition": "The plan's core membership system and system of record until at least 2029.",
+        "aliases": [],
+        "cites": [
+          "S-232"
+        ]
+      },
+      {
+        "term": "Tidewater Data Exchange",
+        "definition": "Clearinghouse that collects employer extracts and delivers eligibility files to Harborview.",
+        "aliases": [
+          "clearinghouse"
+        ],
+        "cites": [
+          "F:S-2"
+        ]
+      },
+      {
+        "term": "Companion guide",
+        "definition": "Tidewater's published rules for file naming, transmission, size and control totals (version 4.1, effective 1 April 2027).",
+        "aliases": [],
+        "cites": [
+          "F:S-1"
+        ]
+      },
+      {
+        "term": "HDR / DTL / TRL",
+        "definition": "Header, detail and trailer records of the 300-byte fixed-width file.",
+        "aliases": [
+          "header",
+          "detail",
+          "trailer"
+        ],
+        "cites": [
+          "F:S-32"
+        ]
+      },
+      {
+        "term": "Environment indicator",
+        "definition": "Header value. T marks a test file, which is validated and acknowledged but never loaded.",
+        "aliases": [],
+        "cites": [
+          "F:S-14",
+          "B:S-8"
+        ]
+      },
+      {
+        "term": "Control total",
+        "definition": "Trailer value: sum of all detail coverage effective dates read as eight-digit CCYYMMDD numbers, zero-filled to 15 digits.",
+        "aliases": [],
+        "cites": [
+          "F:S-38"
+        ]
+      },
+      {
+        "term": "File control number",
+        "definition": "Unique number per file for a group, carried in both header and trailer.",
+        "aliases": [],
+        "cites": [
+          "F:S-39"
+        ]
+      },
+      {
+        "term": "Replaces Control Number",
+        "definition": "Header field on a replacement file giving the control number of the file it replaces.",
+        "aliases": [],
+        "cites": [
+          "F:S-44"
+        ]
+      },
+      {
+        "term": "Sequence number",
+        "definition": "Three-digit file counter per group (001-999). It increases by one per file and wraps to 001 after 999.",
+        "aliases": [],
+        "cites": [
+          "F:S-10"
+        ]
+      },
+      {
+        "term": ".part file",
+        "definition": "Temporary name used while a file is being transferred. The receiver must ignore it.",
+        "aliases": [],
+        "cites": [
+          "F:S-18"
+        ]
+      },
+      {
+        "term": "Intake identifier",
+        "definition": "Unique id the system gives each file it picks up.",
+        "aliases": [
+          "intake id"
+        ],
+        "cites": [
+          "S-140"
+        ]
+      },
+      {
+        "term": "Maintenance type code",
+        "definition": "Detail code saying whether a record is an addition (A), change (C) or termination (T).",
+        "aliases": [],
+        "cites": [
+          "F:S-37",
+          "S-172"
+        ]
+      },
+      {
+        "term": "Subscriber identifier",
+        "definition": "11-character alphanumeric id of the subscriber.",
+        "aliases": [
+          "subscriber id"
+        ],
+        "cites": [
+          "S-217"
+        ]
+      },
+      {
+        "term": "Member suffix",
+        "definition": "Two-digit member number within a subscriber; 00 is the subscriber.",
+        "aliases": [],
+        "cites": [
+          "S-217"
+        ]
+      },
+      {
+        "term": "Full file / change-only file",
+        "definition": "File types per group: a full file carries all members, a change-only file carries only changes.",
+        "aliases": [],
+        "cites": [
+          "S-145",
+          "F:S-23"
+        ]
+      },
+      {
+        "term": "Error suspense queue",
+        "definition": "Holding area for records that fail record-level validation, where they wait for correction and resubmission.",
+        "aliases": [
+          "suspense"
+        ],
+        "cites": [
+          "S-188"
+        ]
+      },
+      {
+        "term": "Quarantine folder",
+        "definition": "Folder where rejected files are moved.",
+        "aliases": [],
+        "cites": [
+          "S-184"
+        ]
+      },
+      {
+        "term": "Unrecognised-files folder",
+        "definition": "Folder for files whose names do not follow the published pattern. These files are not processed.",
+        "aliases": [],
+        "cites": [
+          "S-139"
+        ]
+      },
+      {
+        "term": "Acknowledgement file",
+        "definition": "Outbound file to the clearinghouse for every inbound file, giving counts received, accepted, rejected and in suspense.",
+        "aliases": [
+          "response file"
+        ],
+        "cites": [
+          "S-195",
+          "S-196",
+          "F:S-46"
+        ]
+      },
+      {
+        "term": "Benefit package",
+        "definition": "PlanCore 6 value derived from plan code and employer group number.",
+        "aliases": [],
+        "cites": [
+          "S-168"
+        ]
+      },
+      {
+        "term": "End-of-day cycle",
+        "definition": "PlanCore 6 batch window, 23:00-05:00 ET, during which no load may run.",
+        "aliases": [],
+        "cites": [
+          "S-234"
+        ]
+      },
+      {
+        "term": "Enrollment Operations",
+        "definition": "Team of analysts who work rejects, suspense, match reviews and approvals; currently eleven analysts.",
+        "aliases": [],
+        "cites": [
+          "S-229",
+          "E:S-3"
+        ]
+      },
+      {
+        "term": "Enrollment Systems",
+        "definition": "Team that maintains the code translation tables.",
+        "aliases": [],
+        "cites": [
+          "S-162"
+        ]
+      },
+      {
+        "term": "ELGIN010-ELGIN040",
+        "definition": "Legacy nightly batch programs: stage (010), validate (020), apply (030) and reject report (040).",
+        "aliases": [],
+        "cites": [
+          "E:S-9",
+          "E:S-10",
+          "E:S-12",
+          "E:S-13"
+        ]
+      },
+      {
+        "term": "RPT-ELG-REJ",
+        "definition": "Legacy reject report e-mailed at 06:00 to a shared mailbox.",
+        "aliases": [],
+        "cites": [
+          "E:S-13"
+        ]
+      },
+      {
+        "term": "SFTP",
+        "definition": "Secure file transfer using key-based authentication. It replaces FTP with PGP encryption.",
+        "aliases": [],
+        "cites": [
+          "F:S-16",
+          "S-233"
+        ]
+      },
+      {
+        "term": "CCYYMMDD",
+        "definition": "Eight-digit date format: century, year, month, day.",
+        "aliases": [],
+        "cites": [
+          "S-153"
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:15:48.892Z"
+}

@@ -1,0 +1,89 @@
+/* Objectives (screens/objectives/ObjectivesScreen.tsx). Tokens only, so light and dark both follow.
+   Every bar has its figure in words under it; "no data" is hatched, never an empty or a zero bar. */
+
+.obj { gap: var(--s5); container-type: inline-size; }
+.obj > .page-head { margin-bottom: 0; }
+.obj p { margin: 0; }
+.obj ul { list-style: none; margin: 0; padding: 0; }
+.obj h3 { margin: 0; font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 600; }
+.obj summary { cursor: pointer; font-weight: 500; font-size: var(--fs-sm); padding: var(--s1) 0; }
+.obj summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.obj .grow { flex: 1; min-width: 0; }
+.obj .linklike { background: none; border: 0; padding: 0; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; text-align: left; }
+.obj .linklike.mono { font-family: var(--font-mono); font-size: .92em; }
+.obj .linklike:hover { color: var(--ink); }
+.obj .linklike:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 2px; }
+.obj-exports { display: flex; gap: var(--s1); }
+
+/* ---- header ---- */
+.obj-head { display: flex; flex-direction: column; gap: var(--s2); font-size: var(--fs-sm); }
+.obj-head p { display: flex; gap: var(--s2); align-items: flex-start; }
+.obj-head p svg { flex: none; margin-top: 2px; color: var(--muted); }
+.obj-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); margin-bottom: var(--s1); }
+
+/* ---- how these are counted ---- */
+.obj-defs dl { margin: var(--s2) 0 0; padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); font-size: var(--fs-sm); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.obj-defs dl > div { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: var(--s3); }
+.obj-defs dt { font-weight: 500; }
+.obj-defs dd { margin: 0; color: var(--muted); max-width: 90ch; }
+
+/* ---- one objective ---- */
+.obj-list { display: flex; flex-direction: column; gap: var(--s4); }
+.obj-card { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5); }
+.obj-card.waiting { border-style: dashed; border-color: var(--line-strong); }
+.obj-card-top { display: flex; gap: var(--s5); align-items: flex-start; }
+.obj-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.obj-words h2 { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.obj-ref { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
+.obj-state { flex: none; max-width: 240px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); text-align: right; }
+.obj-state .row { justify-content: flex-end; }
+.obj-none { color: var(--muted); font-size: var(--fs-sm); }
+.obj-gap { margin-top: var(--s2); }
+
+/* ---- the four figures ---- */
+.obj-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+.obj-figure { display: flex; flex-direction: column; gap: var(--s2); align-items: stretch; text-align: left; padding: var(--s3); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.obj-figure:hover { border-color: var(--line-strong); background: var(--hover); }
+.obj-figure:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.obj-figure-label { font-weight: 600; }
+.obj-figure.unknown .obj-figure-text { color: var(--muted); font-weight: 500; }
+.obj-bar { display: flex; gap: 2px; height: 10px; }
+.obj-bar > span { flex-basis: 0; min-width: 4px; border-radius: 2px; border: 1px solid transparent; }
+.obj-bar .yes { background: var(--green); }
+.obj-bar .no { background: var(--surface); border-color: var(--line-strong); }
+.obj-bar .noData, .obj-bar .noUat { border-color: var(--line-strong); background: repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 5px); }
+@container (max-width: 760px) { .obj-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 560px) {
+  .obj-card-top { flex-direction: column; }
+  .obj-state { align-items: flex-start; text-align: left; max-width: none; }
+  .obj-state .row { justify-content: flex-start; }
+  .obj-defs dl > div { grid-template-columns: 1fr; gap: 0; }
+}
+@container (max-width: 380px) { .obj-figures { grid-template-columns: 1fr; } }
+
+/* ---- open items and links ---- */
+.obj-open { font-size: var(--fs-sm); display: flex; flex-direction: column; gap: var(--s1); }
+.obj-open ul { display: flex; flex-direction: column; gap: var(--s1); }
+.obj-open b { font-weight: 500; }
+.obj-links { font-size: var(--fs-sm); }
+.obj-links > ul { margin: var(--s2) 0; border-top: 1px solid var(--line); }
+.obj-links li, .obj-aside li { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.obj-why { display: block; }
+.obj-warn { display: flex; align-items: center; gap: var(--s1); color: var(--amber); }
+.obj-addlink { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; font-size: var(--fs-sm); }
+.obj-addlink label { display: inline-flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.obj-addlink .input { width: 120px; }
+.obj-aside { font-size: var(--fs-sm); }
+.obj-untied { font-size: var(--fs-sm); display: flex; flex-direction: column; }
+.obj-untied li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.obj #objectives-untied { display: flex; flex-direction: column; gap: var(--s2); }
+
+/* ---- the list behind a figure (in the drawer) ---- */
+.obj-drawer { display: flex; flex-direction: column; font-size: var(--fs-sm); }
+.obj-drawer section { display: flex; flex-direction: column; gap: var(--s2); }
+.obj-drawer h3 { display: flex; align-items: center; gap: var(--s2); }
+.obj-req { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.obj-req dl { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.obj-req dl > div { display: grid; grid-template-columns: 72px 1fr; gap: var(--s2); }
+.obj-req dt { color: var(--muted); }
+.obj-req dd { margin: 0; display: flex; flex-direction: column; gap: 2px; }

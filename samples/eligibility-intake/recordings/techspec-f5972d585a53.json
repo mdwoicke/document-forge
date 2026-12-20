@@ -1,0 +1,767 @@
+{
+  "key": "faca8e9d3ed593b716672dcd411a7c5d620d69a902836906f313673033583d91",
+  "nearKey": "f5972d585a53fc867f99f5663fd8002fefc11af6fd5c12f6772e08ac3e03e469",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "2. System Context",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Overview",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Employer groups send enrollment changes only through the Tidewater Data Exchange clearinghouse. Tidewater builds each employer group's changes into the next-generation 300-byte fixed-width file. It delivers the file by SFTP with key-based authentication into that group's /inbound/<group>/ folder on the Harborview SFTP server.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CAP-1.1",
+          "CMP-04",
+          "CMP-02",
+          "CMP-03",
+          "IF-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Intake components on the Meridian Enrollment Hub base platform pick up each file within 15 minutes of arrival. They register the file, then validate, translate and match its records. Accepted changes load to PlanCore 6 through the existing batch load interface, and the PlanCore 6 member data model does not change. The Hub returns an acknowledgement file to Tidewater for every inbound file. It sends rejected files and held records to Enrollment Operations work queues and publishes a daily reconciliation report.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-01",
+          "CMP-05",
+          "CAP-4.1",
+          "CMP-18",
+          "IF-03",
+          "CMP-27",
+          "IF-02",
+          "CMP-26",
+          "CMP-28"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This design replaces the prior route. In that route Tidewater converted uploads into the pipe-delimited layout, encrypted them with PGP and placed them on the FTP server, and PlanCore 6 processed every waiting file once a night. The FTP with PGP route is retired by 31 December 2027. This project does not decommission the legacy pipe-delimited ELGIN programs.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-34",
+          "CMP-05"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Until FTP is retired, groups not yet on the new intake appear to continue on the legacy ELGIN route, because several components apply only to new-layout files. The graph does not say how or when each group moves to the new intake, or whether any group is ever sent through both routes.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-34",
+          "CMP-12",
+          "CMP-24",
+          "CMP-35"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Components",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Component",
+          "Role in the flow",
+          "Provided by"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Employer groups",
+              "Send enrollment changes. They send them only through the clearinghouse.",
+              "External"
+            ],
+            "refs": [
+              "CAP-1.1"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Tidewater Data Exchange",
+              "Builds the 300-byte fixed-width file and delivers it by SFTP. Receives the acknowledgement file.",
+              "External dependency"
+            ],
+            "refs": [
+              "CMP-04",
+              "IF-01",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Harborview SFTP server",
+              "Has one /inbound/<group>/ folder per employer group, plus quarantine and unrecognised-files folders. Allows key-based authentication only. All folders are AES-256 encrypted at rest. Replaces the single shared inbound folder on the FTP server (HHPFTP01).",
+              "This project"
+            ],
+            "refs": [
+              "CMP-02",
+              "CMP-32",
+              "CMP-34"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Meridian Enrollment Hub base platform (test and production)",
+              "The platform that all intake components run on.",
+              "Meridian programme (external dependency)"
+            ],
+            "refs": [
+              "CMP-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File receipt: pickup scheduler, name check, file register, size, record-count and test-mode gate",
+              "Collects completed files, checks names, registers each file with an intake identifier and applies the size, record-count and test-mode gate.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-05",
+              "CMP-06",
+              "CMP-07",
+              "CMP-08"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Validators: file-level, record-level, business-rule",
+              "Decide whether the file and each of its records can be accepted.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-11",
+              "CMP-12",
+              "CMP-13"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Transformation: code translation tables, transformation and enrichment step, member matching service, retro and future-dated change rules",
+              "Turn accepted records into PlanCore 6 values, find the existing member, and apply the date rules.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-14",
+              "CMP-15",
+              "CMP-16",
+              "CMP-17"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 transaction builder, load sequencer and restart control",
+              "Build add, change and termination transactions. Load them in sequence order outside the end-of-day cycle, with restart from a checkpoint.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-18",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Error handling: file reject handler, override release, error suspense queue, suspense correction and ageing",
+              "Quarantine rejected files, hold failed records, and support correction, resubmission and Manager-approved release.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-22",
+              "CMP-23",
+              "CMP-24",
+              "CMP-25"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Acknowledgement file generator and outbound SFTP",
+              "Sends one acknowledgement per inbound file to the clearinghouse.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-27"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Daily reconciliation report",
+              "Compares records received with records loaded, per group, each business day.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-28"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Monitoring, missing-file alert and dashboard",
+              "Alerts on late files and monitors availability.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-29"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer group configuration table and set-up screen",
+              "Holds, for each group: plan codes, file type, expected frequency, file contact, expected arrival times and the retroactive termination limit.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-09"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Security and audit: role-based access, audit trail, encryption at rest, retention job",
+              "Control access, record manual actions, encrypt data and destroy files at the end of retention.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-30",
+              "CMP-31",
+              "CMP-32",
+              "CMP-33"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 batch load and member lookup interface",
+              "The existing batch load interface takes Hub transactions. A read access path gives member and plan lookup.",
+              "PlanCore 6 (existing)"
+            ],
+            "refs": [
+              "CMP-20",
+              "IF-03",
+              "IF-04"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 member tables",
+              "MBR_MASTER, MBR_COVERAGE, MBR_ADDRESS and MBR_PCP are the system of record for membership. The data model does not change. (carried from the prior-generation specification; confirm)",
+              "PlanCore 6 (existing)"
+            ],
+            "refs": [
+              "CAP-4.1",
+              "CMP-18"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "PlanCore 6 masked test region",
+              "A masked copy of production membership, used to test matching and loads.",
+              "PlanCore 6 team"
+            ],
+            "refs": [
+              "CMP-21"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Enrollment Operations work queues",
+              "Hold three item types: rejected files, suspense records and ambiguous member matches. They replace reading the reject report e-mail in the shared mailbox.",
+              "This project"
+            ],
+            "refs": [
+              "CMP-26",
+              "IF-06"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Enrollment Operations reporting area",
+              "Receives the daily reconciliation report.",
+              "Enrollment Operations"
+            ],
+            "refs": [
+              "IF-05",
+              "CAP-6.2"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-01",
+          "CMP-02",
+          "CMP-04",
+          "CMP-20",
+          "CMP-26"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Processing Flow",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The steps below replace jobs ELGIN010 to ELGIN040 for groups on the new intake. Each file now runs through these steps as it arrives, not in one nightly batch.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-05",
+          "CMP-12",
+          "CMP-24",
+          "CMP-26"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": true,
+        "items": [
+          {
+            "text": "Tidewater delivers the file to /inbound/<group>/ during a clearinghouse window. Windows are Monday to Friday 05:30-09:00, 12:00-13:30 and 18:00-21:00, and Saturday 08:00-12:00 Eastern Time.",
+            "refs": [
+              "IF-01",
+              "CAP-1.1"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The pickup scheduler polls each group folder every 15 minutes, 05:00 to 22:00 Eastern Time, Monday to Saturday. It skips files that still end in .part. It replaces the 02:00 nightly decrypt-and-stage job (ELGIN010).",
+            "refs": [
+              "CMP-05",
+              "CAP-1.1"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The name check compares the file name with HHP_ELIG_<group number>_<creation date>_<sequence>.dat and with the header. A non-matching file goes to the unrecognised-files folder and is not processed.",
+            "refs": [
+              "CMP-06"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The file register records the file with an intake identifier, the date and time received, group number, size, record count, sequence number, file control number, Replaces Control Number and status.",
+            "refs": [
+              "CMP-07",
+              "CAP-1.2"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The gate rejects a file over 200 MB or with more than 400,000 detail records. It flags a file whose header environment indicator is T as a test file. Test files are validated and acknowledged but never loaded.",
+            "refs": [
+              "CMP-08"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The file-level validator checks the record structure, record length and trailer control totals. It also rejects a file control number already received for the group in the last 12 months.",
+            "refs": [
+              "CMP-11",
+              "CAP-2.1"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The record-level and business-rule validators check each record. Failed records go to the error suspense queue while the rest of the file continues. This replaces row validation in ELGIN020 for new-layout files.",
+            "refs": [
+              "CMP-12",
+              "CMP-13",
+              "CMP-24"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Accepted records are translated and enriched, then matched to existing PlanCore 6 members. Ambiguous matches are held for Enrollment Operations review. The retro and future-dated change rules are then applied.",
+            "refs": [
+              "CMP-14",
+              "CMP-15",
+              "CMP-16",
+              "CMP-17"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The transaction builder creates PlanCore 6 transactions. The load sequencer applies them in file-name sequence order per group, never between 23:00 and 05:00 Eastern Time, and with checkpoint restart. This replaces the apply job (ELGIN030).",
+            "refs": [
+              "CMP-18",
+              "CMP-19",
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Within 30 minutes of the end of validation, the acknowledgement generator sends the clearinghouse an acknowledgement. It gives counts received, accepted, rejected and in suspense.",
+            "refs": [
+              "CMP-27",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "A rejected file is moved to quarantine. The reject handler notifies the clearinghouse, creates a work item with the reason and e-mails the group file contact within one hour. Whole-file rejection includes the 5% threshold. Only the Enrollment Operations Manager can release a rejected file for loading.",
+            "refs": [
+              "CMP-22",
+              "CMP-23",
+              "CAP-5.1",
+              "IF-06"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Enrollment Operations works rejected files, suspense records and match reviews from work queues. The daily reconciliation report is published by 07:00 Eastern Time each business day. Together these replace the reject report job (ELGIN040) and its e-mail to the shared mailbox.",
+            "refs": [
+              "CMP-26",
+              "CMP-24",
+              "CMP-28",
+              "IF-05"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-05",
+          "CMP-19",
+          "CMP-27"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "External Interfaces",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Interface",
+          "Direction",
+          "Protocol",
+          "Frequency"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "IF-01 Inbound eligibility file",
+              "Inbound",
+              "SFTP with key-based authentication into /inbound/<group>/",
+              "During the clearinghouse windows; picked up every 15 minutes, 05:00-22:00 Monday to Saturday"
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-02 Outbound acknowledgement file",
+              "Outbound",
+              "SFTP to /outbound/<folder> on the clearinghouse SFTP server",
+              "One per inbound file, within 30 minutes of the end of validation"
+            ],
+            "refs": [
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-03 PlanCore 6 batch load",
+              "Outbound",
+              "Existing PlanCore 6 batch load interface (mechanism to be confirmed)",
+              "Per accepted file, in sequence order, outside 23:00-05:00 ET"
+            ],
+            "refs": [
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-04 PlanCore 6 member and plan lookup",
+              "Inbound",
+              "To be confirmed",
+              "On demand during validation and matching"
+            ],
+            "refs": [
+              "IF-04"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-05 Daily reconciliation report publication",
+              "Outbound",
+              "To be confirmed",
+              "Daily, by 07:00 ET each business day"
+            ],
+            "refs": [
+              "IF-05"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-06 Enrollment Operations work item creation",
+              "Outbound",
+              "To be confirmed",
+              "Event-driven: on each file rejection, suspense record or ambiguous match"
+            ],
+            "refs": [
+              "IF-06"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-07 Missing-file alert",
+              "Outbound",
+              "To be confirmed",
+              "When an expected file is late"
+            ],
+            "refs": [
+              "IF-07"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-08 Suspense closure notice to employer group",
+              "Outbound",
+              "To be confirmed (contact e-mail held in group configuration)",
+              "When records are closed after 30 days in suspense"
+            ],
+            "refs": [
+              "IF-08"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Dependencies",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "The Meridian programme installs the Enrollment Hub base platform in test and production.",
+            "refs": [
+              "CMP-01"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Tidewater builds and tests the 300-byte fixed-width layout and SFTP delivery for all participating groups.",
+            "refs": [
+              "CMP-04"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Information Security issues the SFTP keys and approves the inbound and outbound firewall rules for the Tidewater connection.",
+            "refs": [
+              "CMP-03"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The Harborview SFTP server is available with the per-group, quarantine and unrecognised-files folders in place.",
+            "refs": [
+              "CMP-02"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Loads run only outside the PlanCore 6 end-of-day cycle, which covers 23:00 to 05:00 Eastern Time.",
+            "refs": [
+              "CMP-19",
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The PlanCore 6 batch load interface and a read access path for member and plan lookup are available.",
+            "refs": [
+              "CMP-20"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The PlanCore 6 team provides a masked test region for matching and load testing.",
+            "refs": [
+              "CMP-21"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Account Managers confirm every group's file contact before go-live, and Enrollment Operations loads the confirmed contacts into group configuration.",
+            "refs": [
+              "CMP-10"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The legacy FTP route keeps its dependency on the plan PGP private key on the batch server keyring until FTP is retired. (carried from the prior-generation specification; confirm)",
+            "refs": [
+              "CMP-34"
+            ],
+            "assumption": true
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-01",
+          "CMP-03",
+          "CMP-04",
+          "CMP-20"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Open items affecting the system context: the PlanCore 6 load mechanism and transaction format, the lookup mechanism, the acknowledgement file layout, and the protocols for the work item, alert, report and closure-notice interfaces are all to be confirmed. The host name of the Harborview SFTP server is not recorded in the graph.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-20",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The flow from clearinghouse to PlanCore 6 member tables is carried. Transfer moves from shared-folder FTP with PGP to per-group SFTP, and the nightly ELGIN010-040 batch becomes 15-minute pickup with sequenced loads. The mailbox reject report becomes work queues. The acknowledgement file, suspense, reconciliation and monitoring are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:44:00.818Z"
+}

@@ -1,0 +1,533 @@
+{
+  "key": "538cf82e864fbae103cd04f673cbc06a8f693b2e22eae26952d8ad92ba14485f",
+  "nearKey": "c570839f25d68946fbfb4428a208b50526f3dd6cd2caa517e78baeb5b4ae7a6d",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "3. Interfaces",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The intake exchanges data with Tidewater Data Exchange (the clearinghouse), PlanCore 6, Enrollment Operations and employer groups. The new solution adds an outbound acknowledgement to the clearinghouse, daily reconciliation, work items, missing-file alerts and suspense closure notices to the inbound file interface. The prior generation had no outbound interface to the clearinghouse or to employer groups and sent no acknowledgement.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08",
+          "REQ-077"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.1 Interface Summary",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "ID",
+          "Interface",
+          "Direction",
+          "Partner / system",
+          "Protocol",
+          "Frequency"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "IF-01",
+              "Inbound eligibility file",
+              "Inbound",
+              "Tidewater Data Exchange",
+              "SFTP with key-based authentication, one inbound folder per employer group",
+              "Weekdays 05:30-09:00, 12:00-13:30 and 18:00-21:00 ET; Saturday 08:00-12:00 for full files by arrangement; none on Sundays"
+            ],
+            "refs": [
+              "IF-01",
+              "REQ-001",
+              "REQ-003"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-02",
+              "Outbound acknowledgement file",
+              "Outbound",
+              "Tidewater Data Exchange",
+              "SFTP to /outbound/<folder> on the clearinghouse SFTP server",
+              "One per inbound file, within 30 minutes of the end of validation"
+            ],
+            "refs": [
+              "IF-02",
+              "REQ-077",
+              "REQ-079"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-03",
+              "PlanCore 6 batch load",
+              "Outbound",
+              "PlanCore 6",
+              "Existing PlanCore 6 batch load interface (mechanism to be confirmed)",
+              "Per accepted file, in sequence order, outside the 23:00-05:00 ET end-of-day cycle"
+            ],
+            "refs": [
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-04",
+              "Member and plan lookup",
+              "Inbound",
+              "PlanCore 6",
+              "To be confirmed",
+              "On demand during validation and matching"
+            ],
+            "refs": [
+              "IF-04"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-05",
+              "Daily reconciliation report publication",
+              "Outbound",
+              "Enrollment Operations reporting area",
+              "To be confirmed",
+              "Daily by 07:00 ET on business days"
+            ],
+            "refs": [
+              "IF-05",
+              "REQ-085"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-06",
+              "Work item creation",
+              "Outbound",
+              "Enrollment Operations",
+              "To be confirmed",
+              "Per rejected file, multiple-match record or retro addition hold"
+            ],
+            "refs": [
+              "IF-06"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-07",
+              "Missing-file alert",
+              "Outbound",
+              "Recipient to be confirmed",
+              "To be confirmed",
+              "When an expected file is late"
+            ],
+            "refs": [
+              "IF-07"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "IF-08",
+              "Suspense closure notice",
+              "Outbound",
+              "Employer group (contact e-mail from group configuration)",
+              "To be confirmed",
+              "When records are closed after 30 days in suspense"
+            ],
+            "refs": [
+              "IF-08"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.2 Inbound Eligibility File (IF-01)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Tidewater Data Exchange delivers eligibility files by SFTP with key-based authentication. Each employer group has its own inbound folder. This replaces FTP with PGP. The clearinghouse writes each file with a .part suffix and renames it when the transfer is complete. The intake picks up only renamed, complete files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "REQ-001",
+          "REQ-003"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The file layout changes from pipe-delimited to 300-byte fixed-width records. Each file has one header (HDR), one or more detail (DTL) records and one trailer (TRL). Each record ends with CRLF.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Files are named ELIG_<group number>_<MMDDYYYY>.txt.pgp, where the group number is the PlanCore 6 group number without leading zeros (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "text": "When a group sends more than one file on the same day, the clearinghouse appends a letter (A, B, C) before the extension (carried from the prior-generation specification; confirm).",
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph moves transport to SFTP but does not say whether files are still PGP-encrypted. Confirm whether the .pgp extension and file-level encryption remain, and update the naming convention if they do not.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The prior job ELGIN010 processed files in alphabetical order of name. IF-03 requires accepted files to load in sequence order. Confirm how sequence order is determined (for example, a header sequence number or the file name and letter suffix).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-03"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.3 Outbound Acknowledgement File (IF-02)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "For each inbound file, the system sends one acknowledgement file to the clearinghouse by SFTP. It writes the file to the outbound folder agreed with Tidewater Data Exchange (/outbound/<folder>) within 30 minutes of the end of validation. The acknowledgement carries the counts of records received, accepted, rejected and in suspense. This is a new interface: the prior generation sent no acknowledgement.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-02",
+          "REQ-077",
+          "REQ-079"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The acknowledgement file format and the outbound folder name are agreed separately with Tidewater Data Exchange and are not yet confirmed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-02",
+          "REQ-079"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.4 PlanCore 6 Interfaces (IF-03, IF-04)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-03",
+          "IF-04"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Accepted files load into PlanCore 6 through the existing batch load interface, using the existing load transaction format. Loads run per accepted file, in sequence order. They do not run during the PlanCore 6 end-of-day cycle (23:00-05:00 ET).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "During validation and matching, the system looks up members and plans in PlanCore 6 on demand.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-04"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Still to be confirmed: the batch load mechanism and transaction format (IF-03), and the format and protocol of the member and plan lookup (IF-04).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-03",
+          "IF-04"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.5 Enrollment Operations Interfaces (IF-05, IF-06, IF-07)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-05",
+          "IF-06",
+          "IF-07"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The system publishes a daily reconciliation report to the Enrollment Operations reporting area by 07:00 Eastern Time each business day. The report shows received versus loaded counts per employer group. It replaces the monthly, on-request record count report (RPT-ELG-CNT) that Enrollment Operations used for manual reconciliation.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-05",
+          "REQ-085"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The system creates an Enrollment Operations work item for each rejected file, each record with multiple matches and each retro addition hold. Each work item carries the intake id, group, reason and record reference.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-06"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When an expected file is late, the system raises an alert that names the group and the expected time.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-07"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The daily reject report RPT-ELG-REJ continues to be e-mailed (SMTP) to Enrollment Operations as a text attachment at about 06:00 (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Open points: (1) Is the e-mailed reject report RPT-ELG-REJ retired now that rejected files raise work items and the acknowledgement carries reject counts? (2) Is RPT-ELG-CNT retired? (3) Who receives the missing-file alert? (4) What are the protocols for IF-05, IF-06 and IF-07?",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-05",
+          "IF-06",
+          "IF-07"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "3.6 Suspense Closure Notice to Employer Group (IF-08)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-08"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When records are closed after 30 days in suspense, the system sends a notice to the employer group, using the contact e-mail held in group configuration. This is a new interface: the prior generation had no outbound interface to employer groups.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-08"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The format and delivery protocol of the suspense closure notice are not yet confirmed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-08"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The inbound file interface is carried but moves from FTP with PGP to SFTP and from pipe-delimited to 300-byte fixed-width. Daily reconciliation replaces the monthly count report. The acknowledgement, PlanCore 6 lookup and load, work item, missing-file alert and employer suspense notice interfaces are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:23:39.413Z"
+}

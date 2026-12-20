@@ -1,0 +1,44 @@
+{
+  "name": "delivery-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BRD/FRD to full delivery package. Internal delivery use only.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/src/index.ts",
+    "build": "npm --prefix web install && npm --prefix web run build",
+    "typecheck": "tsc --noEmit -p server/tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "fake-jira": "node --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "diff": "^9.0.0",
+    "docx": "^9.16.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pako": "^3.0.3",
+    "pdfkit": "^0.21.0",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/diff": "^8.0.0",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/pako": "^3.0.0",
+    "@types/pdfkit": "^0.17.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

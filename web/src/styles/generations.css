@@ -1,0 +1,133 @@
+/* Compare generations (screens/documents/Generations.tsx). The current generation sits underneath, the next generation
+   on top, clipped from the left at --cut, so the handle reveals current on its left and next on its right. Tag chips:
+   CARRIED muted, CHANGED amber, NEW green; open questions amber. Tokens only, so both themes follow. */
+
+.gen { display: flex; flex-direction: column; gap: var(--s4); container-type: inline-size; container-name: gen; }
+.gen-bar { display: flex; align-items: center; }
+.gen-bar .back { display: inline-flex; align-items: center; gap: 4px; }
+.gen-head h1 { margin: var(--s1) 0 var(--s2); font-size: var(--fs-2xl); }
+.gen-head p { margin: 0; max-width: 72ch; }
+.gen-controls { margin-top: var(--s3); gap: var(--s3); align-items: center; }
+.gen-jump { font-size: var(--fs-sm); }
+
+.gen-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s5); align-items: start; }
+
+/* the slider control */
+.gen-range {
+  position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s3); margin-bottom: var(--s3); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+}
+.gen-range input[type='range'] { flex: 1; accent-color: var(--teal); min-width: 0; }
+.gen-range input[type='range']:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.gen-end { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; font-weight: 600; text-transform: none; }
+
+.gen-cols-head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); padding: 0 calc(var(--s4) + 1px) var(--s2); font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+
+.gen-rows { position: relative; display: flex; flex-direction: column; gap: var(--s4); }
+
+/* one handle across the whole list: the track is as wide as each pair of layers (row padding plus its 1px border) and
+   maps the pointer; every row draws the handle's line and knob at the same place */
+.gen-track { position: absolute; top: 0; bottom: 0; left: calc(var(--s4) + 1px); right: calc(var(--s4) + 1px); pointer-events: none; }
+.gen-grip { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 16px; margin-left: -8px; z-index: 2; cursor: ew-resize; touch-action: none; }
+/* the knob sits in the layers' label band, so it never covers a heading or text */
+.gen-grip-knob {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 18px; border-radius: 999px; background: var(--teal); color: var(--on-teal);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+/* a section row */
+.gen-row { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--s4); }
+.gen-row.tag-changed { box-shadow: inset 3px 0 0 var(--amber-line); }
+.gen-row.tag-new { box-shadow: inset 3px 0 0 var(--green-line); }
+.gen-row.is-dropped { border-style: dashed; }
+.gen-row-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.gen-row-head h2 { margin: 0; font-size: var(--fs-lg); font-family: var(--font-serif); }
+.gen-note { margin: var(--s2) 0 0; font-size: var(--fs-sm); color: var(--ink); max-width: 80ch; }
+
+.gen-chip {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line-strong);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); background: var(--surface-2);
+}
+.gen-chip.changed { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); }
+.gen-chip.new { color: var(--green); border-color: var(--green-line); background: var(--green-tint); }
+.gen-chip.dropped { color: var(--muted); border-style: dashed; background: var(--surface); }
+.gen-flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--muted); }
+.gen-flag.amber { color: var(--amber); }
+
+/* the two layers share one grid cell, so the row is as tall as the taller one */
+.gen-layers { display: grid; margin-top: var(--s3); }
+.gen-layer { grid-area: 1 / 1; min-width: 0; padding: var(--s3) var(--s4); border-radius: var(--radius); font-size: var(--fs-md); line-height: 1.55; }
+.gen-layer > :first-child + * { margin-top: 0; }
+.gen-layer p, .gen-layer ul, .gen-layer ol { margin: 0 0 var(--s2); }
+.gen-layer h3 { margin: var(--s2) 0 var(--s1); font-size: var(--fs-md); }
+.gen-layer h4 { margin: var(--s2) 0 var(--s1); font-size: var(--fs-sm); }
+.gen-layer.cur { background: var(--surface-2); color: var(--muted); }
+.gen-layer.next { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.is-slider .gen-layer.next { clip-path: inset(0 0 0 var(--cut)); }
+/* the handle's line is drawn over each pair of layers only, so headings, notes and reasons stay clear of it */
+.is-slider .gen-layers { position: relative; }
+.is-slider .gen-layers::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: var(--teal); pointer-events: none; z-index: 1; }
+.gen-layer-label { display: block; margin-bottom: var(--s2); font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.is-slider .gen-layer.next .gen-layer-label { text-align: right; }
+.gen-missing { font-style: italic; color: var(--muted); }
+
+/* side by side: two columns, nothing clipped */
+.gen-layers.side { grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.gen-layers.side .gen-layer { grid-area: auto; }
+
+.gen-assume { box-shadow: inset 3px 0 0 var(--amber-line); padding-left: var(--s2); }
+.gen-callout { padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface-2); font-size: var(--fs-sm); }
+.gen-callout.amber { background: var(--amber-tint); color: var(--ink); box-shadow: inset 3px 0 0 var(--amber); }
+.gen-table-wrap { overflow-x: auto; margin: 0 0 var(--s2); }
+.gen-table { border-collapse: collapse; font-size: var(--fs-sm); width: 100%; }
+.gen-table th, .gen-table td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.gen-table th { background: var(--surface-2); font-weight: 600; }
+
+/* open questions: amber chips with the question on hover or focus */
+.gen-qs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); position: relative; z-index: 5; }
+.gen-q-host { position: relative; display: inline-flex; }
+.gen-q {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; cursor: help;
+  border: 1px solid var(--amber-line); background: var(--amber-tint); color: var(--amber); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600;
+}
+.gen-q:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.gen-q-tip {
+  display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: max-content; max-width: 340px;
+  padding: var(--s2) var(--s3); border-radius: var(--radius); border: 1px solid var(--amber-line); background: var(--surface); color: var(--ink);
+  font-size: var(--fs-sm); line-height: 1.45; box-shadow: var(--shadow-overlay);
+}
+.gen-q-host:hover .gen-q-tip, .gen-q-host:focus-within .gen-q-tip { display: block; }
+.gen-q-more { height: 24px; padding: 0 10px; border-radius: 999px; border: 1px dashed var(--amber-line); background: none; color: var(--amber); font-size: var(--fs-xs); cursor: pointer; }
+.gen-q-more:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* why it moved */
+.gen-why { margin-top: var(--s3); font-size: var(--fs-sm); }
+.gen-why summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.gen-why summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+.gen-why ul { margin-top: var(--s2); display: flex; flex-direction: column; gap: var(--s3); }
+.gen-why p { margin: 0; }
+.gen-why blockquote { margin: var(--s1) 0 0; padding: var(--s1) var(--s3); border-left: 3px solid var(--line-strong); color: var(--muted); font-family: var(--font-serif); }
+
+/* changes only */
+.gen-changes { position: sticky; top: var(--s3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--s4); max-height: calc(100vh - 140px); overflow-y: auto; }
+.gen-changes-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.gen-changes-head h2 { margin: 0; font-size: var(--fs-lg); }
+.gen-change-list { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s3); }
+.gen-change { border-top: 1px solid var(--line); padding-top: var(--s3); display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; }
+.gen-change p { margin: 0; }
+.gen-change-top { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+
+/* not enough room for the list beside the sections: the changes list goes underneath */
+@container gen (max-width: 1080px) {
+  .gen-grid { grid-template-columns: minmax(0, 1fr); }
+  .gen-changes { position: static; max-height: none; }
+}
+
+@media (max-width: 900px) {
+  .gen-grid { grid-template-columns: minmax(0, 1fr); }
+  .gen-changes { position: static; max-height: none; }
+  .gen-layers.side { grid-template-columns: 1fr; }
+  .gen-cols-head { display: none; }
+}

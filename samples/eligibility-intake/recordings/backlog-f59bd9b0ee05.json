@@ -1,0 +1,1569 @@
+{
+  "key": "6481366fb627f62c0ea31f057d8601936972156b7cb5cf834c1ec2f51bb841fa",
+  "nearKey": "f59bd9b0ee05fb1baaeb26491a83ed894482e606b783006374c6c040de016316",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Harborview eligibility intake: operations and security",
+      "description": "Keep the Harborview eligibility file intake running, secure and auditable. Operations is alerted when expected files are missing. The intake service is measured against its 99.5% service-hours availability target. Files are encrypted in transit and at rest and stay in approved locations. Only Enrollment Operations can correct or resubmit records. Every manual action is audited, and files and acknowledgements are kept and then securely destroyed. Open issue: REQ-094 (10 years from receipt) and REQ-095/REQ-096 (7 years) give conflicting retention periods. A decision story resolves this before the retention period is configured."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Monitoring and alerting",
+        "description": "Alert on missing files, install the base platform, measure and report service availability, and show the status of recent files.",
+        "capabilityNumber": "7.1",
+        "requirementIds": [
+          "REQ-086",
+          "REQ-087",
+          "REQ-088",
+          "REQ-114"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Access and security",
+        "description": "Encrypt files in transit and at rest, keep member data in approved locations, restrict corrections and resubmissions to Enrollment Operations, and prepare for the annual Information Security review.",
+        "capabilityNumber": "7.2",
+        "requirementIds": [
+          "REQ-089",
+          "REQ-090",
+          "REQ-092",
+          "REQ-093",
+          "REQ-101",
+          "REQ-111"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Audit and retention",
+        "description": "Record every manual action with before and after values, retain files and acknowledgements for the agreed period, and securely destroy them afterwards.",
+        "capabilityNumber": "7.3",
+        "requirementIds": [
+          "REQ-091",
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Set the expected arrival time for each employer group's file",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to record when each employer group's eligibility file is expected to arrive",
+        "soThat": "the hub knows when a file is late",
+        "acceptance": [
+          {
+            "given": "employer group G100 is set to deliver by 07:00 every business day",
+            "when": "the setting is saved",
+            "then": "the set-up screen shows G100 with an expected time of 07:00 on business days"
+          },
+          {
+            "given": "an analyst enters an expected time of 25:30",
+            "when": "they try to save",
+            "then": "the save is refused with the message 'invalid time' and the previous setting is kept"
+          },
+          {
+            "given": "an employer group has no expected time recorded",
+            "when": "the daily schedule is built",
+            "then": "the group is listed as missing a schedule on the set-up screen and no missing-file alert is raised for it"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Adds a few fields and checks to an existing set-up screen; small business-day logic.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-09",
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "cites": [
+          "S-203",
+          "B:S-55"
+        ],
+        "subtasks": [
+          {
+            "title": "Add expected-time fields",
+            "description": "Add expected arrival time and delivery days to the employer group configuration table and screen."
+          },
+          {
+            "title": "Validate entries",
+            "description": "Reject impossible times and flag groups with no schedule."
+          },
+          {
+            "title": "Unit test",
+            "description": "Test valid, invalid and missing schedules."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Alert the on-call analyst when an expected file has not arrived",
+        "asA": "Enrollment Operations on-call analyst",
+        "iWant": "to be alerted when a scheduled file has not arrived by its expected time",
+        "soThat": "I can chase the employer group before members are affected",
+        "acceptance": [
+          {
+            "given": "G100 is expected by 07:00 and its file arrives at 06:40",
+            "when": "07:00 passes",
+            "then": "no alert is sent and the dashboard shows the file as received on time"
+          },
+          {
+            "given": "G100 is expected by 07:00 and no file has arrived",
+            "when": "07:00 passes",
+            "then": "an alert naming G100 and the expected time is sent to the on-call analyst within 5 minutes"
+          },
+          {
+            "given": "the alert is sent but the on-call analyst does not acknowledge it within 30 minutes",
+            "when": "the acknowledgement time runs out",
+            "then": "the alert is re-sent to the Enrollment Operations queue and marked as escalated"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs a schedule check against the file register, the business-day calendar and alert routing with escalation.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "cites": [
+          "S-203",
+          "B:S-55"
+        ],
+        "subtasks": [
+          {
+            "title": "Build missing-file check",
+            "description": "Compare expected times with arrivals in the file register on business days."
+          },
+          {
+            "title": "Configure alert routing",
+            "description": "Route alerts to the on-call analyst and escalate unacknowledged alerts to the operations queue."
+          },
+          {
+            "title": "Load business-day calendar",
+            "description": "Use the holiday calendar so no alerts are raised on non-business days."
+          },
+          {
+            "title": "Unit and integration test",
+            "description": "Test on-time, late, holiday and unacknowledged cases."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Agree the on-call steps for a missing file",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a written procedure for responding to a missing-file alert",
+        "soThat": "every analyst chases late files the same way and records the outcome",
+        "acceptance": [
+          {
+            "given": "a missing-file alert for G100",
+            "when": "the on-call analyst follows the procedure",
+            "then": "they contact the group's file contact, record the reason and the new expected time, and close the alert"
+          },
+          {
+            "given": "the analyst closes an alert without recording a reason",
+            "when": "they try to close it",
+            "then": "the alert stays open and asks for a reason"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A short procedure plus one mandatory field on alert closure.",
+        "workType": "process",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "cites": [
+          "S-203"
+        ],
+        "subtasks": [
+          {
+            "title": "Write procedure",
+            "description": "Document the contact, record and close steps in the runbook."
+          },
+          {
+            "title": "Require closure reason",
+            "description": "Make a reason mandatory when an alert is closed."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Train on-call analysts to respond to missing-file alerts",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "every on-call analyst trained on the missing-file alert and procedure",
+        "soThat": "alerts are handled correctly from the first day of go-live",
+        "acceptance": [
+          {
+            "given": "an analyst completes the session",
+            "when": "they handle a practice alert in the test environment",
+            "then": "they close it with a reason and new expected time and are marked as trained"
+          },
+          {
+            "given": "an analyst fails the practice alert check",
+            "when": "the roster is prepared",
+            "then": "they are not placed on the on-call roster until they pass a repeat check"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One short session reusing the procedure; a practice alert in test.",
+        "workType": "training",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "cites": [
+          "S-203"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare practice alert",
+            "description": "Set up a test employer group that triggers a missing-file alert."
+          },
+          {
+            "title": "Run session and record results",
+            "description": "Train analysts and record pass or fail against the roster."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Install the Enrollment Hub base platform in test",
+        "asA": "Meridian programme",
+        "iWant": "the Enrollment Hub base platform installed in the test environment",
+        "soThat": "the intake build can be tested on the real platform",
+        "acceptance": [
+          {
+            "given": "the test servers are ready",
+            "when": "the base platform is installed",
+            "then": "the platform health check passes and the intake team can log in"
+          },
+          {
+            "given": "a platform component fails its installation check",
+            "when": "the installation is verified",
+            "then": "the environment is not handed over and the failure is logged with the Meridian programme for fixing"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Vendor-supported install, but needs environment set-up and handover checks.",
+        "workType": "infrastructure",
+        "dependsOn": [],
+        "componentRef": "CMP-01",
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "cites": [
+          "S-239"
+        ],
+        "subtasks": [
+          {
+            "title": "Install base platform in test",
+            "description": "Meridian programme installs the platform."
+          },
+          {
+            "title": "Run handover checks",
+            "description": "Run health checks and log-in tests before handover."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Install the Enrollment Hub base platform in production",
+        "asA": "Meridian programme",
+        "iWant": "the Enrollment Hub base platform installed in production",
+        "soThat": "the intake service can go live",
+        "acceptance": [
+          {
+            "given": "the test installation has passed its handover checks",
+            "when": "the production installation is completed",
+            "then": "the production health check passes and the platform version matches test"
+          },
+          {
+            "given": "the production version differs from test",
+            "when": "the installation is verified",
+            "then": "handover is refused and the difference is recorded for correction"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Repeats the test install but with production change controls.",
+        "workType": "infrastructure",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-01",
+        "requirementIds": [
+          "REQ-114"
+        ],
+        "cites": [
+          "S-239"
+        ],
+        "subtasks": [
+          {
+            "title": "Raise production change",
+            "description": "Get change approval for the installation."
+          },
+          {
+            "title": "Install and verify",
+            "description": "Install, run health checks and compare versions with test."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Watch intake service health during service hours",
+        "asA": "Enrollment Operations on-call analyst",
+        "iWant": "the intake service checked continuously between 05:00 and 22:00 Eastern on business days",
+        "soThat": "outages are spotted and fixed quickly to protect the 99.5% target",
+        "acceptance": [
+          {
+            "given": "the intake service is responding at 10:00 Eastern on a business day",
+            "when": "the health check runs",
+            "then": "the check is recorded as up with its time"
+          },
+          {
+            "given": "the intake service is unavailable for two checks in a row at 10:00 Eastern on a business day",
+            "when": "the second check fails",
+            "then": "an outage alert is sent to the on-call analyst and the outage start time is recorded"
+          },
+          {
+            "given": "the service is down at 23:00 Eastern",
+            "when": "the health check fails",
+            "then": "the event is logged but not counted against service-hours availability"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Health checks, a service-hours window with a business-day calendar, and outage alerting.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "cites": [
+          "S-210",
+          "B:S-56"
+        ],
+        "subtasks": [
+          {
+            "title": "Build health check",
+            "description": "Check the intake service at a regular interval."
+          },
+          {
+            "title": "Apply service window",
+            "description": "Count only 05:00 to 22:00 Eastern on business days."
+          },
+          {
+            "title": "Configure outage alert",
+            "description": "Alert on-call after two consecutive failures and record start and end times."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f1",
+        "title": "Report monthly availability against the 99.5% target",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a monthly report of service-hours availability with alerts when the month is at risk",
+        "soThat": "we can show the 99.5% target is met and act before it is missed",
+        "acceptance": [
+          {
+            "given": "a month with 20 minutes of service-hours outage",
+            "when": "the monthly report runs",
+            "then": "it shows the availability percentage, the outages and 'target met'"
+          },
+          {
+            "given": "outages so far this month bring availability within 0.1% of the 99.5% target",
+            "when": "the daily check runs",
+            "then": "an at-risk alert is sent to the Enrollment Operations Manager"
+          },
+          {
+            "given": "a month where availability falls below 99.5%",
+            "when": "the report runs",
+            "then": "it shows 'target missed' and lists each outage that caused it"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Calculation from recorded health checks; reuses the existing alerting.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s7"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "cites": [
+          "S-210",
+          "B:S-56"
+        ],
+        "subtasks": [
+          {
+            "title": "Build availability calculation",
+            "description": "Calculate monthly uptime in service hours."
+          },
+          {
+            "title": "Build report and at-risk alert",
+            "description": "Produce the monthly report and the daily at-risk check."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f1",
+        "title": "Keep planned maintenance outside service hours",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "planned maintenance on the intake service scheduled outside 05:00 to 22:00 Eastern on business days",
+        "soThat": "planned work does not use up the availability target",
+        "acceptance": [
+          {
+            "given": "a change is requested for 23:00 Eastern on a business day",
+            "when": "it is reviewed",
+            "then": "it is approved without affecting the availability target"
+          },
+          {
+            "given": "a change is requested for 14:00 Eastern on a business day",
+            "when": "it is reviewed",
+            "then": "it is refused unless the manager records an exception, and any downtime counts as an outage"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A change-review rule and runbook update; no build.",
+        "workType": "process",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-01",
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "cites": [
+          "S-210"
+        ],
+        "subtasks": [
+          {
+            "title": "Update change procedure",
+            "description": "Add the service-hours rule to the change review checklist."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Document maintenance windows."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f1",
+        "title": "Show the status of every file received in the last 30 days",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a dashboard listing every file received in the last 30 days with its current status",
+        "soThat": "I can see at a glance which files are complete, waiting or rejected",
+        "acceptance": [
+          {
+            "given": "45 files were received in the last 30 days",
+            "when": "the dashboard opens",
+            "then": "all 45 are listed with employer group, received time and status, and files older than 30 days are not shown"
+          },
+          {
+            "given": "the file register is unavailable",
+            "when": "the dashboard opens",
+            "then": "it shows 'file status unavailable' with the time of the last good refresh instead of an empty list"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "A new dashboard view over the file register with status mapping.",
+        "workType": "reporting",
+        "dependsOn": [],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-088"
+        ],
+        "cites": [
+          "B:S-57"
+        ],
+        "subtasks": [
+          {
+            "title": "Build file status view",
+            "description": "Read the last 30 days from the file register."
+          },
+          {
+            "title": "Map statuses",
+            "description": "Show received, validating, loaded, rejected and acknowledged."
+          },
+          {
+            "title": "Handle register outage",
+            "description": "Show the last refresh time when the data cannot be read."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f1",
+        "title": "Let analysts filter the file dashboard and open a file's history",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to filter the dashboard by employer group and status and open a file's history",
+        "soThat": "I can find a problem file quickly",
+        "acceptance": [
+          {
+            "given": "the dashboard shows 45 files",
+            "when": "I filter on status 'rejected'",
+            "then": "only rejected files are shown with their count"
+          },
+          {
+            "given": "I filter on an employer group with no files in 30 days",
+            "when": "the filter is applied",
+            "then": "the dashboard shows 'no files in the last 30 days' for that group"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Filters and a detail view on the existing dashboard.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-088"
+        ],
+        "cites": [
+          "B:S-57"
+        ],
+        "subtasks": [
+          {
+            "title": "Add filters",
+            "description": "Filter by employer group, status and date."
+          },
+          {
+            "title": "Add file history view",
+            "description": "Show each step and time for one file."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f2",
+        "title": "Accept eligibility files only over SFTP",
+        "asA": "Enrollment Hub",
+        "iWant": "inbound folders for each employer group that accept only SFTP connections",
+        "soThat": "eligibility files are always encrypted in transit",
+        "acceptance": [
+          {
+            "given": "the clearinghouse connects over SFTP with a valid key",
+            "when": "it uploads a file to G100's folder",
+            "then": "the file is received and logged"
+          },
+          {
+            "given": "a sender tries to connect with plain FTP",
+            "when": "the connection is attempted",
+            "then": "it is refused and the attempt is logged with the source address"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "A new SFTP server and per-group folder set-up.",
+        "workType": "infrastructure",
+        "dependsOn": [],
+        "componentRef": "CMP-02",
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "cites": [
+          "S-211",
+          "B:S-58"
+        ],
+        "subtasks": [
+          {
+            "title": "Build SFTP server",
+            "description": "Install and harden the SFTP server."
+          },
+          {
+            "title": "Create group folders",
+            "description": "Create an inbound folder per employer group."
+          },
+          {
+            "title": "Disable unencrypted protocols",
+            "description": "Turn off FTP and log refused attempts."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f2",
+        "title": "Set up clearinghouse keys and firewall rules",
+        "asA": "sending clearinghouse",
+        "iWant": "my SFTP key registered and my address allowed through the firewall",
+        "soThat": "only I can deliver files securely",
+        "acceptance": [
+          {
+            "given": "the clearinghouse's registered key and allowed address",
+            "when": "it connects",
+            "then": "the connection succeeds"
+          },
+          {
+            "given": "a connection from an address not on the allowed list",
+            "when": "it is attempted",
+            "then": "the firewall blocks it and the attempt is logged"
+          },
+          {
+            "given": "a connection with an unregistered key",
+            "when": "it is attempted",
+            "then": "authentication fails and the attempt is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Standard key and firewall set-up; needs coordination with the clearinghouse.",
+        "workType": "access",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-03",
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "cites": [
+          "S-211"
+        ],
+        "subtasks": [
+          {
+            "title": "Exchange and register keys",
+            "description": "Register the clearinghouse public key."
+          },
+          {
+            "title": "Configure firewall rules",
+            "description": "Allow only the clearinghouse addresses."
+          },
+          {
+            "title": "Test connection",
+            "description": "Test allowed and blocked connections."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Send acknowledgement files back only over SFTP",
+        "asA": "sending clearinghouse",
+        "iWant": "acknowledgement files sent to me only over SFTP",
+        "soThat": "outbound files are also encrypted in transit",
+        "acceptance": [
+          {
+            "given": "an acknowledgement file is ready",
+            "when": "it is sent",
+            "then": "it is delivered over SFTP and the delivery is logged"
+          },
+          {
+            "given": "the clearinghouse SFTP endpoint is unavailable",
+            "when": "delivery is attempted",
+            "then": "the file is not sent by any other method, delivery is retried, and operations is alerted after the third failure"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Configures the existing outbound step; the build sits under another capability.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s13"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "cites": [
+          "S-211"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure outbound SFTP only",
+            "description": "Remove any unencrypted outbound route."
+          },
+          {
+            "title": "Configure retry and alert",
+            "description": "Retry delivery and alert after three failures."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Encrypt files held in the SFTP folders",
+        "asA": "Enrollment Hub",
+        "iWant": "files in every inbound, outbound and archive folder encrypted with AES-256",
+        "soThat": "files at rest cannot be read if the storage is accessed",
+        "acceptance": [
+          {
+            "given": "a file lands in G100's inbound folder",
+            "when": "the storage is inspected",
+            "then": "the file is stored with AES-256 encryption"
+          },
+          {
+            "given": "a new folder is created without encryption enabled",
+            "when": "the encryption check runs",
+            "then": "the folder is flagged as non-compliant and the security team is alerted"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Storage-level encryption settings plus a check.",
+        "workType": "config",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "cites": [
+          "S-211",
+          "B:S-58"
+        ],
+        "subtasks": [
+          {
+            "title": "Enable AES-256 on folders",
+            "description": "Turn on encryption for all file folders."
+          },
+          {
+            "title": "Add folder encryption check",
+            "description": "Flag any folder without encryption."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Encrypt eligibility data in hub databases",
+        "asA": "Enrollment Hub",
+        "iWant": "every hub database and the file register encrypted with AES-256",
+        "soThat": "stored member data is protected",
+        "acceptance": [
+          {
+            "given": "the production hub databases",
+            "when": "encryption settings are inspected",
+            "then": "every database shows AES-256 encryption enabled"
+          },
+          {
+            "given": "a database is restored from backup without encryption",
+            "when": "the encryption check runs",
+            "then": "it is flagged as non-compliant and the security team is alerted"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Several databases and backups to cover, with performance testing.",
+        "workType": "config",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "cites": [
+          "S-211",
+          "B:S-58"
+        ],
+        "subtasks": [
+          {
+            "title": "Enable database encryption",
+            "description": "Turn on AES-256 for all hub databases and the file register."
+          },
+          {
+            "title": "Encrypt backups",
+            "description": "Make sure backups are encrypted too."
+          },
+          {
+            "title": "Performance test",
+            "description": "Confirm load times are not affected."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Manage the encryption keys",
+        "asA": "Information Security Officer",
+        "iWant": "encryption keys stored, rotated and accessed under control",
+        "soThat": "encryption at rest stays effective",
+        "acceptance": [
+          {
+            "given": "the key rotation date is reached",
+            "when": "rotation runs",
+            "then": "a new key is in use and the old key is retained only for decrypting existing data"
+          },
+          {
+            "given": "a user without the key administrator role",
+            "when": "they try to read a key",
+            "then": "access is denied and the attempt is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses an existing key store; work is the set-up and procedure.",
+        "workType": "config",
+        "dependsOn": [
+          "s16"
+        ],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "cites": [
+          "S-211"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure key store",
+            "description": "Store hub keys in the approved key store."
+          },
+          {
+            "title": "Document rotation",
+            "description": "Write the rotation procedure in the runbook."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f2",
+        "title": "Keep member data inside approved locations",
+        "asA": "Information Security Officer",
+        "iWant": "all hub storage limited to the plan's data centre or its approved cloud tenancy",
+        "soThat": "member data never leaves approved locations",
+        "acceptance": [
+          {
+            "given": "the hub's storage locations",
+            "when": "they are reviewed",
+            "then": "every location is in the data centre or the approved tenancy"
+          },
+          {
+            "given": "someone configures a backup target outside the approved tenancy",
+            "when": "the configuration is saved",
+            "then": "it is blocked by policy and the attempt is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Policy settings on existing cloud controls plus a review.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-111"
+        ],
+        "cites": [
+          "S-235"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure location policy",
+            "description": "Restrict storage and backup targets to approved locations."
+          },
+          {
+            "title": "Test blocked location",
+            "description": "Confirm an outside target is refused."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f2",
+        "title": "Prove every storage location is encrypted and approved",
+        "asA": "Information Security Officer",
+        "iWant": "a regular report listing every place eligibility files are stored, with encryption and location status",
+        "soThat": "I can show at-rest encryption and data residency are met everywhere",
+        "acceptance": [
+          {
+            "given": "all folders and databases are encrypted and in approved locations",
+            "when": "the monthly report runs",
+            "then": "every location is listed as compliant"
+          },
+          {
+            "given": "one folder is unencrypted or outside approved locations",
+            "when": "the report runs",
+            "then": "it is listed as non-compliant and an alert is sent to the security team"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Combines the existing checks into one report.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s15",
+          "s16"
+        ],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-090",
+          "REQ-111"
+        ],
+        "cites": [
+          "S-211",
+          "S-235"
+        ],
+        "subtasks": [
+          {
+            "title": "Build storage inventory",
+            "description": "List every folder and database holding eligibility files."
+          },
+          {
+            "title": "Build compliance report",
+            "description": "Show encryption and location status with alerts."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f2",
+        "title": "Set up the Enrollment Operations role",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "an Enrollment Operations role that I can grant to approved analysts",
+        "soThat": "only the right people can change records",
+        "acceptance": [
+          {
+            "given": "an approved analyst",
+            "when": "the role is granted",
+            "then": "the analyst appears in the role membership list with the grant date and approver"
+          },
+          {
+            "given": "a role request with no manager approval",
+            "when": "an administrator tries to grant it",
+            "then": "the grant is refused and the request is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Role definition and an approval check in the existing access tool.",
+        "workType": "access",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-30",
+        "requirementIds": [
+          "REQ-092",
+          "REQ-093"
+        ],
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "subtasks": [
+          {
+            "title": "Define role",
+            "description": "Create the Enrollment Operations role."
+          },
+          {
+            "title": "Add approval check",
+            "description": "Require manager approval before granting."
+          }
+        ]
+      },
+      {
+        "ref": "s21",
+        "featureRef": "f2",
+        "title": "Allow only Enrollment Operations to correct records",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "record corrections to be open only to my role",
+        "soThat": "member records are changed only by trained staff",
+        "acceptance": [
+          {
+            "given": "a user with the Enrollment Operations role",
+            "when": "they correct a record in suspense",
+            "then": "the correction is saved"
+          },
+          {
+            "given": "a user without the role",
+            "when": "they try to correct a record",
+            "then": "the action is refused with 'not authorised' and the attempt is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Permission check on the correction screen and its service.",
+        "workType": "access",
+        "dependsOn": [
+          "s20"
+        ],
+        "componentRef": "CMP-30",
+        "requirementIds": [
+          "REQ-092"
+        ],
+        "cites": [
+          "S-212"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply permission to correction",
+            "description": "Check the role on the screen and in the service."
+          },
+          {
+            "title": "Test allowed and refused",
+            "description": "Test both cases."
+          }
+        ]
+      },
+      {
+        "ref": "s22",
+        "featureRef": "f2",
+        "title": "Allow only Enrollment Operations to resubmit records",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "record resubmission open only to my role",
+        "soThat": "records re-enter loading only under control",
+        "acceptance": [
+          {
+            "given": "a user with the Enrollment Operations role",
+            "when": "they resubmit a corrected record",
+            "then": "the record is queued for loading"
+          },
+          {
+            "given": "a user without the role",
+            "when": "they try to resubmit a record",
+            "then": "the action is refused with 'not authorised' and the attempt is logged"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Same pattern as the correction check.",
+        "workType": "access",
+        "dependsOn": [
+          "s20"
+        ],
+        "componentRef": "CMP-30",
+        "requirementIds": [
+          "REQ-093"
+        ],
+        "cites": [
+          "S-212"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply permission to resubmission",
+            "description": "Check the role on the screen and in the service."
+          },
+          {
+            "title": "Test allowed and refused",
+            "description": "Test both cases."
+          }
+        ]
+      },
+      {
+        "ref": "s23",
+        "featureRef": "f2",
+        "title": "Find and fix high security findings before the annual review",
+        "asA": "Information Security Officer",
+        "iWant": "the intake solution scanned and tested before the annual review",
+        "soThat": "high findings are fixed before the review",
+        "acceptance": [
+          {
+            "given": "a scan with no high findings",
+            "when": "the results are reviewed",
+            "then": "the solution is marked ready for review"
+          },
+          {
+            "given": "a scan reports a high finding",
+            "when": "the results are reviewed",
+            "then": "a fix is raised with a due date before the review and the solution is re-scanned after the fix"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Scanning is routine, but fixing findings is uncertain work.",
+        "workType": "other",
+        "dependsOn": [
+          "s13",
+          "s19"
+        ],
+        "componentRef": "CMP-01",
+        "requirementIds": [
+          "REQ-101"
+        ],
+        "cites": [
+          "S-52"
+        ],
+        "subtasks": [
+          {
+            "title": "Run vulnerability scan",
+            "description": "Scan the hub and SFTP server."
+          },
+          {
+            "title": "Fix high findings",
+            "description": "Raise and fix each high finding."
+          },
+          {
+            "title": "Re-scan",
+            "description": "Confirm the fixes."
+          }
+        ]
+      },
+      {
+        "ref": "s24",
+        "featureRef": "f2",
+        "title": "Prepare the evidence pack for the annual security review",
+        "asA": "Information Security Officer",
+        "iWant": "evidence of encryption, residency, access control and audit ready before the review",
+        "soThat": "the review finds no high findings",
+        "acceptance": [
+          {
+            "given": "the reports for encryption, residency, role membership and audit",
+            "when": "the pack is compiled",
+            "then": "each control in the review checklist has current evidence attached"
+          },
+          {
+            "given": "a control has missing or out-of-date evidence",
+            "when": "the pack is checked",
+            "then": "it is flagged with an owner and a date to provide it before submission"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Assembles existing reports against a checklist.",
+        "workType": "process",
+        "dependsOn": [
+          "s23"
+        ],
+        "componentRef": "CMP-32",
+        "requirementIds": [
+          "REQ-101"
+        ],
+        "cites": [
+          "S-52"
+        ],
+        "subtasks": [
+          {
+            "title": "Map checklist to evidence",
+            "description": "List each control and its evidence source."
+          },
+          {
+            "title": "Compile pack",
+            "description": "Gather the current reports."
+          }
+        ]
+      },
+      {
+        "ref": "s25",
+        "featureRef": "f3",
+        "title": "Record overrides and releases of rejected files",
+        "asA": "Compliance Auditor",
+        "iWant": "every override and release of a rejected file recorded with user, date and time, and before and after values",
+        "soThat": "manual decisions on files can be traced",
+        "acceptance": [
+          {
+            "given": "an analyst releases rejected file F123",
+            "when": "the release is saved",
+            "then": "the audit trail shows the user, date and time, and the status before (rejected) and after (released)"
+          },
+          {
+            "given": "an override is made by a background job without a named user",
+            "when": "it is recorded",
+            "then": "the entry is flagged 'user missing' and reported to the security team"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New audit trail store plus hooks into the override release.",
+        "workType": "other",
+        "dependsOn": [],
+        "componentRef": "CMP-31",
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "subtasks": [
+          {
+            "title": "Build audit trail store",
+            "description": "Store user, time, action and before and after values."
+          },
+          {
+            "title": "Hook override and release",
+            "description": "Write an audit entry for each override and release."
+          },
+          {
+            "title": "Unit test",
+            "description": "Test entries and the missing-user case."
+          }
+        ]
+      },
+      {
+        "ref": "s26",
+        "featureRef": "f3",
+        "title": "Record corrections and resubmissions of records",
+        "asA": "Compliance Auditor",
+        "iWant": "every record correction and resubmission recorded with before and after values",
+        "soThat": "changes to member data can be traced",
+        "acceptance": [
+          {
+            "given": "an analyst changes a record's date of birth from 1980-01-01 to 1981-01-01",
+            "when": "the correction is saved",
+            "then": "the audit trail shows the user, time, field, old value and new value"
+          },
+          {
+            "given": "a resubmission of a record",
+            "when": "it is saved",
+            "then": "the audit trail shows the user, time and the record's status before and after"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Field-level before and after capture across the correction screens.",
+        "workType": "other",
+        "dependsOn": [
+          "s25",
+          "s21"
+        ],
+        "componentRef": "CMP-31",
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "cites": [
+          "S-212",
+          "B:S-59"
+        ],
+        "subtasks": [
+          {
+            "title": "Hook correction",
+            "description": "Write field-level audit entries for corrections."
+          },
+          {
+            "title": "Hook resubmission",
+            "description": "Write audit entries for resubmissions."
+          },
+          {
+            "title": "Unit test",
+            "description": "Test single and multi-field changes."
+          }
+        ]
+      },
+      {
+        "ref": "s27",
+        "featureRef": "f3",
+        "title": "Block a manual action if it cannot be recorded",
+        "asA": "Compliance Auditor",
+        "iWant": "manual actions to stop when the audit trail cannot be written",
+        "soThat": "no change ever happens without a record",
+        "acceptance": [
+          {
+            "given": "the audit trail is available",
+            "when": "an analyst corrects a record",
+            "then": "both the change and the audit entry are saved"
+          },
+          {
+            "given": "the audit trail is unavailable",
+            "when": "an analyst tries to correct, override, release or resubmit",
+            "then": "the action is not applied, the analyst sees 'action not saved, audit unavailable', and operations is alerted"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Makes the action and its audit entry succeed or fail together.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s26"
+        ],
+        "componentRef": "CMP-31",
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "cites": [
+          "S-212"
+        ],
+        "subtasks": [
+          {
+            "title": "Make action and audit atomic",
+            "description": "Save both or neither."
+          },
+          {
+            "title": "Add alert",
+            "description": "Alert operations on audit failure."
+          }
+        ]
+      },
+      {
+        "ref": "s28",
+        "featureRef": "f3",
+        "title": "Let auditors search the manual action history",
+        "asA": "Compliance Auditor",
+        "iWant": "to search the audit trail by user, file, record and date",
+        "soThat": "I can answer audit questions quickly",
+        "acceptance": [
+          {
+            "given": "audit entries for file F123",
+            "when": "I search on F123",
+            "then": "every manual action on the file and its records is listed in time order"
+          },
+          {
+            "given": "a user without the auditor or Enrollment Operations Manager role",
+            "when": "they try to open the search",
+            "then": "access is denied and logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A search screen over the audit store.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s26"
+        ],
+        "componentRef": "CMP-31",
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "cites": [
+          "S-212"
+        ],
+        "subtasks": [
+          {
+            "title": "Build audit search",
+            "description": "Search by user, file, record and date."
+          },
+          {
+            "title": "Restrict access",
+            "description": "Limit the search to auditor roles."
+          }
+        ]
+      },
+      {
+        "ref": "s29",
+        "featureRef": "f3",
+        "title": "Decide the retention period for files and acknowledgements",
+        "asA": "Compliance Officer",
+        "iWant": "a decision between the 10-year (from receipt) and 7-year retention periods",
+        "soThat": "the hub keeps and destroys files on the correct date",
+        "acceptance": [
+          {
+            "given": "REQ-094 says 10 years from receipt and REQ-095 and REQ-096 say 7 years",
+            "when": "Compliance and the business owner review the sources",
+            "then": "one period and its start date are recorded and the requirements are updated"
+          },
+          {
+            "given": "no decision is made by the sprint deadline",
+            "when": "the retention configuration story is planned",
+            "then": "it stays blocked and the issue is escalated to the project sponsor"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "A decision meeting and a requirements update.",
+        "workType": "process",
+        "dependsOn": [],
+        "componentRef": "CMP-33",
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "cites": [
+          "S-213",
+          "S-218"
+        ],
+        "subtasks": [
+          {
+            "title": "Raise the conflict",
+            "description": "Present both sources to Compliance."
+          },
+          {
+            "title": "Record the decision",
+            "description": "Update the requirements with the agreed period."
+          }
+        ]
+      },
+      {
+        "ref": "s30",
+        "featureRef": "f3",
+        "title": "Archive each file and acknowledgement with its receipt date",
+        "asA": "Enrollment Hub",
+        "iWant": "every inbound file and acknowledgement archived with its receipt date",
+        "soThat": "the retention clock can be applied to each one",
+        "acceptance": [
+          {
+            "given": "a file received on 2027-03-01",
+            "when": "it is archived",
+            "then": "the archive holds the file with receipt date 2027-03-01 and a link to its acknowledgement"
+          },
+          {
+            "given": "a file with no receipt date in the file register",
+            "when": "archiving runs",
+            "then": "the file is archived, flagged 'receipt date missing' and reported to operations"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Copies into the encrypted archive and stamps the date from the register.",
+        "workType": "other",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-33",
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095"
+        ],
+        "cites": [
+          "S-213",
+          "S-218"
+        ],
+        "subtasks": [
+          {
+            "title": "Build archive step",
+            "description": "Copy files and acknowledgements to the archive."
+          },
+          {
+            "title": "Stamp receipt date",
+            "description": "Take the receipt date from the file register."
+          }
+        ]
+      },
+      {
+        "ref": "s31",
+        "featureRef": "f3",
+        "title": "Set the agreed retention period",
+        "asA": "Compliance Officer",
+        "iWant": "the agreed retention period set in the retention job",
+        "soThat": "files are kept exactly as long as required",
+        "acceptance": [
+          {
+            "given": "the agreed period",
+            "when": "it is entered and approved",
+            "then": "the job shows the period and the approver"
+          },
+          {
+            "given": "a period different from the recorded decision is entered",
+            "when": "it is submitted",
+            "then": "it is refused until a second approver confirms it"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One setting with a two-person approval.",
+        "workType": "config",
+        "dependsOn": [
+          "s29",
+          "s30"
+        ],
+        "componentRef": "CMP-33",
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095"
+        ],
+        "cites": [
+          "S-213",
+          "S-218"
+        ],
+        "subtasks": [
+          {
+            "title": "Add retention setting",
+            "description": "Make the period configurable."
+          },
+          {
+            "title": "Add approval",
+            "description": "Require approval for changes."
+          }
+        ]
+      },
+      {
+        "ref": "s32",
+        "featureRef": "f3",
+        "title": "Securely destroy files past their retention period",
+        "asA": "Compliance Officer",
+        "iWant": "files and acknowledgements past the retention period securely destroyed",
+        "soThat": "we do not keep member data longer than allowed",
+        "acceptance": [
+          {
+            "given": "a file whose retention period ended yesterday",
+            "when": "the destruction job runs",
+            "then": "the file and its acknowledgement are securely destroyed and a destruction record is written"
+          },
+          {
+            "given": "a file within its retention period",
+            "when": "the job runs",
+            "then": "the file is not touched"
+          },
+          {
+            "given": "destruction fails for a file",
+            "when": "the job finishes",
+            "then": "the file is listed as failed, retried on the next run, and Compliance is alerted"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Scheduled job with secure deletion across archive and backups.",
+        "workType": "other",
+        "dependsOn": [
+          "s31"
+        ],
+        "componentRef": "CMP-33",
+        "requirementIds": [
+          "REQ-096"
+        ],
+        "cites": [
+          "S-218",
+          "B:S-61"
+        ],
+        "subtasks": [
+          {
+            "title": "Build expiry check",
+            "description": "Find files past the retention period."
+          },
+          {
+            "title": "Build secure destruction",
+            "description": "Securely delete files and acknowledgements."
+          },
+          {
+            "title": "Handle failures",
+            "description": "Retry and alert Compliance."
+          }
+        ]
+      },
+      {
+        "ref": "s33",
+        "featureRef": "f3",
+        "title": "Report files destroyed and files due for destruction",
+        "asA": "Compliance Officer",
+        "iWant": "a monthly report of files destroyed and files due in the next month",
+        "soThat": "I can prove retention and destruction are working",
+        "acceptance": [
+          {
+            "given": "12 files were destroyed last month",
+            "when": "the report runs",
+            "then": "it lists all 12 with their receipt and destruction dates"
+          },
+          {
+            "given": "a file is overdue for destruction by more than 7 days",
+            "when": "the report runs",
+            "then": "it is listed as overdue and Compliance is alerted"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A report over the destruction records.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s32"
+        ],
+        "componentRef": "CMP-33",
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "cites": [
+          "S-213",
+          "S-218"
+        ],
+        "subtasks": [
+          {
+            "title": "Build report",
+            "description": "List destroyed, due and overdue files."
+          },
+          {
+            "title": "Configure overdue alert",
+            "description": "Alert Compliance about overdue files."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:47:21.814Z"
+}

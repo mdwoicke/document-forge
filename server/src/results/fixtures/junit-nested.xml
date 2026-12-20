@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written fixture: nested suites, failure, error, skipped, TC id in name, classname or file only. -->
+<testsuites name="intake-suite" tests="8" failures="1" errors="1" skipped="1" time="4.210" timestamp="2026-12-01T09:15:00">
+  <testsuite name="eligibility intake" tests="5" failures="1" errors="1" skipped="1" time="3.100" timestamp="2026-12-01T09:15:00" file="tests/file/intake.spec.ts">
+    <testcase name="TC-0001 Valid daily file with 25 members is accepted @REQ-001" classname="intake.validation" time="0.412"/>
+    <testcase name="TC-0004 Detail record without Last Name is rejected" classname="intake.validation" time="0.030">
+      <failure message="expected [] to contain 'E-REQUIRED'" type="AssertionError">AssertionError: expected [] to contain 'E-REQUIRED'
+    at tests/file/TC-0004.spec.ts:18:47</failure>
+    </testcase>
+    <testcase name="Effective date wrong format" classname="TC-0008.intake" time="1.250">
+      <error message="Timeout of 1000ms exceeded" type="TimeoutError">TimeoutError: waiting for intake response</error>
+    </testcase>
+    <testcase name="TC-0014 Production extract passes validation" classname="intake.samples" time="0">
+      <skipped message="Needs a sample file"/>
+    </testcase>
+    <testsuite name="trailer reconciliation" tests="1" time="0.050" file="tests/file/TC-0011.spec.ts">
+      <testcase name="Trailer count mismatch rejects the file" classname="intake.trailer" time="0.050"/>
+    </testsuite>
+  </testsuite>
+  <testsuite name="acknowledgement api" tests="3" failures="0" errors="0" skipped="0" time="1.110">
+    <testcase name="TC-0015 Acknowledgement is created @REQ-010" classname="api.ack" time="0.700">
+      <properties>
+        <property name="tag" value="@smoke"/>
+      </properties>
+    </testcase>
+    <testcase name="TC-9999 Test case that is not in the project" classname="api.ack" time="0.300"/>
+    <testcase name="Health check responds" classname="api.health" time="0.110"/>
+  </testsuite>
+</testsuites>

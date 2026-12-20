@@ -1,0 +1,722 @@
+{
+  "key": "67b362c163d98c6ea9593ab35635d1c6509f6d36e764756b13fbef3e8d9ccc63",
+  "nearKey": "7934093c23559a3c3d4d5f52d3982d3dc3222154b1f0a16f009cb68db029028e",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Files for two employer groups arrive over SFTP in each group's own inbound folder",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test employer groups 0000099901 and 0000099902 are configured, each with its own inbound folder",
+          "A test SFTP account for Tidewater Data Exchange is set up in the test environment",
+          "Test environment clock is set to Monday 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Connect to the inbound server over SFTP with the test Tidewater account and list the folders",
+            "expected": "A separate inbound folder exists for group 0000099901 and for group 0000099902"
+          },
+          {
+            "action": "Upload file A for group 0000099901 into the 0000099901 folder",
+            "expected": "The upload completes and the file appears only in the 0000099901 folder"
+          },
+          {
+            "action": "Upload file B for group 0000099902 into the 0000099902 folder",
+            "expected": "The upload completes and the file appears only in the 0000099902 folder"
+          },
+          {
+            "action": "Wait for the next scheduled pickup and check the intake log",
+            "expected": "File A is picked up from the 0000099901 folder and file B from the 0000099902 folder"
+          }
+        ],
+        "testData": "File A: one HDR record (Record Type HDR; Sender ID 'TIDEWATERDX' plus 4 spaces; Receiver ID 'HARBORVIEWHP' plus 3 spaces; Employer Group Number 0000099901; File Creation Date 20300304; File Creation Time 060000; File Control Number 000000101; Replaces Control Number 9 spaces; File Type F; Layout Version 0200; Environment Indicator P; Filler 219 spaces), one DTL record (Subscriber ID 99900000001; Member Suffix 00; Last Name MCFAKERSON; First Name TESTY; Middle Initial space; DOB 20300101; Gender U; Relationship SU; Disabled Dependent N; Address Line 1 '1 TEST STREET'; City FAKETOWN; State MA; ZIP '99999' plus 4 spaces; Employer Group Number 0000099901; Plan Code PLNZZ1; Coverage Level EMP; Coverage Effective Date 20300301; Termination Date spaces; Maintenance Type A; Maintenance Reason 01; Employment Status A; Hire Date 20300215; COB Indicator N; Government Coverage N; Language ENG), one TRL record (group 0000099901; File Control Number 000000101; Total Record Count 000000003; Detail Record Count 000000001; Addition Count 000000001; Change Count 000000000; Termination Count 000000000; Control Total [to be confirmed]). File B: the same records with group 0000099902, File Control Number 000000102 and Subscriber ID 99900000002. Both named to the companion guide pattern [exact names to be confirmed].",
+        "expected": "Each file is received over SFTP into its own group's inbound folder and picked up from there.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003"
+        ],
+        "storyRef": "STO-001"
+      },
+      {
+        "title": "Unauthorised and non-SFTP connections cannot deliver files to the inbound folders",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test employer group 0000099901 is configured with its inbound folder",
+          "The inbound folder for 0000099901 is empty"
+        ],
+        "steps": [
+          {
+            "action": "Attempt an SFTP connection with an unknown test account 'fakeuser999' and a wrong password",
+            "expected": "The connection is refused"
+          },
+          {
+            "action": "Attempt to upload File A to the 0000099901 folder using plain FTP (no SFTP)",
+            "expected": "The connection or upload is refused"
+          },
+          {
+            "action": "List the 0000099901 inbound folder using the valid Tidewater test account",
+            "expected": "The folder is still empty"
+          }
+        ],
+        "testData": "Account fakeuser999 with password NotARealPass1; File A as built for the two-group SFTP case (group 0000099901, File Control Number 000000101).",
+        "expected": "No file reaches the inbound folder except through an authorised SFTP connection.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-001",
+          "REQ-003"
+        ],
+        "storyRef": "STO-003"
+      },
+      {
+        "title": "No pickup runs at 04:59 Eastern Time, just before the pickup window opens",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Test environment clock is set to Eastern Time on Monday 2030-03-04, a business day"
+        ],
+        "steps": [
+          {
+            "action": "At 04:45 place File A in the 0000099901 inbound folder",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "At 04:59 check the scheduler log and the folder",
+            "expected": "No pickup has run since 22:00 on the previous business day and the file is still in the folder"
+          },
+          {
+            "action": "At 05:01 check the scheduler log",
+            "expected": "The first pickup of the day ran at 05:00 and took the file"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000103; placement time 04:45 ET on 2030-03-04.",
+        "expected": "No pickup runs before 05:00 Eastern Time.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "Pickup runs at exactly 05:00 Eastern Time and then every 15 minutes",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Test environment clock is set to Eastern Time on Monday 2030-03-04, a business day"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder at 04:55",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 05:01",
+            "expected": "A pickup ran at 05:00 and took File A"
+          },
+          {
+            "action": "Place File B in the 0000099902 folder at 05:01",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 05:31",
+            "expected": "Pickups ran at 05:15 and 05:30, exactly 15 minutes apart, and File B was taken at 05:15"
+          }
+        ],
+        "testData": "File A for group 0000099901 (File Control Number 000000104), File B for group 0000099902 (File Control Number 000000105).",
+        "expected": "The first pickup runs at 05:00 Eastern Time, later pickups follow every 15 minutes, and both group folders are checked.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-005"
+      },
+      {
+        "title": "Pickup runs at 21:45 Eastern Time, inside the end of the window",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Test environment clock is set to Eastern Time on Monday 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder at 21:31",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 21:46",
+            "expected": "A pickup ran at 21:45 and took File A"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000106; placement time 21:31 ET.",
+        "expected": "A file present before the 21:45 pickup is picked up at 21:45.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "Pickup at exactly 22:00 Eastern Time follows the confirmed window end",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Test environment clock is set to Eastern Time on Monday 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder at 21:50",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 22:01",
+            "expected": "A pickup ran at 22:00 and took File A [whether 22:00 itself is inside the window is to be confirmed]"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000107; placement time 21:50 ET.",
+        "expected": "The 22:00 pickup behaves as confirmed for the window end [to be confirmed: inclusive].",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "File placed at 22:01 Eastern Time waits until 05:00 on the next business day",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Test environment clock is set to Eastern Time on Monday 2030-03-04",
+          "Tuesday 2030-03-05 is a business day in the calendar"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder at 22:01 on 2030-03-04",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log and the folder at 04:59 on 2030-03-05",
+            "expected": "No pickup has run after 22:00 and the file is still in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 05:01 on 2030-03-05",
+            "expected": "The 05:00 pickup took File A"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000108; placement time 22:01 ET on 2030-03-04.",
+        "expected": "No pickup runs between 22:00 and 05:00 Eastern Time.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "No pickups run on a non-business day",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Pickup schedule is active",
+          "Business-day calendar for 2030 is loaded [holiday list to be confirmed]",
+          "Test environment clock is set to Eastern Time"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder at 10:00 on Saturday 2030-03-09",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 23:00 on Sunday 2030-03-10",
+            "expected": "No pickups ran on Saturday or Sunday and the file is still in the folder"
+          },
+          {
+            "action": "Check the scheduler log at 05:01 on Monday 2030-03-11",
+            "expected": "The 05:00 pickup took File A"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000109; placement 10:00 ET on 2030-03-09.",
+        "expected": "Pickups run only on business days.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "File named to the companion guide pattern is accepted for processing",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Companion guide naming pattern is configured [exact pattern to be confirmed]",
+          "Group 0000099901 is configured"
+        ],
+        "steps": [
+          {
+            "action": "Place File A, named exactly to the companion guide pattern, in the 0000099901 folder",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Wait for the next pickup and check the intake log",
+            "expected": "The file is accepted and goes on to processing"
+          },
+          {
+            "action": "Check the unrecognised-files folder",
+            "expected": "The file is not there"
+          }
+        ],
+        "testData": "File A for group 0000099901, File Control Number 000000110, named to the companion guide pattern [exact name to be confirmed].",
+        "expected": "A correctly named file is accepted and processed.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-004"
+        ],
+        "storyRef": "STO-008"
+      },
+      {
+        "title": "File with an unrecognised name is set aside without processing",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Companion guide naming pattern is configured",
+          "Group 0000099901 is configured",
+          "The unrecognised-files folder is empty"
+        ],
+        "steps": [
+          {
+            "action": "Place File A, renamed to fakefile_testy.txt, in the 0000099901 folder",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "Wait for the next pickup and check the unrecognised-files folder",
+            "expected": "fakefile_testy.txt has been moved there unchanged"
+          },
+          {
+            "action": "Check the validation results, acknowledgements and PlanCore 6 for subscriber 99900000001",
+            "expected": "There is no validation result, no acknowledgement and no member record from this file"
+          },
+          {
+            "action": "Check the intake register",
+            "expected": "Whether the file is registered follows the confirmed rule [to be confirmed]"
+          }
+        ],
+        "testData": "File A content (group 0000099901, File Control Number 000000111, subscriber 99900000001) under the name fakefile_testy.txt.",
+        "expected": "The wrongly named file is moved to the unrecognised-files folder and not processed.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-004",
+          "REQ-005"
+        ],
+        "storyRef": "STO-009"
+      },
+      {
+        "title": "Picked-up file is registered with intake id, time received, group, size and record count",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "Test environment clock is set to Monday 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Note the exact byte size of File C, then place it in the 0000099901 folder at 09:50",
+            "expected": "The file sits in the folder"
+          },
+          {
+            "action": "After the 10:00 pickup, query the intake register for File Control Number 000000112",
+            "expected": "One entry exists with an intake identifier, received date and time 2030-03-04 10:00, group 0000099901, the noted file size and a record count of 3 detail records [whether the count is detail or total records is to be confirmed]"
+          }
+        ],
+        "testData": "File C: header for group 0000099901, File Control Number 000000112, Environment Indicator P; three DTL records for subscribers 99900000001, 99900000002 and 99900000003 (other fields as in File A); trailer Total Record Count 000000005, Detail Record Count 000000003, Addition Count 000000003.",
+        "expected": "The intake register holds one entry for the file with all five details correct.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-006"
+        ],
+        "storyRef": "STO-010"
+      },
+      {
+        "title": "Each pickup gets its own intake identifier, including a resubmitted file",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Groups 0000099901 and 0000099902 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place File A in the 0000099901 folder and File B in the 0000099902 folder before the same pickup",
+            "expected": "Both files are picked up in one run"
+          },
+          {
+            "action": "Place an exact copy of File A in the 0000099901 folder before the following pickup",
+            "expected": "The copy is picked up"
+          },
+          {
+            "action": "Query the intake register for the three pickups",
+            "expected": "Three entries exist with three different intake identifiers"
+          }
+        ],
+        "testData": "File A (group 0000099901, File Control Number 000000113), File B (group 0000099902, File Control Number 000000114), and a duplicate copy of File A.",
+        "expected": "No two pickups share an intake identifier.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-006"
+        ],
+        "storyRef": "STO-010"
+      },
+      {
+        "title": "File one byte under 200 MB is not rejected for size",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "Definition of 1 MB is confirmed [to be confirmed: 1,048,576 bytes assumed]"
+        ],
+        "steps": [
+          {
+            "action": "Place File D of 209,715,199 bytes in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the intake log and reject report",
+            "expected": "The file is opened and registered with a record count, and is not rejected for size"
+          }
+        ],
+        "testData": "File D: valid header (group 0000099901, File Control Number 000000115) followed by repeated DTL records and a trailer, padded to exactly 209,715,199 bytes (199,999,999 bytes if 1 MB = 1,000,000 bytes). Note: this volume exceeds 250,000 detail records, so the file may then be stopped by the record limit; this case checks only the size rule.",
+        "expected": "The file passes the size check.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-007"
+        ],
+        "storyRef": "STO-011"
+      },
+      {
+        "title": "File of exactly 200 MB is not rejected for size",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "Definition of 1 MB is confirmed [to be confirmed: 1,048,576 bytes assumed]"
+        ],
+        "steps": [
+          {
+            "action": "Place File E of 209,715,200 bytes in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the intake log and reject report",
+            "expected": "The file is opened and registered with a record count, and is not rejected for size"
+          }
+        ],
+        "testData": "File E: as File D (File Control Number 000000116) padded to exactly 209,715,200 bytes (200,000,000 bytes if 1 MB = 1,000,000 bytes). The record limit may then stop the file; this case checks only the size rule.",
+        "expected": "A file of exactly 200 MB passes the size check.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-007"
+        ],
+        "storyRef": "STO-011"
+      },
+      {
+        "title": "File one byte over 200 MB is rejected without being opened",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "Definition of 1 MB is confirmed [to be confirmed: 1,048,576 bytes assumed]"
+        ],
+        "steps": [
+          {
+            "action": "Place File F of 209,715,201 bytes in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the reject report",
+            "expected": "File F is listed as rejected for size [reject reason wording to be confirmed]"
+          },
+          {
+            "action": "Check the processing log, validation results and intake register",
+            "expected": "No records were read, no validation ran, and the register shows no record count read from the file [how the count is shown is to be confirmed]"
+          }
+        ],
+        "testData": "File F: File Control Number 000000117 header for group 0000099901, padded to exactly 209,715,201 bytes (200,000,001 bytes if 1 MB = 1,000,000 bytes).",
+        "expected": "The file is rejected for size and its contents are never read.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-007"
+        ],
+        "storyRef": "STO-013"
+      },
+      {
+        "title": "File with 249,999 detail records passes the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured"
+        ],
+        "steps": [
+          {
+            "action": "Place File G in the 0000099901 folder",
+            "expected": "The file is picked up (about 75 MB, under the size limit)"
+          },
+          {
+            "action": "Check the intake register and reject report",
+            "expected": "The record count is 249,999 and the file is not stopped by the record limit"
+          }
+        ],
+        "testData": "File G: header for group 0000099901, File Control Number 000000118; 249,999 DTL records with Subscriber IDs 99900000001 to 99900249999 (other fields as in File A); trailer Total Record Count 000250001, Detail Record Count 000249999, Addition Count 000249999.",
+        "expected": "A file with 249,999 detail records is processed.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-012"
+      },
+      {
+        "title": "File with exactly 250,000 detail records passes the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured"
+        ],
+        "steps": [
+          {
+            "action": "Place File H in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the intake register and reject report",
+            "expected": "The record count is 250,000 and the file is not stopped by the record limit"
+          }
+        ],
+        "testData": "File H: header for group 0000099901, File Control Number 000000119; 250,000 DTL records with Subscriber IDs 99900000001 to 99900250000; trailer Total Record Count 000250002, Detail Record Count 000250000, Addition Count 000250000.",
+        "expected": "A file with exactly 250,000 detail records is processed.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-012"
+      },
+      {
+        "title": "File with 250,001 detail records is stopped by the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Group 0000099901 is configured"
+        ],
+        "steps": [
+          {
+            "action": "Place File I in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the reject report",
+            "expected": "File I is listed as stopped for exceeding 250,000 detail records [reject reason and whether the whole file is stopped to be confirmed]"
+          },
+          {
+            "action": "Check PlanCore 6 for subscriber 99900250001",
+            "expected": "No member record from this file exists"
+          }
+        ],
+        "testData": "File I: header for group 0000099901, File Control Number 000000120; 250,001 DTL records with Subscriber IDs 99900000001 to 99900250001; trailer Total Record Count 000250003, Detail Record Count 000250001, Addition Count 000250001.",
+        "expected": "A file with more than 250,000 detail records is stopped and reported.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-013"
+      },
+      {
+        "title": "Test-indicator file is validated and acknowledged in test mode and never loaded to PlanCore 6",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "PlanCore 6 test region holds no record for subscriber 99900000001"
+        ],
+        "steps": [
+          {
+            "action": "Place File T1 in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the validation results",
+            "expected": "The file was validated in test mode and the record passed"
+          },
+          {
+            "action": "Open the acknowledgement sent back for File Control Number 000000121",
+            "expected": "The acknowledgement shows the file was processed in test mode [exact test marker to be confirmed]"
+          },
+          {
+            "action": "Search PlanCore 6 for subscriber 99900000001 after all processing has finished",
+            "expected": "No member record or change from this file exists"
+          }
+        ],
+        "testData": "File T1: File A records with File Control Number 000000121 and header Environment Indicator (position 81) = T.",
+        "expected": "The test file is validated and acknowledged in test mode and nothing from it reaches PlanCore 6.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "storyRef": "STO-014"
+      },
+      {
+        "title": "Test-indicator file with an invalid record reports the error in test mode and loads nothing",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Group 0000099901 is configured",
+          "PlanCore 6 test region holds no record for subscribers 99900000001 or 99900000002"
+        ],
+        "steps": [
+          {
+            "action": "Place File T2 in the 0000099901 folder",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the validation results",
+            "expected": "Validation ran in test mode; the record for 99900000002 fails on Gender Code and the record for 99900000001 passes"
+          },
+          {
+            "action": "Open the acknowledgement for File Control Number 000000122",
+            "expected": "It is marked as test and reports the Gender Code error [reject code to be confirmed]"
+          },
+          {
+            "action": "Search PlanCore 6 for both subscribers",
+            "expected": "Neither has a record from this file, including the valid one"
+          }
+        ],
+        "testData": "File T2: header as File A with File Control Number 000000122 and Environment Indicator T; DTL 1 as File A (Subscriber ID 99900000001); DTL 2 the same with Subscriber ID 99900000002 and Gender Code Q (not M, F, X or U); trailer Total Record Count 000000004, Detail Record Count 000000002, Addition Count 000000002.",
+        "expected": "Errors in a test file are reported in a test acknowledgement and no record from it is loaded to PlanCore 6.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "storyRef": "STO-017"
+      },
+      {
+        "title": "Enrollment Operations sets up a new employer group on screen and its files are taken in",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "Tester is signed in with an Enrollment Operations test account",
+          "Group 0000099903 does not exist"
+        ],
+        "steps": [
+          {
+            "action": "Open the employer group setup screen and enter group number 0000099903, name 'Fakeco Test Group' and plan code PLNZZ1, then save",
+            "expected": "A save confirmation is shown"
+          },
+          {
+            "action": "Connect over SFTP with the Tidewater test account",
+            "expected": "An inbound folder for group 0000099903 exists"
+          },
+          {
+            "action": "Place File J in the 0000099903 folder and wait for the next pickup",
+            "expected": "The file is picked up and registered against group 0000099903"
+          }
+        ],
+        "testData": "Group 0000099903, 'Fakeco Test Group', plan PLNZZ1; File J: File A records with group 0000099903 in header, detail and trailer, File Control Number 000000123.",
+        "expected": "A group set up on screen is ready for file intake.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-012"
+        ],
+        "storyRef": "STO-019"
+      },
+      {
+        "title": "Setup screen blocks a duplicate group number and a missing required field",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "Tester is signed in with an Enrollment Operations test account",
+          "Group 0000099901 already exists"
+        ],
+        "steps": [
+          {
+            "action": "Try to save a new group with number 0000099901",
+            "expected": "Save is blocked with a clear message [message wording to be confirmed]"
+          },
+          {
+            "action": "Try to save a new group 0000099904 with the group name left blank",
+            "expected": "Save is blocked and the missing field is highlighted [required fields to be confirmed]"
+          },
+          {
+            "action": "Check the group list and the SFTP inbound folders",
+            "expected": "No duplicate 0000099901 and no 0000099904 group or folder was created"
+          }
+        ],
+        "testData": "Duplicate group 0000099901; incomplete group 0000099904 with blank name and plan PLNZZ1.",
+        "expected": "Invalid group setups are not saved and the user is told why.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-012"
+        ],
+        "storyRef": "STO-019"
+      },
+      {
+        "title": "Enrollment Operations user finds the group setup screen easy to use",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "An Enrollment Operations analyst who has not used the screen before is available",
+          "Usability acceptance criteria are agreed [to be confirmed, for example time to complete and help needed]"
+        ],
+        "steps": [
+          {
+            "action": "Ask the analyst to set up group 0000099905 'Fakeco Usability Group' with plan PLNZZ1 without help",
+            "expected": "The analyst completes the setup"
+          },
+          {
+            "action": "Record the time taken, errors made and help needed, and collect the analyst's feedback",
+            "expected": "Results meet the agreed usability criteria [to be confirmed]"
+          }
+        ],
+        "testData": "Group 0000099905, 'Fakeco Usability Group', plan PLNZZ1.",
+        "expected": "An analyst can set up a new group unaided within the agreed usability criteria.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-012"
+        ],
+        "storyRef": "STO-019"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:50:07.701Z"
+}

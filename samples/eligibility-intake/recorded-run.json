@@ -1,0 +1,108 @@
+{
+  "note": "Written from a clean replay of the live recording run of the sample. tests/integration/sample-replay.test.ts replays the recordings offline and must reproduce these numbers.",
+  "recordedWith": {
+    "provider": "claude",
+    "transport": "cli",
+    "model": "opus"
+  },
+  "promptVersions": {
+    "extract": "extract@2",
+    "quality": "quality@3",
+    "design": "design@2",
+    "backlog": "backlog@3",
+    "tests": "tests@2",
+    "techspec": "techspec@3"
+  },
+  "v1": {
+    "calls": {
+      "understand": 1,
+      "quality": 1,
+      "design": 2,
+      "backlog": 7,
+      "tests": 10,
+      "documents": 13
+    },
+    "counts": {
+      "backlog-parent": 1,
+      "epic": 7,
+      "feature": 20,
+      "story": 176,
+      "subtask": 483,
+      "capability": 27,
+      "component": 36,
+      "data-element": 53,
+      "flow": 4,
+      "interface": 8,
+      "mapping": 53,
+      "question": 34,
+      "(assumptions)": 22,
+      "requirement": 122,
+      "risk": 19,
+      "section": 13,
+      "term": 28,
+      "test": 245
+    }
+  },
+  "v2": {
+    "calls": {
+      "understand": 1,
+      "quality": 1,
+      "design": 2,
+      "backlog": 5,
+      "tests": 2,
+      "documents": 12
+    },
+    "counts": {
+      "backlog-parent": 1,
+      "epic": 7,
+      "feature": 20,
+      "story": 183,
+      "subtask": 516,
+      "capability": 27,
+      "component": 36,
+      "data-element": 53,
+      "flow": 4,
+      "interface": 8,
+      "mapping": 53,
+      "question": 35,
+      "(assumptions)": 22,
+      "requirement": 123,
+      "risk": 20,
+      "section": 13,
+      "term": 30,
+      "test": 259
+    },
+    "changed": [
+      "BR-002",
+      "BR-006",
+      "BR-027",
+      "BR-034",
+      "BR-035"
+    ],
+    "added": [
+      "BR-046",
+      "BR-047",
+      "BR-048"
+    ],
+    "removed": [
+      "BR-031",
+      "BR-043"
+    ],
+    "stale": 168,
+    "staleByKind": {
+      "requirement": 11,
+      "capability": 6,
+      "component": 9,
+      "interface": 3,
+      "flow": 3,
+      "data-element": 2,
+      "backlog": 82,
+      "section": 11,
+      "question": 11,
+      "risk": 5,
+      "test": 25
+    },
+    "review": 10,
+    "humanEdited": "STO-078"
+  }
+}

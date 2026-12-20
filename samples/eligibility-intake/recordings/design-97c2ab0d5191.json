@@ -1,0 +1,2139 @@
+{
+  "key": "f738920a988b8cc0172e1ad20ca8ea1f1164de1d21804f52a9c678d09c899b08",
+  "nearKey": "97c2ab0d51918bca9efe3235fd1b67a39b4425672677ce8e7787ccec2c7bdd17",
+  "stage": "design",
+  "task": "design",
+  "promptVersion": "design@2",
+  "output": {
+    "capabilities": [],
+    "components": [],
+    "interfaces": [],
+    "dataElements": [
+      {
+        "name": "Record Type",
+        "description": "Identifies the header record.",
+        "dataType": "alphanumeric",
+        "length": 3,
+        "required": true,
+        "format": "Literal",
+        "allowedValues": [
+          "HDR"
+        ],
+        "start": 1,
+        "end": 3,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be HDR. The file must have exactly one header record.",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-019",
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-1"
+        ]
+      },
+      {
+        "name": "Sender ID",
+        "description": "Identifier of the sending clearinghouse.",
+        "dataType": "alphanumeric",
+        "length": 15,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "TIDEWATERDX"
+        ],
+        "start": 4,
+        "end": 18,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be TIDEWATERDX.",
+        "requirementIds": [
+          "REQ-001",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-2"
+        ]
+      },
+      {
+        "name": "Receiver ID",
+        "description": "Identifier of the receiving health plan.",
+        "dataType": "alphanumeric",
+        "length": 15,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "HARBORVIEWHP"
+        ],
+        "start": 19,
+        "end": 33,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be HARBORVIEWHP.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-3"
+        ]
+      },
+      {
+        "name": "Employer Group Number",
+        "description": "Harborview employer group number for the file.",
+        "dataType": "alphanumeric",
+        "length": 10,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "Configured group numbers"
+        ],
+        "start": 34,
+        "end": 43,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be a configured group and must match the group number in the file name. Recorded in the file register.",
+        "requirementIds": [
+          "REQ-004",
+          "REQ-006",
+          "REQ-013"
+        ],
+        "cites": [
+          "C:S-4"
+        ]
+      },
+      {
+        "name": "File Creation Date",
+        "description": "Date the clearinghouse created the file.",
+        "dataType": "date",
+        "length": 8,
+        "required": true,
+        "format": "CCYYMMDD",
+        "allowedValues": [
+          "Valid calendar date"
+        ],
+        "start": 44,
+        "end": 51,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be a valid calendar date and must match the date in the file name.",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-004"
+        ],
+        "cites": [
+          "C:S-5"
+        ]
+      },
+      {
+        "name": "File Creation Time",
+        "description": "Time the clearinghouse created the file, Eastern Time.",
+        "dataType": "numeric",
+        "length": 6,
+        "required": true,
+        "format": "HHMMSS",
+        "allowedValues": [
+          "000000 to 235959"
+        ],
+        "start": 52,
+        "end": 57,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be between 000000 and 235959.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-6"
+        ]
+      },
+      {
+        "name": "File Control Number",
+        "description": "Unique number for each file sent for the group; repeated in the trailer.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "000000001 to 999999999"
+        ],
+        "start": 58,
+        "end": 66,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must equal the trailer file control number. A number already received for the group indicates a duplicated file.",
+        "requirementIds": [
+          "REQ-100",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-7",
+          "C:S-48"
+        ]
+      },
+      {
+        "name": "Replaces Control Number",
+        "description": "File control number of the file this file replaces, when it is a resubmission.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": false,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "Spaces or a prior file control number"
+        ],
+        "start": 67,
+        "end": 75,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "When populated, must be a file control number previously received for the group. Handling of the replaced file [to be confirmed].",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-8"
+        ]
+      },
+      {
+        "name": "File Type",
+        "description": "Whether the file lists every covered member or only changes.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "F = full file",
+          "C = change-only file"
+        ],
+        "start": 76,
+        "end": 76,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Expected to agree with the file type configured for the group. Action on a mismatch [to be confirmed].",
+        "requirementIds": [
+          "REQ-013"
+        ],
+        "cites": [
+          "C:S-9"
+        ]
+      },
+      {
+        "name": "Layout Version",
+        "description": "Version of this layout.",
+        "dataType": "alphanumeric",
+        "length": 4,
+        "required": true,
+        "format": "Literal",
+        "allowedValues": [
+          "0200"
+        ],
+        "start": 77,
+        "end": 80,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Must be 0200.",
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "cites": [
+          "C:S-10"
+        ]
+      },
+      {
+        "name": "Environment Indicator",
+        "description": "Marks a file as production or test.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "P = production",
+          "T = test"
+        ],
+        "start": 81,
+        "end": 81,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "When T, validate and acknowledge in test mode and never load to PlanCore 6.",
+        "requirementIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "cites": [
+          "C:S-11"
+        ]
+      },
+      {
+        "name": "Filler",
+        "description": "Reserved.",
+        "dataType": "alphanumeric",
+        "length": 219,
+        "required": false,
+        "format": "Spaces",
+        "allowedValues": [
+          "Spaces"
+        ],
+        "start": 82,
+        "end": 300,
+        "record": "Header (HDR)",
+        "pii": false,
+        "rule": "Spaces; pads the record to 300 bytes.",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-12"
+        ]
+      },
+      {
+        "name": "Record Type",
+        "description": "Identifies a detail record.",
+        "dataType": "alphanumeric",
+        "length": 3,
+        "required": true,
+        "format": "Literal",
+        "allowedValues": [
+          "DTL"
+        ],
+        "start": 1,
+        "end": 3,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must be DTL. Detail records are counted for the trailer check.",
+        "requirementIds": [
+          "REQ-016",
+          "REQ-019",
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-14"
+        ]
+      },
+      {
+        "name": "Subscriber ID",
+        "description": "Harborview subscriber identifier shared by all members of the family.",
+        "dataType": "alphanumeric",
+        "length": 11,
+        "required": true,
+        "format": "Left-justified",
+        "allowedValues": [
+          "A to Z",
+          "0 to 9"
+        ],
+        "start": 4,
+        "end": 14,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Must be 11 alphanumeric characters. Subscriber must already exist or be added in the same file. Primary match key with the member suffix.",
+        "requirementIds": [
+          "REQ-027",
+          "REQ-025",
+          "REQ-039",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-15"
+        ]
+      },
+      {
+        "name": "Member Suffix",
+        "description": "Identifies the member within the family.",
+        "dataType": "numeric",
+        "length": 2,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "00 = subscriber",
+          "01 to 99 = dependents"
+        ],
+        "start": 15,
+        "end": 16,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Two digits, 00 for the subscriber. Must be consistent with the relationship code. Primary match key with the subscriber ID.",
+        "requirementIds": [
+          "REQ-028",
+          "REQ-026",
+          "REQ-039",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-16"
+        ]
+      },
+      {
+        "name": "Member Last Name",
+        "description": "Member's last name.",
+        "dataType": "alphanumeric",
+        "length": 35,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Letters, space, hyphen, apostrophe"
+        ],
+        "start": 17,
+        "end": 51,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Convert to upper case and remove characters PlanCore 6 cannot store. Secondary match key.",
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038",
+          "REQ-040",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-17"
+        ]
+      },
+      {
+        "name": "Member First Name",
+        "description": "Member's first name.",
+        "dataType": "alphanumeric",
+        "length": 25,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Letters, space, hyphen, apostrophe"
+        ],
+        "start": 52,
+        "end": 76,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Convert to upper case and remove characters PlanCore 6 cannot store. Secondary match key.",
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038",
+          "REQ-040",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-18"
+        ]
+      },
+      {
+        "name": "Member Middle Initial",
+        "description": "Member's middle initial.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": false,
+        "format": "Letter or space",
+        "allowedValues": [
+          "A to Z"
+        ],
+        "start": 77,
+        "end": 77,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Letter A to Z or space.",
+        "requirementIds": [
+          "REQ-037"
+        ],
+        "cites": [
+          "C:S-19"
+        ]
+      },
+      {
+        "name": "Date of Birth",
+        "description": "Member's date of birth.",
+        "dataType": "date",
+        "length": 8,
+        "required": true,
+        "format": "CCYYMMDD",
+        "allowedValues": [
+          "Valid calendar date not in the future"
+        ],
+        "start": 78,
+        "end": 85,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Must be a valid calendar date not in the future. Secondary match key with last and first name.",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-040",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-20"
+        ]
+      },
+      {
+        "name": "Gender Code",
+        "description": "Member's gender as reported by the employer.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "M = male",
+          "F = female",
+          "X = non-binary",
+          "U = unknown"
+        ],
+        "start": 86,
+        "end": 86,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Translate to the PlanCore 6 code value using the maintained translation table.",
+        "requirementIds": [
+          "REQ-032",
+          "REQ-036",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-21"
+        ]
+      },
+      {
+        "name": "Relationship Code",
+        "description": "Member's relationship to the subscriber.",
+        "dataType": "alphanumeric",
+        "length": 2,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "SU = subscriber",
+          "SP = spouse",
+          "DP = domestic partner",
+          "CH = child",
+          "OD = other dependent"
+        ],
+        "start": 87,
+        "end": 88,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "SU only with suffix 00. Translate to the PlanCore 6 code value using the maintained translation table.",
+        "requirementIds": [
+          "REQ-026",
+          "REQ-033",
+          "REQ-036",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-22"
+        ]
+      },
+      {
+        "name": "Disabled Dependent Indicator",
+        "description": "Marks a dependent who remains eligible because of a disability.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": false,
+        "format": "Code",
+        "allowedValues": [
+          "Y = disabled dependent",
+          "N or space = not applicable"
+        ],
+        "start": 89,
+        "end": 89,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Used when applying the plan's dependent eligibility rules.",
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "cites": [
+          "C:S-23"
+        ]
+      },
+      {
+        "name": "Address Line 1",
+        "description": "Residential street address.",
+        "dataType": "alphanumeric",
+        "length": 40,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Printable characters"
+        ],
+        "start": 90,
+        "end": 129,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Required. May be standardised where possible.",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-24"
+        ]
+      },
+      {
+        "name": "Address Line 2",
+        "description": "Apartment, suite or unit.",
+        "dataType": "alphanumeric",
+        "length": 40,
+        "required": false,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Printable characters"
+        ],
+        "start": 130,
+        "end": 169,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "May be standardised where possible.",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-25"
+        ]
+      },
+      {
+        "name": "City",
+        "description": "City of residence.",
+        "dataType": "alphanumeric",
+        "length": 25,
+        "required": true,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Letters, space, hyphen, period"
+        ],
+        "start": 170,
+        "end": 194,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Required. May be standardised where possible.",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-26"
+        ]
+      },
+      {
+        "name": "State Code",
+        "description": "State of residence.",
+        "dataType": "alphanumeric",
+        "length": 2,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "Two-letter postal state code"
+        ],
+        "start": 195,
+        "end": 196,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Must be a two-letter postal state code.",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-27"
+        ]
+      },
+      {
+        "name": "ZIP Code",
+        "description": "ZIP code with optional ZIP+4.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Five digits followed by four digits or four spaces",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 197,
+        "end": 205,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "Five digits, then four digits or four spaces.",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-28"
+        ]
+      },
+      {
+        "name": "Phone Number",
+        "description": "Member's primary telephone number.",
+        "dataType": "numeric",
+        "length": 10,
+        "required": false,
+        "format": "Ten digits",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 206,
+        "end": 215,
+        "record": "Detail (DTL)",
+        "pii": true,
+        "rule": "When populated, ten digits.",
+        "requirementIds": [],
+        "cites": [
+          "C:S-29"
+        ]
+      },
+      {
+        "name": "Employer Group Number",
+        "description": "Harborview employer group number on the detail record.",
+        "dataType": "alphanumeric",
+        "length": 10,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "Must equal the header group number"
+        ],
+        "start": 216,
+        "end": 225,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must equal the header group number. Used with the plan code to derive the benefit package.",
+        "requirementIds": [
+          "REQ-043",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-30"
+        ]
+      },
+      {
+        "name": "Plan Code",
+        "description": "Benefit plan the member is enrolled in.",
+        "dataType": "alphanumeric",
+        "length": 6,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "Plan codes configured for the group"
+        ],
+        "start": 226,
+        "end": 231,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must be valid for the employer group. Used with the group number to derive the PlanCore 6 benefit package.",
+        "requirementIds": [
+          "REQ-024",
+          "REQ-043",
+          "REQ-013",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-31"
+        ]
+      },
+      {
+        "name": "Coverage Level Code",
+        "description": "Coverage tier for the family.",
+        "dataType": "alphanumeric",
+        "length": 3,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "EMP = employee only",
+          "ESP = employee and spouse or partner",
+          "ECH = employee and children",
+          "FAM = family"
+        ],
+        "start": 232,
+        "end": 234,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Translate to the PlanCore 6 code value using the maintained translation table.",
+        "requirementIds": [
+          "REQ-034",
+          "REQ-036",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-32"
+        ]
+      },
+      {
+        "name": "Coverage Effective Date",
+        "description": "First day of coverage, or the date a change takes effect.",
+        "dataType": "date",
+        "length": 8,
+        "required": true,
+        "format": "CCYYMMDD",
+        "allowedValues": [
+          "Valid calendar date"
+        ],
+        "start": 235,
+        "end": 242,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Valid calendar date. Reject the record when more than 90 days after the processing date. Hold additions more than 60 days before receipt for approval. Summed into the trailer control total.",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-023",
+          "REQ-020",
+          "REQ-061",
+          "REQ-062",
+          "REQ-063",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-33"
+        ]
+      },
+      {
+        "name": "Coverage Termination Date",
+        "description": "Last day of coverage; spaces when coverage is open.",
+        "dataType": "date",
+        "length": 8,
+        "required": false,
+        "format": "CCYYMMDD or spaces",
+        "allowedValues": [
+          "Valid calendar date"
+        ],
+        "start": 243,
+        "end": 250,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Required when the maintenance type code is T. Reject when earlier than the coverage effective date. Retroactive terminations limited to the period allowed by the group agreement.",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-030",
+          "REQ-048",
+          "REQ-059",
+          "REQ-060"
+        ],
+        "cites": [
+          "C:S-34"
+        ]
+      },
+      {
+        "name": "Maintenance Type Code",
+        "description": "Type of change carried by the record.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "A = addition",
+          "C = change",
+          "T = termination"
+        ],
+        "start": 251,
+        "end": 251,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Drives addition, change or termination in PlanCore 6. Translate to the PlanCore 6 code value using the maintained translation table.",
+        "requirementIds": [
+          "REQ-035",
+          "REQ-036",
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-35"
+        ]
+      },
+      {
+        "name": "Maintenance Reason Code",
+        "description": "Reason for the change.",
+        "dataType": "alphanumeric",
+        "length": 2,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "01 = new hire",
+          "02 = qualifying life event",
+          "03 = open enrollment",
+          "04 = demographic correction",
+          "05 = end of employment",
+          "06 = death",
+          "07 = loss of dependent status",
+          "08 = reinstatement",
+          "99 = other"
+        ],
+        "start": 252,
+        "end": 253,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must be one of the listed codes.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-36"
+        ]
+      },
+      {
+        "name": "Employment Status Code",
+        "description": "Subscriber's employment status with the group.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "A = active",
+          "C = continuation coverage",
+          "R = retiree",
+          "L = leave of absence"
+        ],
+        "start": 254,
+        "end": 254,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must be one of the listed codes.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-37"
+        ]
+      },
+      {
+        "name": "Hire Date",
+        "description": "Subscriber's date of hire; subscriber records only.",
+        "dataType": "date",
+        "length": 8,
+        "required": false,
+        "format": "CCYYMMDD or spaces",
+        "allowedValues": [
+          "Valid calendar date"
+        ],
+        "start": 255,
+        "end": 262,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "When populated, a valid calendar date. Subscriber records only.",
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "cites": [
+          "C:S-38"
+        ]
+      },
+      {
+        "name": "PCP Identifier",
+        "description": "Primary care provider chosen by the member.",
+        "dataType": "alphanumeric",
+        "length": 10,
+        "required": false,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Harborview provider identifiers"
+        ],
+        "start": 263,
+        "end": 272,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "When populated, a Harborview provider identifier.",
+        "requirementIds": [],
+        "cites": [
+          "C:S-39"
+        ]
+      },
+      {
+        "name": "COB Indicator",
+        "description": "Whether the member has other health coverage (coordination of benefits).",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": true,
+        "format": "Code",
+        "allowedValues": [
+          "Y = other coverage",
+          "N = no other coverage",
+          "U = unknown"
+        ],
+        "start": 273,
+        "end": 273,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Must be Y, N or U.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-40"
+        ]
+      },
+      {
+        "name": "Other Coverage Carrier ID",
+        "description": "Identifier of the other carrier when the COB indicator is Y.",
+        "dataType": "alphanumeric",
+        "length": 10,
+        "required": false,
+        "format": "Left-justified, space-filled",
+        "allowedValues": [
+          "Carrier identifiers published by the clearinghouse"
+        ],
+        "start": 274,
+        "end": 283,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Expected when the COB indicator is Y.",
+        "requirementIds": [],
+        "cites": [
+          "C:S-41"
+        ]
+      },
+      {
+        "name": "Government Coverage Indicator",
+        "description": "Whether the member also holds government health coverage, used for coordination of benefits.",
+        "dataType": "alphanumeric",
+        "length": 1,
+        "required": false,
+        "format": "Code",
+        "allowedValues": [
+          "Y = enrolled in a government health programme",
+          "N = not enrolled",
+          "space = unknown"
+        ],
+        "start": 284,
+        "end": 284,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": null,
+        "requirementIds": [],
+        "cites": [
+          "C:S-42"
+        ]
+      },
+      {
+        "name": "Language Preference Code",
+        "description": "Member's preferred language for correspondence.",
+        "dataType": "alphanumeric",
+        "length": 3,
+        "required": false,
+        "format": "Code",
+        "allowedValues": [
+          "Three-letter language code"
+        ],
+        "start": 285,
+        "end": 287,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": null,
+        "requirementIds": [],
+        "cites": [
+          "C:S-43"
+        ]
+      },
+      {
+        "name": "Filler",
+        "description": "Reserved.",
+        "dataType": "alphanumeric",
+        "length": 13,
+        "required": false,
+        "format": "Spaces",
+        "allowedValues": [
+          "Spaces"
+        ],
+        "start": 288,
+        "end": 300,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Spaces; pads the record to 300 bytes.",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-44"
+        ]
+      },
+      {
+        "name": "Record Type",
+        "description": "Identifies the trailer record.",
+        "dataType": "alphanumeric",
+        "length": 3,
+        "required": true,
+        "format": "Literal",
+        "allowedValues": [
+          "TRL"
+        ],
+        "start": 1,
+        "end": 3,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must be TRL. The file must have exactly one trailer record.",
+        "requirementIds": [
+          "REQ-015",
+          "REQ-019",
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-46"
+        ]
+      },
+      {
+        "name": "Employer Group Number",
+        "description": "Harborview employer group number on the trailer.",
+        "dataType": "alphanumeric",
+        "length": 10,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "Must equal the header group number"
+        ],
+        "start": 4,
+        "end": 13,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must equal the header group number.",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-47"
+        ]
+      },
+      {
+        "name": "File Control Number",
+        "description": "Repeats the header file control number.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "Must equal the header file control number"
+        ],
+        "start": 14,
+        "end": 22,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must equal the header file control number.",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-48"
+        ]
+      },
+      {
+        "name": "Total Record Count",
+        "description": "Number of records in the file, including the header and trailer.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "000000003 or more"
+        ],
+        "start": 23,
+        "end": 31,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must equal the number of records received, including header and trailer. A shortfall indicates a truncated file.",
+        "requirementIds": [
+          "REQ-100",
+          "REQ-006"
+        ],
+        "cites": [
+          "C:S-49"
+        ]
+      },
+      {
+        "name": "Detail Record Count",
+        "description": "Number of detail records in the file.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "000000001 or more"
+        ],
+        "start": 32,
+        "end": 40,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must equal the number of detail records received. A file may hold no more than 250,000 detail records.",
+        "requirementIds": [
+          "REQ-016",
+          "REQ-008",
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-50"
+        ]
+      },
+      {
+        "name": "Addition Count",
+        "description": "Number of detail records with maintenance type code A.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 41,
+        "end": 49,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Expected to equal the count of detail records with code A. Action on a mismatch [to be confirmed].",
+        "requirementIds": [],
+        "cites": [
+          "C:S-51"
+        ]
+      },
+      {
+        "name": "Change Count",
+        "description": "Number of detail records with maintenance type code C.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 50,
+        "end": 58,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Expected to equal the count of detail records with code C. Action on a mismatch [to be confirmed].",
+        "requirementIds": [],
+        "cites": [
+          "C:S-52"
+        ]
+      },
+      {
+        "name": "Termination Count",
+        "description": "Number of detail records with maintenance type code T.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 59,
+        "end": 67,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Expected to equal the count of detail records with code T. Action on a mismatch [to be confirmed].",
+        "requirementIds": [],
+        "cites": [
+          "C:S-53"
+        ]
+      },
+      {
+        "name": "Control Total",
+        "description": "Sum of the coverage effective dates of all detail records, each read as an eight-digit number.",
+        "dataType": "numeric",
+        "length": 15,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "0 to 9"
+        ],
+        "start": 68,
+        "end": 82,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Reject the file when it does not equal the sum of the detail coverage effective dates.",
+        "requirementIds": [
+          "REQ-020"
+        ],
+        "cites": [
+          "C:S-54"
+        ]
+      },
+      {
+        "name": "Filler",
+        "description": "Reserved.",
+        "dataType": "alphanumeric",
+        "length": 218,
+        "required": false,
+        "format": "Spaces",
+        "allowedValues": [
+          "Spaces"
+        ],
+        "start": 83,
+        "end": 300,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Spaces; pads the record to 300 bytes.",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-55"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Record Type",
+        "transformation": "No legacy source; the legacy file has no header. Set to the literal HDR.",
+        "defaultValue": "HDR",
+        "rule": "Exactly one header per file.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-019"
+        ],
+        "cites": [
+          "C:S-1",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Sender ID",
+        "transformation": "No legacy source. Clearinghouse sets TIDEWATERDX, left-justified and space-filled.",
+        "defaultValue": "TIDEWATERDX",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-001"
+        ],
+        "cites": [
+          "C:S-2",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Receiver ID",
+        "transformation": "No legacy source. Clearinghouse sets HARBORVIEWHP, left-justified and space-filled.",
+        "defaultValue": "HARBORVIEWHP",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-3",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Employer Group Number",
+        "transformation": "No legacy header field. Legacy carried the group number only in the file name and in GRP_NO on each record. Clearinghouse supplies the 10-character zero-filled Harborview group number.",
+        "defaultValue": null,
+        "rule": "Must match the group number in the file name.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-004",
+          "REQ-006"
+        ],
+        "cites": [
+          "C:S-4",
+          "D:S-27"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR File Creation Date",
+        "transformation": "No legacy field. Legacy carried a date only in the file name (MMDDYYYY). Clearinghouse supplies the creation date as CCYYMMDD.",
+        "defaultValue": null,
+        "rule": "Must match the date in the file name.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "cites": [
+          "C:S-5",
+          "D:S-27"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR File Creation Time",
+        "transformation": "No legacy source. Clearinghouse supplies the creation time as HHMMSS, Eastern Time.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-6"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR File Control Number",
+        "transformation": "No legacy source. Legacy distinguished same-day files only by a letter suffix in the file name. Clearinghouse assigns a unique 9-digit zero-filled number per file for the group.",
+        "defaultValue": null,
+        "rule": "Used to detect duplicated files.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-7",
+          "D:S-27"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Replaces Control Number",
+        "transformation": "No legacy source. Clearinghouse sets the replaced file's control number on a resubmission, otherwise spaces.",
+        "defaultValue": "spaces",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-8"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR File Type",
+        "transformation": "No legacy source. Clearinghouse sets F for a full file or C for a change-only file.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-013"
+        ],
+        "cites": [
+          "C:S-9"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Layout Version",
+        "transformation": "No legacy source. Set to the literal 0200.",
+        "defaultValue": "0200",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "cites": [
+          "C:S-10"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Environment Indicator",
+        "transformation": "No legacy source. Clearinghouse sets P for production or T for test.",
+        "defaultValue": null,
+        "rule": "T files are never loaded to PlanCore 6.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "cites": [
+          "C:S-11"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "HDR Filler",
+        "transformation": "No legacy source. Fill with spaces to 300 bytes.",
+        "defaultValue": "spaces",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-12"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Record Type",
+        "transformation": "No legacy source; legacy records carried no record type. Set to the literal DTL.",
+        "defaultValue": "DTL",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "cites": [
+          "C:S-14",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "SUB_ID",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Subscriber ID",
+        "transformation": "Meaning and format change: legacy is a 9-digit employer-assigned subscriber number; new is an 11-character alphanumeric Harborview subscriber identifier. Not a reformat; a crosswalk from employer number to Harborview identifier is needed [to be confirmed].",
+        "defaultValue": null,
+        "rule": "Must be 11 alphanumeric characters.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-027",
+          "REQ-039"
+        ],
+        "cites": [
+          "C:S-15",
+          "D:S-1"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "DEP_SEQ",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Member Suffix",
+        "transformation": "Widen from one digit to two, zero-filled: 0 becomes 00, 1 to 9 become 01 to 09. New layout allows dependents up to 99.",
+        "defaultValue": null,
+        "rule": "00 for the subscriber.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-028",
+          "REQ-026"
+        ],
+        "cites": [
+          "C:S-16",
+          "D:S-2"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "LNAME",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Member Last Name",
+        "transformation": "Length grows from 30 to 35, left-justified and space-filled. Allowed characters narrow from any except pipe to letters, space, hyphen and apostrophe. Legacy non-ASCII characters arrive as question marks.",
+        "defaultValue": null,
+        "rule": "Upper-case and remove characters PlanCore 6 cannot store.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038"
+        ],
+        "cites": [
+          "C:S-17",
+          "D:S-3",
+          "D:S-29"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "FNAME",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Member First Name",
+        "transformation": "Length grows from 20 to 25, left-justified and space-filled. Allowed characters narrow from any except pipe to letters, space, hyphen and apostrophe.",
+        "defaultValue": null,
+        "rule": "Upper-case and remove characters PlanCore 6 cannot store.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-037",
+          "REQ-038"
+        ],
+        "cites": [
+          "C:S-18",
+          "D:S-4"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "MI",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Member Middle Initial",
+        "transformation": "Copy as is; a blank legacy value becomes a space.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "unchanged",
+        "requirementIds": [],
+        "cites": [
+          "C:S-19",
+          "D:S-5"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "DOB",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Date of Birth",
+        "transformation": "Reformat from MM/DD/YYYY (10 characters) to CCYYMMDD (8 digits). New layout adds the rule that the date must not be in the future.",
+        "defaultValue": null,
+        "rule": "Valid calendar date not in the future.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-040"
+        ],
+        "cites": [
+          "C:S-20",
+          "D:S-6"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "SEX",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Gender Code",
+        "transformation": "Recode from numeric to letter: 1 becomes M, 2 becomes F, 0 becomes U. X (non-binary) is new and has no legacy equivalent.",
+        "defaultValue": null,
+        "rule": "Then translated to the PlanCore 6 value via the translation table.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-032"
+        ],
+        "cites": [
+          "C:S-21",
+          "D:S-7"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "REL",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Relationship Code",
+        "transformation": "Recode from one letter to two: E becomes SU, S becomes SP, C becomes CH, O becomes OD. DP (domestic partner) is new; whether legacy S or O carried partners [to be confirmed].",
+        "defaultValue": null,
+        "rule": "SU only with suffix 00.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-033",
+          "REQ-026"
+        ],
+        "cites": [
+          "C:S-22",
+          "D:S-8"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Disabled Dependent Indicator",
+        "transformation": "No legacy source. Clearinghouse sets Y for a disabled dependent, otherwise N or space.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "cites": [
+          "C:S-23"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "ADDR1",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Address Line 1",
+        "transformation": "Length grows from 35 to 40, left-justified and space-filled. Allowed characters change from any except pipe to printable characters.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-24",
+          "D:S-9"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "ADDR2",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Address Line 2",
+        "transformation": "Length grows from 35 to 40, left-justified and space-filled. Allowed characters change from any except pipe to printable characters.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-25",
+          "D:S-10"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "CITY",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL City",
+        "transformation": "Length unchanged at 25, now space-filled. Allowed characters narrow from any except pipe to letters, space, hyphen and period.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-26",
+          "D:S-11"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "ST",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL State Code",
+        "transformation": "Copy as is.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "unchanged",
+        "requirementIds": [],
+        "cites": [
+          "C:S-27",
+          "D:S-12"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "ZIP5",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL ZIP Code",
+        "transformation": "Length grows from 5 to 9. Copy the five digits into positions 1 to 5; ZIP+4 is new and is four digits or four spaces.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "C:S-28",
+          "D:S-13"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Phone Number",
+        "transformation": "No legacy source. Clearinghouse supplies ten digits when available.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-29"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "GRP_NO",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Employer Group Number",
+        "transformation": "Length grows from 8 to 10 and changes from digits without leading zeros to zero-filled alphanumeric. Legacy is the PlanCore 6 group number; new is the Harborview employer group number. Whether these are the same numbering [to be confirmed].",
+        "defaultValue": null,
+        "rule": "Must equal the header group number.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-043"
+        ],
+        "cites": [
+          "C:S-30",
+          "D:S-14"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "PLAN_ID",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Plan Code",
+        "transformation": "Length grows from 4 to 6. Legacy holds PlanCore 6 plan identifiers; new holds plan codes configured for the group, from which the benefit package is derived. Crosswalk between the two [to be confirmed].",
+        "defaultValue": null,
+        "rule": "Must be valid for the employer group.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-024",
+          "REQ-043"
+        ],
+        "cites": [
+          "C:S-31",
+          "D:S-15"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "COV_TIER",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Coverage Level Code",
+        "transformation": "Recode from one digit to three letters: 1 becomes EMP, 2 becomes ESP, 3 becomes ECH, 4 becomes FAM. ESP now covers spouse or partner.",
+        "defaultValue": null,
+        "rule": "Then translated to the PlanCore 6 value via the translation table.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-034"
+        ],
+        "cites": [
+          "C:S-32",
+          "D:S-16"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "EFF_DT",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Coverage Effective Date",
+        "transformation": "Reformat from MM/DD/YYYY to CCYYMMDD. Meaning widens to include the date a change takes effect.",
+        "defaultValue": null,
+        "rule": "Not more than 90 days after processing; summed into the trailer control total.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-023",
+          "REQ-020"
+        ],
+        "cites": [
+          "C:S-33",
+          "D:S-17"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "TERM_DT",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Coverage Termination Date",
+        "transformation": "Reformat from MM/DD/YYYY to CCYYMMDD; blank becomes eight spaces. Now required when the maintenance type code is T.",
+        "defaultValue": null,
+        "rule": "Must not be earlier than the coverage effective date.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-022",
+          "REQ-030"
+        ],
+        "cites": [
+          "C:S-34",
+          "D:S-18"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "ACTION",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Maintenance Type Code",
+        "transformation": "Recode from three letters to one: ADD becomes A, CHG becomes C, DEL becomes T. Whether legacy DEL always meant termination [to be confirmed].",
+        "defaultValue": null,
+        "rule": "Then translated to the PlanCore 6 value via the translation table.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-035",
+          "REQ-045",
+          "REQ-046",
+          "REQ-047"
+        ],
+        "cites": [
+          "C:S-35",
+          "D:S-19"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "REASON",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Maintenance Reason Code",
+        "transformation": "Changes from optional, unvalidated free text (20 characters) to a required two-digit code. Free text cannot be converted reliably; the clearinghouse must code the reason at source. Use of 99 for unclassified legacy text [to be confirmed].",
+        "defaultValue": null,
+        "rule": "Must be one of the listed codes.",
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-36",
+          "D:S-20"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Employment Status Code",
+        "transformation": "No legacy source. Clearinghouse supplies A, C, R or L.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-37"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Hire Date",
+        "transformation": "No legacy source. Clearinghouse supplies CCYYMMDD on subscriber records, otherwise spaces.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "cites": [
+          "C:S-38"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "PCP_NO",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL PCP Identifier",
+        "transformation": "Length grows from 8 to 10, left-justified and space-filled. Legacy holds PlanCore 6 provider numbers; new holds Harborview provider identifiers. Whether these are the same numbering [to be confirmed].",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [],
+        "cites": [
+          "C:S-39",
+          "D:S-21"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "OTH_INS",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL COB Indicator",
+        "transformation": "Becomes required with an explicit no value. Y stays Y. Legacy blank meant none or unknown, so it maps to U; N cannot be derived from legacy data.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "changed",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "C:S-40",
+          "D:S-22"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Other Coverage Carrier ID",
+        "transformation": "No legacy source. Clearinghouse supplies the carrier identifier when the COB indicator is Y.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-41"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Government Coverage Indicator",
+        "transformation": "No legacy source. Clearinghouse supplies Y, N or space.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-42"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Language Preference Code",
+        "transformation": "No legacy source. Clearinghouse supplies a three-letter language code when known.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-43"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "DTL Filler",
+        "transformation": "No legacy source. Fill with spaces to 300 bytes.",
+        "defaultValue": "spaces",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-44"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Record Type",
+        "transformation": "No legacy source; the legacy file has no trailer. Set to the literal TRL.",
+        "defaultValue": "TRL",
+        "rule": "Exactly one trailer per file.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-015",
+          "REQ-019"
+        ],
+        "cites": [
+          "C:S-46",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Employer Group Number",
+        "transformation": "No legacy source. Clearinghouse repeats the header group number.",
+        "defaultValue": null,
+        "rule": "Must equal the header group number.",
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-47",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL File Control Number",
+        "transformation": "No legacy source. Clearinghouse repeats the header file control number.",
+        "defaultValue": null,
+        "rule": "Must equal the header file control number.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-48"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Total Record Count",
+        "transformation": "No legacy source; legacy did not transmit a record count. Clearinghouse counts all records including header and trailer.",
+        "defaultValue": null,
+        "rule": "Used to detect truncated files.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "C:S-49",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Detail Record Count",
+        "transformation": "No legacy source; legacy did not transmit a record count. Clearinghouse counts the detail records.",
+        "defaultValue": null,
+        "rule": "Must equal detail records received.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-016"
+        ],
+        "cites": [
+          "C:S-50",
+          "D:S-26"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Addition Count",
+        "transformation": "No legacy source. Clearinghouse counts detail records with maintenance type code A.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-51"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Change Count",
+        "transformation": "No legacy source. Clearinghouse counts detail records with maintenance type code C.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-52"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Termination Count",
+        "transformation": "No legacy source. Clearinghouse counts detail records with maintenance type code T.",
+        "defaultValue": null,
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [],
+        "cites": [
+          "C:S-53"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Control Total",
+        "transformation": "No legacy source. Clearinghouse sums every detail coverage effective date read as an eight-digit number, zero-filled to 15 digits.",
+        "defaultValue": null,
+        "rule": "File rejected when it does not equal the computed sum.",
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-020"
+        ],
+        "cites": [
+          "C:S-54"
+        ]
+      },
+      {
+        "sourceSystem": "Legacy pipe-delimited layout",
+        "sourceField": "(none)",
+        "targetSystem": "Next-generation 300-byte layout",
+        "targetField": "TRL Filler",
+        "transformation": "No legacy source. Fill with spaces to 300 bytes.",
+        "defaultValue": "spaces",
+        "rule": null,
+        "changeFromCurrent": "new",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "C:S-55"
+        ]
+      }
+    ],
+    "flows": [],
+    "risks": [],
+    "terms": []
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:18:25.834Z"
+}

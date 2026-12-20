@@ -1,0 +1,406 @@
+{
+  "key": "259770da915ba71205992b98cb7b8afefa6b4f8666607a169650e042c1aaa537",
+  "nearKey": "4646ebb39b7ae791ec081991425cdae766108390e46ed7ec6964be8c4e781b56",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "8. Error Handling and Rejects",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Errors are handled at two levels. A whole file is rejected when it cannot or should not be processed. Individual records that fail validation go to an error suspense queue while the rest of the file continues. Ambiguous member matches are routed to Enrollment Operations for review. This replaces the e-mailed fixed-format reject report and the manual chasing of employer groups.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02",
+          "FLW-01",
+          "REQ-069",
+          "REQ-041"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.1 File-level rejection",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Before a file is opened, its name and size are checked. A file whose name does not follow the published naming pattern is not treated as a rejected file. It is moved to an unrecognised-files folder without processing. All other conditions below reject the whole file.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-005",
+          "REQ-007"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Condition",
+          "When checked",
+          "Outcome"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "File name does not follow the published naming pattern",
+              "On receipt, before processing",
+              "Move to the unrecognised-files folder; do not process"
+            ],
+            "refs": [
+              "REQ-005"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File larger than 200 MB",
+              "On receipt, without opening the file",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-007"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Header file control number matches a file already received for the same employer group in the previous 12 months",
+              "On reading the header",
+              "Reject the file as a duplicate"
+            ],
+            "refs": [
+              "REQ-123"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "More than 5% of detail records fail validation",
+              "After record-level validation",
+              "Reject the whole file"
+            ],
+            "refs": [
+              "REQ-068"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-005",
+          "REQ-007",
+          "REQ-123",
+          "REQ-068"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When a file is rejected, the system performs all of the following actions:",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": true,
+        "items": [
+          {
+            "text": "Move the file to a quarantine folder.",
+            "refs": [
+              "REQ-065"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Create a work item for Enrollment Operations that states the reason for rejection.",
+            "refs": [
+              "REQ-066"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Notify the clearinghouse.",
+            "refs": [
+              "REQ-064"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Send an e-mail to the employer group's file contact within one hour of the rejection, giving the file name and the reason for rejection. The file contact is the one confirmed during employer group set-up. It replaces the group contact spreadsheet.",
+            "refs": [
+              "REQ-125",
+              "FLW-04"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066",
+          "REQ-125"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The channel and content of the clearinghouse notification are not defined. It is also not defined whether a file sent to the unrecognised-files folder triggers any notification or work item.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-064",
+          "REQ-005"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The 5% threshold counts records that fail validation. These records are already written to the error suspense queue. The design must confirm one point: when the whole file is then rejected, are the suspense entries for that file withdrawn, or kept alongside the quarantined file?",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-068",
+          "REQ-069"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.2 Record-level failures and the error suspense queue",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-069"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A record that fails record-level validation is written to the error suspense queue. It is not loaded. The remaining records in the file continue to matching and load, unless the 5% file-level threshold is exceeded.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-069",
+          "REQ-068",
+          "FLW-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Records held in suspense for more than 30 calendar days are closed. Each closed record is reported to its employer group.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-074",
+          "REQ-075"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not define how a suspended record is resolved before 30 days. Open points include correction in the queue, release on a resubmitted file, and whether the employer group is told about individual record failures at the time they occur. It also does not say how a closed record is reported to the group, whether by e-mail, the acknowledgement or another report.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-069",
+          "REQ-074",
+          "REQ-075"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Today, analysts sometimes key corrections directly into PlanCore 6 member screens. There is no link back to the rejected row, so the same row can be corrected by hand and then loaded again from a resubmitted file. The graph does not say whether the suspense queue removes this risk. One option is to require that suspended records be resolved only through the queue.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "REQ-069"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.3 Ambiguous member matches",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "FLW-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Some records match on name and date of birth to more than one PlanCore 6 member. These records are not loaded automatically. They are routed to Enrollment Operations for review.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-041",
+          "FLW-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.4 Error messages",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-071"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "REQ-071 asks for 'appropriate error messages to users'. It cannot be tested as written. A list of reason codes and message texts needs to be agreed. It should cover file rejections, record failures and suspense closures, and say which audience sees each message: Enrollment Operations, the employer group or the clearinghouse.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-071"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "8.5 Operational alerts",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-086"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "An expected file may not arrive by its scheduled time. In that case the system alerts the Enrollment Operations on-call analyst.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-086"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "When an intake job ends abnormally, the job scheduler pages the on-call production operations analyst (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The prior generation listed PGP decryption failure as a common cause of abnormal ends. It was typically caused by a file encrypted with an old key. The graph does not say whether files received over SFTP are still PGP-encrypted. If they are, the handling of a decryption failure must be defined. Options are rejecting the file through Section 8.1 or treating it as an abnormal end.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "FLW-01"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The paging of the on-call operations analyst on an abnormal job end is carried over. The e-mailed reject report and manual analyst chasing are replaced by quarantine, work items, automatic clearinghouse and group notification, and an error suspense queue with 30-day closure. The duplicate-file, size, naming-pattern and 5% threshold checks and the missing-file alert are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:49:06.947Z"
+}

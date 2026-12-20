@@ -1,0 +1,453 @@
+{
+  "key": "75a0dcec0bf78e2b9bd6e635b5caae8d28a1c58130afa251d61d6e84688e33f7",
+  "nearKey": "05bea75c2295aec30d94fe798d74e14dd204471c39d1a1317311cbe7e1461b21",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "10. Scheduling and Volumes",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Processing Schedule",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Intake runs throughout the operating day. Each file is picked up, validated, acknowledged and loaded to PlanCore 6 as it arrives, so it no longer waits for an overnight batch.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "REQ-097"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Activity",
+          "Timing (Eastern Time)",
+          "Notes"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Clearinghouse send windows",
+              "Mon-Fri 05:30-09:00, 12:00-13:30 and 18:00-21:00; Sat 08:00-12:00",
+              "Files arrive by SFTP into /inbound/<group>/ on the Harborview SFTP server."
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File pickup",
+              "Every 15 minutes, 05:00-22:00, Monday to Saturday",
+              "Covers all clearinghouse send windows."
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Acknowledgement to clearinghouse",
+              "Within 30 minutes of the end of validation",
+              "One acknowledgement per inbound file, sent to /outbound/<folder> on the clearinghouse SFTP server."
+            ],
+            "refs": [
+              "IF-02",
+              "REQ-080",
+              "REQ-098"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PlanCore 6 load",
+              "Per accepted file, outside the PlanCore 6 end-of-day cycle (23:00-05:00)",
+              "Accepted files load in sequence order."
+            ],
+            "refs": [
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Enrollment Operations work items",
+              "Event-driven",
+              "Created on each file rejection, suspense record or ambiguous member match."
+            ],
+            "refs": [
+              "IF-06"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Missing-file alert",
+              "When an expected file is late",
+              "Names the employer group and the expected time."
+            ],
+            "refs": [
+              "IF-07"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Daily reconciliation report",
+              "By 07:00 each business day",
+              "Published to Enrollment Operations staff."
+            ],
+            "refs": [
+              "IF-05",
+              "REQ-084"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Suspense closure notice",
+              "When records are closed after 30 days in suspense",
+              "Sent to the employer group contact e-mail held in group configuration."
+            ],
+            "refs": [
+              "IF-08"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-05",
+          "IF-06",
+          "IF-07",
+          "IF-08",
+          "REQ-080",
+          "REQ-098"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A file that arrives outside the pickup window waits for the next pickup at 05:00. A file that arrives on Saturday after 22:00 or on Sunday therefore waits until Monday at 05:00.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This schedule replaces the nightly ELGIN010-ELGIN040 job chain. That chain started at 02:00 after the PlanCore 6 end-of-day cycle, ran seven days a week including holidays, and sent its summary e-mail at about 06:00. Under it, a file that arrived after 02:00 waited until the next night.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "IF-03",
+          "IF-05"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say what happens to a load that is still running when the PlanCore 6 end-of-day cycle starts at 23:00. It could be paused and resumed at 05:00 using the restart capability, or files picked up late in the evening could be held back. Confirm the intended behaviour.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-03",
+          "REQ-057",
+          "REQ-058"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Service Levels",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Measure",
+          "Target",
+          "Condition"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Receipt, validation, translation and matching, load to PlanCore 6, and acknowledgement of each eligibility update",
+              "Within 4 hours of receipt",
+              "File received on a business day before 14:00"
+            ],
+            "refs": [
+              "REQ-049",
+              "REQ-050",
+              "REQ-051",
+              "REQ-052",
+              "REQ-053"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Acknowledgement sent",
+              "Within 30 minutes of the end of validation, for 100% of inbound files",
+              "Every inbound file"
+            ],
+            "refs": [
+              "REQ-080",
+              "REQ-098",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Throughput",
+              "A 100,000-record file goes from pickup to completed PlanCore 6 load within 60 minutes",
+              "Per file"
+            ],
+            "refs": [
+              "REQ-056"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Median time from receipt to PlanCore 6 load",
+              "Under 8 hours (31 hours today)",
+              "Measured across all files"
+            ],
+            "refs": [
+              "REQ-097"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Intake service availability",
+              "99.5%, measured monthly",
+              "05:00-22:00 on business days"
+            ],
+            "refs": [
+              "REQ-087"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Recovery from a failed load",
+              "Restart from the point of failure without creating duplicate member records in PlanCore 6",
+              "Any load that fails part way through"
+            ],
+            "refs": [
+              "REQ-057",
+              "REQ-058"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-080",
+          "REQ-087",
+          "REQ-097",
+          "REQ-098"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Three points need confirmation. First, there is no turnaround target for files received after 14:00 or on Saturdays. Second, the business-day definition and holiday calendar are not defined. Third, pickup runs Monday to Saturday only, whereas the prior batch ran seven days a week including holidays. Confirm the business-day calendar and whether pickup runs on holidays.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-049",
+          "REQ-087",
+          "IF-01"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Volumes",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A single inbound file holds no more than 400,000 detail records.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-008"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Employer groups using the clearinghouse",
+              "205 (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Files per month",
+              "About 1,100 (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Detail records per month",
+              "About 1.5 million (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Largest single file",
+              "About 180,000 records, the full monthly file (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Reject rate",
+              "2% to 4% of records in a typical month (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The throughput requirement is stated only for a 100,000-record file. Scaling it linearly gives about 108 minutes for today's largest file (about 180,000 records) and about 240 minutes for a file at the 400,000-record limit. A file at the limit would use the whole 4-hour turnaround window. Confirm the performance target for the largest and maximum-size files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "REQ-008",
+          "REQ-056",
+          "REQ-052"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The volume figures describe the prior file format and the nightly batch, where run times were longer at the start of each month. Confirm the volumes for the 300-byte next-generation format, the start-of-month peak, and the expected number of files arriving within a single pickup window.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The overnight 02:00 batch is replaced by 15-minute pickups from 05:00 to 22:00 Monday to Saturday, with new turnaround, acknowledgement, throughput, availability and file-size targets; volume figures are carried from the prior specification for confirmation."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:50:28.083Z"
+}

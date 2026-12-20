@@ -1,0 +1,245 @@
+{
+  "key": "a62448d219e678748a836dd58ae6dcf598a1576c23de2bfde24cce42a58b8127",
+  "nearKey": "fab7fa373c830f5994c278d27560150c6e5ba129114d2791885da52352480589",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "13. Open Items",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This section lists the decisions and facts still needed before build and test can complete. Each item names its owner and the working assumption the design uses until the item is closed. Items from the prior-generation specification that the current design has settled are listed separately with their resolution.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "Q-38",
+          "RSK-03",
+          "RSK-04",
+          "CMP-33",
+          "CMP-22",
+          "IF-06"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Open items",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "No.",
+          "Item",
+          "Owner",
+          "Working assumption until closed"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "OI-1",
+              "Decide whether a file rejected for size (over 200 MB) or moved as unrecognised must still be registered as a received file. If it must, decide which fields are recorded, given that the file is never opened.",
+              "Enrollment Operations Manager",
+              "The file is registered. This assumption was accepted at the quality gate and is still to be confirmed."
+            ],
+            "refs": [
+              "Q-38",
+              "REQ-007",
+              "CMP-08"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-2",
+              "Set the retention period for inbound and acknowledgement files. The source requirements conflict: one states 10 years and the other states 7 years.",
+              "Compliance Officer (owner not stated in the graph; confirm)",
+              "None recorded. The retention and secure destruction job cannot be configured until this is decided."
+            ],
+            "refs": [
+              "CMP-33"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-3",
+              "Set retention and purge rules for unrecognised files, quarantined files, suspense records, work items, audit records and reports.",
+              "Compliance Officer",
+              "These items are kept for the same period as inbound files."
+            ],
+            "refs": [
+              "RSK-03",
+              "CMP-33"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-4",
+              "Define which roles may view member data in screens, reports, the dashboard, work items and e-mails. Define the masking rules that apply.",
+              "Not stated in the graph; to be assigned",
+              "Only users with an Enrollment Operations role can view member-level data. External e-mails contain no member-identifying data."
+            ],
+            "refs": [
+              "RSK-04",
+              "IF-06"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-5",
+              "Confirm how the clearinghouse is told that a file has been rejected: through the acknowledgement file or through another channel.",
+              "Not stated in the graph; to be assigned",
+              "Notification goes through the acknowledgement file."
+            ],
+            "refs": [
+              "CMP-22",
+              "CAP-5.1"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-6",
+              "Confirm the protocol used to create Enrollment Operations work items (file reject, suspense record, member match review).",
+              "Not stated in the graph; to be assigned",
+              "None recorded."
+            ],
+            "refs": [
+              "IF-06",
+              "REQ-066",
+              "CMP-26"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-7",
+              "Replace FTP with a secure transfer protocol before the transfer standard deadline. (carried from the prior-generation specification; confirm)",
+              "Information Security Officer",
+              "None recorded. The graph holds no requirement on transfer protocol."
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-8",
+              "Decide whether dependents are terminated automatically when their subscriber is terminated. (carried from the prior-generation specification; confirm)",
+              "Technical Lead, Core Systems",
+              "None recorded. The graph defines termination-date rules for each record but does not define dependent cascade."
+            ],
+            "refs": [
+              "DE-033"
+            ],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "Q-38",
+          "RSK-03",
+          "RSK-04",
+          "CMP-33",
+          "CMP-22",
+          "IF-06"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "OI-7 and OI-8 come from the prior-generation specification. No requirement or design item in the current graph addresses them. Confirm whether they are still in scope. If they are, add them to the graph as questions.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Items closed since the prior specification",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Prior item",
+          "Resolution"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Agree a rule for rejecting a file in full rather than loading it in part (prior OI-1)",
+              "A file is rejected in full when it crosses the 5% whole-file threshold. A file is also rejected when it is larger than 200 MB or holds more than 400,000 detail records. The Enrollment Operations Manager can approve an override release."
+            ],
+            "refs": [
+              "CAP-5.1",
+              "REQ-007",
+              "CMP-08",
+              "CMP-26"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Decide whether to send acknowledgements to the clearinghouse (prior OI-2)",
+              "The plan acknowledges files, including test-mode files. A rejected file is notified to the clearinghouse, a work item stating the reason is created, and the group file contact is e-mailed within one hour. The channel used for reject notification remains open as OI-5."
+            ],
+            "refs": [
+              "CAP-5.1",
+              "CMP-08",
+              "CMP-22",
+              "REQ-066"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CAP-5.1",
+          "CMP-08",
+          "CMP-22",
+          "REQ-066"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The current design closes two prior items (the whole-file reject rule and acknowledgements). Two prior items (secure transfer and dependent termination) are carried for confirmation. New items cover registration of unopened files, retention, data access and interface channels."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:52:18.478Z"
+}

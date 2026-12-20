@@ -1,0 +1,64 @@
+<testsuites id="" name="" tests="14" failures="0" skipped="1" errors="0" time="2.5828830000000003">
+<testsuite name="tests\file\TC-0001.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.024" errors="0">
+<testcase name="TC-0001 Valid daily file with 25 members is accepted @REQ-001" classname="tests\file\TC-0001.spec.ts" time="0.024">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0002.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.028" errors="0">
+<testcase name="TC-0002 File with a name outside the pattern is rejected @REQ-002" classname="tests\file\TC-0002.spec.ts" time="0.028">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0003.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.016" errors="0">
+<testcase name="TC-0003 Empty file is rejected @REQ-003" classname="tests\file\TC-0003.spec.ts" time="0.016">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0004.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.019" errors="0">
+<testcase name="TC-0004 Detail record without Last Name is rejected @REQ-004" classname="tests\file\TC-0004.spec.ts" time="0.019">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0005.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.02" errors="0">
+<testcase name="TC-0005 Last Name of exactly 20 characters is accepted @REQ-004" classname="tests\file\TC-0005.spec.ts" time="0.02">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0006.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.02" errors="0">
+<testcase name="TC-0006 Detail record longer than 72 characters is rejected @REQ-004" classname="tests\file\TC-0006.spec.ts" time="0.02">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0007.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.023" errors="0">
+<testcase name="TC-0007 Invalid Date of Birth is rejected @REQ-005" classname="tests\file\TC-0007.spec.ts" time="0.023">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0008.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.018" errors="0">
+<testcase name="TC-0008 Effective Date in the wrong format is rejected @REQ-005" classname="tests\file\TC-0008.spec.ts" time="0.018">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0009.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.006" errors="0">
+<testcase name="TC-0009 Coverage Code outside the allowed set is rejected @REQ-006" classname="tests\file\TC-0009.spec.ts" time="0.006">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0010.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.007" errors="0">
+<testcase name="TC-0010 Each allowed Coverage Code is accepted @REQ-006" classname="tests\file\TC-0010.spec.ts" time="0.007">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0011.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.008" errors="0">
+<testcase name="TC-0011 Trailer record count mismatch rejects the file @REQ-007" classname="tests\file\TC-0011.spec.ts" time="0.008">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0012.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="0.01" errors="0">
+<testcase name="TC-0012 Duplicate Member ID is rejected @REQ-008" classname="tests\file\TC-0012.spec.ts" time="0.01">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0013.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="0" time="1.055" errors="0">
+<testcase name="TC-0013 File of 50,000 records validates within 60 seconds @REQ-009" classname="tests\file\TC-0013.spec.ts" time="1.055">
+</testcase>
+</testsuite>
+<testsuite name="tests\file\TC-0014.spec.ts" timestamp="2026-12-13T23:24:05.594Z" hostname="file" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="TC-0014 Last month&apos;s production extract passes validation @REQ-004" classname="tests\file\TC-0014.spec.ts">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

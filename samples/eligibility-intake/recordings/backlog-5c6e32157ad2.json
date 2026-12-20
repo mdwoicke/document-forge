@@ -1,0 +1,1021 @@
+{
+  "key": "9f7c14992baa5e9e77dae166c01fc1a466a607fa2074bc7a0238392c82c57407",
+  "nearKey": "5c6e32157ad2d8f295b84ee6fea68468396627e52f2adee1300cc6e7279c98d4",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Acknowledgements and Reporting for Harborview eligibility files",
+      "description": "Send the clearinghouse an acknowledgement for every inbound eligibility file, with counts of records received, accepted, rejected and held in suspense. Deliver it by SFTP to the outbound folder agreed with Tidewater Data Exchange within 30 minutes of the end of validation. Publish a daily reconciliation report for each employer group, comparing records received with records loaded to PlanCore 6, to the Enrollment Operations reporting area by 07:00 Eastern Time each business day. This replaces the monthly manual spreadsheet reconciliation."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Acknowledgement file",
+        "description": "Produce an acknowledgement for every accepted or rejected inbound file and deliver it to the clearinghouse on time. Measure acknowledgement coverage and timeliness.",
+        "capabilityNumber": "6.1",
+        "requirementIds": [
+          "REQ-076",
+          "REQ-077",
+          "REQ-078",
+          "REQ-079",
+          "REQ-080",
+          "REQ-098"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Reporting and reconciliation",
+        "description": "Produce, publish and monitor the daily reconciliation report of records received against records loaded to PlanCore 6 for each employer group, and retire the manual spreadsheet reconciliation.",
+        "capabilityNumber": "6.2",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-083",
+          "REQ-084",
+          "REQ-085"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Start an acknowledgement for every inbound file once its outcome is known",
+        "asA": "Enrollment Hub",
+        "iWant": "to pick up the final outcome of every inbound file (accepted or rejected) from the file register and open an acknowledgement for it",
+        "soThat": "no inbound file is left without an acknowledgement",
+        "acceptance": [
+          {
+            "given": "an inbound file that has finished validation and is marked accepted in the file register",
+            "when": "the acknowledgement generator runs",
+            "then": "one acknowledgement record is created for that file, linked to its file register entry, with the end-of-validation time stamped"
+          },
+          {
+            "given": "an inbound file that was rejected at file level",
+            "when": "the acknowledgement generator runs",
+            "then": "an acknowledgement record is still created for that file with outcome rejected"
+          },
+          {
+            "given": "a file that already has an acknowledgement record",
+            "when": "the generator sees the same file outcome a second time (duplicate event)",
+            "then": "no second acknowledgement is created and the duplicate event is logged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reads an existing file register and outcome status; the effort is the duplicate guard and the time stamp.",
+        "workType": "receive",
+        "dependsOn": [],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-076",
+          "REQ-098"
+        ],
+        "cites": [
+          "S-195",
+          "B:S-47",
+          "S-49"
+        ],
+        "subtasks": [
+          {
+            "title": "Subscribe to file outcome events",
+            "description": "Read accepted and rejected outcomes from the file register (CMP-07) and the file reject handler (CMP-22)."
+          },
+          {
+            "title": "Create acknowledgement record",
+            "description": "Store file id, outcome and end-of-validation time stamp."
+          },
+          {
+            "title": "Add duplicate guard",
+            "description": "Allow one acknowledgement per inbound file, and log repeat events."
+          },
+          {
+            "title": "Unit test outcome pickup",
+            "description": "Cover accepted, rejected and duplicate cases."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Report record counts in the acknowledgement",
+        "asA": "sending plan clearinghouse (Tidewater Data Exchange)",
+        "iWant": "each acknowledgement to state how many detail records were received, accepted, rejected and held in suspense",
+        "soThat": "we know exactly what happened to the file we sent",
+        "acceptance": [
+          {
+            "given": "a file of 1,000 detail records where 950 are accepted, 30 rejected and 20 held in suspense",
+            "when": "its acknowledgement is built",
+            "then": "the acknowledgement shows received 1000, accepted 950, rejected 30, suspense 20"
+          },
+          {
+            "given": "a file rejected at file level before record validation",
+            "when": "its acknowledgement is built",
+            "then": "received shows the detail record count read from the file, accepted and suspense show 0, and the file-level rejection reason is included"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Counts come from three upstream steps (validators, reject handler, suspense queue), and the layout must match the agreed clearinghouse format.",
+        "workType": "transform",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-078",
+          "REQ-076"
+        ],
+        "cites": [
+          "S-196",
+          "B:S-48"
+        ],
+        "subtasks": [
+          {
+            "title": "Gather record outcome counts",
+            "description": "Read counts from the record-level and business-rule validators (CMP-12, CMP-13) and the error suspense queue (CMP-24)."
+          },
+          {
+            "title": "Build acknowledgement layout",
+            "description": "Write the header, count fields and file-level reason in the agreed format."
+          },
+          {
+            "title": "Unit test count scenarios",
+            "description": "Cover fully accepted, partly rejected, suspense and file-level rejection cases."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Stop acknowledgements whose counts do not add up",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that accepted plus rejected plus suspense equals received before an acknowledgement is released",
+        "soThat": "the clearinghouse never receives counts that contradict each other",
+        "acceptance": [
+          {
+            "given": "an acknowledgement with received 100, accepted 90, rejected 6, suspense 4",
+            "when": "the count check runs",
+            "then": "the acknowledgement is released for delivery"
+          },
+          {
+            "given": "an acknowledgement with received 100 but accepted 90, rejected 6, suspense 2",
+            "when": "the count check runs",
+            "then": "the acknowledgement is held, marked count mismatch, and an item is raised in the Enrollment Operations work queue naming the file"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A single arithmetic rule plus routing to an existing work queue.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-078"
+        ],
+        "cites": [
+          "S-196"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement count balance rule",
+            "description": "Hold acknowledgements whose counts do not balance."
+          },
+          {
+            "title": "Route mismatches to work queue",
+            "description": "Raise a work item with the file id and the counts."
+          },
+          {
+            "title": "Unit test balance rule",
+            "description": "Cover balanced and unbalanced counts."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Set up the agreed outbound folder and connection for acknowledgements",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the outbound SFTP folder, host and credentials agreed with Tidewater Data Exchange held as configuration",
+        "soThat": "acknowledgements go to the right place, and a change does not need new code",
+        "acceptance": [
+          {
+            "given": "the outbound folder and host agreed with Tidewater Data Exchange",
+            "when": "they are entered in configuration in the test environment",
+            "then": "a connection test writes and removes a test file in that folder successfully"
+          },
+          {
+            "given": "a wrong outbound folder path is entered",
+            "when": "the connection test runs",
+            "then": "the test fails with a message naming the folder that could not be reached, and the configuration is not activated"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Configuration only; the SFTP keys and firewall rules already exist under CMP-03.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-079"
+        ],
+        "cites": [
+          "S-223",
+          "B:S-49"
+        ],
+        "subtasks": [
+          {
+            "title": "Confirm outbound folder with Tidewater",
+            "description": "Record the agreed folder path and host for test and production."
+          },
+          {
+            "title": "Add outbound connection settings",
+            "description": "Store the host, folder and key reference in configuration."
+          },
+          {
+            "title": "Build connection test",
+            "description": "Write and remove a test file, and report the result."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Deliver acknowledgements to the clearinghouse by SFTP",
+        "asA": "Enrollment Hub",
+        "iWant": "to send each released acknowledgement file by SFTP into the agreed outbound folder",
+        "soThat": "the clearinghouse receives an acknowledgement for every file it sent",
+        "acceptance": [
+          {
+            "given": "a released acknowledgement",
+            "when": "delivery runs",
+            "then": "the file appears in the agreed outbound folder and the delivery time is recorded against the inbound file in the file register"
+          },
+          {
+            "given": "an acknowledgement held for a count mismatch",
+            "when": "delivery runs",
+            "then": "the file is not sent and stays held until it is released"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Standard SFTP put using the configured connection; recording the delivery back to the file register adds a little effort.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s3",
+          "s4"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079",
+          "REQ-076"
+        ],
+        "cites": [
+          "S-195",
+          "S-223",
+          "B:S-47",
+          "B:S-49"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement SFTP delivery",
+            "description": "Put the file into the outbound folder over the Tidewater connection (CMP-04)."
+          },
+          {
+            "title": "Record delivery time",
+            "description": "Write the sent time and status against the file register entry."
+          },
+          {
+            "title": "Unit test delivery",
+            "description": "Cover released and held acknowledgements."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Retry and escalate failed acknowledgement deliveries",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "failed acknowledgement deliveries to be retried automatically and escalated to me if they keep failing",
+        "soThat": "a temporary outage does not leave the clearinghouse without an acknowledgement",
+        "acceptance": [
+          {
+            "given": "the clearinghouse SFTP server is unavailable",
+            "when": "an acknowledgement delivery fails",
+            "then": "the delivery is retried at the configured interval and each attempt is logged"
+          },
+          {
+            "given": "an acknowledgement has failed every retry",
+            "when": "the last retry fails",
+            "then": "the acknowledgement is marked delivery failed, an alert is sent to the Enrollment Operations work queue naming the file and the employer group, and a manual resend option is available"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Retry logic and alerting reuse existing queue and monitoring; the manual resend adds a small amount of work.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079"
+        ],
+        "cites": [
+          "S-195",
+          "S-223"
+        ],
+        "subtasks": [
+          {
+            "title": "Add retry policy",
+            "description": "Set the retry count and interval in configuration."
+          },
+          {
+            "title": "Raise delivery-failed alert",
+            "description": "Send an alert to the work queue (CMP-26) after the final retry."
+          },
+          {
+            "title": "Add manual resend",
+            "description": "Let an analyst resend a failed acknowledgement, logged in the audit trail (CMP-31)."
+          },
+          {
+            "title": "Update runbook",
+            "description": "Document how to handle a failed acknowledgement delivery."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Alert operations before an acknowledgement misses the 30-minute target",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see the time from end of validation to acknowledgement sent for every file, and to be alerted when a file is at risk",
+        "soThat": "acknowledgements reach the clearinghouse within 30 minutes of the end of validation",
+        "acceptance": [
+          {
+            "given": "a file whose validation ended at 10:00",
+            "when": "its acknowledgement is sent at 10:12",
+            "then": "the dashboard shows it as on time with 12 minutes elapsed"
+          },
+          {
+            "given": "a file whose validation ended at 10:00",
+            "when": "no acknowledgement has been sent by 10:20 (the alert margin)",
+            "then": "an at-risk alert is sent to the operations queue naming the file and the employer group"
+          },
+          {
+            "given": "a file whose acknowledgement is sent at 10:41",
+            "when": "the dashboard is viewed",
+            "then": "the file is shown as late with 41 minutes elapsed and is counted in the late total for the day"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses the existing monitoring dashboard and alerting; the work is the timing rule using the time stamps already recorded.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-080"
+        ],
+        "cites": [
+          "B:S-50"
+        ],
+        "subtasks": [
+          {
+            "title": "Add acknowledgement timing measure",
+            "description": "Measure the time from end of validation to sent for each file."
+          },
+          {
+            "title": "Configure at-risk alert",
+            "description": "Set the alert margin, and route alerts to the operations queue."
+          },
+          {
+            "title": "Add dashboard tile",
+            "description": "Show on-time and late acknowledgements by day."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f1",
+        "title": "Prove every inbound file received an acknowledgement",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a daily check that every inbound file has a sent acknowledgement",
+        "soThat": "we can show acknowledgement coverage of 100% and catch any gap",
+        "acceptance": [
+          {
+            "given": "40 inbound files finished processing yesterday and 40 acknowledgements were sent",
+            "when": "the coverage check runs",
+            "then": "the dashboard shows 100% acknowledgement coverage for the day"
+          },
+          {
+            "given": "an inbound file that is missing an acknowledgement 30 minutes after validation ended",
+            "when": "the coverage check runs",
+            "then": "the file is listed as unacknowledged, coverage shows below 100%, and an alert is sent to the operations queue"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A simple comparison of the file register against sent acknowledgements on the existing dashboard.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-098",
+          "REQ-076"
+        ],
+        "cites": [
+          "S-49",
+          "S-195"
+        ],
+        "subtasks": [
+          {
+            "title": "Build coverage check",
+            "description": "Compare finished inbound files with sent acknowledgements."
+          },
+          {
+            "title": "Show coverage on dashboard",
+            "description": "Show the daily coverage percentage and the list of unacknowledged files."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f1",
+        "title": "Confirm acknowledgements with the clearinghouse end to end",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to run test files through to acknowledgement with Tidewater Data Exchange and get its confirmation that they were received and read correctly",
+        "soThat": "the acknowledgement exchange is proven before go-live",
+        "acceptance": [
+          {
+            "given": "one accepted test file and one rejected test file sent through the test environment",
+            "when": "their acknowledgements are delivered",
+            "then": "Tidewater confirms both arrived in the agreed folder and that the counts read correctly"
+          },
+          {
+            "given": "Tidewater reports that an acknowledgement could not be read",
+            "when": "the test is reviewed",
+            "then": "a defect is logged against the acknowledgement layout, and the test is repeated after the fix before sign-off"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Coordination with an external party and test scheduling drive the effort more than the build does.",
+        "workType": "other",
+        "dependsOn": [
+          "s5"
+        ],
+        "componentRef": "CMP-04",
+        "requirementIds": [
+          "REQ-077",
+          "REQ-079",
+          "REQ-078"
+        ],
+        "cites": [
+          "S-195",
+          "S-223",
+          "S-196"
+        ],
+        "subtasks": [
+          {
+            "title": "Agree test plan with Tidewater",
+            "description": "Agree the test files, dates and contacts."
+          },
+          {
+            "title": "Run end-to-end test",
+            "description": "Send accepted and rejected test files, and collect the clearinghouse's confirmation."
+          },
+          {
+            "title": "Record sign-off",
+            "description": "Store the test evidence and Tidewater's sign-off."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f2",
+        "title": "Count records received per employer group each day",
+        "asA": "Enrollment Hub",
+        "iWant": "to total the detail records received each business day for each employer group from the file register",
+        "soThat": "the reconciliation has a reliable received figure for every group",
+        "acceptance": [
+          {
+            "given": "group A sent two files with 300 and 200 records on the reporting day",
+            "when": "the received counts are gathered",
+            "then": "group A shows 500 records received"
+          },
+          {
+            "given": "a configured employer group that sent no file on the reporting day",
+            "when": "the received counts are gathered",
+            "then": "the group appears with 0 received and is flagged no file received"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Aggregates existing file register data; the effort is deciding the reporting-day cut-off and including groups that sent nothing.",
+        "workType": "receive",
+        "dependsOn": [],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082"
+        ],
+        "cites": [
+          "S-198",
+          "S-199"
+        ],
+        "subtasks": [
+          {
+            "title": "Define reporting-day cut-off",
+            "description": "Agree which receipt times fall into each report day."
+          },
+          {
+            "title": "Build received-count query",
+            "description": "Total the records per group from the file register (CMP-07), using the group list from CMP-09."
+          },
+          {
+            "title": "Unit test received counts",
+            "description": "Cover multiple files and no-file cases."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f2",
+        "title": "Count records loaded to PlanCore 6 per employer group each day",
+        "asA": "Enrollment Hub",
+        "iWant": "to total the records confirmed as loaded to PlanCore 6 each business day for each employer group",
+        "soThat": "the reconciliation compares received records with what actually reached PlanCore 6",
+        "acceptance": [
+          {
+            "given": "PlanCore 6 load results confirm 480 records loaded for group A on the reporting day",
+            "when": "the loaded counts are gathered",
+            "then": "group A shows 480 records loaded"
+          },
+          {
+            "given": "the PlanCore 6 load results for the day are unavailable when the report runs",
+            "when": "the loaded counts are gathered",
+            "then": "the report run is marked incomplete and an alert is raised, instead of showing 0 loaded"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Depends on load confirmations from the load sequencer and PlanCore 6 interface built elsewhere, and must handle partial or missing results.",
+        "workType": "load",
+        "dependsOn": [],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082"
+        ],
+        "cites": [
+          "S-198",
+          "S-199"
+        ],
+        "subtasks": [
+          {
+            "title": "Read load confirmations",
+            "description": "Take the loaded counts from the load sequencer (CMP-19) and the PlanCore 6 batch load results (CMP-20)."
+          },
+          {
+            "title": "Handle missing load results",
+            "description": "Mark the run incomplete and raise an alert."
+          },
+          {
+            "title": "Unit test loaded counts",
+            "description": "Cover full, partial and missing load results."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f2",
+        "title": "Compare received and loaded records for each employer group",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a daily report listing each employer group with records received, records loaded to PlanCore 6 and the difference",
+        "soThat": "I can see at once which groups did not load in full",
+        "acceptance": [
+          {
+            "given": "group A received 500 and loaded 500",
+            "when": "the daily report is produced",
+            "then": "group A shows received 500, loaded 500, difference 0, status balanced"
+          },
+          {
+            "given": "group B received 300 and loaded 285",
+            "when": "the daily report is produced",
+            "then": "group B shows difference 15, status out of balance, and is listed at the top of the report"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New report build with layout, sorting and totals; the counts come from the two stories before it.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s10",
+          "s11"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-082"
+        ],
+        "cites": [
+          "S-198",
+          "S-199",
+          "B:S-51",
+          "B:S-52"
+        ],
+        "subtasks": [
+          {
+            "title": "Build report layout",
+            "description": "Show group, received, loaded, difference, status and totals."
+          },
+          {
+            "title": "Sort out-of-balance groups first",
+            "description": "List groups with differences at the top."
+          },
+          {
+            "title": "Unit test report output",
+            "description": "Cover balanced, out-of-balance and no-file groups."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f2",
+        "title": "Explain out-of-balance groups with suspense and reject counts",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "each out-of-balance group to show how many of its missing records are rejected, held in suspense or unexplained",
+        "soThat": "I can tell expected differences from real losses",
+        "acceptance": [
+          {
+            "given": "group B has a difference of 15, with 10 records rejected and 5 in suspense",
+            "when": "the report is produced",
+            "then": "group B shows 10 rejected, 5 in suspense and 0 unexplained"
+          },
+          {
+            "given": "group C has a difference of 8 with no rejected or suspense records",
+            "when": "the report is produced",
+            "then": "group C shows 8 unexplained, and a work item is raised in the Enrollment Operations work queue naming the group"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Joins existing reject and suspense counts to the report; routing unexplained differences to the work queue is small.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "cites": [
+          "S-198"
+        ],
+        "subtasks": [
+          {
+            "title": "Add reject and suspense breakdown",
+            "description": "Use counts from the reject handler (CMP-22) and the suspense queue (CMP-24)."
+          },
+          {
+            "title": "Raise work item for unexplained differences",
+            "description": "Send each unexplained difference to the work queue (CMP-26)."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Set the business-day schedule for the reconciliation report",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the report run time and business-day calendar held as configuration",
+        "soThat": "the report runs in time for 07:00 Eastern Time on every business day and not on holidays",
+        "acceptance": [
+          {
+            "given": "the run time is set to 05:30 Eastern Time and the holiday calendar is loaded",
+            "when": "a business day starts",
+            "then": "the report run starts at 05:30 Eastern Time"
+          },
+          {
+            "given": "a run time later than 07:00 Eastern Time is entered",
+            "when": "the configuration is saved",
+            "then": "it is refused with a message that the run must start before the 07:00 publish deadline"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Uses the existing scheduler; the work is loading the calendar and adding the time check.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-085"
+        ],
+        "cites": [
+          "S-224",
+          "B:S-54"
+        ],
+        "subtasks": [
+          {
+            "title": "Load business-day calendar",
+            "description": "Use the Eastern Time holiday calendar."
+          },
+          {
+            "title": "Configure report schedule",
+            "description": "Set the run time in the scheduler (CMP-05), with a check against the deadline."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Publish the reconciliation report to Enrollment Operations by 07:00",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "the daily reconciliation report published to the Enrollment Operations reporting area by 07:00 Eastern Time each business day",
+        "soThat": "the team can start the day's follow-up straight away",
+        "acceptance": [
+          {
+            "given": "a business day",
+            "when": "the report run finishes at 06:10 Eastern Time",
+            "then": "the report is in the Enrollment Operations reporting area with that day's date and publish time"
+          },
+          {
+            "given": "the reporting area is unavailable when the report tries to publish",
+            "when": "publishing fails",
+            "then": "publishing is retried every 5 minutes and an alert is sent to the operations queue after the first failure"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Straightforward publishing step with a retry; the reporting area already exists.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s12",
+          "s14"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-085",
+          "REQ-084"
+        ],
+        "cites": [
+          "S-224",
+          "S-200",
+          "B:S-54"
+        ],
+        "subtasks": [
+          {
+            "title": "Publish report to reporting area",
+            "description": "Write the dated report and record the publish time."
+          },
+          {
+            "title": "Add publish retry and alert",
+            "description": "Retry on failure and alert the operations queue."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Alert operations before the 07:00 report deadline is missed",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see each day's report publish time, and to be alerted if the report is not published in time",
+        "soThat": "a late report is caught and handled before the team needs it",
+        "acceptance": [
+          {
+            "given": "the report is published at 06:15 Eastern Time",
+            "when": "the dashboard is viewed",
+            "then": "that day shows as on time with the publish time"
+          },
+          {
+            "given": "the report is not published by 06:45 Eastern Time (the alert margin)",
+            "when": "the deadline check runs",
+            "then": "an at-risk alert is sent to the operations queue"
+          },
+          {
+            "given": "the report is published at 07:20 Eastern Time",
+            "when": "the dashboard is viewed",
+            "then": "that day shows as late"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Reuses the dashboard and alerting with a fixed-time rule.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-085",
+          "REQ-084"
+        ],
+        "cites": [
+          "S-224",
+          "S-200"
+        ],
+        "subtasks": [
+          {
+            "title": "Add report deadline check",
+            "description": "Compare the publish time with 07:00 Eastern Time, using the alert margin."
+          },
+          {
+            "title": "Add dashboard tile",
+            "description": "Show on-time and late reports by day."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Limit the reconciliation report to authorised Enrollment Operations staff",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "only staff with an Enrollment Operations reporting role to open the reconciliation report",
+        "soThat": "employer group data is seen only by the right people",
+        "acceptance": [
+          {
+            "given": "an analyst holding the Enrollment Operations reporting role",
+            "when": "they open the report",
+            "then": "the report opens"
+          },
+          {
+            "given": "a staff member without the role",
+            "when": "they try to open the report",
+            "then": "access is refused and the attempt is logged"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds a report permission to the existing role model.",
+        "workType": "access",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-30",
+        "requirementIds": [
+          "REQ-084"
+        ],
+        "cites": [
+          "S-200",
+          "B:S-53"
+        ],
+        "subtasks": [
+          {
+            "title": "Add report permission to roles",
+            "description": "Grant the permission to the agreed Enrollment Operations roles."
+          },
+          {
+            "title": "Confirm who may see the report",
+            "description": "Get the business owner to confirm which roles are appropriate, as REQ-084 does not name them."
+          },
+          {
+            "title": "Test access",
+            "description": "Cover allowed and refused access."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f2",
+        "title": "Agree with analysts what makes the report easy to use",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to review a draft of the report and agree measurable usability points before it is finished",
+        "soThat": "the vague 'easy to use' requirement becomes something we can test",
+        "acceptance": [
+          {
+            "given": "a draft report with sample data",
+            "when": "three analysts take part in a walkthrough",
+            "then": "the agreed usability points (for example, find a group's difference without scrolling or filtering) are recorded and signed off by the business owner"
+          },
+          {
+            "given": "an analyst cannot answer whether a group balanced during the walkthrough",
+            "when": "the walkthrough is reviewed",
+            "then": "a layout change is logged and the walkthrough is repeated before sign-off"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A facilitated session with small follow-up changes; no new build.",
+        "workType": "process",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-28",
+        "requirementIds": [
+          "REQ-083"
+        ],
+        "cites": [
+          "S-200",
+          "B:S-53"
+        ],
+        "subtasks": [
+          {
+            "title": "Run report walkthrough",
+            "description": "Walk analysts through the draft report using sample data."
+          },
+          {
+            "title": "Record usability points",
+            "description": "Write down the agreed testable points, and get the business owner's sign-off."
+          },
+          {
+            "title": "Apply agreed changes",
+            "description": "Make the layout changes from the walkthrough."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f2",
+        "title": "Train analysts to work the daily reconciliation",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on reading the reconciliation report and following up out-of-balance groups",
+        "soThat": "differences are acted on the same day",
+        "acceptance": [
+          {
+            "given": "an analyst has completed the training",
+            "when": "they take the practical check using a sample report",
+            "then": "they correctly name the out-of-balance groups and the next action for each"
+          },
+          {
+            "given": "an analyst fails the practical check",
+            "when": "the results are recorded",
+            "then": "they are booked on a repeat session and are not assigned reconciliation work until they pass"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds a short module to the existing analyst training.",
+        "workType": "training",
+        "dependsOn": [
+          "s13"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-081",
+          "REQ-083"
+        ],
+        "cites": [
+          "S-198",
+          "S-200"
+        ],
+        "subtasks": [
+          {
+            "title": "Write training module",
+            "description": "Cover how to read the report and handle differences."
+          },
+          {
+            "title": "Build practical check",
+            "description": "Create a sample report and an answer key."
+          },
+          {
+            "title": "Deliver sessions",
+            "description": "Train all analysts and record results."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f2",
+        "title": "Retire the monthly manual spreadsheet reconciliation",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to stop the monthly spreadsheet reconciliation once the daily report has proven itself",
+        "soThat": "we do not do the same reconciliation twice",
+        "acceptance": [
+          {
+            "given": "the daily report and the monthly spreadsheet have been run side by side for one month",
+            "when": "the results are compared",
+            "then": "every difference found by the spreadsheet was also shown in the daily reports, and the business owner signs off retirement"
+          },
+          {
+            "given": "the side-by-side comparison finds a difference that the daily report missed",
+            "when": "the comparison is reviewed",
+            "then": "retirement is postponed, a defect is logged against the report, and the parallel run continues"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Mostly elapsed parallel running and sign-off; little build work.",
+        "workType": "process",
+        "dependsOn": [
+          "s13",
+          "s19"
+        ],
+        "componentRef": "CMP-35",
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "cites": [
+          "S-198"
+        ],
+        "subtasks": [
+          {
+            "title": "Run parallel month",
+            "description": "Compare the daily reports with the monthly spreadsheet."
+          },
+          {
+            "title": "Get retirement sign-off",
+            "description": "Record the business owner's approval."
+          },
+          {
+            "title": "Update procedures",
+            "description": "Remove the spreadsheet step from the work queue procedures (CMP-26)."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:45:03.784Z"
+}

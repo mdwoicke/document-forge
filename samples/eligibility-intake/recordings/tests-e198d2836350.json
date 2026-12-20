@@ -1,0 +1,724 @@
+{
+  "key": "2c6461eb6028b05bfcfbe93a1bfc475ad18bc187fcdfbfd53829d1e0aade690a",
+  "nearKey": "e198d2836350c38c408d63d2cb80f6a7ea03edf9515b5ba769d0e137b5992bcc",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Eligibility update received Friday afternoon completes all five stages within one business day",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Receipt, validation, translation and match, PlanCore 6 load and acknowledgement times are recorded for each file"
+        ],
+        "steps": [
+          {
+            "action": "Place a valid change-only file for group 0000ZZ0001 in the landing zone at 16:30 on Friday 2030-03-08",
+            "expected": "The receipt time-stamp is recorded as 2030-03-08 16:30"
+          },
+          {
+            "action": "On Monday 2030-03-11 before 16:30, open the processing record for the file",
+            "expected": "Completion times for validation, translation and match, and the PlanCore 6 load are all recorded and fall within one business day of receipt"
+          },
+          {
+            "action": "Check the clearinghouse acknowledgement log",
+            "expected": "An acknowledgement for file control number 000000101 was sent within one business day of receipt"
+          }
+        ],
+        "testData": "HDR: Record Type HDR; Sender ID TIDEWATERDX; Receiver ID HARBORVIEWHP; Employer Group Number 0000ZZ0001; File Creation Date 20300308; File Creation Time 163000; File Control Number 000000101; Replaces Control Number spaces; File Type C; Layout Version 0200; Environment Indicator T. 500 DTL records: Subscriber IDs 99900000001 to 99900000500, Member Suffix 00, Last Name MCFAKERSON, First Name TESTY, DOB 20000101, Gender U, Relationship SU, Address Line 1 1 TEST LANE, City FAKETOWN, State WA, ZIP 99999 followed by four spaces, Employer Group Number 0000ZZ0001, Plan Code PLNZZ1, Coverage Level EMP, Coverage Effective Date 20300401, Maintenance Type A, Reason 01, Employment Status A, COB N. TRL: Employer Group Number 0000ZZ0001; File Control Number 000000101; Total Record Count 000000502; Detail Record Count 000000500; Addition Count 000000500; Change Count 000000000; Termination Count 000000000; Control Total [to be confirmed how calculated].",
+        "expected": "Receipt, validation, translation and match, PlanCore 6 load and acknowledgement are all completed within one business day of receipt.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Update completed one minute before the one-business-day limit is recorded as on time",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Test harness can hold processing so each stage finishes at a chosen time",
+          "How one business day is measured is confirmed (assumed here: same clock time on the next business day) [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Place the test file in the landing zone at 16:30 on Friday 2030-03-08",
+            "expected": "The receipt time-stamp is 2030-03-08 16:30"
+          },
+          {
+            "action": "Use the harness so validation, translation and match, the PlanCore 6 load and the acknowledgement all finish by 16:29 on Monday 2030-03-11",
+            "expected": "All five stage times are recorded"
+          },
+          {
+            "action": "Review the one-day timing for the file",
+            "expected": "Every stage is shown as within the one-business-day limit"
+          }
+        ],
+        "testData": "Same file as the Friday-afternoon case: group 0000ZZ0001, File Control Number 000000102, 500 DTL records for subscribers 99900000001 to 99900000500; last stage finishes 2030-03-11 16:29",
+        "expected": "All five stages are recorded as meeting the one-business-day commitment.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Update completed exactly at the one-business-day limit is recorded as on time",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Test harness can hold processing so each stage finishes at a chosen time",
+          "How one business day is measured is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Place the test file in the landing zone at 16:30 on Friday 2030-03-08",
+            "expected": "The receipt time-stamp is 2030-03-08 16:30"
+          },
+          {
+            "action": "Use the harness so the acknowledgement, the last stage, is sent at exactly 16:30:00 on Monday 2030-03-11",
+            "expected": "The acknowledgement time is recorded as 2030-03-11 16:30:00"
+          },
+          {
+            "action": "Review the one-day timing for the file",
+            "expected": "The file is shown as within the limit [to be confirmed that exactly one business day counts as within]"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Control Number 000000103, 500 DTL records for subscribers 99900000001 to 99900000500; acknowledgement at 2030-03-11 16:30:00",
+        "expected": "A file whose last stage completes exactly one business day after receipt is recorded as meeting the commitment.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Update loaded one minute after the one-business-day limit is recorded as a breach",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Test harness can hold processing so each stage finishes at a chosen time",
+          "How one business day is measured is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Place the test file in the landing zone at 16:30 on Friday 2030-03-08",
+            "expected": "The receipt time-stamp is 2030-03-08 16:30"
+          },
+          {
+            "action": "Let validation and translation and match finish before the limit, then hold the PlanCore 6 load so it finishes at 16:31 on Monday 2030-03-11 and the acknowledgement follows",
+            "expected": "Stage times are recorded"
+          },
+          {
+            "action": "Review the one-day timing for the file",
+            "expected": "Receipt, validation and translation and match are shown as on time; the load and acknowledgement are shown as missing the one-business-day limit [how a breach is reported to be confirmed]"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Control Number 000000104, 500 DTL records for subscribers 99900000001 to 99900000500; load finishes 2030-03-11 16:31",
+        "expected": "Stages finishing after one business day are recorded as missing the commitment, while earlier stages stay on time.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Public holiday is not counted as a business day in the one-day clock",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "2030-07-04 is a non-business day in the calendar [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Place the test file in the landing zone at 16:00 on Wednesday 2030-07-03",
+            "expected": "The receipt time-stamp is 2030-07-03 16:00"
+          },
+          {
+            "action": "Use the harness so the acknowledgement is sent at 15:59 on Friday 2030-07-05",
+            "expected": "All five stage times are recorded"
+          },
+          {
+            "action": "Review the one-day timing for the file",
+            "expected": "The deadline is shown as Friday 2030-07-05, not Thursday 2030-07-04, and all stages are on time"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Creation Date 20300703, File Control Number 000000105, 500 DTL records for subscribers 99900000001 to 99900000500",
+        "expected": "The one-business-day clock skips the holiday and the file is recorded as on time.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Group files that arrive out of order are loaded in sequence-number order",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured",
+          "The file naming pattern for sequence numbers is confirmed [to be confirmed]; names below are placeholders"
+        ],
+        "steps": [
+          {
+            "action": "Drop the sequence 3 file, then the sequence 1 file, then the sequence 2 file for group 0000ZZ0001 into the landing zone",
+            "expected": "All three files are picked up"
+          },
+          {
+            "action": "Check the PlanCore 6 load log for group 0000ZZ0001",
+            "expected": "The files are loaded in the order sequence 1, sequence 2, sequence 3"
+          },
+          {
+            "action": "Look up member 99900000001 in PlanCore 6",
+            "expected": "The member's last name is MCFAKERSON-THREE, the value from the sequence 3 file"
+          }
+        ],
+        "testData": "Three valid change-only files for group 0000ZZ0001, File Control Numbers 000000201, 000000202, 000000203, named e.g. TIDEWATERDX_0000ZZ0001_SEQ001_20300601.txt, ..._SEQ002_..., ..._SEQ003_... Each holds one DTL for Subscriber ID 99900000001, suffix 00, Maintenance Type C, Reason 04, with Member Last Name MCFAKERSON-ONE, MCFAKERSON-TWO and MCFAKERSON-THREE respectively; other DTL fields as in the base record (TESTY, DOB 20000101, plan PLNZZ1, EMP, effective 20300401).",
+        "expected": "The group's files are loaded in sequence-number order, whatever order they arrived in.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-054"
+        ],
+        "storyRef": "STO-085"
+      },
+      {
+        "title": "Later file is held when an earlier sequence number for the group is missing",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured",
+          "Sequence 1 for group 0000ZZ0001 has already been loaded",
+          "The file naming pattern for sequence numbers is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Drop only the sequence 3 file for group 0000ZZ0001 into the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the PlanCore 6 load log and member 99900000001",
+            "expected": "The sequence 3 file is not loaded and the member record is unchanged"
+          },
+          {
+            "action": "Check the operations alert queue",
+            "expected": "An alert says group 0000ZZ0001 is held for missing sequence 2 [alert content and timing to be confirmed]"
+          },
+          {
+            "action": "Drop the sequence 2 file",
+            "expected": "Sequence 2 is loaded, then sequence 3"
+          }
+        ],
+        "testData": "Group 0000ZZ0001; sequence 2 file (File Control Number 000000202) and sequence 3 file (000000203) as in the in-order case, each with one DTL change for Subscriber ID 99900000001",
+        "expected": "No file is loaded ahead of a missing earlier sequence number for its group, and loading resumes in order once the gap is filled.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-054"
+        ],
+        "storyRef": "STO-086"
+      },
+      {
+        "title": "File that passes file-level validation has all its records loaded",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Members 99900000301 to 99900000305 do not exist in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Submit a valid change-only file with five addition records",
+            "expected": "The file passes file-level validation"
+          },
+          {
+            "action": "Query PlanCore 6 for members 99900000301 to 99900000305",
+            "expected": "All five members are present"
+          }
+        ],
+        "testData": "HDR: HDR; TIDEWATERDX; HARBORVIEWHP; 0000ZZ0001; 20300601; 090000; File Control Number 000000301; Replaces spaces; File Type C; 0200; T. Five DTL records: Subscriber IDs 99900000301 to 99900000305, suffix 00, MCFAKERSON / TESTY, DOB 20000101, Gender U, SU, 1 TEST LANE, FAKETOWN, WA, ZIP 99999 + four spaces, group 0000ZZ0001, PLNZZ1, EMP, effective 20300701, Maintenance Type A, Reason 01, Status A, COB N. TRL: 0000ZZ0001; 000000301; Total 000000007; Detail 000000005; Addition 000000005; Change 000000000; Termination 000000000; Control Total [to be confirmed].",
+        "expected": "Every record in a file that passes file-level validation is loaded to PlanCore 6.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-055"
+        ],
+        "storyRef": "STO-087"
+      },
+      {
+        "title": "No records load when the trailer fails file-level validation",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Members 99900000311 to 99900000315 do not exist in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Submit the file whose trailer File Control Number does not match the header",
+            "expected": "The file fails file-level validation [reject reason code to be confirmed]"
+          },
+          {
+            "action": "Query PlanCore 6 for members 99900000311 to 99900000315",
+            "expected": "None of the five members are present, including those before the trailer"
+          }
+        ],
+        "testData": "Same layout as the passing file but File Control Number 000000311 in the HDR and Subscriber IDs 99900000311 to 99900000315; TRL File Control Number set to 000000312 (the only field broken; it must equal the header's 000000311).",
+        "expected": "A file that fails file-level validation loads no records at all.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-055"
+        ],
+        "storyRef": "STO-087"
+      },
+      {
+        "title": "File of 99,999 detail records loads within 60 minutes",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Performance environment sized like production",
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Pickup and load-completion times are recorded"
+        ],
+        "steps": [
+          {
+            "action": "Place the 99,999-record file in the landing zone",
+            "expected": "The pickup time is recorded"
+          },
+          {
+            "action": "Wait for the PlanCore 6 load to complete",
+            "expected": "The load completion time is recorded and 99,999 members are loaded"
+          },
+          {
+            "action": "Calculate the elapsed time from pickup to load completion",
+            "expected": "The elapsed time is 60 minutes or less"
+          }
+        ],
+        "testData": "HDR for group 0000ZZ0001, File Control Number 000000401, File Type F. 99,999 DTL additions, Subscriber IDs 99900000001 to 99900099999, other fields as in the base record. TRL: Total 000100001; Detail 000099999; Addition 000099999; Change and Termination 000000000; Control Total [to be confirmed].",
+        "expected": "A 99,999-record file goes from pickup to completed PlanCore 6 load within 60 minutes.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-092"
+      },
+      {
+        "title": "File of 100,000 detail records loads within 60 minutes",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Performance environment sized like production",
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Pickup and load-completion times are recorded"
+        ],
+        "steps": [
+          {
+            "action": "Place the 100,000-record file in the landing zone",
+            "expected": "The pickup time is recorded"
+          },
+          {
+            "action": "Wait for the PlanCore 6 load to complete",
+            "expected": "The load completion time is recorded and 100,000 members are loaded"
+          },
+          {
+            "action": "Calculate the elapsed time from pickup to load completion",
+            "expected": "The elapsed time is 60 minutes or less"
+          }
+        ],
+        "testData": "HDR for group 0000ZZ0001, File Control Number 000000402, File Type F. 100,000 DTL additions, Subscriber IDs 99900000001 to 99900100000, other fields as in the base record. TRL: Total 000100002; Detail 000100000; Addition 000100000; Change and Termination 000000000; Control Total [to be confirmed].",
+        "expected": "A 100,000-record file goes from pickup to completed PlanCore 6 load within 60 minutes.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-092"
+      },
+      {
+        "title": "File of 100,001 detail records is processed and timed",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Performance environment sized like production",
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Pickup and load-completion times are recorded"
+        ],
+        "steps": [
+          {
+            "action": "Place the 100,001-record file in the landing zone",
+            "expected": "The pickup time is recorded"
+          },
+          {
+            "action": "Wait for the PlanCore 6 load to complete",
+            "expected": "All 100,001 members are loaded"
+          },
+          {
+            "action": "Calculate the elapsed time from pickup to load completion",
+            "expected": "The elapsed time is recorded; whether the 60-minute target applies above 100,000 records is [to be confirmed]"
+          }
+        ],
+        "testData": "HDR for group 0000ZZ0001, File Control Number 000000403, File Type F. 100,001 DTL additions, Subscriber IDs 99900000001 to 99900100001. TRL: Total 000100003; Detail 000100001; Addition 000100001; Change and Termination 000000000; Control Total [to be confirmed].",
+        "expected": "A file just over 100,000 records loads fully and its elapsed time is measured against the [to be confirmed] target.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-092"
+      },
+      {
+        "title": "Pickup-to-load time of 59 minutes 59 seconds is reported as within the limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Timing monitor in place",
+          "Test harness can delay the load so it completes at a chosen elapsed time"
+        ],
+        "steps": [
+          {
+            "action": "Submit the file and use the harness so the load completes 59 minutes 59 seconds after pickup",
+            "expected": "Pickup and completion times are recorded"
+          },
+          {
+            "action": "Open the timing monitor for the file",
+            "expected": "Elapsed time 00:59:59 is shown as within the 60-minute limit"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Control Number 000000411, 1,000 DTL additions for Subscriber IDs 99900000001 to 99900001000",
+        "expected": "An elapsed time just under 60 minutes is reported as within the limit.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-093"
+      },
+      {
+        "title": "Pickup-to-load time of exactly 60 minutes is reported as within the limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Timing monitor in place",
+          "Test harness can delay the load so it completes at a chosen elapsed time"
+        ],
+        "steps": [
+          {
+            "action": "Submit the file and use the harness so the load completes exactly 60 minutes 00 seconds after pickup",
+            "expected": "Pickup and completion times are recorded"
+          },
+          {
+            "action": "Open the timing monitor for the file",
+            "expected": "Elapsed time 01:00:00 is shown as within the limit"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Control Number 000000412, 1,000 DTL additions for Subscriber IDs 99900000001 to 99900001000",
+        "expected": "An elapsed time of exactly 60 minutes is reported as within the limit.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-093"
+      },
+      {
+        "title": "Pickup-to-load time of 60 minutes 1 second is reported as exceeding the limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Timing monitor in place",
+          "Test harness can delay the load so it completes at a chosen elapsed time"
+        ],
+        "steps": [
+          {
+            "action": "Submit the file and use the harness so the load completes 60 minutes 1 second after pickup",
+            "expected": "Pickup and completion times are recorded"
+          },
+          {
+            "action": "Open the timing monitor for the file",
+            "expected": "Elapsed time 01:00:01 is shown as exceeding the 60-minute limit [how it is flagged to be confirmed]"
+          }
+        ],
+        "testData": "Group 0000ZZ0001, File Control Number 000000413, 1,000 DTL additions for Subscriber IDs 99900000001 to 99900001000",
+        "expected": "An elapsed time just over 60 minutes is reported as exceeding the limit.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "storyRef": "STO-093"
+      },
+      {
+        "title": "Failed load restarts from the point of failure",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Members 99900000001 to 99900010000 do not exist in PlanCore 6",
+          "Test harness can stop the PlanCore 6 load after a chosen record"
+        ],
+        "steps": [
+          {
+            "action": "Submit the 10,000-record file and force the load to fail after record 5,000 is committed",
+            "expected": "The load stops and is marked as failed; members 99900000001 to 99900005000 are in PlanCore 6"
+          },
+          {
+            "action": "Restart the load",
+            "expected": "The load resumes at record 5,001, not at record 1"
+          },
+          {
+            "action": "Check the load log and PlanCore 6",
+            "expected": "Records 1 to 5,000 were not reprocessed and members 99900005001 to 99900010000 are now loaded"
+          }
+        ],
+        "testData": "HDR for group 0000ZZ0001, File Control Number 000000501, File Type C. 10,000 DTL additions, Subscriber IDs 99900000001 to 99900010000, suffix 00, other fields as in the base record. TRL: Total 000010002; Detail 000010000; Addition 000010000; Change and Termination 000000000; Control Total [to be confirmed].",
+        "expected": "After a failure part way through, the restarted load continues from the point of failure and completes the file.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-057"
+        ],
+        "storyRef": "STO-089"
+      },
+      {
+        "title": "Restarted load does not create duplicate member records",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Employer group 0000ZZ0001 is configured with plan code PLNZZ1",
+          "Members 99900000001 to 99900010000 do not exist in PlanCore 6",
+          "Test harness can stop the load while a record is being written"
+        ],
+        "steps": [
+          {
+            "action": "Submit the 10,000-record file and force the load to fail while record 5,000 (member 99900005000) is being written",
+            "expected": "The load stops and is marked as failed"
+          },
+          {
+            "action": "Restart the load and let it complete",
+            "expected": "The load completes"
+          },
+          {
+            "action": "Count PlanCore 6 member records for Subscriber IDs 99900000001 to 99900010000",
+            "expected": "There are exactly 10,000 records and member 99900005000 appears once"
+          }
+        ],
+        "testData": "HDR for group 0000ZZ0001, File Control Number 000000502, File Type C. 10,000 DTL additions, Subscriber IDs 99900000001 to 99900010000. TRL: Total 000010002; Detail 000010000; Addition 000010000; Control Total [to be confirmed].",
+        "expected": "After a restart, every member in the file exists exactly once in PlanCore 6.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-058"
+        ],
+        "storyRef": "STO-090"
+      },
+      {
+        "title": "Repeated restart request after a failure does not reload or duplicate members",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "A load of the 10,000-record file failed after record 5,000 and has been restarted to completion"
+        ],
+        "steps": [
+          {
+            "action": "Request a restart of the same failed load a second time",
+            "expected": "No records are reloaded [whether the request is refused or ignored, and any message, to be confirmed]"
+          },
+          {
+            "action": "Count PlanCore 6 member records for Subscriber IDs 99900000001 to 99900010000",
+            "expected": "There are still exactly 10,000 records with no duplicates"
+          }
+        ],
+        "testData": "File Control Number 000000503 for group 0000ZZ0001; 10,000 DTL additions for Subscriber IDs 99900000001 to 99900010000",
+        "expected": "A duplicate restart request creates no duplicate members and no second load of the file.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-057",
+          "REQ-058"
+        ],
+        "storyRef": "STO-090"
+      },
+      {
+        "title": "Retroactive termination is applied to the member record promptly",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000601 is active in PlanCore 6 for group 0000ZZ0001, plan PLNZZ1, effective 2030-01-01",
+          "The retroactive termination period for group 0000ZZ0001 is set to 60 days for testing",
+          "The time allowed for 'timely' application is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file on 2030-06-01 holding a termination dated 2030-05-15 for member 99900000601",
+            "expected": "The file passes validation"
+          },
+          {
+            "action": "Check the member in PlanCore 6 within the confirmed time [to be confirmed]",
+            "expected": "Coverage shows termination date 2030-05-15"
+          }
+        ],
+        "testData": "HDR: group 0000ZZ0001, File Creation Date 20300601, File Control Number 000000601, File Type C. DTL: Subscriber ID 99900000601, suffix 00, MCFAKERSON / TESTY, DOB 20000101, Gender U, SU, 1 TEST LANE, FAKETOWN, WA, ZIP 99999 + four spaces, group 0000ZZ0001, PLNZZ1, EMP, Coverage Effective Date 20300101, Coverage Termination Date 20300515, Maintenance Type T, Reason 05, Status A, COB N. TRL: Total 000000003; Detail 000000001; Addition 000000000; Change 000000000; Termination 000000001; Control Total [to be confirmed].",
+        "expected": "The retroactive termination appears on the member record within the [to be confirmed] timely window.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-059"
+        ],
+        "storyRef": "STO-096"
+      },
+      {
+        "title": "Duplicate retroactive termination in a later file does not change the member again",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000601 was terminated retroactively to 2030-05-15 by file 000000601"
+        ],
+        "steps": [
+          {
+            "action": "Submit a second change-only file on 2030-06-02 with the same termination record for member 99900000601",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Check the member in PlanCore 6",
+            "expected": "There is one coverage termination dated 2030-05-15 and no second termination or duplicate record [how the duplicate is reported to be confirmed]"
+          }
+        ],
+        "testData": "Same DTL as the prompt-termination case (Subscriber ID 99900000601, termination 20300515, Type T, Reason 05) in a file with File Creation Date 20300602 and File Control Number 000000602",
+        "expected": "A repeated retroactive termination leaves the member record unchanged.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-059"
+        ],
+        "storyRef": "STO-096"
+      },
+      {
+        "title": "Retroactive termination 59 days back, inside the group's allowed period, is applied",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000701 is active in PlanCore 6 for group 0000ZZ0001, effective 2030-01-01",
+          "Group 0000ZZ0001's allowed retroactive termination period is recorded as 60 days (test configuration)",
+          "The date the period is counted from is confirmed (assumed here: file receipt date) [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Submit a file received 2030-06-01 with a termination dated 2030-04-03 for member 99900000701",
+            "expected": "The file passes validation"
+          },
+          {
+            "action": "Check the member in PlanCore 6",
+            "expected": "Coverage shows termination date 2030-04-03"
+          }
+        ],
+        "testData": "HDR: group 0000ZZ0001, File Creation Date 20300601, File Control Number 000000701, File Type C. DTL: Subscriber ID 99900000701, suffix 00, MCFAKERSON / TESTY, DOB 20000101, U, SU, group 0000ZZ0001, PLNZZ1, EMP, effective 20300101, Coverage Termination Date 20300403, Type T, Reason 05, Status A, COB N. TRL: Total 000000003; Detail 000000001; Termination 000000001; Control Total [to be confirmed].",
+        "expected": "A retroactive termination 59 days back, inside the group's 60-day period, is applied.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "storyRef": "STO-098"
+      },
+      {
+        "title": "Retroactive termination exactly 60 days back, on the group's allowed period, is applied",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000702 is active in PlanCore 6 for group 0000ZZ0001, effective 2030-01-01",
+          "Group 0000ZZ0001's allowed retroactive termination period is recorded as 60 days (test configuration)",
+          "The date the period is counted from, and whether the limit day is included, are confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Submit a file received 2030-06-01 with a termination dated 2030-04-02 for member 99900000702",
+            "expected": "The file passes validation"
+          },
+          {
+            "action": "Check the member in PlanCore 6",
+            "expected": "Coverage shows termination date 2030-04-02 [to be confirmed that exactly 60 days is allowed]"
+          }
+        ],
+        "testData": "As the 59-day case but File Control Number 000000702, Subscriber ID 99900000702, Coverage Termination Date 20300402",
+        "expected": "A retroactive termination exactly at the group's 60-day limit is applied.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "storyRef": "STO-098"
+      },
+      {
+        "title": "Retroactive termination 61 days back, beyond the group's allowed period, is not applied",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Member 99900000703 is active in PlanCore 6 for group 0000ZZ0001, effective 2030-01-01",
+          "Group 0000ZZ0001's allowed retroactive termination period is recorded as 60 days (test configuration)",
+          "The date the period is counted from is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Submit a file received 2030-06-01 with a termination dated 2030-04-01 for member 99900000703",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Check the member in PlanCore 6",
+            "expected": "Coverage is still active with no termination date"
+          },
+          {
+            "action": "Check the reject or exception report",
+            "expected": "The termination is listed as beyond the group's allowed retroactive period [reason code and whether it is rejected or held for approval to be confirmed]"
+          }
+        ],
+        "testData": "As the 59-day case but File Control Number 000000703, Subscriber ID 99900000703, Coverage Termination Date 20300401",
+        "expected": "A retroactive termination one day beyond the group's 60-day period is not applied to the member record.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "storyRef": "STO-098"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:59:44.204Z"
+}

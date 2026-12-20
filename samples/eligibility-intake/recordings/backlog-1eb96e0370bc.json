@@ -1,0 +1,433 @@
+{
+  "key": "4713960be4bcc00e1c23c3042fb0cc75b69cb6f36c4764bad83c4150578f9192",
+  "nearKey": "1eb96e0370bc767a5128138c99dbb5e78382f1d9d1ca9c9374f3cb2e9c2381c5",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Error and Reject Handling for Harborview eligibility files",
+      "description": "Reject whole eligibility files that fail validation beyond the reject limit, tell Enrollment Operations and the employer group why, allow a manager-approved override to release a rejected file, and let analysts correct and resubmit suspended records without a new file from the employer group. This re-run updates the backlog for the changed reject limit (more than 5% of detail records) and the new one-hour rejection e-mail to the employer group's file contact."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "File Rejection",
+        "description": "Reject whole files that exceed the 5% record-failure limit, raise a work item and e-mail the employer group's file contact, and release rejected files by approved override.",
+        "capabilityNumber": "5.1",
+        "requirementIds": [
+          "REQ-066",
+          "REQ-067",
+          "REQ-068",
+          "REQ-125"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Correction and Resubmission",
+        "description": "Let Enrollment Operations analysts correct suspended records and resubmit them for loading without a new file from the employer group.",
+        "capabilityNumber": "5.3",
+        "requirementIds": [
+          "REQ-072",
+          "REQ-073"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Reject a whole file when more than 5% of its records fail",
+        "asA": "Enrollment Hub",
+        "iWant": "to reject the whole eligibility file when more than 5% of its detail records fail validation",
+        "soThat": "badly broken files never partly load into member records",
+        "acceptance": [
+          {
+            "given": "a file with 1,000 detail records of which 50 fail validation (exactly 5%)",
+            "when": "the file-level check runs",
+            "then": "the file is not rejected and the 950 valid records continue to the next step"
+          },
+          {
+            "given": "a file with 1,000 detail records of which 51 fail validation (5.1%, which exceeds the limit)",
+            "when": "the file-level check runs",
+            "then": "the whole file is marked rejected with reason FILE-REJECT-THRESHOLD, no record from it is loaded, and the failure rate is recorded"
+          },
+          {
+            "given": "a file whose detail record count is missing or zero",
+            "when": "the file-level check runs",
+            "then": "the file is rejected with a reason stating that no detail records were found, and no division by zero error occurs"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "The check already exists at 10% or more; the work is changing the rule to strictly more than 5% and retesting the boundary cases.",
+        "workType": "error-handling",
+        "dependsOn": [],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "cites": [
+          "S-188"
+        ],
+        "subtasks": [
+          {
+            "title": "Change the reject limit to more than 5%",
+            "description": "Update the file-level validator rule from 10% or more to strictly greater than 5% of detail records failing."
+          },
+          {
+            "title": "Test the boundary cases",
+            "description": "Unit test files at 4.9%, exactly 5%, 5.1% and with no detail records."
+          },
+          {
+            "title": "Update the reject reason text",
+            "description": "Change the reason wording shown on the work item and acknowledgement to quote the 5% limit."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Monitor how close files come to the 5% reject limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see each file's record failure rate against the 5% reject limit and be warned when a file comes close",
+        "soThat": "I can contact an employer group about worsening data before its files start being rejected",
+        "acceptance": [
+          {
+            "given": "a file with a 2% record failure rate",
+            "when": "it finishes validation",
+            "then": "the dashboard shows the file, its employer group and its 2% rate against the 5% limit with no warning"
+          },
+          {
+            "given": "a file with a 4.2% record failure rate, which is above the 4% warning level",
+            "when": "it finishes validation",
+            "then": "the dashboard flags the file as near the limit and a warning is sent to the operations queue naming the file and the employer group"
+          },
+          {
+            "given": "a file rejected at 6.3%, which exceeds the limit",
+            "when": "the dashboard refreshes",
+            "then": "the file is shown as rejected with its rate, and the employer group's last ten files show their rates so the trend is visible"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the existing dashboard and alerting; the work is resetting the limit and warning level to the new 5% figure and retesting.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "cites": [
+          "S-188"
+        ],
+        "subtasks": [
+          {
+            "title": "Reset the limit line and warning level",
+            "description": "Change the dashboard limit from 10% to 5% and the near-limit warning to 4%."
+          },
+          {
+            "title": "Configure the near-limit warning",
+            "description": "Route near-limit warnings to the Enrollment Operations queue."
+          },
+          {
+            "title": "Test the dashboard figures",
+            "description": "Check rates shown for files below, near and above the limit."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Release a rejected file for loading by override",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "to approve an override that releases a rejected file for loading",
+        "soThat": "a file rejected for exceeding the 5% limit can still load its valid records when the business judges it safe",
+        "acceptance": [
+          {
+            "given": "a file rejected at 6% and an override request raised by an analyst with a reason",
+            "when": "the Enrollment Operations Manager approves it",
+            "then": "the file's valid records are released to loading, its failed records go to suspense, and the approval, approver, time and reason are recorded in the audit trail"
+          },
+          {
+            "given": "an analyst who does not hold the Enrollment Operations Manager role",
+            "when": "they try to approve the override",
+            "then": "the approval is refused with a message that manager approval is required and the file stays rejected"
+          },
+          {
+            "given": "an override request with the reason missing",
+            "when": "it is submitted",
+            "then": "it is refused until a reason is entered"
+          },
+          {
+            "given": "a file that has already been released by override",
+            "when": "a second override is attempted",
+            "then": "it is refused as a duplicate and no record is loaded twice"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs the approval step, role check, audit entry and release into loading; the 5% change only alters the test data and wording.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-23",
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "cites": [
+          "S-187"
+        ],
+        "subtasks": [
+          {
+            "title": "Update override screens for the 5% limit",
+            "description": "Show the file's failure rate against the 5% limit on the override request and approval screens."
+          },
+          {
+            "title": "Enforce manager-only approval",
+            "description": "Check the Enrollment Operations Manager role before release."
+          },
+          {
+            "title": "Record override in the audit trail",
+            "description": "Write requester, approver, time and reason."
+          },
+          {
+            "title": "Test release and refusal paths",
+            "description": "Test approval, wrong role, missing reason and duplicate override."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "E-mail the employer group when its file is rejected",
+        "asA": "employer group file contact",
+        "iWant": "to receive an e-mail within one hour of my file being rejected giving the file name and the reason",
+        "soThat": "I can fix and resend the file without waiting for a phone call",
+        "acceptance": [
+          {
+            "given": "a file from an employer group with a confirmed file contact e-mail",
+            "when": "the file is rejected for exceeding the 5% limit",
+            "then": "an e-mail is sent to that contact within one hour giving the file name and the rejection reason, and the send time is recorded against the file"
+          },
+          {
+            "given": "an employer group whose file contact e-mail is missing",
+            "when": "its file is rejected",
+            "then": "no e-mail is attempted and a work item is raised for Enrollment Operations stating that the contact is missing"
+          },
+          {
+            "given": "the mail service is unavailable",
+            "when": "the e-mail send fails",
+            "then": "the send is retried every 10 minutes and, if still failing, the work item for the rejection is marked notification failed"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A single templated e-mail from the existing reject handler; the contact lookup and retry make it more than trivial.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-22",
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "cites": [
+          "S-189"
+        ],
+        "subtasks": [
+          {
+            "title": "Write the rejection e-mail template",
+            "description": "Include file name, employer group and rejection reason."
+          },
+          {
+            "title": "Look up the group's file contact",
+            "description": "Read the confirmed file contact from the employer group configuration."
+          },
+          {
+            "title": "Build send with retry",
+            "description": "Send on rejection, retry on failure and record the send time."
+          },
+          {
+            "title": "Test missing contact and mail outage",
+            "description": "Confirm the work item is raised in each case."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Alert operations before the one-hour rejection e-mail limit is missed",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see the time from rejection to e-mail for every rejected file and be alerted when the one-hour limit is at risk",
+        "soThat": "employer groups are always told about a rejected file within one hour",
+        "acceptance": [
+          {
+            "given": "a file rejected at 10:00",
+            "when": "its e-mail is sent at 10:12",
+            "then": "the dashboard shows the file as notified on time with an elapsed time of 12 minutes"
+          },
+          {
+            "given": "a file rejected at 10:00",
+            "when": "no e-mail has been sent by 10:45",
+            "then": "an alert is sent to the operations queue naming the file and the employer group so the contact can be told by another route"
+          },
+          {
+            "given": "a file whose e-mail was sent at 11:05 after a rejection at 10:00",
+            "when": "the dashboard refreshes",
+            "then": "the file is shown as late and is counted in the month's missed-limit total"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses the existing alerting tool; the work is the elapsed-time rule and the late count.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s4"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "cites": [
+          "S-189"
+        ],
+        "subtasks": [
+          {
+            "title": "Measure rejection-to-e-mail time",
+            "description": "Compare the rejection time and e-mail send time for each file."
+          },
+          {
+            "title": "Configure the at-risk alert",
+            "description": "Alert the operations queue at 45 minutes with no e-mail sent."
+          },
+          {
+            "title": "Add the late count to the dashboard",
+            "description": "Show on-time and late notifications by month."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Agree the procedure for working rejected files",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a written procedure for working rejected-file items, covering the 5% limit, override requests and the employer group e-mail",
+        "soThat": "every analyst handles a rejected file the same way and nothing is missed",
+        "acceptance": [
+          {
+            "given": "the draft procedure",
+            "when": "it is reviewed by the Enrollment Operations Manager",
+            "then": "it states the 5% limit, when to request an override, who approves it, and what to do when the rejection e-mail fails or is late, and it is signed off"
+          },
+          {
+            "given": "a draft that still refers to the old 10% limit",
+            "when": "it is reviewed",
+            "then": "it is returned for correction and is not published"
+          },
+          {
+            "given": "an analyst working a rejected-file item",
+            "when": "they skip the step of confirming the employer group was told",
+            "then": "the work item cannot be closed until that step is recorded"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Updating an existing procedure for the new limit and the e-mail step; little new content.",
+        "workType": "process",
+        "dependsOn": [
+          "s3",
+          "s4"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-066",
+          "REQ-067",
+          "REQ-068",
+          "REQ-125"
+        ],
+        "cites": [
+          "S-186",
+          "S-187",
+          "S-188",
+          "S-189"
+        ],
+        "subtasks": [
+          {
+            "title": "Revise the rejected-file procedure",
+            "description": "Replace the 10% limit with more than 5% and add the e-mail check step."
+          },
+          {
+            "title": "Review and sign off",
+            "description": "Walk through with the Enrollment Operations Manager and record sign-off."
+          },
+          {
+            "title": "Publish to the operations runbook",
+            "description": "Replace the old version in the work queue procedures."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Train analysts on reject and suspense handling",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on working rejected files, override requests, the employer group e-mail and correcting and resubmitting suspended records",
+        "soThat": "I can handle rejects and suspense correctly from go-live",
+        "acceptance": [
+          {
+            "given": "an analyst who completes the training",
+            "when": "they take the practical check of working a file rejected at 6% and correcting a suspended record",
+            "then": "they score at least 80% and are recorded as trained"
+          },
+          {
+            "given": "an analyst who scores below 80% on the check",
+            "when": "the result is recorded",
+            "then": "they are booked on a refresher and are not given reject-handling work until they pass"
+          },
+          {
+            "given": "training material that still quotes the 10% limit",
+            "when": "it is reviewed before delivery",
+            "then": "it is corrected before any session is run"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Existing course needs updating for the 5% limit and e-mail step plus a revised practical check.",
+        "workType": "training",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-066",
+          "REQ-067",
+          "REQ-068",
+          "REQ-072",
+          "REQ-073",
+          "REQ-125"
+        ],
+        "cites": [
+          "S-186",
+          "S-187",
+          "S-188",
+          "S-189",
+          "S-194"
+        ],
+        "subtasks": [
+          {
+            "title": "Update training material",
+            "description": "Change the reject limit to more than 5% and add the employer group e-mail and late-alert steps."
+          },
+          {
+            "title": "Revise the practical check",
+            "description": "Use a file rejected at 6% and a suspended record correction as the exercises."
+          },
+          {
+            "title": "Deliver sessions and record results",
+            "description": "Run sessions, record scores and book refreshers for anyone below 80%."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:38:48.977Z"
+}

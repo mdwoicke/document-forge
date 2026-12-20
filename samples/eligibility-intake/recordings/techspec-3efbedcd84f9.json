@@ -1,0 +1,586 @@
+{
+  "key": "d2b63cf1fc929b980cde0068c4133d4444703f25dce347c127d5696bb6f5281d",
+  "nearKey": "3efbedcd84f9c053356cf8cfa516a59f73b35c3b1fbf921b219670422d62cca3",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "7. Load Processing",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "For files in the new 300-byte layout, the PlanCore 6 transaction builder and the load sequencer replace ELGIN030. The transaction builder turns each accepted, translated and matched record into an add, change or termination transaction. The load sequencer submits these transactions to PlanCore 6 through the existing batch load interface, with no change to the PlanCore 6 member data model. The legacy pipe-delimited ELGIN programs are not decommissioned by this project and continue to process legacy-format files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-18",
+          "CMP-19",
+          "CMP-20",
+          "REQ-119",
+          "CMP-34",
+          "FLW-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The design assumes that the PlanCore 6 load programs accept Meridian Enrollment Hub transactions through the existing batch load interface without changes to the member data model. If this does not hold, the transaction builder and the PlanCore 6 load programs both need rework.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "assumption",
+        "refs": [
+          "REQ-119",
+          "CMP-20"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.1 Load preconditions",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "No record from a file is loaded until the whole file has passed file-level validation.",
+            "refs": [
+              "REQ-055",
+              "CMP-11",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Files for the same employer group are loaded in the order of the sequence number in their file names. The sequence number comes from the file register.",
+            "refs": [
+              "REQ-054",
+              "CMP-07",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "A file whose header environment indicator is T is validated and acknowledged but never loaded to PlanCore 6. It also cannot be released to load by override.",
+            "refs": [
+              "REQ-011",
+              "CMP-08",
+              "CMP-19",
+              "CMP-23"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Files whose names do not match the published pattern are moved to the unrecognised-files folder and never reach the load.",
+            "refs": [
+              "REQ-005",
+              "CMP-06"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Duplicated and truncated files are stopped before load by the file-level checks: file control number seen in the last 12 months, trailer count and trailer control total.",
+            "refs": [
+              "REQ-100",
+              "CMP-11"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "No load runs inside the PlanCore 6 end-of-day cycle between 23:00 and 05:00 Eastern Time.",
+            "refs": [
+              "REQ-110",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "A rejected file that the Enrollment Operations Manager releases by override still goes through the load sequencer and follows the same rules. Every release is recorded in the audit trail.",
+            "refs": [
+              "REQ-067",
+              "CMP-23",
+              "CMP-31"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.2 Transactions by maintenance type",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-18"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The code translation tables translate the clearinghouse maintenance type code to a PlanCore 6 value. The translated value decides which transaction the builder creates.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-14",
+          "CMP-15",
+          "CMP-18"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Maintenance type",
+          "PlanCore 6 transaction",
+          "Behaviour"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Addition",
+              "Add",
+              "Applies the new member and coverage to PlanCore 6."
+            ],
+            "refs": [
+              "REQ-045",
+              "CMP-18"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Change",
+              "Change",
+              "Applies the changed member and coverage data to the matched PlanCore 6 member."
+            ],
+            "refs": [
+              "REQ-046",
+              "CMP-18",
+              "CMP-16"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Termination",
+              "Termination",
+              "Ends coverage for the member. When a subscriber is terminated, coverage for all of that subscriber's dependents ends on the same date; the employer no longer has to send a separate termination for each dependent."
+            ],
+            "refs": [
+              "REQ-047",
+              "CMP-18"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "CMP-18"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Maintenance type",
+          "PlanCore 6 data affected"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Addition",
+              "A row in MBR_MASTER when the member does not already exist, a row in MBR_COVERAGE, a home address row in MBR_ADDRESS and, when supplied, a row in MBR_PCP (carried from the prior-generation specification; confirm)."
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Change",
+              "Name, date of birth, gender, address, plan, tier and PCP are updated from the record (carried from the prior-generation specification; confirm)."
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Termination",
+              "MBR_COVERAGE.COV_TERM_DT is set to the record's termination date, or to the run date when the termination date is blank (carried from the prior-generation specification; confirm)."
+            ],
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Today a change overwrites every field, including fields that are blank on the file. The graph does not say whether the new load keeps this rule or leaves PlanCore 6 values unchanged when a field is blank. This needs a decision.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Still to be confirmed: the maintenance type code values in the translation tables, and the outcome when no PlanCore 6 member matches a record (for example, a change for an unknown member).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-14",
+          "CMP-16"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.3 Retroactive and future-dated changes",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-17"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Retroactive terminations are applied promptly, but only within the period allowed by each group's agreement. The period is held in the employer group configuration table. Retroactive terminations outside the period are not loaded; they go to suspense for review. This replaces the current behaviour, where retroactive changes are applied with no limit on how far back the date may go.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-059",
+          "CMP-17",
+          "CMP-09",
+          "FLW-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The retroactive termination limit for each group is not yet known. Group configuration cannot be completed until it is confirmed from the group agreements.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-09",
+          "CMP-17"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Changes with a future coverage effective date are loaded when received. They carry their effective date, so PlanCore 6 applies them on that date. Records with an effective date more than 90 days after the processing date are rejected by record-level validation and never reach the load.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-062",
+          "CMP-17",
+          "REQ-023",
+          "CMP-12"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.4 Records that are not loaded",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-24"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Records that fail record-level validation are held in the error suspense queue with an error message. The remaining records in the file continue to load.",
+            "refs": [
+              "REQ-070",
+              "CMP-24",
+              "FLW-02"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Records whose name and date-of-birth match finds more than one PlanCore 6 member are not loaded. They are routed to Enrollment Operations for match review.",
+            "refs": [
+              "REQ-042",
+              "CMP-16",
+              "CMP-26",
+              "FLW-03"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Retroactive terminations outside the group's allowed period go to suspense.",
+            "refs": [
+              "CMP-17"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Enrollment Operations analysts can correct a held record and resubmit it for loading without a new file from the group. Only users with an Enrollment Operations role can do this, and every correction is audited. Records held more than 30 calendar days are closed and reported to the group.",
+            "refs": [
+              "REQ-073",
+              "CMP-25",
+              "CMP-30",
+              "CMP-31"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-24"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.5 Commit, checkpoint and restart",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The load sequencer checkpoints each load. A load that fails part way through restarts from the point of failure, not from the beginning of the file, and the restart creates no duplicate member records in PlanCore 6. This replaces the current procedure, where operations rerun the whole file and rely on rule V-09 to skip additions already applied.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-057",
+          "REQ-058",
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Rows are committed every 1,000 rows (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not define the checkpoint interval, or how its relationship to the commit interval prevents duplicates on restart. Both must be set in the detailed design.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "7.6 Timing and throughput",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Target",
+          "Value"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Throughput",
+              "A file of 100,000 detail records is processed from pickup to completion of the PlanCore 6 load within 60 minutes."
+            ],
+            "refs": [
+              "REQ-056",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Business-day turnaround",
+              "For a file received on a business day before 14:00: received, validated, translated, matched, loaded to PlanCore 6 and acknowledged to the clearinghouse within 4 hours of receipt."
+            ],
+            "refs": [
+              "REQ-049",
+              "REQ-050",
+              "REQ-051",
+              "REQ-052",
+              "REQ-053",
+              "CMP-19"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Median receipt-to-load time",
+              "Under 8 hours, down from 31 hours today."
+            ],
+            "refs": [
+              "REQ-097"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Pickup window",
+              "Every 15 minutes, 05:00 to 22:00 Eastern Time, Monday to Saturday. This replaces the 02:00 nightly batch."
+            ],
+            "refs": [
+              "CMP-05"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Load blackout",
+              "No load runs between 23:00 and 05:00 Eastern Time."
+            ],
+            "refs": [
+              "REQ-110",
+              "CMP-19"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-19"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The daily reconciliation report compares, for each employer group, the records received with the records loaded to PlanCore 6. It is published by 07:00 Eastern Time each business day.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-081",
+          "CMP-28",
+          "CMP-07"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The add, change and termination loads into the same PlanCore 6 member data are carried over. What changes: dependents are now terminated with their subscriber, retroactive terminations are limited per group, and restart resumes from a checkpoint instead of rerunning the file. What is new: file-level gating, sequence ordering, test-file blocking, the load blackout window and the timing targets."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:48:36.214Z"
+}

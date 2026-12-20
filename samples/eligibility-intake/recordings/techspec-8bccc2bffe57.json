@@ -1,0 +1,1000 @@
+{
+  "key": "04d50b609719a5aac63e50c0aa83b863a52c7124d8891f2592f59f68b261b877",
+  "nearKey": "8bccc2bffe570f5f7d7c9f5d1fb63b71da6c0ee0e20510fc30632e8496539a0d",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "5. Validation Rules",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Inbound files are validated at two levels: file level and record level. No record from a file is loaded to PlanCore 6 until the whole file has passed file-level validation. A file that fails any file-level rule is rejected as a whole.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-055",
+          "REQ-019"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Record-level rules run on each detail record independently. A detail record that fails a record-level rule is rejected, and the remaining records in the file continue to load. If more than 5% of the file's detail records fail record-level validation, the whole file is rejected.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-070",
+          "REQ-018"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This replaces the prior generation, which validated only individual rows and never rejected a file as a whole.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-018",
+          "REQ-055"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "5.1 File-level validation",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "File-level rules check the file name, the record structure, the header and the trailer. Where the graph does not yet fix the action for a rule, the table shows \"To be confirmed\".",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-004",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Check",
+          "Fields (record, positions)",
+          "On failure"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "File name follows the naming pattern published in the clearinghouse companion guide",
+              "File name",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-004"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Every record is exactly 300 bytes long, not counting the line terminator",
+              "All records",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-017",
+              "REQ-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "The file has exactly one header record, with Record Type HDR",
+              "Header Record Type (1-3)",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-014",
+              "DE-001"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "The file has exactly one trailer record, with Record Type TRL",
+              "Trailer Record Type (1-3)",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-015",
+              "DE-044"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Sender ID is TIDEWATERDX and Receiver ID is HARBORVIEWHP",
+              "Header Sender ID (4-18), Receiver ID (19-33)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-002",
+              "DE-003"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Number is a configured group and matches the group number in the file name",
+              "Header Employer Group Number (34-43)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-004",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Creation Date is a valid CCYYMMDD date that matches the date in the file name; File Creation Time is between 000000 and 235959",
+              "Header File Creation Date (44-51), File Creation Time (52-57)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-005",
+              "DE-006",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Layout Version is 0200",
+              "Header Layout Version (77-80)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-010",
+              "REQ-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Trailer Employer Group Number equals the header group number",
+              "Trailer Employer Group Number (4-13)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-045"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Trailer File Control Number equals the header File Control Number",
+              "Header File Control Number (58-66), Trailer File Control Number (14-22)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-007",
+              "DE-046"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Total Record Count equals the number of records received, including header and trailer. A shortfall indicates a truncated file.",
+              "Trailer Total Record Count (23-31)",
+              "Reject the file"
+            ],
+            "refs": [
+              "DE-047"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Detail Record Count equals the number of detail records received",
+              "Trailer Detail Record Count",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-016",
+              "DE-048"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Control Total equals the sum of the Coverage Effective Dates on all detail records, each read as an eight-digit number",
+              "Trailer Control Total (68-82); detail Coverage Effective Date",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-020",
+              "DE-052",
+              "DE-032"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "No more than 5% of detail records fail record-level validation",
+              "All detail records",
+              "Reject the file"
+            ],
+            "refs": [
+              "REQ-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Environment Indicator is T",
+              "Header Environment Indicator (81)",
+              "Validate and acknowledge in test mode. Never load to PlanCore 6."
+            ],
+            "refs": [
+              "REQ-011",
+              "DE-011"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Control Number has already been received for the group (duplicated file)",
+              "Header File Control Number (58-66)",
+              "To be confirmed"
+            ],
+            "refs": [
+              "DE-007"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Replaces Control Number, when populated, is a file control number previously received for the group",
+              "Header Replaces Control Number (67-75)",
+              "To be confirmed, including how the replaced file is handled"
+            ],
+            "refs": [
+              "DE-008"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Type agrees with the file type configured for the group",
+              "Header File Type (76)",
+              "To be confirmed"
+            ],
+            "refs": [
+              "DE-009",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Addition, Change and Termination Counts equal the number of detail records with maintenance type A, C and T",
+              "Trailer Addition Count (41-49), Change Count (50-58), Termination Count (59-67)",
+              "To be confirmed"
+            ],
+            "refs": [
+              "DE-049",
+              "DE-050",
+              "DE-051",
+              "DE-034"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "The file holds no more than 400,000 detail records",
+              "Trailer Detail Record Count",
+              "To be confirmed"
+            ],
+            "refs": [
+              "DE-048"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-004",
+          "REQ-011",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-020",
+          "DE-001",
+          "DE-002",
+          "DE-003",
+          "DE-004",
+          "DE-005",
+          "DE-006",
+          "DE-007",
+          "DE-008",
+          "DE-009",
+          "DE-010",
+          "DE-011",
+          "DE-044",
+          "DE-045",
+          "DE-046",
+          "DE-047",
+          "DE-048",
+          "DE-049",
+          "DE-050",
+          "DE-051",
+          "DE-052"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Files for the same employer group that pass file-level validation are loaded in the order of the sequence number in their file names.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-054"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "5.2 Record-level validation",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each detail record is checked against the rules below. Code lists for fields described as \"one of the listed codes\" are those published in the file layout.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "DE-035",
+          "DE-036"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Field (positions)",
+          "Check",
+          "On failure"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Record Type (1-3)",
+              "Must be DTL",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "All required fields",
+              "Every field marked as required in the layout is populated, including Address Line 1, City and Coverage Effective Date. Coverage Termination Date is required when the Maintenance Type Code is T.",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-021",
+              "DE-023",
+              "DE-025",
+              "DE-032",
+              "DE-033",
+              "DE-034"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Date of Birth (78-85), Coverage Effective Date, Coverage Termination Date (243-250), Hire Date (255-262)",
+              "Each populated date is a valid calendar date in CCYYMMDD format. Termination Date and Hire Date may be spaces.",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-022",
+              "DE-019",
+              "DE-032",
+              "DE-033",
+              "DE-037"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Date of Birth (78-85)",
+              "Not in the future",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Subscriber ID (4-14)",
+              "Exactly 11 alphanumeric characters",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-027",
+              "DE-014"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Suffix (15-16)",
+              "Two digits; 00 for the subscriber",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-028",
+              "DE-015"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Relationship Code (87-88)",
+              "Consistent with the member suffix: SU is used only with suffix 00",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-026",
+              "DE-021",
+              "DE-015"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Subscriber ID (4-14)",
+              "Subscriber already exists in PlanCore 6 or is added in the same file",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-025",
+              "DE-014"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Number (216-225)",
+              "Equals the header group number",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-029"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Plan Code (226-231)",
+              "Valid for the employer group, as configured for the group",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-024",
+              "REQ-013",
+              "DE-030"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Effective Date",
+              "Not more than 90 days after the date the file is processed",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-023",
+              "DE-032"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Termination Date (243-250)",
+              "Not earlier than the Coverage Effective Date",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-030",
+              "DE-033"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Termination Date (243-250)",
+              "A retroactive termination falls within the period allowed by the employer group agreement",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-060",
+              "DE-033"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Relationship Code, Date of Birth, Disabled Dependent Indicator (89)",
+              "A dependent meets the dependent eligibility rules of the plan they are enrolled in",
+              "Reject the record"
+            ],
+            "refs": [
+              "REQ-031",
+              "DE-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Middle Initial (77)",
+              "Letter A to Z or space",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "State Code (195-196)",
+              "A two-letter postal state code",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-026"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "ZIP Code (197-205)",
+              "Five digits, then four digits or four spaces",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Phone Number (206-215)",
+              "When populated, ten digits",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Maintenance Reason Code (252-253)",
+              "One of the listed codes",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-035"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employment Status Code (254)",
+              "One of the listed codes",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-036"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Hire Date (255-262)",
+              "Populated on subscriber records only",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-037"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "COB Indicator (273)",
+              "Y, N or U",
+              "Reject the record"
+            ],
+            "refs": [
+              "DE-039"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Other Coverage Carrier ID (274-283)",
+              "Expected when the COB Indicator is Y",
+              "To be confirmed"
+            ],
+            "refs": [
+              "DE-040",
+              "DE-039"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PCP Identifier (263-272)",
+              "When populated, a Harborview provider identifier",
+              "Warning only. The record loads and no PCP is assigned. (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "DE-038"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Coverage Effective Date",
+              "Not more than 60 days before the date the file is processed",
+              "Warning only. The record loads. (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "DE-032"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Maintenance Type Code (251)",
+              "For C and T, the member already exists in PlanCore 6. For A, the member has no open coverage with the group.",
+              "Reject the record (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "DE-034",
+              "REQ-039"
+            ],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-030",
+          "REQ-031",
+          "REQ-060",
+          "DE-013",
+          "DE-014",
+          "DE-015",
+          "DE-018",
+          "DE-019",
+          "DE-021",
+          "DE-022",
+          "DE-026",
+          "DE-027",
+          "DE-028",
+          "DE-029",
+          "DE-030",
+          "DE-032",
+          "DE-033",
+          "DE-035",
+          "DE-036",
+          "DE-037",
+          "DE-038",
+          "DE-039",
+          "DE-040"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each rejected record is reported with the reason code of the first rule it fails (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-078"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The acknowledgement file reports the number of detail records received, accepted, rejected and held in suspense.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-078"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "5.3 Member matching checks",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each incoming member is matched to an existing PlanCore 6 member by Subscriber ID and Member Suffix.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-039",
+          "DE-014",
+          "DE-015"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Where that match finds no member, the system matches on last name, first name and date of birth. Names are converted to upper case, and characters PlanCore 6 cannot store are removed, before matching.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-040",
+          "DE-016",
+          "DE-017",
+          "DE-019"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "If the name and date-of-birth match finds more than one PlanCore 6 member, the record is not loaded.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-042"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "5.4 Rejected file override",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A rejected file may be released for loading by an override approved by the Enrollment Operations Manager. This requirement is a \"should\", not a \"shall\".",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-067"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "An override does not change the rule that a file with Environment Indicator T is never loaded to PlanCore 6.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-011",
+          "REQ-067"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "5.5 Open points",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Duplicate member records within a file: the requirement says only that they are handled \"appropriately\". The detection rule and the action need to be defined before build.",
+            "refs": [
+              "REQ-029"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Duplicated files: decide the action when a file control number has already been received for the group.",
+            "refs": [
+              "DE-007"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Resubmissions: decide how a file that replaces an earlier file is handled.",
+            "refs": [
+              "DE-008"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Undecided mismatch actions: decide what happens when the file type does not agree with the group configuration, when the maintenance-type counts do not match, and when a file holds more than 400,000 detail records.",
+            "refs": [
+              "DE-009",
+              "DE-048",
+              "DE-049",
+              "DE-050",
+              "DE-051"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Ambiguous match: confirm whether a record with more than one name and date-of-birth match is rejected or held in suspense.",
+            "refs": [
+              "REQ-042",
+              "REQ-078"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Retroactive termination limit: the group agreement period is not among the group configuration items. Confirm where it is held.",
+            "refs": [
+              "REQ-060",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Override scope: confirm whether an override can release only a file rejected under the 5% threshold, or also a file that fails a structural check.",
+            "refs": [
+              "REQ-067",
+              "REQ-018"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Reason codes: the graph defines no reason codes for the new rules. A reason code list is needed for the acknowledgement file.",
+            "refs": [
+              "REQ-078"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-029",
+          "DE-007",
+          "DE-008",
+          "DE-009",
+          "DE-048",
+          "REQ-042",
+          "REQ-060",
+          "REQ-067",
+          "REQ-078"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "Record-level rejection with the rest of the file loading is carried; the rules are rewritten for the 300-byte layout (CCYYMMDD dates, 11-character subscriber ID, two-digit suffix, plan codes valid for the group); file-level validation, the 5% whole-file rejection, test-mode handling, duplicate-file detection and the manager override are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:47:40.261Z"
+}

@@ -1,0 +1,526 @@
+{
+  "key": "a29eb92f3e71b9b1ae5666028dc63b356a51e9084c9cc7d8a7270a8cbca21e8b",
+  "nearKey": "0568dfd4c6212fbc6f0c3c2575d16aa31d06c0e782b0d316c59dcd0c50c375bb",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "9. Acknowledgements",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The intake solution returns an outbound acknowledgement file to the clearinghouse for every inbound eligibility file it receives, whether the file is accepted or rejected. This replaces the current arrangement, in which the plan sends no acknowledgement and the clearinghouse can confirm only that a file was transmitted, not whether the plan loaded it.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-076",
+          "REQ-077",
+          "IF-01",
+          "IF-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.1 When an Acknowledgement Is Produced",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "One acknowledgement file is produced per inbound file after validation ends. Every inbound file produces an acknowledgement, including files rejected as a whole. The service target is an acknowledgement for 100% of inbound files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-076",
+          "REQ-098",
+          "IF-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The acknowledgement reports the outcome of intake validation. That validation includes the following checks:",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-021",
+          "REQ-022"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "The file has exactly one header record.",
+            "refs": [
+              "REQ-014"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The file has exactly one trailer record.",
+            "refs": [
+              "REQ-015"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The detail record count in the trailer equals the number of detail records received.",
+            "refs": [
+              "REQ-016"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Every field marked as required in the file layout is populated on each detail record.",
+            "refs": [
+              "REQ-021"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Every date field holds a valid calendar date in CCYYMMDD format.",
+            "refs": [
+              "REQ-022"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-021",
+          "REQ-022"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say which failed checks reject the whole file and which reject only the affected detail record. The graph also does not say whether the acknowledgement carries reject reasons, or only counts. Both must be agreed before the acknowledgement layout is fixed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-02",
+          "REQ-078"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.2 Content",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Item",
+          "Description"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Detail records received",
+              "Number of detail records read from the inbound file",
+              "Required"
+            ],
+            "refs": [
+              "REQ-078",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Detail records accepted",
+              "Number of detail records that passed validation",
+              "Required"
+            ],
+            "refs": [
+              "REQ-078",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Detail records rejected",
+              "Number of detail records that failed validation",
+              "Required"
+            ],
+            "refs": [
+              "REQ-078",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Detail records held in suspense",
+              "Number of detail records held in suspense",
+              "Required"
+            ],
+            "refs": [
+              "REQ-078",
+              "IF-02"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-078",
+          "IF-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The acknowledgement file format is not yet defined; it is to be agreed separately with Tidewater Data Exchange. Record layout, file naming and the identifier that links each acknowledgement to its inbound file are open.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-02"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.3 Delivery and Timing",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Attribute",
+          "Value"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Recipient",
+              "Clearinghouse (Tidewater Data Exchange)"
+            ],
+            "refs": [
+              "REQ-077",
+              "REQ-079"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Protocol",
+              "SFTP to the clearinghouse SFTP server"
+            ],
+            "refs": [
+              "REQ-079",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Location",
+              "/outbound/<folder>, as agreed with Tidewater Data Exchange; folder name to be confirmed"
+            ],
+            "refs": [
+              "REQ-079",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Frequency",
+              "One acknowledgement per inbound file"
+            ],
+            "refs": [
+              "REQ-076",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Target time",
+              "Within 30 minutes of the end of validation"
+            ],
+            "refs": [
+              "REQ-080",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Business commitment",
+              "Each eligibility update acknowledged to the clearinghouse within one business day of receipt"
+            ],
+            "refs": [
+              "REQ-053"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-077",
+          "REQ-079",
+          "REQ-080",
+          "REQ-053",
+          "IF-02"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The 30-minute target is the operational aim (a \"should\" requirement). The one-business-day limit is the binding commitment to the clearinghouse. An acknowledgement that misses the 30-minute target must still be sent within one business day of receipt.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-080",
+          "REQ-053"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not define how the plan detects or recovers from a failed SFTP delivery: retry policy, alerting, and manual resend. These are needed to meet the 100% acknowledgement target.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-098",
+          "IF-02"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.4 Test-Mode Files",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "A file whose header environment indicator is T is acknowledged in test mode.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-010"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not say how a test-mode acknowledgement differs from a production one. For example, it does not say whether the acknowledgement carries a test indicator or uses a different folder. It also does not say whether test-file records are kept out of the PlanCore 6 load.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-010",
+          "IF-02",
+          "IF-03"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.5 Retention",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Acknowledgement files are retained together with the inbound eligibility files they answer. At the end of the retention period, both are securely destroyed.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The retention requirements conflict. REQ-094 requires 10 years from the date of receipt. REQ-095 and REQ-096 require 7 years, followed by secure destruction. Records Management must confirm a single period before build.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "9.6 Related Notifications and Reconciliation",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The acknowledgement file goes to the clearinghouse only; employer groups do not receive it. The only direct notice to an employer group in the graph is the suspense closure notice. That notice is sent when records are closed after 30 days in suspense, to the contact e-mail held in group configuration. Account Managers must confirm the file contact for every group before go-live.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-077",
+          "IF-08",
+          "REQ-117"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Rejected files, multiple-match records and retro addition holds create Enrollment Operations work items. Each work item carries the intake id, group, reason and record reference. The graph does not say whether analysts still e-mail senders about rejected rows, as they do today.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-06"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Enrollment Operations can run report RPT-ELG-CNT on request. The report lists the number of rows staged, applied and rejected per file over a date range. It supports the monthly manual reconciliation with the clearinghouse portal counts. (carried from the prior-generation specification; confirm)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The new daily reconciliation report shows received versus loaded counts per employer group and is published by 07:00 ET on business days. It needs to be confirmed whether this report, together with the counts in each acknowledgement, replaces RPT-ELG-CNT and the monthly manual reconciliation, or runs alongside them.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "IF-05",
+          "REQ-078"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "new",
+    "changeNote": "The prior generation sent no acknowledgement; the new solution sends an SFTP acknowledgement file with record counts to the clearinghouse for every inbound file, while the on-request RPT-ELG-CNT count report is carried pending confirmation."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:29:50.618Z"
+}

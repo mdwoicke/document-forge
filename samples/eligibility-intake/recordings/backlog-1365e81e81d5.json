@@ -1,0 +1,1065 @@
+{
+  "key": "0796c4d80c9f85d5365bf5b61c36a99057f85479dbcda56874c7352daeb08c1a",
+  "nearKey": "1365e81e81d59fa0a768ae4c4e33d1170aad6ac2976ce818f2a993d97af8f358",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Transform eligibility records into PlanCore 6 terms",
+      "description": "Translate clearinghouse codes and member names into PlanCore 6 values, match each incoming member to an existing PlanCore 6 member, and derive the benefit package and enrich records so that eligibility updates can be loaded correctly. Covers sub-capabilities 3.1 Code Translation, 3.2 Member Matching and 3.3 Derivation and Enrichment."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Code translation",
+        "description": "Translate gender, relationship, coverage level and maintenance type codes with tables Enrollment Systems maintain without a code release, and clean member names for PlanCore 6.",
+        "capabilityNumber": "3.1",
+        "requirementIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035",
+          "REQ-036",
+          "REQ-037",
+          "REQ-038"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Member matching",
+        "description": "Match incoming members to PlanCore 6 members by subscriber identifier and suffix, then by name and date of birth. Hold ambiguous matches from the load and route them to Enrollment Operations for review.",
+        "capabilityNumber": "3.2",
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041",
+          "REQ-042"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Derivation and enrichment",
+        "description": "Derive the PlanCore 6 benefit package from plan code and employer group number, and standardise member addresses where possible.",
+        "capabilityNumber": "3.3",
+        "requirementIds": [
+          "REQ-043",
+          "REQ-044"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Set up the code translation tables",
+        "asA": "Enrollment Systems Analyst",
+        "iWant": "translation tables for gender, relationship, coverage level and maintenance type codes held as configuration",
+        "soThat": "code mappings can change without a code release",
+        "acceptance": [
+          {
+            "given": "the translation tables are deployed with the agreed clearinghouse-to-PlanCore 6 mappings",
+            "when": "the transformation step starts",
+            "then": "it reads all four tables and logs the version of each table it loaded"
+          },
+          {
+            "given": "one of the four tables is missing or empty",
+            "when": "the transformation step starts",
+            "then": "the step does not process any records and raises an alert naming the missing table"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Four simple key-value tables with an agreed load format; the work is the structure, the initial data and the start-up check.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-14",
+        "requirementIds": [
+          "REQ-036",
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Define table structure",
+            "description": "Clearinghouse code, PlanCore 6 code, effective date and description for each of the four code types."
+          },
+          {
+            "title": "Load initial mappings",
+            "description": "Load the agreed mappings from the PlanCore 6 code list."
+          },
+          {
+            "title": "Add start-up check",
+            "description": "Fail the step and alert when a table is missing or empty."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Let Enrollment Systems update code mappings safely without a release",
+        "asA": "Enrollment Systems Analyst",
+        "iWant": "to add, change and retire code mappings through a controlled update, with checks on what I enter",
+        "soThat": "new clearinghouse codes can be handled quickly without breaking translation",
+        "acceptance": [
+          {
+            "given": "a new relationship code mapping with a valid PlanCore 6 value",
+            "when": "the analyst saves and approves it",
+            "then": "the next file processed translates that code to the new value, with no code deployment"
+          },
+          {
+            "given": "an analyst enters a PlanCore 6 value that is not in the PlanCore 6 code list, or a duplicate clearinghouse code",
+            "when": "they try to save the mapping",
+            "then": "the update is rejected with a message naming the invalid value and the live table is unchanged"
+          },
+          {
+            "given": "a mapping was changed",
+            "when": "an auditor views the table history",
+            "then": "the previous value, new value, who made the change and when are shown"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs an edit path, value checks against the PlanCore 6 code list, approval and history, which is more than a plain table.",
+        "workType": "config",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-14",
+        "requirementIds": [
+          "REQ-036"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Build mapping update path",
+            "description": "Add, change and retire entries with effective dates."
+          },
+          {
+            "title": "Add entry checks",
+            "description": "Check values against the PlanCore 6 code list and block duplicates."
+          },
+          {
+            "title": "Record change history",
+            "description": "Keep before and after values, user and timestamp."
+          },
+          {
+            "title": "Write maintenance runbook",
+            "description": "Steps for Enrollment Systems to request, make and approve a change."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Translate gender codes to PlanCore 6 values",
+        "asA": "Enrollment Hub",
+        "iWant": "to translate each record's clearinghouse gender code with the gender translation table",
+        "soThat": "PlanCore 6 receives gender in its own code values",
+        "acceptance": [
+          {
+            "given": "a record with a clearinghouse gender code that is in the table",
+            "when": "the record is transformed",
+            "then": "the record carries the mapped PlanCore 6 gender value"
+          },
+          {
+            "given": "a record with a gender code that is not in the table",
+            "when": "the record is transformed",
+            "then": "the record is not translated and is passed to untranslated-code handling with the field name and the code received"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A table lookup on one field using the shared translation routine.",
+        "workType": "transform",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-032"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Build shared lookup routine",
+            "description": "Reusable table lookup used by all four code translations."
+          },
+          {
+            "title": "Apply gender translation",
+            "description": "Call the lookup for the gender field."
+          },
+          {
+            "title": "Unit test gender mappings",
+            "description": "Cover every mapped value and an unmapped value."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Translate relationship codes to PlanCore 6 values",
+        "asA": "Enrollment Hub",
+        "iWant": "to translate each record's clearinghouse relationship code",
+        "soThat": "subscribers and dependants are related correctly in PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a dependant record with a clearinghouse relationship code that is in the table",
+            "when": "the record is transformed",
+            "then": "the record carries the mapped PlanCore 6 relationship value"
+          },
+          {
+            "given": "a record with a relationship code that is missing or not in the table",
+            "when": "the record is transformed",
+            "then": "the record is passed to untranslated-code handling naming the relationship field and the code received"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "Reuses the shared lookup routine; only the field wiring and tests are new.",
+        "workType": "transform",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-033"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply relationship translation",
+            "description": "Call the shared lookup for the relationship field."
+          },
+          {
+            "title": "Unit test relationship mappings",
+            "description": "Cover all mapped values and a missing code."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Translate coverage level codes to PlanCore 6 values",
+        "asA": "Enrollment Hub",
+        "iWant": "to translate each record's clearinghouse coverage level code",
+        "soThat": "members get the right coverage tier in PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a record with a coverage level code that is in the table",
+            "when": "the record is transformed",
+            "then": "the record carries the mapped PlanCore 6 coverage level value"
+          },
+          {
+            "given": "a record with a coverage level code that is not in the table",
+            "when": "the record is transformed",
+            "then": "the record is passed to untranslated-code handling naming the coverage level field and the code received"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "Reuses the shared lookup routine.",
+        "workType": "transform",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-034"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply coverage level translation",
+            "description": "Call the shared lookup for the coverage level field."
+          },
+          {
+            "title": "Unit test coverage level mappings",
+            "description": "Cover all mapped values and an unmapped value."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Translate maintenance type codes to PlanCore 6 values",
+        "asA": "Enrollment Hub",
+        "iWant": "to translate each record's clearinghouse maintenance type code",
+        "soThat": "adds, changes and terminations are applied as the right PlanCore 6 action",
+        "acceptance": [
+          {
+            "given": "a record with a maintenance type code that is in the table",
+            "when": "the record is transformed",
+            "then": "the record carries the mapped PlanCore 6 maintenance type value"
+          },
+          {
+            "given": "a record with a maintenance type code that is not in the table",
+            "when": "the record is transformed",
+            "then": "the record is passed to untranslated-code handling and is never sent to the load with a default action"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Reuses the lookup, but needs extra testing because a wrong action changes membership.",
+        "workType": "transform",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-035"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply maintenance type translation",
+            "description": "Call the shared lookup for the maintenance type field."
+          },
+          {
+            "title": "Unit test maintenance type mappings",
+            "description": "Cover add, change, termination and an unmapped code."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Hold records with codes that cannot be translated",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "records with untranslatable codes held with a clear reason instead of loaded",
+        "soThat": "no member is loaded with a wrong or blank code and I can see which mapping to add",
+        "acceptance": [
+          {
+            "given": "a record whose relationship code is not in the translation table",
+            "when": "transformation finishes for the file",
+            "then": "the record is placed in the error suspense queue with a reason naming the field and the code, and the other records in the file continue"
+          },
+          {
+            "given": "the same unmapped code appears on 50 records in one file",
+            "when": "the file finishes transformation",
+            "then": "the file summary lists the code once with a count of 50 so Enrollment Systems can add one mapping"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Hands records to the existing suspense queue; the new work is the reason codes and the per-file summary.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Define untranslated-code reasons",
+            "description": "One reason code per code type, including the value received."
+          },
+          {
+            "title": "Route to error suspense queue",
+            "description": "Send held records to the suspense queue built under error handling."
+          },
+          {
+            "title": "Summarise unmapped codes per file",
+            "description": "Count each distinct unmapped code for the file summary."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f1",
+        "title": "Convert member names to upper case",
+        "asA": "Enrollment Hub",
+        "iWant": "to convert first, middle and last names to upper case",
+        "soThat": "names are stored consistently in PlanCore 6 and match reliably",
+        "acceptance": [
+          {
+            "given": "a record with last name \"McDonald\"",
+            "when": "the record is transformed",
+            "then": "the last name sent on is \"MCDONALD\""
+          },
+          {
+            "given": "a record with a missing first name",
+            "when": "the record is transformed",
+            "then": "the step leaves the field blank, does not fail the record and logs nothing as an error"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "A simple change to the name fields.",
+        "workType": "transform",
+        "dependsOn": [],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-037"
+        ],
+        "cites": [
+          "S-163",
+          "B:S-25"
+        ],
+        "subtasks": [
+          {
+            "title": "Apply upper case to name fields",
+            "description": "First, middle and last name."
+          },
+          {
+            "title": "Unit test name casing",
+            "description": "Mixed case, accents and blank names."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f1",
+        "title": "Remove characters PlanCore 6 cannot store from names",
+        "asA": "Enrollment Hub",
+        "iWant": "to remove characters from member names that PlanCore 6 cannot store",
+        "soThat": "name fields never cause a PlanCore 6 load failure",
+        "acceptance": [
+          {
+            "given": "a last name containing an emoji or a character outside the PlanCore 6 character set",
+            "when": "the record is transformed",
+            "then": "the character is removed, the rest of the name is kept, and the original name is kept in the record history"
+          },
+          {
+            "given": "a name made up only of characters PlanCore 6 cannot store",
+            "when": "the record is transformed",
+            "then": "the record is held in the error suspense queue with reason \"name empty after cleaning\" instead of being sent with a blank name"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Needs the PlanCore 6 allowed character list confirmed, plus an edge case for empty results.",
+        "workType": "transform",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-038"
+        ],
+        "cites": [
+          "S-163",
+          "B:S-25"
+        ],
+        "subtasks": [
+          {
+            "title": "Confirm allowed character set",
+            "description": "Get the PlanCore 6 name character set from the PlanCore team."
+          },
+          {
+            "title": "Build character removal",
+            "description": "Strip disallowed characters and keep the original value."
+          },
+          {
+            "title": "Unit test name cleaning",
+            "description": "Cover symbols, accents, emoji and all-invalid names."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f1",
+        "title": "Train Enrollment Systems to maintain code mappings",
+        "asA": "Enrollment Systems Analyst",
+        "iWant": "short training and a practice exercise on updating the translation tables",
+        "soThat": "the team can add new codes correctly without asking developers",
+        "acceptance": [
+          {
+            "given": "an analyst completes the training",
+            "when": "they add a new mapping in the test environment",
+            "then": "the mapping is approved and a test record translates to the new value"
+          },
+          {
+            "given": "a trainee enters an invalid PlanCore 6 value during the check",
+            "when": "the trainer reviews the exercise",
+            "then": "the trainee is marked not yet passed and repeats the exercise before getting update rights"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One short session and a guide based on the runbook from s2.",
+        "workType": "training",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-14",
+        "requirementIds": [
+          "REQ-036"
+        ],
+        "cites": [
+          "S-162",
+          "B:S-24"
+        ],
+        "subtasks": [
+          {
+            "title": "Write quick reference guide",
+            "description": "Based on the maintenance runbook."
+          },
+          {
+            "title": "Run training session",
+            "description": "Include the hands-on exercise in the test environment."
+          },
+          {
+            "title": "Record who passed",
+            "description": "Grant update rights only to analysts who passed."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f2",
+        "title": "Match members by subscriber identifier and suffix",
+        "asA": "Enrollment Hub",
+        "iWant": "to find the existing PlanCore 6 member using subscriber identifier and member suffix",
+        "soThat": "updates are applied to the right existing member",
+        "acceptance": [
+          {
+            "given": "an incoming record whose subscriber identifier and suffix match one PlanCore 6 member",
+            "when": "matching runs",
+            "then": "the record is linked to that member and marked as matched by identifier"
+          },
+          {
+            "given": "an incoming record whose subscriber identifier and suffix match no PlanCore 6 member",
+            "when": "matching runs",
+            "then": "the record is passed to the name and date of birth match without being linked"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs the PlanCore 6 member lookup wired into the new matching service, with volume testing.",
+        "workType": "transform",
+        "dependsOn": [],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-039"
+        ],
+        "cites": [
+          "S-165",
+          "B:S-26"
+        ],
+        "subtasks": [
+          {
+            "title": "Connect to PlanCore 6 member lookup",
+            "description": "Call the reused lookup interface by subscriber identifier and suffix."
+          },
+          {
+            "title": "Build identifier match",
+            "description": "Link a matched record and set the match method."
+          },
+          {
+            "title": "Test against masked region",
+            "description": "Run sample files against the PlanCore 6 masked test region."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f2",
+        "title": "Match members by name and date of birth when identifiers do not match",
+        "asA": "Enrollment Hub",
+        "iWant": "to search PlanCore 6 by last name, first name and date of birth when the identifier match fails",
+        "soThat": "members are still found when the identifier on the file differs",
+        "acceptance": [
+          {
+            "given": "a record with no identifier match whose last name, first name and date of birth match exactly one PlanCore 6 member",
+            "when": "matching runs",
+            "then": "the record is linked to that member and marked as matched by name and date of birth"
+          },
+          {
+            "given": "a record with no identifier match and no member with that name and date of birth",
+            "when": "matching runs",
+            "then": "the record is marked unmatched and passed to the next step with that status"
+          },
+          {
+            "given": "a record with a missing date of birth",
+            "when": "the name and date of birth match runs",
+            "then": "no name-only search is made and the record is marked unmatched"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Second search on the same lookup; uses names already cleaned in s8 and s9.",
+        "workType": "transform",
+        "dependsOn": [
+          "s11",
+          "s9"
+        ],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-040"
+        ],
+        "cites": [
+          "S-165",
+          "B:S-26"
+        ],
+        "subtasks": [
+          {
+            "title": "Build name and date of birth search",
+            "description": "Search on upper-cased, cleaned names and date of birth."
+          },
+          {
+            "title": "Set match method and status",
+            "description": "Matched by name and date of birth, or unmatched."
+          },
+          {
+            "title": "Unit test fallback match",
+            "description": "One match, no match and missing date of birth."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f2",
+        "title": "Stop ambiguous member matches from being loaded",
+        "asA": "Enrollment Hub",
+        "iWant": "to block the load of any record whose name and date of birth match more than one PlanCore 6 member",
+        "soThat": "no update is applied to the wrong member",
+        "acceptance": [
+          {
+            "given": "a record whose name and date of birth match two PlanCore 6 members",
+            "when": "matching runs",
+            "then": "the record is marked as an ambiguous match and is not passed to the load"
+          },
+          {
+            "given": "a file with one ambiguous record and 99 good records",
+            "when": "the file is loaded",
+            "then": "the 99 records load and the reconciliation counts show 1 record held for ambiguous match"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A status and block on records already found by s12.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-042"
+        ],
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "subtasks": [
+          {
+            "title": "Add ambiguous match status",
+            "description": "Set when more than one member is found."
+          },
+          {
+            "title": "Block ambiguous records from load",
+            "description": "Exclude them from the records passed to the load."
+          },
+          {
+            "title": "Unit test ambiguous block",
+            "description": "Two and three candidate members."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Send ambiguous matches to Enrollment Operations for review",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "each ambiguous match to arrive in my work queue with the candidate PlanCore 6 members listed",
+        "soThat": "I can pick the right member or contact the group quickly",
+        "acceptance": [
+          {
+            "given": "a record marked as an ambiguous match",
+            "when": "matching finishes for the file",
+            "then": "a work item appears in the Enrollment Operations queue showing the incoming record, the file, the group and each candidate member's identifier"
+          },
+          {
+            "given": "the work queue is unavailable when the record is routed",
+            "when": "routing fails",
+            "then": "the record stays held, the routing is retried, and an alert is raised if it still fails after the retry limit"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses the existing suspense queue; new work is the item content and the retry.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s13"
+        ],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-041"
+        ],
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "subtasks": [
+          {
+            "title": "Create ambiguous match work item",
+            "description": "Include the record and candidate member details."
+          },
+          {
+            "title": "Route to error suspense queue",
+            "description": "Use the queue built under error handling with a review reason."
+          },
+          {
+            "title": "Add routing retry and alert",
+            "description": "Retry, then alert when the queue cannot be reached."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Pause matching safely when PlanCore 6 lookup is unavailable",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "matching to pause and alert me when the PlanCore 6 lookup cannot be reached",
+        "soThat": "records are not treated as unmatched just because PlanCore 6 is down",
+        "acceptance": [
+          {
+            "given": "the PlanCore 6 lookup is unavailable",
+            "when": "matching runs for a file",
+            "then": "no record is marked unmatched, the file is held at the matching step and an alert names the file and the error"
+          },
+          {
+            "given": "a file held because the lookup was unavailable",
+            "when": "the lookup comes back",
+            "then": "matching resumes from the first unprocessed record and no record is matched twice"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Timeout, hold and resume logic around the reused interface.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s11"
+        ],
+        "componentRef": "CMP-20",
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040"
+        ],
+        "cites": [
+          "S-165",
+          "B:S-26"
+        ],
+        "subtasks": [
+          {
+            "title": "Detect lookup failure",
+            "description": "Separate timeouts and errors from a real no-match."
+          },
+          {
+            "title": "Hold and resume the file",
+            "description": "Resume from the last processed record."
+          },
+          {
+            "title": "Configure unavailability alert",
+            "description": "Send to the operations queue."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Update the procedure for reviewing ambiguous matches",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a written procedure for deciding ambiguous matches and releasing or rejecting the record",
+        "soThat": "every analyst resolves them the same way",
+        "acceptance": [
+          {
+            "given": "an ambiguous match work item",
+            "when": "an analyst follows the procedure and selects the correct member",
+            "then": "the record is released for load linked to that member and the decision is recorded with the analyst's name"
+          },
+          {
+            "given": "an analyst tries to close the work item without recording a decision or reason",
+            "when": "they submit it",
+            "then": "the item cannot be closed and the missing step is shown"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "A procedure update and decision step in the existing work queue procedures.",
+        "workType": "process",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-041",
+          "REQ-042"
+        ],
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "subtasks": [
+          {
+            "title": "Write review procedure",
+            "description": "How to check candidates, when to contact the group and how to release or reject."
+          },
+          {
+            "title": "Add decision and reason step",
+            "description": "Require a decision and reason before closing."
+          },
+          {
+            "title": "Review with Enrollment Operations lead",
+            "description": "Get sign-off on the procedure."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Train analysts to resolve ambiguous matches",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on the ambiguous match procedure with worked examples",
+        "soThat": "I can resolve matches correctly from go-live",
+        "acceptance": [
+          {
+            "given": "an analyst attends the training",
+            "when": "they resolve three sample ambiguous matches in the test environment",
+            "then": "all three are linked to the correct member and pass the check"
+          },
+          {
+            "given": "a trainee links a sample record to the wrong member",
+            "when": "the check is marked",
+            "then": "the trainee is marked not yet passed and repeats the exercise before working live items"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds a module to the planned analyst training.",
+        "workType": "training",
+        "dependsOn": [
+          "s16"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-041"
+        ],
+        "cites": [
+          "S-166",
+          "B:S-27"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare sample cases",
+            "description": "Masked ambiguous match examples."
+          },
+          {
+            "title": "Deliver training module",
+            "description": "Include it in the Enrollment Operations analyst training."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f2",
+        "title": "Report how members were matched on each file",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "per-file counts of members matched by identifier, matched by name and date of birth, unmatched and ambiguous",
+        "soThat": "I can spot files with unusual matching results",
+        "acceptance": [
+          {
+            "given": "a file of 1,000 records has finished matching",
+            "when": "I open the file's summary",
+            "then": "the four counts are shown and add up to 1,000"
+          },
+          {
+            "given": "ambiguous matches on a file exceed the agreed threshold set in configuration",
+            "when": "the file finishes matching",
+            "then": "an alert is sent to the operations queue naming the file, the group and the count"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Adds counts to the existing dashboard and one threshold alert.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-16",
+        "requirementIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-041"
+        ],
+        "cites": [
+          "S-165",
+          "S-166"
+        ],
+        "subtasks": [
+          {
+            "title": "Record match counts per file",
+            "description": "By match method and status."
+          },
+          {
+            "title": "Show counts on dashboard",
+            "description": "Add to the monitoring dashboard."
+          },
+          {
+            "title": "Configure ambiguous match alert",
+            "description": "Threshold held in configuration."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f3",
+        "title": "Set up the benefit package lookup by plan and group",
+        "asA": "Enrollment Systems Analyst",
+        "iWant": "a maintained list of which plan code and employer group number give which PlanCore 6 benefit package",
+        "soThat": "benefit package derivation uses current, correct combinations",
+        "acceptance": [
+          {
+            "given": "the lookup holds plan code P100 with group 45001 mapped to package BP-GOLD",
+            "when": "the transformation step starts",
+            "then": "the lookup is loaded and its version is logged"
+          },
+          {
+            "given": "an analyst enters a combination that already exists, or a package that is not in PlanCore 6",
+            "when": "they save the entry",
+            "then": "the entry is rejected with a message naming the problem and the live lookup is unchanged"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Similar in shape to the code tables, with a two-part key and PlanCore 6 package check.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-043"
+        ],
+        "cites": [
+          "S-168",
+          "B:S-28"
+        ],
+        "subtasks": [
+          {
+            "title": "Define lookup structure",
+            "description": "Plan code, employer group number, benefit package and effective dates."
+          },
+          {
+            "title": "Load initial combinations",
+            "description": "From the current PlanCore 6 group set-up."
+          },
+          {
+            "title": "Add entry checks",
+            "description": "Block duplicates and packages unknown to PlanCore 6."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f3",
+        "title": "Derive the benefit package for each record",
+        "asA": "Enrollment Hub",
+        "iWant": "to set the PlanCore 6 benefit package from the record's plan code and employer group number",
+        "soThat": "members are enrolled in the right benefits",
+        "acceptance": [
+          {
+            "given": "a record with plan code P100 and group 45001",
+            "when": "the record is transformed",
+            "then": "the record carries benefit package BP-GOLD"
+          },
+          {
+            "given": "a record whose plan code and group combination is not in the lookup",
+            "when": "the record is transformed",
+            "then": "the record is held in the error suspense queue with reason \"no benefit package for plan and group\" and the other records continue"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "One lookup on two fields plus a held-record path that reuses the suspense queue.",
+        "workType": "transform",
+        "dependsOn": [
+          "s19"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-043"
+        ],
+        "cites": [
+          "S-168",
+          "B:S-28"
+        ],
+        "subtasks": [
+          {
+            "title": "Build benefit package derivation",
+            "description": "Lookup on plan code and employer group number."
+          },
+          {
+            "title": "Route missing combinations to suspense",
+            "description": "With a clear reason code."
+          },
+          {
+            "title": "Unit test derivation",
+            "description": "Found, missing, and effective-date boundary cases."
+          }
+        ]
+      },
+      {
+        "ref": "s21",
+        "featureRef": "f3",
+        "title": "Standardise member addresses where possible",
+        "asA": "Enrollment Hub",
+        "iWant": "to put member addresses into a standard format when they can be recognised",
+        "soThat": "PlanCore 6 holds consistent addresses for mailings",
+        "acceptance": [
+          {
+            "given": "a record with address \"12 main street apt 4\"",
+            "when": "the record is transformed",
+            "then": "the address sent on is in the standard form (for example \"12 MAIN ST APT 4\") and the original is kept in the record history"
+          },
+          {
+            "given": "an address that cannot be recognised or the standardisation service is unavailable",
+            "when": "the record is transformed",
+            "then": "the original address is kept unchanged, the record still continues, and the count of unstandardised addresses is logged for the file"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Depends on choosing a standardisation method and handling its outages; this is a could-have and can be dropped without affecting others.",
+        "workType": "transform",
+        "dependsOn": [],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-044"
+        ],
+        "cites": [
+          "S-169",
+          "B:S-29"
+        ],
+        "subtasks": [
+          {
+            "title": "Choose standardisation approach",
+            "description": "Agree the rules or service with Enrollment Systems."
+          },
+          {
+            "title": "Build address standardisation",
+            "description": "Apply it where the address is recognised and keep the original."
+          },
+          {
+            "title": "Handle failures",
+            "description": "Fall back to the original address when the address is not recognised or the service is down."
+          },
+          {
+            "title": "Unit test address cases",
+            "description": "Common, unrecognised and foreign addresses."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:39:26.146Z"
+}

@@ -1,0 +1,70 @@
+/* Governance: audit log, agent cards, evaluation set, proposals, scrub report, responsible use. Tokens only. */
+
+.gov-screen .tabpanel > .stack { gap: var(--s4); }
+.nowrap { white-space: nowrap; }
+
+.audit-filters { gap: var(--s2); align-items: center; }
+.audit-filters label { color: var(--muted); display: inline; margin: 0; }
+.audit-filters .select { width: auto; }
+.audit-filters .select { min-width: 9rem; }
+.audit-filters label + .select { margin-right: var(--s3); }
+.audit-what { display: flex; flex-direction: column; gap: 2px; }
+.gen-line { display: block; color: var(--muted); line-height: 1.45; }
+.gen-line svg { vertical-align: -2px; margin-right: 2px; }
+.audit-what .id { overflow-wrap: anywhere; }
+.gen-line b { color: var(--ink); font-weight: 500; }
+.gen-line code { font-size: inherit; }
+
+.cards-lead { margin: 0; max-width: 64ch; flex: 1 1 24rem; }
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--s4); }
+.agent-card { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); }
+.agent-card p { margin: 0; }
+.agent-head { display: flex; flex-direction: column; gap: 2px; }
+.agent-head h3 { margin: 0; font-size: var(--fs-md); }
+.agent-io { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); font-size: var(--fs-sm); }
+.agent-io ul { margin: 4px 0 0; padding-left: 1.1em; color: var(--muted); }
+.agent-io li + li { margin-top: 2px; }
+.agent-gate { display: flex; gap: var(--s2); align-items: flex-start; background: var(--surface-2); border-radius: var(--radius); padding: var(--s2) var(--s3); }
+.agent-gate svg { flex: none; margin-top: 2px; color: var(--teal); }
+.agent-foot { margin-top: auto; padding-top: var(--s2); border-top: 1px solid var(--line); gap: var(--s2); }
+
+.eval-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4) var(--s8); padding: var(--s5); align-items: start; }
+.eval-total { display: flex; flex-direction: column; gap: 4px; }
+.eval-total .big { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.eval-total .big .muted { font-size: 1.1rem; font-weight: 400; }
+.eval-meta { margin: 0; }
+.eval-meta .pv { font-size: var(--fs-xs); background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.eval-meta dd.row { gap: 4px; }
+.eval-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: var(--s4); }
+.delta { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--muted); }
+.delta.up { color: var(--green); }
+.delta.down { color: var(--red); }
+.eval-runs { gap: var(--s2); }
+.run-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; }
+.run-chip:hover { border-color: var(--line-strong); }
+.run-chip.on { border-color: var(--teal); background: var(--teal-tint); }
+.run-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.eval-case { display: flex; flex-direction: column; gap: 2px; min-width: 14rem; }
+.eval-notes { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm); }
+.eval-notes li + li { margin-top: 2px; }
+.score-cell { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.score-bar { width: 44px; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; display: inline-block; }
+.score-bar span { display: block; height: 100%; background: var(--teal); }
+.score-bar span.full { background: var(--green); }
+.score-bar span.low { background: var(--amber); }
+
+.gov-proposal .card-head { flex-wrap: wrap; gap: var(--s2); }
+.gov-proposal .card-head h3 { display: flex; gap: var(--s2); align-items: baseline; min-width: 0; }
+
+.scrub-table th.num { white-space: normal; min-width: 6rem; }
+
+.use-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--s4); }
+.use-card { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
+.use-card h3 { margin: 0; font-size: var(--fs-md); display: flex; align-items: center; gap: var(--s2); }
+.use-card h3 svg { color: var(--teal); }
+.use-card p { margin: 0; line-height: 1.55; }
+@media (max-width: 1180px) { .eval-summary { grid-template-columns: 1fr; } }
+.scrub-table td.scrub-doc { display: flex; gap: var(--s2); align-items: flex-start; min-width: 15rem; }
+.scrub-table td.scrub-doc svg { flex: none; margin-top: 3px; color: var(--muted); }
+.scrub-table td.scrub-doc > span { display: flex; flex-direction: column; }
+.scrub-table td.scrub-doc .scrub-name { overflow-wrap: anywhere; }

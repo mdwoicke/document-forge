@@ -1,0 +1,45 @@
+// The system under test (SUT) adapter.
+//
+// Every file test and every BDD file scenario calls `sut(file)` and checks the result. By default it
+// calls the reference validator generated from the data dictionary, so the suite runs green out of
+// the box and proves the tests themselves are right.
+//
+// To test the real intake instead, replace the body of `sut` with a call to your system and map its
+// answer onto ValidationResult. Two common shapes:
+//
+//   1. Drop-folder intake: write `file.content` to the inbound folder under `file.name`, wait for the
+//      acknowledgement or error report, and read accepted and rejected records from it.
+//   2. HTTP intake: POST the content to your upload endpoint and read the response body.
+//
+// Map your system's own error codes onto the reason codes in REASON (see validator.ts) in
+// `mapReason` below, so the tests keep asserting the same rules.
+//
+// When `sut` calls the real system, set DEFAULT_SUT_MODE below to 'system' (or set the environment
+// variable FORGE_SUT_MODE=system). Until then scripts/push-results.mjs marks every run as a reference
+// validator run, and Document Forge keeps those passes out of the readiness verdict: a pass against
+// the reference validator proves the tests are right, not that the intake works.
+import { validateFile, loadLayout, type InputFile, type ValidationResult, type ReasonCode, type Limits } from './validator.ts';
+
+export type { InputFile, ValidationResult, Limits };
+
+/** 'reference' while `sut` runs the generated reference validator; 'system' once it calls the real intake. */
+const DEFAULT_SUT_MODE: 'reference' | 'system' = 'reference';
+export const SUT_MODE: 'reference' | 'system' = (process.env.FORGE_SUT_MODE || DEFAULT_SUT_MODE) === 'system' ? 'system' : 'reference';
+
+/** Map a code from the real system to a reference reason code. Extend this when you switch the SUT. */
+export function mapReason(code: string): ReasonCode | string {
+  return code;
+}
+
+/**
+ * `limits` are the requirement limits a test states (record limit, size limit, failure threshold). The reference
+ * validator applies them; the real intake applies its own configured limits, so ignore them there.
+ */
+export async function sut(file: InputFile, limits: Limits = {}): Promise<ValidationResult> {
+  return validateFile(file, loadLayout(), limits);
+}
+
+/** Reason codes on the given result, file level first, for compact assertions. */
+export function reasonCodes(result: ValidationResult): string[] {
+  return [...result.fileReasons.map((r) => r.code), ...result.rejected.flatMap((r) => r.reasons.map((x) => x.code))];
+}

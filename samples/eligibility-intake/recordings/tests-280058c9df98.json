@@ -1,0 +1,442 @@
+{
+  "key": "3113b5aa8e476755a2b0cc88db25d662c27e117d533e8ee4eeffe1e194adcea7",
+  "nearKey": "280058c9df986e5ccf4e40d3828dbe2d4e0416c68aaa2c10a6426e8aa44ff6b7",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Dependent child who turns 26 in the processing month has coverage ended on the last day of that month",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1 and file contact filecontact@example.test",
+          "Subscriber 99900000001 suffix 00 is enrolled in PLNZZ1 with coverage effective 2030-01-01"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file containing one DTL for the dependent child described in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing for June 2030",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000001 suffix 01",
+            "expected": "Coverage termination date is 2030-06-30"
+          },
+          {
+            "action": "Query the subscriber record 99900000001 suffix 00",
+            "expected": "The subscriber's coverage is unchanged"
+          }
+        ],
+        "testData": "HDR: Record Type HDR; Sender ID TIDEWATERDX; Receiver ID HARBORVIEWHP; Employer Group Number 0000099901; File Creation Date 20300610; File Creation Time 090000; File Control Number 000000001; Replaces Control Number spaces; File Type C; Layout Version 0200; Environment Indicator T. DTL: Record Type DTL; Subscriber ID 99900000001; Member Suffix 01; Last Name MCFAKERSON; First Name TESTY; Middle Initial space; Date of Birth 20040615 (26th birthday 2030-06-15); Gender Code U; Relationship Code CH; Disabled Dependent Indicator N; Address Line 1 1 TEST LANE; City FAKETOWN; State Code WA; ZIP Code 99999 followed by four spaces; Employer Group Number 0000099901; Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; Employment Status Code A; COB Indicator N. TRL: Employer Group Number 0000099901; File Control Number 000000001; Total Record Count 000000003; Detail Record Count 000000001; Addition Count 000000000; Change Count 000000001; Termination Count 000000000; Control Total [to be confirmed].",
+        "expected": "The child's coverage ends on 2030-06-30, the last day of the month in which the child turns 26.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-179"
+      },
+      {
+        "title": "Dependent child who turns 26 the following month keeps coverage through the processing month",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing for June 2030",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000002 suffix 01",
+            "expected": "No coverage termination date of 2030-06-30 is set; coverage remains active for June"
+          },
+          {
+            "action": "Move the test system date to 2030-07-10 and run the age-out processing for July 2030",
+            "expected": "Coverage termination date is 2030-07-31"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case. DTL: Subscriber ID 99900000002; Member Suffix 01; Last Name MCFAKERSON; First Name TESTINA; Date of Birth 20040701 (26th birthday 2030-07-01, one day after the end of June); Gender Code U; Relationship Code CH; Disabled Dependent Indicator N; Employer Group Number 0000099901; Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; Employment Status Code A; COB Indicator N; other required fields as in the on-boundary case.",
+        "expected": "Coverage is not ended in June and is ended on 2030-07-31, the end of the month the child turns 26.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-179"
+      },
+      {
+        "title": "Dependent child who turned 26 in the previous month has coverage ended on the last day of that previous month",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000003 suffix 01",
+            "expected": "Coverage termination date is 2030-05-31, not 2030-06-30"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case. DTL: Subscriber ID 99900000003; Member Suffix 01; Last Name MCFAKERSON; First Name TESTO; Date of Birth 20040531 (26th birthday 2030-05-31); Relationship Code CH; Disabled Dependent Indicator space; Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; other required fields as in the on-boundary case.",
+        "expected": "The child's coverage end date is 2030-05-31, the end of the month in which the child reached 26.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-179"
+      },
+      {
+        "title": "Disabled dependent child aged 26 keeps coverage",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing for June 2030",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000004 suffix 01",
+            "expected": "No coverage termination date is set by the age-out rule; coverage remains active"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case. DTL: Subscriber ID 99900000004; Member Suffix 01; Last Name MCFAKERSON; First Name TESTIE; Date of Birth 20040615 (turns 26 on 2030-06-15); Relationship Code CH; Disabled Dependent Indicator Y; Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; other required fields as in the on-boundary case.",
+        "expected": "A dependent child with disabled dependent indicator Y is not terminated at age 26.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-180"
+      },
+      {
+        "title": "Age-out rule does not end coverage for a spouse aged over 26",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing for June 2030",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000005 suffix 01",
+            "expected": "No coverage termination date is set by the age-out rule"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case. DTL: Subscriber ID 99900000005; Member Suffix 01; Last Name MCFAKERSON; First Name TESTERELLA; Date of Birth 20040615 (turns 26 on 2030-06-15); Relationship Code SP; Disabled Dependent Indicator space; Plan Code PLNZZ1; Coverage Level Code ESP; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; other required fields as in the on-boundary case.",
+        "expected": "The age-out rule applies only to dependent children, so the spouse's coverage is not ended.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-179"
+      },
+      {
+        "title": "Dependent child born on 29 February reaching 26 in a non-leap year is aged out in the correct month",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-02-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Run the age-out processing for February and then March 2030",
+            "expected": "Each run completes without error"
+          },
+          {
+            "action": "Query the member record for subscriber 99900000006 suffix 01",
+            "expected": "Coverage termination date is 2030-02-28 or 2030-03-31 [to be confirmed which month counts as the 26th birthday month for a 29 February birth in a non-leap year]"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case with File Creation Date 20300210. DTL: Subscriber ID 99900000006; Member Suffix 01; Last Name MCFAKERSON; First Name TESTLEAP; Date of Birth 20040229; Relationship Code CH; Disabled Dependent Indicator N; Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; other required fields as in the on-boundary case.",
+        "expected": "The child's coverage ends on the last day of the confirmed 26th birthday month.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-179"
+      },
+      {
+        "title": "Dependent child aged 26 with an unrecognised disabled dependent indicator is not silently treated as disabled",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "The age-out rule is deployed in the test environment",
+          "Test system date is set to 2030-06-10",
+          "Employer group 0000099901 is configured with plan code PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change-only file with one DTL built as in the test data",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Run the age-out processing for June 2030",
+            "expected": "The run completes without error"
+          },
+          {
+            "action": "Query the member record and the suspense queue for subscriber 99900000007 suffix 01",
+            "expected": "The record is not kept active as a disabled dependent; it is held or terminated as [to be confirmed]"
+          }
+        ],
+        "testData": "Same HDR and TRL as the on-boundary case. DTL: Subscriber ID 99900000007; Member Suffix 01; Last Name MCFAKERSON; First Name TESTZED; Date of Birth 20040615; Relationship Code CH; Disabled Dependent Indicator Z (not an allowed value; all other fields valid); Plan Code PLNZZ1; Coverage Level Code ECH; Coverage Effective Date 20300101; Coverage Termination Date spaces; Maintenance Type Code C; Maintenance Reason Code 99; other required fields as in the on-boundary case.",
+        "expected": "Only an indicator of Y prevents the age-out, so the record is not given the disabled dependent exception and is handled as [to be confirmed].",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-124"
+        ],
+        "storyRef": "STO-181"
+      },
+      {
+        "title": "Rejected file triggers an e-mail to the group's file contact with the file name and rejection reason",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 is configured with file contact filecontact@example.test",
+          "The test mailbox filecontact@example.test is accessible to the tester",
+          "A file-level error that causes rejection is agreed [to be confirmed which error]; Receiver ID HARBORVIEWX is used here"
+        ],
+        "steps": [
+          {
+            "action": "Place file TESTGRP_0000099901_20300610_000000002.txt in the landing zone and note the time",
+            "expected": "Arrival is logged"
+          },
+          {
+            "action": "Check the file status",
+            "expected": "The file is rejected and the rejection time is logged"
+          },
+          {
+            "action": "Open the filecontact@example.test mailbox",
+            "expected": "One e-mail about the rejection is received"
+          },
+          {
+            "action": "Read the e-mail",
+            "expected": "It names TESTGRP_0000099901_20300610_000000002.txt and states the rejection reason [wording to be confirmed]"
+          }
+        ],
+        "testData": "HDR: Record Type HDR; Sender ID TIDEWATERDX; Receiver ID HARBORVIEWX (the single broken field; all others valid); Employer Group Number 0000099901; File Creation Date 20300610; File Creation Time 100000; File Control Number 000000002; File Type C; Layout Version 0200; Environment Indicator T. One valid DTL for subscriber 99900000010 suffix 00 TESTY MCFAKERSON, Relationship SU, Plan Code PLNZZ1. Matching TRL.",
+        "expected": "The group's file contact receives an e-mail naming the rejected file and giving the reason for rejection.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-185"
+      },
+      {
+        "title": "Rejection e-mail sent 59 minutes after rejection meets the one-hour limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 is configured with file contact filecontact@example.test",
+          "The e-mail send step can be delayed in the test environment by a configurable amount",
+          "Server clocks are synchronised"
+        ],
+        "steps": [
+          {
+            "action": "Set the send delay so the e-mail is sent 59 minutes after rejection",
+            "expected": "Delay is set"
+          },
+          {
+            "action": "Submit the rejected file from the positive case with File Control Number 000000003",
+            "expected": "The file is rejected and the rejection time is logged"
+          },
+          {
+            "action": "Compare the rejection time with the e-mail sent time",
+            "expected": "Elapsed time is 59 minutes"
+          }
+        ],
+        "testData": "Rejected file TESTGRP_0000099901_20300610_000000003.txt built as in the positive case; mailbox filecontact@example.test",
+        "expected": "The e-mail is sent 59 minutes after rejection, within the one-hour limit.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-185"
+      },
+      {
+        "title": "Rejection e-mail sent exactly 60 minutes after rejection meets the one-hour limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 is configured with file contact filecontact@example.test",
+          "The e-mail send step can be delayed in the test environment by a configurable amount",
+          "Server clocks are synchronised"
+        ],
+        "steps": [
+          {
+            "action": "Set the send delay so the e-mail is sent 60 minutes after rejection",
+            "expected": "Delay is set"
+          },
+          {
+            "action": "Submit the rejected file with File Control Number 000000004",
+            "expected": "The file is rejected and the rejection time is logged"
+          },
+          {
+            "action": "Compare the rejection time with the e-mail sent time",
+            "expected": "Elapsed time is 60 minutes and is recorded as within the limit"
+          }
+        ],
+        "testData": "Rejected file TESTGRP_0000099901_20300610_000000004.txt built as in the positive case; mailbox filecontact@example.test",
+        "expected": "An e-mail sent exactly one hour after rejection is treated as meeting the limit.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-185"
+      },
+      {
+        "title": "Rejection e-mail sent 61 minutes after rejection is identified as a breach of the one-hour limit",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 is configured with file contact filecontact@example.test",
+          "The e-mail send step can be delayed in the test environment by a configurable amount",
+          "Server clocks are synchronised"
+        ],
+        "steps": [
+          {
+            "action": "Set the send delay so the e-mail is sent 61 minutes after rejection",
+            "expected": "Delay is set"
+          },
+          {
+            "action": "Submit the rejected file with File Control Number 000000005",
+            "expected": "The file is rejected and the rejection time is logged"
+          },
+          {
+            "action": "Compare the rejection time with the e-mail sent time",
+            "expected": "Elapsed time is 61 minutes"
+          },
+          {
+            "action": "Check the monitoring log",
+            "expected": "The late e-mail is recorded as missing the one-hour limit [how a breach is recorded or alerted to be confirmed]"
+          }
+        ],
+        "testData": "Rejected file TESTGRP_0000099901_20300610_000000005.txt built as in the positive case; mailbox filecontact@example.test",
+        "expected": "An e-mail sent 61 minutes after rejection is identified as outside the one-hour limit.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-186"
+      },
+      {
+        "title": "Accepted file does not trigger a rejection e-mail",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 is configured with file contact filecontact@example.test",
+          "The test mailbox is empty"
+        ],
+        "steps": [
+          {
+            "action": "Submit a fully valid file TESTGRP_0000099901_20300610_000000006.txt",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Wait 60 minutes and open the filecontact@example.test mailbox",
+            "expected": "No rejection e-mail has been received"
+          }
+        ],
+        "testData": "HDR with Receiver ID HARBORVIEWHP, Employer Group Number 0000099901, File Control Number 000000006, File Type C, Layout Version 0200, Environment Indicator T; one valid DTL for subscriber 99900000011 suffix 00 TESTY MCFAKERSON, Relationship SU, Plan Code PLNZZ1; matching TRL.",
+        "expected": "No rejection e-mail is sent for a file that is not rejected.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-185"
+      },
+      {
+        "title": "Rejection e-mail goes only to the rejected file's own group contact",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 has file contact filecontact@example.test",
+          "Employer group 0000099902 has file contact othercontact@example.test",
+          "Both test mailboxes are empty"
+        ],
+        "steps": [
+          {
+            "action": "Submit a rejected file for group 0000099901 built as in the positive case with File Control Number 000000007",
+            "expected": "The file is rejected"
+          },
+          {
+            "action": "Open filecontact@example.test",
+            "expected": "The rejection e-mail is received"
+          },
+          {
+            "action": "Open othercontact@example.test",
+            "expected": "No e-mail about the group 0000099901 file is received"
+          }
+        ],
+        "testData": "Rejected file TESTGRP_0000099901_20300610_000000007.txt; groups 0000099901 and 0000099902; mailboxes filecontact@example.test and othercontact@example.test",
+        "expected": "The rejection e-mail is sent only to the file contact of the group whose file was rejected.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-125"
+        ],
+        "storyRef": "STO-185"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:42:14.510Z"
+}

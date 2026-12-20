@@ -1,0 +1,3388 @@
+{
+  "key": "af64f8679a9b989df4fd408c00bdfcc093f0433313fe20d2e1880e12b9b49f6c",
+  "nearKey": "1cc340e945ca1f3b7c8ee6b4895dbd0c48cde0ec7644f2a7017d7801943670ca",
+  "stage": "quality",
+  "task": "quality",
+  "promptVersion": "quality@3",
+  "output": {
+    "scores": [
+      {
+        "id": "REQ-001",
+        "ambiguity": 100,
+        "testability": 90,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "Nothing says when a file counts as received, so a tester cannot tell a finished transfer from one still in progress.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It gives no folder path and no authentication method, and it does not say what happens to a file left in the wrong group's folder.",
+            "suggestion": "The system shall receive eligibility files from Tidewater Data Exchange over SFTP, using key-based authentication, into the inbound folder [path] dedicated to each employer group, and shall [action] any file whose header group number does not match the folder's group."
+          },
+          {
+            "dimension": "duplicate",
+            "note": "This states the same obligation as REQ-003.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-002",
+        "ambiguity": 80,
+        "testability": 90,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Business days\" is not defined, and the clearinghouse sends files on Saturdays and on some plan holidays.",
+            "suggestion": "The system shall check the inbound folders for new files every 15 minutes between 05:00 and 22:00 Eastern Time on [defined days], using the [named] holiday calendar."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no rule for days outside business days, so a tester cannot check Saturday or holiday behaviour.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say that files still being written (.part) must be ignored, and it covers no other days.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-003",
+        "ambiguity": 100,
+        "testability": 90,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "There is no observable point at which receipt is complete.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It gives no folder path, no authentication method and no handling for misplaced files.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "This states the same obligation as REQ-001.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-004",
+        "ambiguity": 70,
+        "testability": 75,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The pattern is given only by reference to an external guide, and that guide changes by version.",
+            "suggestion": "The system shall accept only files named HHP_ELIG_[10-character group number]_[CCYYMMDD creation date]_[3-digit sequence].dat, as defined in companion guide version [N], where the group number and date match the header record."
+          },
+          {
+            "dimension": "testability",
+            "note": "A tester cannot build test cases without the pattern written out.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not require the group number and date in the file name to match the header.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-005",
+        "ambiguity": 85,
+        "testability": 90,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Read literally, this would sweep up .part files that are still being transferred.",
+            "suggestion": "The system shall move any file other than a .part file whose name does not follow the published naming pattern to the unrecognised-files folder without processing it, and shall notify [role] within [N] minutes."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable notification or log entry to check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Nobody is told that an unrecognised file has arrived, and it does not say how long such files are kept.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-006",
+        "ambiguity": 85,
+        "testability": 90,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether the record count is counted by the system or taken from the trailer.",
+            "suggestion": "The system shall register every file it picks up with a unique intake identifier, the date and time received, the employer group number, the file size, the number of records counted, the file control number and the sequence number."
+          },
+          {
+            "dimension": "testability",
+            "note": "Where the register is held and what is visible in it are not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not register the file control number or sequence number, which are needed to detect duplicates and enforce ordering.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-007",
+        "ambiguity": 95,
+        "testability": 90,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "MB is not defined as decimal or binary.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The observable result of the rejection is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether REQ-064 to REQ-066 and an acknowledgement apply to a file rejected unopened. The companion guide caps files at 150 MB.",
+            "suggestion": "The system shall reject any file larger than [N] MB without opening it, and shall apply the file-rejection steps in REQ-064 to REQ-066."
+          }
+        ]
+      },
+      {
+        "id": "REQ-008",
+        "ambiguity": 90,
+        "testability": 70,
+        "completeness": 50,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether a file split by the clearinghouse counts as one file or several.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It constrains the sender, but no system behaviour is defined for a breach.",
+            "suggestion": "The system shall reject any file containing more than [N] detail records and shall apply the file-rejection steps in REQ-064 to REQ-066."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no error path. The figure also contradicts the clearinghouse's 500,000-record split rule and the expected 320,000-record files.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-009",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether \"validate in test mode\" runs every file-level and record-level check, including matching against PlanCore 6.",
+            "suggestion": "The system shall apply every validation in REQ-014 to REQ-031 to a file whose header environment indicator is T, without writing to PlanCore 6 or the suspense queue."
+          },
+          {
+            "dimension": "testability",
+            "note": "The expected outputs of a test-mode run are not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether test files create work items or suspense records.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-010",
+        "ambiguity": 70,
+        "testability": 70,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say how a test acknowledgement is marked or where it is sent.",
+            "suggestion": "The system shall send an acknowledgement marked [test indicator] for a file whose header environment indicator is T to [destination]."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable difference from a production acknowledgement to check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "The destination and the marking are missing.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-011",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "It does not say what happens to a T file found in a production folder.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-012",
+        "ambiguity": 30,
+        "testability": 25,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"User-friendly\" has no agreed meaning.",
+            "suggestion": "Enrollment Operations shall be able to set up a new employer group, with every attribute in REQ-013, on one screen without IT involvement, and the set-up shall take effect within [N] minutes."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no measurable usability criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It names no fields, no approval step and no validation of set-up data.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-013",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The format of \"expected file frequency\" (days, windows, times) is not defined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It does not say who configures the group or what the system does with each attribute.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It has no actor, and it omits attributes other requirements depend on: the retroactive termination period (REQ-060) and the scheduled arrival time (REQ-086).",
+            "suggestion": "Enrollment Operations shall configure each employer group with its valid plan codes, its file type, its expected file days and latest arrival time, its retroactive termination limit in days, and the name and e-mail address of its file contact."
+          }
+        ]
+      },
+      {
+        "id": "REQ-014",
+        "ambiguity": 100,
+        "testability": 95,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "The pass or fail outcome is implied but not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path for a file that fails the check.",
+            "suggestion": "The system shall reject any file that does not have exactly one header record."
+          }
+        ]
+      },
+      {
+        "id": "REQ-015",
+        "ambiguity": 100,
+        "testability": 95,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "The outcome is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path.",
+            "suggestion": "The system shall reject any file that does not have exactly one trailer record."
+          }
+        ]
+      },
+      {
+        "id": "REQ-016",
+        "ambiguity": 95,
+        "testability": 95,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Received\" could mean counted after any truncation.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The outcome is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path, and the other trailer control values (total record count, addition, change and termination counts) are not checked.",
+            "suggestion": "The system shall reject a file when the detail record count, total record count or addition, change and termination counts in the trailer do not equal the counts of the records received."
+          }
+        ]
+      },
+      {
+        "id": "REQ-017",
+        "ambiguity": 95,
+        "testability": 90,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The line terminator is not named; the companion guide says CRLF.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It is a data rule with no system check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no error path for a record of the wrong length.",
+            "suggestion": "The system shall reject any file containing a record that is not exactly 300 bytes long, excluding the carriage return and line feed."
+          }
+        ]
+      },
+      {
+        "id": "REQ-018",
+        "ambiguity": 80,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether records routed for review (REQ-041) or held for approval (REQ-061) count as failures.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The threshold is disputed, so the boundary test cannot be fixed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether any records are loaded before the threshold is evaluated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "conflict",
+            "note": "It conflicts with REQ-068 (10% or more).",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-019",
+        "ambiguity": 70,
+        "testability": 70,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The \"next-generation layout\" is not identified by document or version.",
+            "suggestion": "Inbound files shall follow the Harborview layout workbook version [N], with one header, one or more detail and one trailer record, each 300 bytes."
+          },
+          {
+            "dimension": "testability",
+            "note": "Field positions cannot be tested without the named layout.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no error path.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "It restates REQ-014, REQ-015 and REQ-017.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-020",
+        "ambiguity": 90,
+        "testability": 95,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "How the dates are summed (eight-digit numbers, 15-digit field) is not stated here, though the companion guide states it.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The overflow behaviour of the 15-digit total is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not refer to the rejection steps.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-021",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Populated\" is undefined for spaces and zeros.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The outcome is not observable.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no outcome for a failing record.",
+            "suggestion": "The system shall write to the suspense queue any detail record in which a field marked required in the layout is blank or [other empty values]."
+          }
+        ]
+      },
+      {
+        "id": "REQ-022",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether optional dates such as termination date may be blank.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The outcome is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path.",
+            "suggestion": "The system shall write to the suspense queue any detail record whose populated date fields do not hold a valid CCYYMMDD calendar date."
+          }
+        ]
+      },
+      {
+        "id": "REQ-023",
+        "ambiguity": 75,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It counts from the date \"processed\", while REQ-061 counts from the date of receipt; these differ when loading is delayed by a holiday.",
+            "suggestion": "The system shall reject any record whose coverage effective date is more than 90 days after the [receipt/processing] date of the file."
+          },
+          {
+            "dimension": "testability",
+            "note": "The reference date is uncertain, so the boundary tests are guesswork.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether \"reject\" means the suspense queue.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-024",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It relies on the REQ-013 configuration without naming it.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The outcome is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path.",
+            "suggestion": "The system shall write to the suspense queue any record whose plan code is not configured for its employer group."
+          }
+        ]
+      },
+      {
+        "id": "REQ-025",
+        "ambiguity": 70,
+        "testability": 80,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Being added in the same file\" does not say whether the subscriber record must come earlier in the file or whether that addition must itself pass validation.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Order-dependent cases are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path.",
+            "suggestion": "The system shall write to the suspense queue any dependent record whose subscriber neither exists in PlanCore 6 nor is added by a valid record [anywhere/earlier] in the same file."
+          }
+        ]
+      },
+      {
+        "id": "REQ-026",
+        "ambiguity": 70,
+        "testability": 60,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The consistency rules between relationship code and suffix are not given.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no rule table to test against.",
+            "suggestion": "The system shall write to the suspense queue any record whose relationship code and member suffix are not a permitted pair in [rule table]."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-027",
+        "ambiguity": 85,
+        "testability": 90,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether lower-case letters are allowed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no system check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no error path.",
+            "suggestion": "The system shall write to the suspense queue any record whose subscriber identifier is not exactly 11 [upper-case] alphanumeric characters."
+          }
+        ]
+      },
+      {
+        "id": "REQ-028",
+        "ambiguity": 85,
+        "testability": 90,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The permitted range for dependants is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no system check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no error path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-029",
+        "ambiguity": 20,
+        "testability": 15,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Appropriately\" has no meaning, and \"duplicate\" is not defined.",
+            "suggestion": "When two or more detail records in one file share the same subscriber identifier, member suffix and [fields], the system shall [load the last/reject all/route to review]."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no expected result.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no action and no outcome.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-030",
+        "ambiguity": 85,
+        "testability": 95,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Whether \"reject\" a record means writing it to suspense (REQ-069) is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The observable result is not named.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "The destination of the rejected record is not stated.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-031",
+        "ambiguity": 40,
+        "testability": 30,
+        "completeness": 50,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The dependent eligibility rules are not stated or referenced, and age-out is still open.",
+            "suggestion": "The system shall validate each dependent against the rules in [rule source] for the plan code on the record, and shall write failing records to the suspense queue."
+          },
+          {
+            "dimension": "testability",
+            "note": "There are no rules to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path and no source for the rules.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-032",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The translation table is not referenced.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no mapping to test against.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path for a code with no mapping.",
+            "suggestion": "The system shall translate the clearinghouse gender code to the PlanCore 6 value using the gender translation table, and shall write any record with an unmapped code to the suspense queue."
+          }
+        ]
+      },
+      {
+        "id": "REQ-033",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The table is not referenced.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no mapping.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no unmapped-code path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-034",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The table is not referenced.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no mapping.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no unmapped-code path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-035",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The table is not referenced.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no mapping.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no unmapped-code path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-036",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Maintain\" does not say whether this covers add, change and delete, or whether it is effective-dated.",
+            "suggestion": "Enrollment Systems users with [role] shall be able to add, change and end-date entries in the translation tables through [means], with changes taking effect for files processed after [point], without a code release."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no approval or audit of table changes.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-037",
+        "ambiguity": 90,
+        "testability": 95,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Which name fields are covered (first, middle, last) is not listed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Non-Latin characters are not covered.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether the original value is kept.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-038",
+        "ambiguity": 60,
+        "testability": 55,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The set of characters PlanCore 6 cannot store is not defined.",
+            "suggestion": "The system should remove from member names any character not in [permitted character set], and should record each change."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no character list to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no notice or audit of altered names, and it does not say what happens to a name that ends up empty.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-039",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether the match is exact.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The outcome of a match is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no outcome when nothing matches.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-040",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Exactness of the name comparison is undefined (case, punctuation, the effect of REQ-037 and REQ-038).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Matching tolerance is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no outcome when both matches fail, for example a change or termination for an unknown member, or an addition matching an existing member.",
+            "suggestion": "Where no match is found on subscriber identifier and suffix, the system shall match on exact upper-case last name, first name and date of birth; where still no match is found it shall [add as new member / route to review] according to the maintenance type."
+          }
+        ]
+      },
+      {
+        "id": "REQ-041",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Route\" does not say whether this is a work item, the suspense queue or something else.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The routing destination cannot be observed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no review deadline, and it does not say whether these records count toward the reject threshold or the acknowledgement counts.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-042",
+        "ambiguity": 100,
+        "testability": 95,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "The count category for such records is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say how the record is reported in the acknowledgement.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-043",
+        "ambiguity": 85,
+        "testability": 70,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The source of the derivation mapping is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no mapping to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path when no package can be derived.",
+            "suggestion": "The system shall derive the PlanCore 6 benefit package from the plan code and employer group number using [mapping table], and shall write any record with no mapping to the suspense queue."
+          }
+        ]
+      },
+      {
+        "id": "REQ-044",
+        "ambiguity": 25,
+        "testability": 20,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Standardise\" and \"where possible\" are undefined.",
+            "suggestion": "The system could standardise member addresses to [standard] using [service], leaving the address unchanged when no standard form is found."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no expected result.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no standard and no fallback.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-045",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The code value is not named (the companion guide says A).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The expected PlanCore 6 result is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path for an addition that matches an existing member.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-046",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The code value is not named (C).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Which fields a change may update is not defined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path for a change to an unknown member.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-047",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The code value is not named (T).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The expected result is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path for terminating an unknown or already-terminated member.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-048",
+        "ambiguity": 85,
+        "testability": 90,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say what happens to dependents already terminated at an earlier date.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This edge case is untestable as written.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say whether the cascade is limited by REQ-060.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-049",
+        "ambiguity": 30,
+        "testability": 40,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Receive within one business day of receipt\" is circular, and \"business day\" is undefined.",
+            "suggestion": "The system shall [complete action] for each eligibility file within [N] hours of its receipt, excluding [holiday rule]."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no meaningful measurable event.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "\"The plan\" is a business and cannot perform this; the system does. The target also contradicts the sponsor's same-day aim.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-050",
+        "ambiguity": 40,
+        "testability": 50,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Business day\" is undefined, and the target is disputed.",
+            "suggestion": "The system shall complete validation of each eligibility file within [N] hours of receipt."
+          },
+          {
+            "dimension": "testability",
+            "note": "The holiday rule is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "\"The plan\" is the wrong actor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-051",
+        "ambiguity": 40,
+        "testability": 50,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Business day\" is undefined.",
+            "suggestion": "The system shall complete translation and matching of each eligibility file within [N] hours of receipt."
+          },
+          {
+            "dimension": "testability",
+            "note": "The holiday rule is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "\"The plan\" is the wrong actor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-052",
+        "ambiguity": 40,
+        "testability": 50,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Business day\" is undefined, and the target contradicts the same-day aim.",
+            "suggestion": "The system shall complete the PlanCore 6 load of each eligibility file received before [cut-off] on the same day, and of others by [time] the next [day type]."
+          },
+          {
+            "dimension": "testability",
+            "note": "The holiday rule is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "\"The plan\" is the wrong actor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-053",
+        "ambiguity": 40,
+        "testability": 50,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Its one-business-day deadline sits alongside REQ-080's 30-minute deadline for the same acknowledgement.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It is unclear which deadline is tested.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "\"The plan\" is the wrong actor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-054",
+        "ambiguity": 70,
+        "testability": 80,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Ordering is unclear when the sequence wraps from 999 to 001.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The gap cases are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no behaviour for a missing sequence number, a rejected file or a replacement file.",
+            "suggestion": "The system shall load files for the same employer group in sequence-number order, treating 001 after 999 as the next number; when a sequence number is missing for [N] minutes or a file is rejected it shall [hold later files / continue] and alert [role]."
+          }
+        ]
+      },
+      {
+        "id": "REQ-055",
+        "ambiguity": 75,
+        "testability": 85,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether the whole-file reject threshold (REQ-018 and REQ-068) is part of file-level validation, which would mean all records are validated before any load.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The boundary between validation and load is unclear.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not refer to the threshold rule.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-056",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The conditions are unclear: concurrent files and the load on PlanCore 6.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There are no test conditions.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no target for the maximum file size (250,000 records or more).",
+            "suggestion": "The system shall process a file of 100,000 detail records within 60 minutes, and a file of [maximum] records within [N] minutes, from pickup to load completion, with up to [N] files in progress."
+          }
+        ]
+      },
+      {
+        "id": "REQ-057",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The granularity of the \"point of failure\" is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no restart procedure to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say who or what triggers the restart.",
+            "suggestion": "When a load fails part way through, [role/the system] shall be able to restart it from the first record not committed to PlanCore 6."
+          }
+        ]
+      },
+      {
+        "id": "REQ-058",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It covers duplicate members only, not duplicate transactions such as repeated changes.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It is measurable but its scope is narrow.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Changes and terminations are not covered.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-059",
+        "ambiguity": 25,
+        "testability": 20,
+        "completeness": 50,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"In a timely manner\" has no agreed meaning.",
+            "suggestion": "The system shall apply retroactive terminations within [N] hours of receipt."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no threshold.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-060",
+        "ambiguity": 60,
+        "testability": 50,
+        "completeness": 50,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The period is not held in the REQ-013 configuration.",
+            "suggestion": "The system shall [reject/route] any retroactive termination dated more than the group's configured retroactive limit of [N] days before receipt."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no configured value to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no outcome for an out-of-limit termination.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-061",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Enrollment Operations\" is a team, not an approver role.",
+            "suggestion": "The system should hold retroactive additions with an effective date more than 60 days before receipt for approval by [role]; additions not approved within [N] days shall be [action]."
+          },
+          {
+            "dimension": "testability",
+            "note": "Approval outcomes are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no named approver, no time limit and no rejection path.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-062",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"When received\" should refer to the normal load schedule.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no timing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no link to the load window.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-063",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Taking effect is PlanCore 6 behaviour, not the intake system's.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The test needs PlanCore 6 on the effective date.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "The actor is doubtful.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-064",
+        "ambiguity": 55,
+        "testability": 55,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The channel and content of the notification are undefined, and the meeting notes name a different recipient.",
+            "suggestion": "When a file is rejected, the system shall send [e-mail/file] stating the file name and rejection reason to [recipient] within [N] minutes."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable output.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no timing and no content.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-065",
+        "ambiguity": 95,
+        "testability": 95,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The folder is not identified.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Access to and retention of the quarantine folder are not stated.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-066",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The work-item tool is not named.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The work-item content is not listed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline or owner for resolving the work item.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-067",
+        "ambiguity": 40,
+        "testability": 30,
+        "completeness": 30,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"By an override\" names no approver and no conditions.",
+            "suggestion": "The system should allow the Enrollment Operations Manager, or the Senior Analyst when the Manager is away, to release a rejected file for loading, recording the approver's name and reason."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no permission rule to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor or approver, and no rule for which rejections can be overridden.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-068",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Validation\" is not limited to record-level validation.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The disputed figure blocks the boundary test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no link to the rejection steps.",
+            "suggestion": null
+          },
+          {
+            "dimension": "conflict",
+            "note": "It conflicts with REQ-018 (more than 5%).",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-069",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The suspense entry content is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The content is not checkable.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error reason and no notification.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-070",
+        "ambiguity": 70,
+        "testability": 80,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Taken alone, it contradicts the whole-file reject rule unless qualified.",
+            "suggestion": "When the share of failed detail records is below the whole-file threshold, the system shall continue to load the remaining records."
+          },
+          {
+            "dimension": "testability",
+            "note": "The qualifier is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no reference to the threshold.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-071",
+        "ambiguity": 20,
+        "testability": 15,
+        "completeness": 30,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Appropriate\" and \"users\" are undefined.",
+            "suggestion": "For each record in suspense, the system should show [role] an error code and a description naming the field and the rule failed."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor, trigger or content.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-072",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The editable fields are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no correction rule.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Re-validation of the corrected record is not required.",
+            "suggestion": "Enrollment Operations analysts shall be able to correct [fields] of a suspense record, and the system shall re-validate it before resubmission."
+          }
+        ]
+      },
+      {
+        "id": "REQ-073",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Sequencing against later files for the same member is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The ordering is not testable.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no outcome on a re-failure.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-074",
+        "ambiguity": 80,
+        "testability": 85,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Close\" is undefined (deleted, archived, marked).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The end state is unclear.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Operations is not notified before closure.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-075",
+        "ambiguity": 55,
+        "testability": 50,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The channel, format and recipient are undefined.",
+            "suggestion": "The system should e-mail the employer group's configured file contact a [format] list of records closed in suspense within [N] days of closure."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable output.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no timing and no content.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-076",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Every inbound file\" may include unrecognised and test files.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The layout is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "The layout, naming and content are undefined, and the meeting notes contradict acknowledging rejected files.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-077",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no timing here.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no failure path for a delivery that fails.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "It is the same obligation as REQ-079.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-078",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say how records routed for review or held for approval are counted.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Categories are missing for review and approval holds.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-079",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The \"agreed\" folder is not named (the companion guide gives /outbound/).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The path is unknown.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no retry or failure path.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "It is the same obligation as REQ-077.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-080",
+        "ambiguity": 80,
+        "testability": 90,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"End of validation\" is undefined for files rejected before opening.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is a start-event gap.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It overlaps REQ-053, which sets a different deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-081",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The reporting period and cut-off are undefined.",
+            "suggestion": "The system shall produce each business day a reconciliation report covering files received between [cut-off] and [cut-off], showing for each employer group the records received, loaded, rejected and in suspense."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no period to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There are no rejected or suspense counts.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "It overlaps REQ-082, with a different priority.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-082",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The period is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It is Should while REQ-081 is Must for the same content.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-083",
+        "ambiguity": 15,
+        "testability": 10,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Easy to use\" has no meaning, and \"reports\" is undefined.",
+            "suggestion": "Each report shall be [format], filterable by employer group and date."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no list of reports.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-084",
+        "ambiguity": 20,
+        "testability": 15,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Appropriate staff\" and \"timely\" are undefined.",
+            "suggestion": "Reports shall be available only to users with [role] by [time] each [day type]."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no threshold.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor or deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-085",
+        "ambiguity": 90,
+        "testability": 95,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Business day\" is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no path if the report is late.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-086",
+        "ambiguity": 55,
+        "testability": 50,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The \"scheduled time\" is not defined or configured, and the alert channel is unstated.",
+            "suggestion": "The system should alert the on-call analyst by [channel] within [N] minutes when no file has arrived for a group by its configured latest arrival time."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no schedule to test.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no configuration source and no channel.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-087",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Available\" and \"business days\" are undefined, and Saturday deliveries fall outside the hours.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no measurement method.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There are no planned-maintenance exclusions.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-088",
+        "ambiguity": 70,
+        "testability": 65,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The status values are undefined.",
+            "suggestion": "The operations dashboard could show, for every file received in the last 30 days, its status from [list of statuses]."
+          },
+          {
+            "dimension": "testability",
+            "note": "There are no values to check.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no access rule.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-089",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The authentication method is not stated (the guide says key-based).",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "Outbound acknowledgements are not explicitly covered.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-090",
+        "ambiguity": 95,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether backups and the suspense data are covered.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Key management is unstated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no key ownership.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-091",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not record the approver and reason required for overrides, and audit-log retention is unstated.",
+            "suggestion": "The system shall record every manual action on a file or record with the user, approver, reason, date and time, and before and after values, and retain the record for [N] years."
+          }
+        ]
+      },
+      {
+        "id": "REQ-092",
+        "ambiguity": 75,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Enrollment Operations role\" is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The role list is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no rule for override or approval permissions.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-093",
+        "ambiguity": 75,
+        "testability": 85,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The role is undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The role list is missing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "This is minor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-094",
+        "ambiguity": 95,
+        "testability": 90,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The figure is disputed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no purge rule.",
+            "suggestion": null
+          },
+          {
+            "dimension": "conflict",
+            "note": "It conflicts with REQ-095 and REQ-096 (7 years).",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-095",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "There is no start date for the 7 years.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The figure is disputed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It conflicts with REQ-094.",
+            "suggestion": null
+          },
+          {
+            "dimension": "conflict",
+            "note": "It conflicts with REQ-094 (10 years).",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-096",
+        "ambiguity": 70,
+        "testability": 65,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Securely destroy\" has no method or standard.",
+            "suggestion": "The system shall destroy inbound and acknowledgement files using [standard] within [N] days after the retention period ends, and shall log each destruction."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no observable criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline and no evidence of destruction.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-097",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The measurement period and the start and end events are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It is measurable only in production.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no measurement window.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-098",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "The meeting notes contradict acknowledging rejected files.",
+            "suggestion": null
+          },
+          {
+            "dimension": "duplicate",
+            "note": "It is the same obligation as REQ-076.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-099",
+        "ambiguity": 65,
+        "testability": 45,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The baseline hours are not stated.",
+            "suggestion": "The intake solution should reduce analyst hours spent on rejects from [baseline] per month to [target] within six months of go-live."
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no baseline.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no measurement method.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-100",
+        "ambiguity": 70,
+        "testability": 60,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Truncated\" and \"duplicated\" are not defined.",
+            "suggestion": "The system shall reject any file whose trailer is missing or whose control values do not match, and any file whose file control number has already been received for the group."
+          },
+          {
+            "dimension": "testability",
+            "note": "It is an outcome measure, not a testable behaviour.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "No requirement implements duplicate-file detection.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-101",
+        "ambiguity": 85,
+        "testability": 70,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"High findings\" depends on an external scale.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It depends on an external review.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no review date.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-102",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-103",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-104",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-105",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-106",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-107",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-108",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-109",
+        "ambiguity": 90,
+        "testability": 85,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether the FTP with PGP transfer is the current intake for these files.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It does not say who verifies retirement.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no actor responsible for retirement.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-110",
+        "ambiguity": 90,
+        "testability": 95,
+        "completeness": 75,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say whether validation counts as a \"load\".",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no rule for a load still running at 23:00, or for the latest time a load may start.",
+            "suggestion": "The system shall not start any PlanCore 6 load after [time] Eastern Time and shall [pause/complete] any load still running at 23:00."
+          }
+        ]
+      },
+      {
+        "id": "REQ-111",
+        "ambiguity": 80,
+        "testability": 85,
+        "completeness": 90,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Approved cloud tenancy\" is not identified.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "The tenancy list is needed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "This is minor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-112",
+        "ambiguity": 100,
+        "testability": 100,
+        "completeness": 100,
+        "issues": []
+      },
+      {
+        "id": "REQ-113",
+        "ambiguity": 90,
+        "testability": 70,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There are no acceptance criteria.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": "Tidewater Data Exchange must build and test the next-generation file format and SFTP connection by [date]."
+          }
+        ]
+      },
+      {
+        "id": "REQ-114",
+        "ambiguity": 95,
+        "testability": 75,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There are no acceptance criteria.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-115",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Masked\" has no defined fields or method.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no criterion.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-116",
+        "ambiguity": 95,
+        "testability": 80,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-117",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "It does not say to whom the contact is confirmed.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no evidence of confirmation.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "This is minor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-118",
+        "ambiguity": 75,
+        "testability": 70,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The switch-off date is unknown.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "There is no date to check against.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no deadline.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-119",
+        "ambiguity": 90,
+        "testability": 75,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "This is minor.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It needs a validation spike.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no date by which it must be validated.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-120",
+        "ambiguity": 100,
+        "testability": 85,
+        "completeness": 100,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "It is an assumption with no verification point.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-121",
+        "ambiguity": 100,
+        "testability": 85,
+        "completeness": 100,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "It is an assumption with no verification point.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-122",
+        "ambiguity": 80,
+        "testability": 70,
+        "completeness": 85,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The clearinghouse's \"format checks\" and \"readable\" are undefined.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It cannot be verified by the plan.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It must not be used to drop REQ-014 to REQ-020.",
+            "suggestion": null
+          }
+        ]
+      }
+    ],
+    "conflicts": [
+      {
+        "a": "REQ-018",
+        "b": "REQ-068",
+        "note": "The whole-file reject threshold is more than 5% in one and 10% or more in the other, so a file with 7% failures is both rejected and loaded."
+      },
+      {
+        "a": "REQ-094",
+        "b": "REQ-095",
+        "note": "Inbound and acknowledgement files must be retained for 10 years in one and 7 years in the other."
+      },
+      {
+        "a": "REQ-094",
+        "b": "REQ-096",
+        "note": "Destroying files after 7 years breaks the 10-year retention requirement."
+      }
+    ],
+    "duplicates": [
+      {
+        "a": "REQ-001",
+        "b": "REQ-003",
+        "note": "Both require receiving files from Tidewater Data Exchange over SFTP into a separate folder for each employer group."
+      },
+      {
+        "a": "REQ-076",
+        "b": "REQ-098",
+        "note": "Both require an acknowledgement for every inbound file."
+      },
+      {
+        "a": "REQ-077",
+        "b": "REQ-079",
+        "note": "Both require sending the acknowledgement file to the clearinghouse; REQ-079 only adds SFTP and the folder."
+      },
+      {
+        "a": "REQ-081",
+        "b": "REQ-082",
+        "note": "Both require a daily report of records received against records loaded for each group, at different priorities (Must and Should)."
+      },
+      {
+        "a": "REQ-014",
+        "b": "REQ-019",
+        "note": "REQ-019 restates the one-header and one-trailer structure already required by REQ-014 and REQ-015."
+      },
+      {
+        "a": "REQ-017",
+        "b": "REQ-019",
+        "note": "Both state that records are 300 bytes long."
+      }
+    ],
+    "gaps": [
+      {
+        "topic": "volumes",
+        "description": "There are no figures for the number of groups, files per day or per window, typical and peak record counts, or concurrent files.",
+        "relatedIds": [
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-056",
+          "REQ-087"
+        ],
+        "question": "How many employer groups and files per day and per transmission window are expected, and what are the typical and peak record counts per file, including Saturday and evening full files?",
+        "addressedTo": "Tidewater Data Exchange Account Manager",
+        "why": "Load design, the performance tests and the 60-minute target in REQ-056 depend on these volumes.",
+        "blocking": false,
+        "proposedAssumption": null,
+        "cites": [
+          "B:S-29",
+          "B:S-30",
+          "C:S-19"
+        ],
+        "answeredInSources": "Partly: a single file will not exceed 150 MB (companion guide), and Saltmarsh County Government is expected to send full files of about 320,000 records from mid-2027 (kickoff notes)."
+      },
+      {
+        "topic": "schedule",
+        "description": "Nothing says the latest time a PlanCore 6 load may start, or what happens to a load still running when the 23:00 end-of-day cycle begins.",
+        "relatedIds": [
+          "REQ-002",
+          "REQ-056",
+          "REQ-110"
+        ],
+        "question": "What is the latest time a load may start, and should a load still running at 23:00 be paused, stopped or allowed to finish?",
+        "addressedTo": "IT Director, Core Systems",
+        "why": "Evening full files arriving up to 21:00, and picked up as late as 22:00, could run into the PlanCore 6 batch window.",
+        "blocking": true,
+        "proposedAssumption": null,
+        "cites": [
+          "B:S-23"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "topic": "schedule",
+        "description": "REQ-086 alerts on a file's \"scheduled time\", but no requirement defines or configures an expected arrival time per group, or the alert channel.",
+        "relatedIds": [
+          "REQ-013",
+          "REQ-086"
+        ],
+        "question": "How is each group's expected arrival time defined (which days, which window, latest time), and how should the on-call analyst be alerted?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "The alerting cannot be configured or tested without a schedule.",
+        "blocking": false,
+        "proposedAssumption": "Assume a file is expected by the close of the clearinghouse transmission window that matches the group's file type and frequency, with the alert sent by [channel], until the Enrollment Operations Manager confirms.",
+        "cites": [
+          "B:S-21",
+          "B:S-22",
+          "B:S-23",
+          "B:S-24"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "topic": "reconciliation",
+        "description": "Only the detail record count and the control total are checked. The trailer's total record count, addition, change and termination counts and file control number, and the matching of the header against the file name, are not required.",
+        "relatedIds": [
+          "REQ-004",
+          "REQ-014",
+          "REQ-016",
+          "REQ-020",
+          "REQ-100"
+        ],
+        "question": "Should the system validate every trailer control value and the header-to-file-name matches defined in the companion guide, and reject the file on any mismatch?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "These checks are how truncated files are caught (REQ-100).",
+        "blocking": false,
+        "proposedAssumption": "Assume every trailer control value in companion guide section 3.5, and the group number and creation date in the file name, are validated, and that any mismatch rejects the file.",
+        "cites": [
+          "B:S-8",
+          "B:S-9",
+          "B:S-34",
+          "B:S-35",
+          "B:S-36",
+          "B:S-37",
+          "B:S-39"
+        ],
+        "answeredInSources": "The companion guide says the receiver should use the trailer values (total record count, detail record count, addition, change and termination counts, control total, file control number) to confirm the file is complete, and that the group number and date in the file name must match the header."
+      },
+      {
+        "topic": "reconciliation",
+        "description": "No requirement detects a file that has already been received, or handles a replacement file that carries a Replaces Control Number.",
+        "relatedIds": [
+          "REQ-006",
+          "REQ-054",
+          "REQ-100"
+        ],
+        "question": "How should the system detect a duplicate file, and how should it handle a replacement file that names the control number of the file it replaces?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Loading a duplicated file would double-apply transactions to members.",
+        "blocking": false,
+        "proposedAssumption": "Assume a file whose file control number has already been registered for the group is rejected as a duplicate, and that a replacement file is accepted only when the file it replaces was rejected.",
+        "cites": [
+          "B:S-39",
+          "B:S-40",
+          "B:S-44"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "topic": "retention",
+        "description": "Retention and purge are not stated for unrecognised and quarantined files, suspense records, work items, audit logs or reports.",
+        "relatedIds": [
+          "REQ-005",
+          "REQ-065",
+          "REQ-069",
+          "REQ-074",
+          "REQ-081",
+          "REQ-091"
+        ],
+        "question": "How long must unrecognised files, quarantined files, suspense records, work items, audit records and reports be kept, and how are they purged?",
+        "addressedTo": "Compliance Officer",
+        "why": "Storage design and the purge jobs depend on these periods.",
+        "blocking": false,
+        "proposedAssumption": "Assume these items are kept for the same period as inbound files until the Compliance Officer confirms.",
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "topic": "security",
+        "description": "There are no access or masking rules for the screens, reports, dashboard, work items and e-mails that show member data, and \"appropriate staff\" is undefined.",
+        "relatedIds": [
+          "REQ-064",
+          "REQ-066",
+          "REQ-072",
+          "REQ-075",
+          "REQ-083",
+          "REQ-084",
+          "REQ-088"
+        ],
+        "question": "Which roles may view member data in reports, the dashboard, work items and the suspense screens, and which fields must be masked, especially in e-mails to employer groups?",
+        "addressedTo": "Information Security Officer",
+        "why": "Member data shown or sent externally without rules is a privacy risk.",
+        "blocking": false,
+        "proposedAssumption": "Assume only users with an Enrollment Operations role can view member-level data, and that external e-mails contain no member-identifying data, until confirmed.",
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "topic": "error-thresholds",
+        "description": "There is no outcome for a code with no translation, a plan code with no benefit package, or a name left empty after character removal.",
+        "relatedIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035",
+          "REQ-036",
+          "REQ-038",
+          "REQ-043"
+        ],
+        "question": "What should happen to a record whose code cannot be translated, whose benefit package cannot be derived, or whose name is empty after cleaning?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Without a rule such records could be loaded wrongly or lost.",
+        "blocking": false,
+        "proposedAssumption": "Assume such records are written to the error suspense queue with a reason, and count as failed for the reject threshold.",
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "topic": "reconciliation",
+        "description": "The daily reconciliation report has no defined reporting period or cut-off, and does not include rejected or suspense counts.",
+        "relatedIds": [
+          "REQ-081",
+          "REQ-082",
+          "REQ-085"
+        ],
+        "question": "What period does the daily reconciliation report cover, and should it also show the records rejected and held in suspense?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Without a period the report cannot be reconciled or tested.",
+        "blocking": false,
+        "proposedAssumption": "Assume the report covers files received between [cut-off] on the previous business day and [cut-off] on the reporting day.",
+        "cites": [],
+        "answeredInSources": null
+      }
+    ],
+    "questions": [
+      {
+        "question": "REQ-018 rejects a whole file above 5% failed records and REQ-068 at 10% or more. Which figure applies, and do records routed for review or held for approval count as failures?",
+        "addressedTo": "Business Sponsor",
+        "why": "The reject logic and its boundary tests cannot be built on two figures.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-018",
+          "REQ-068",
+          "REQ-041",
+          "REQ-061"
+        ],
+        "cites": [
+          "C:S-18",
+          "C:S-23"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-094 requires 10-year retention while REQ-095 and REQ-096 require 7 years followed by destruction. Which period applies, and from what date is it counted?",
+        "addressedTo": "Compliance Officer",
+        "why": "The storage and purge design differ, and the kickoff notes record the question as open.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "cites": [
+          "C:S-21",
+          "C:S-26"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-049 to REQ-053 set a one-business-day target with \"the plan\" as actor, but the sponsor says the aim is same-day loading for morning files. What measurable deadline should the system meet for each step, and what is the morning cut-off?",
+        "addressedTo": "Business Sponsor",
+        "why": "The scheduling, alerting and performance tests depend on it, and \"the plan\" cannot be the actor.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-097"
+        ],
+        "cites": [
+          "C:S-20",
+          "C:S-24"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-076 and REQ-098 require an acknowledgement for every file, accepted or rejected, but the kickoff notes say the clearinghouse wants acknowledgements for accepted files only in the first release. Which applies?",
+        "addressedTo": "Business Sponsor",
+        "why": "The acknowledgement design and its tests differ for rejected files.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-076",
+          "REQ-098"
+        ],
+        "cites": [
+          "C:S-17"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-064 says a rejected file is notified to the clearinghouse, but the kickoff notes say rejections are notified by e-mail to the employer group contact. Who receives the rejection notice, by what channel, with what content and within what time?",
+        "addressedTo": "Business Sponsor",
+        "why": "The notification recipient and channel change the design.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-064",
+          "REQ-013"
+        ],
+        "cites": [
+          "C:S-17"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What are the layout, file name and content of the outbound acknowledgement file, including test-mode acknowledgements and the count categories?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "The companion guide leaves response content to be agreed, and the acknowledgement cannot be built or tested without it.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-010",
+          "REQ-076",
+          "REQ-077",
+          "REQ-078",
+          "REQ-080"
+        ],
+        "cites": [
+          "B:S-47",
+          "C:S-25"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "Which outbound folder receives acknowledgement files?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "REQ-079 refers to an \"agreed\" folder without naming it.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-079"
+        ],
+        "cites": [
+          "B:S-46"
+        ],
+        "answeredInSources": "The clearinghouse accepts response files in its outbound folder /outbound/ (per group) on the clearinghouse SFTP server."
+      },
+      {
+        "question": "Who may approve releasing a rejected file for loading, and what must be recorded?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-067 names no approver, so the control cannot be built or audited.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-067",
+          "REQ-091",
+          "REQ-092"
+        ],
+        "cites": [
+          "C:S-15"
+        ],
+        "answeredInSources": "Only the Enrollment Operations Manager, or the Senior Analyst when the Manager is away, may approve; an analyst cannot release on their own authority; the approver's name and reason must be recorded."
+      },
+      {
+        "question": "REQ-008 limits a file to 250,000 detail records, but the clearinghouse splits only above 500,000 records and a new group will send about 320,000. What is the limit, and what must the system do with a file over it?",
+        "addressedTo": "Business Sponsor",
+        "why": "Valid full files would otherwise be rejected or loaded without a rule.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-008",
+          "REQ-056"
+        ],
+        "cites": [
+          "B:S-30",
+          "C:S-19"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-002 and REQ-087 cover business days only, but the clearinghouse sends full files on Saturdays and the kickoff notes say files on plan holidays are picked up and validated. On which days and hours must pickup run and the service be available?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Saturday files would sit unprocessed until Monday under the current wording.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-002",
+          "REQ-087"
+        ],
+        "cites": [
+          "B:S-24",
+          "C:S-16"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What calendar defines business days and holidays for the time-bound requirements, and do holidays count toward time limits?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Every business-day deadline depends on it, and the clearinghouse holidays differ from the plan's.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-002",
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-085",
+          "REQ-087"
+        ],
+        "cites": [
+          "C:S-16",
+          "B:S-26",
+          "B:S-27"
+        ],
+        "answeredInSources": "The plan holiday calendar is the Harborview corporate calendar published by Human Resources each December; files received on a plan holiday are picked up and validated but not loaded until the next business day; holiday days do not count toward processing time targets."
+      },
+      {
+        "question": "What exact file-name pattern must the system accept?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "REQ-004 and REQ-005 refer to the pattern only by reference.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-004",
+          "REQ-005",
+          "REQ-054"
+        ],
+        "cites": [
+          "B:S-5",
+          "B:S-7",
+          "B:S-8",
+          "B:S-9",
+          "B:S-10",
+          "B:S-11",
+          "B:S-12",
+          "B:S-13"
+        ],
+        "answeredInSources": "Prefix HHP_ELIG in upper case, the 10-character zero-padded group number matching the header, the file creation date matching the header, a three-digit sequence 001 to 999 that wraps to 001, and the lower-case extension .dat (e.g. HHP_ELIG_0000041872_20270412_037.dat)."
+      },
+      {
+        "question": "Should files still being transferred be ignored rather than moved to the unrecognised-files folder?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "As written, REQ-005 would move in-progress transfers out of the inbound folder.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-002",
+          "REQ-005"
+        ],
+        "cites": [
+          "B:S-18"
+        ],
+        "answeredInSources": "Tidewater writes each file under a temporary name ending in .part and renames it when complete; the receiver must ignore .part files."
+      },
+      {
+        "question": "When a group's sequence number is missing, a file is rejected, or the sequence wraps from 999 to 001, should later files for that group be held or loaded, and for how long?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-054 has no rule for gaps, and replacement files arrive with new sequence numbers.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-054"
+        ],
+        "cites": [
+          "B:S-10",
+          "B:S-40",
+          "B:S-44"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What counts as a duplicate member record within a file, and what should the system do with it?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "\"Appropriately\" in REQ-029 gives the design nothing to build.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-029"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "What are the dependent eligibility rules for each plan, including the age-out of dependent children, and where are they held?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-031 cannot be built or tested without the rules, and age-out is an open action.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-031"
+        ],
+        "cites": [
+          "C:S-28"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "How quickly must retroactive terminations be applied, where is each group's allowed retroactive period configured, and what happens to a termination beyond it?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-059 and REQ-060 have no measurable deadline, no configuration and no error path.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-059",
+          "REQ-060",
+          "REQ-013"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Which role approves held retroactive additions, how long may they be held, and what happens if they are declined?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-061 names a team, not an approver, and has no timeout or rejection path.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-061",
+          "REQ-091"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Should the 90-day future-date check and the 60-day retroactive check both count from the date of receipt or from the date of processing?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "The two dates differ when loading is deferred over a holiday.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-023",
+          "REQ-061"
+        ],
+        "cites": [
+          "C:S-16"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What should happen when an incoming member matches no PlanCore 6 member, for an addition, a change or a termination, and when an addition matches an existing member?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-039, REQ-040 and REQ-045 to REQ-047 have no no-match path, which risks duplicate or orphaned members.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-039",
+          "REQ-040",
+          "REQ-045",
+          "REQ-046",
+          "REQ-047"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Does \"reject a record\" always mean writing it to the error suspense queue, and how are rejected, suspended and review-routed records counted in the acknowledgement?",
+        "addressedTo": "Product Owner",
+        "why": "The record-level rules use \"reject\", \"suspense\" and \"route\" without saying whether they differ.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-030",
+          "REQ-041",
+          "REQ-069",
+          "REQ-078"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Which pairs of relationship code and member suffix are valid?",
+        "addressedTo": "Enrollment Operations Senior Analyst",
+        "why": "REQ-026 cannot be tested without the rule table.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-026",
+          "REQ-028"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Which characters can PlanCore 6 store in member names?",
+        "addressedTo": "IT Director, Core Systems",
+        "why": "REQ-038 needs a defined character set.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-038"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Since the clearinghouse never sends test files to production, where must test-mode files be handled, and must production still guard against them?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "It sets the scope of REQ-009 to REQ-011.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-009",
+          "REQ-010",
+          "REQ-011"
+        ],
+        "cites": [
+          "B:S-14"
+        ],
+        "answeredInSources": "Tidewater never sends test files to the production folder; test files carry environment indicator T and go to the test endpoint only."
+      },
+      {
+        "question": "What measurable acceptance criteria apply to the set-up screen, error messages, reports and address standardisation?",
+        "addressedTo": "Product Owner",
+        "why": "REQ-012, REQ-044, REQ-071, REQ-083 and REQ-084 use vague words that cannot be tested.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-012",
+          "REQ-044",
+          "REQ-071",
+          "REQ-083",
+          "REQ-084"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "What does closing a suspense record mean, and how, in what format and how soon are closed records reported to the employer group?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "The output in REQ-075 has no channel, content or timing.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-074",
+          "REQ-075"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "What are the baseline measures and measurement methods for the receipt-to-load time and the analyst hours on rejects?",
+        "addressedTo": "Business Sponsor",
+        "why": "REQ-097 and REQ-099 cannot be judged without a baseline.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-097",
+          "REQ-099"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "By what dates must the clearinghouse build, the platform install, the masked test region, the SFTP keys, the contact confirmations and the legacy switch-off happen?",
+        "addressedTo": "Project Manager",
+        "why": "These dependencies have no deadlines, so the plan cannot be scheduled.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-113",
+          "REQ-114",
+          "REQ-115",
+          "REQ-116",
+          "REQ-117",
+          "REQ-118"
+        ],
+        "cites": [
+          "C:S-27"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "How are SFTP sessions authenticated, and are files separately encrypted in transit?",
+        "addressedTo": "Information Security Officer",
+        "why": "This confirms the design for REQ-089 and REQ-116.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-089",
+          "REQ-116"
+        ],
+        "cites": [
+          "B:S-16",
+          "B:S-19"
+        ],
+        "answeredInSources": "Files are delivered by SFTP with key-based authentication only; they are not compressed or separately encrypted, and the SFTP session provides protection in transit."
+      },
+      {
+        "question": "Who triggers the restart of a failed load, and to what point does the restart resume?",
+        "addressedTo": "Integration Lead, Meridian Enrollment Hub",
+        "why": "REQ-057 has no defined restart procedure to test.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-057",
+          "REQ-058"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "Is the FTP with PGP transfer in REQ-109 the current intake for these files, and who is responsible for retiring it?",
+        "addressedTo": "Information Security Officer",
+        "why": "The constraint has no owner.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-109"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:11:38.394Z"
+}

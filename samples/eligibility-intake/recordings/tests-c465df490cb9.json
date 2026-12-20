@@ -1,0 +1,905 @@
+{
+  "key": "ed765c9b0177496d32a1e8be645fdf5db0902988d23e1425dfda6d5e6c599405",
+  "nearKey": "c465df490cb9c3061939b34f0138313283644caec1a0ed1046fd8502ff200af0",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Employer group is configured with all required intake settings",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Group configuration function is available in the test environment",
+          "Tester has employer group set-up access"
+        ],
+        "steps": [
+          {
+            "action": "Create employer group 0099900001 with valid plan codes PLNZZ1 and PLNZZ2, file type change-only, expected frequency weekly, contact name Testy Mcfakerson and contact e-mail testy.mcfakerson@example.test",
+            "expected": "The configuration is saved"
+          },
+          {
+            "action": "Reopen the configuration for group 0099900001",
+            "expected": "Both plan codes, file type change-only, frequency weekly, the contact name and the contact e-mail are shown exactly as entered"
+          }
+        ],
+        "testData": "Group 0099900001; plan codes PLNZZ1, PLNZZ2; file type C (change-only); frequency weekly; contact Testy Mcfakerson; e-mail testy.mcfakerson@example.test",
+        "expected": "The group is stored with its plan codes, file type, file frequency, contact name and contact e-mail.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-013"
+        ],
+        "storyRef": "STO-018"
+      },
+      {
+        "title": "Employer group set-up missing the file contact e-mail is not accepted as complete",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Group configuration function is available in the test environment",
+          "Tester has employer group set-up access"
+        ],
+        "steps": [
+          {
+            "action": "Create employer group 0099900002 with plan code PLNZZ9, file type full file, frequency monthly, contact name Testy Mcfakerson and leave the contact e-mail blank",
+            "expected": "The system does not accept the configuration as complete. The exact response is [to be confirmed]"
+          },
+          {
+            "action": "Search for group 0099900002 as a group that can receive files",
+            "expected": "The group is not available as a fully configured group [to be confirmed]"
+          }
+        ],
+        "testData": "Group 0099900002; plan code PLNZZ9; file type F (full file); frequency monthly; contact Testy Mcfakerson; e-mail blank",
+        "expected": "A group configuration without one of the required settings is not saved as a complete configuration.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-013"
+        ],
+        "storyRef": "STO-018"
+      },
+      {
+        "title": "Well-formed next-generation file with one header, two details and one balanced trailer is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1, file type C, weekly frequency, contact Testy Mcfakerson, testy.mcfakerson@example.test",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build file HVTEST01.txt with one header, two detail records and one trailer, each 300 bytes followed by CRLF",
+            "expected": "The file has 4 records"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up and read as layout version 0200"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "The header, trailer, detail count and control total checks all pass, with no file-level reject"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "Both members 99900000001 and 99900000002 are loaded"
+          }
+        ],
+        "testData": "HEADER: 'HDR'(1-3); 'TIDEWATERDX' space-filled to 15 (4-18); 'HARBORVIEWHP' space-filled to 15 (19-33); '0099900001' (34-43); '20300301' (44-51); '080000' (52-57); '000000001' (58-66); 9 spaces (67-75); 'C' (76); '0200' (77-80); 'T' (81); 219 spaces (82-300). DETAIL 1: 'DTL'; subscriber '99900000001'; suffix '00'; last name 'MCFAKERSON' space-filled to 35; first name 'TESTY' space-filled to 25; middle initial space; DOB '20300101'; gender 'U'; relationship 'SU'; disabled indicator space; address 1 '1 FAKE STREET' space-filled to 40; address 2 40 spaces; city 'TESTVILLE' space-filled to 25; state 'WA'; ZIP '99999' plus 4 spaces; phone 10 spaces; group '0099900001'; plan 'PLNZZ1'; coverage level 'EMP'; coverage effective '20300301'; termination 8 spaces; maintenance type 'A'; reason '01'; employment status 'A'; hire date '20300101'; PCP 10 spaces; COB 'N'; other carrier 10 spaces; government indicator space; language 3 spaces; filler 13 spaces. DETAIL 2: same as detail 1 except subscriber '99900000002' and coverage effective '20300315'. TRAILER: 'TRL'; '0099900001'; '000000001'; total count '000000004'; detail count '000000002'; addition count '000000002'; change count '000000000'; termination count '000000000'; control total '000000040600616' (20300301 + 20300315); 218 spaces.",
+        "expected": "The file passes all file-level checks and both member records are loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-019",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-020"
+        ],
+        "storyRef": "STO-023"
+      },
+      {
+        "title": "File with no detail records is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with the standard header and a trailer only, with no detail records",
+            "expected": "The file has 2 records"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the no-detail-records reason [to be confirmed]"
+          }
+        ],
+        "testData": "Header as in the standard header (group 0099900001, control number 000000001, layout 0200). Trailer: 'TRL'; '0099900001'; '000000001'; total count '000000002'; detail count '000000000'; addition, change and termination counts '000000000'; control total '000000000000000'; 218 spaces",
+        "expected": "A file with zero detail records is rejected because the layout requires one or more detail records.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "storyRef": "STO-023"
+      },
+      {
+        "title": "File not in the next-generation fixed-width layout is sent to the reject process",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured"
+        ],
+        "steps": [
+          {
+            "action": "Place a comma-delimited file HVTEST02.csv in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the processing log",
+            "expected": "The system does not fail or stop; it records the file as unreadable"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is listed as rejected with the unreadable-layout reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "HVTEST02.csv with 3 lines: 'HDR,TIDEWATERDX,HARBORVIEWHP,0099900001,20300301'; 'DTL,99900000001,00,MCFAKERSON,TESTY,20300101,PLNZZ1,20300301'; 'TRL,0099900001,000000001,3,1'",
+        "expected": "A file that does not follow the 300-byte fixed-width layout is rejected through the reject process without loading any records.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "storyRef": "STO-028"
+      },
+      {
+        "title": "File with no header record is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and remove the header record",
+            "expected": "The file has 2 detail records and 1 trailer"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the header-count reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "Detail 1 and detail 2 and the trailer exactly as in the well-formed file case (subscribers 99900000001 and 99900000002, control total 000000040600616); header omitted",
+        "expected": "A file with zero header records is rejected.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-014"
+        ],
+        "storyRef": "STO-024"
+      },
+      {
+        "title": "File with two header records is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and repeat the header record as the second record",
+            "expected": "The file has 2 headers, 2 details and 1 trailer"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the header-count reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "Standard header (group 0099900001, control 000000001) twice, then the two standard detail records and the standard trailer (total count 000000004, detail count 000000002, control total 000000040600616)",
+        "expected": "A file with more than one header record is rejected.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-014"
+        ],
+        "storyRef": "STO-024"
+      },
+      {
+        "title": "File with no trailer record is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and remove the trailer record",
+            "expected": "The file has 1 header and 2 detail records"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the trailer-count reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "Standard header (group 0099900001, control 000000001) and the two standard detail records (subscribers 99900000001 and 99900000002); trailer omitted",
+        "expected": "A file with zero trailer records is rejected.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-015"
+        ],
+        "storyRef": "STO-024"
+      },
+      {
+        "title": "File with two trailer records is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and repeat the trailer record at the end",
+            "expected": "The file has 1 header, 2 details and 2 trailers"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the trailer-count reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "Standard header, the two standard detail records, then the standard trailer (detail count 000000002, control total 000000040600616) twice",
+        "expected": "A file with more than one trailer record is rejected.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-015"
+        ],
+        "storyRef": "STO-024"
+      },
+      {
+        "title": "Truncated file whose trailer detail count is higher than the records received is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with the standard header, the two standard detail records and a trailer whose detail count is 000000003",
+            "expected": "The trailer claims 3 details, but the file holds 2"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the detail-count mismatch reason [to be confirmed] and is passed to the reject process"
+          }
+        ],
+        "testData": "Trailer: 'TRL'; '0099900001'; '000000001'; total count '000000004'; detail count '000000003'; addition count '000000002'; change and termination counts '000000000'; control total '000000040600616'; 218 spaces. Header and details as standard.",
+        "expected": "The file is rejected because the trailer detail count (3) does not equal the 2 detail records received.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-016"
+        ],
+        "storyRef": "STO-026"
+      },
+      {
+        "title": "File whose trailer detail count is lower than the records received is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with the standard header, the two standard detail records and a trailer whose detail count is 000000001",
+            "expected": "The trailer claims 1 detail, but the file holds 2"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the detail-count mismatch reason [to be confirmed]"
+          }
+        ],
+        "testData": "Trailer: 'TRL'; '0099900001'; '000000001'; total count '000000004'; detail count '000000001'; addition count '000000002'; change and termination counts '000000000'; control total '000000040600616'; 218 spaces. Header and details as standard.",
+        "expected": "The file is rejected because the trailer detail count (1) does not equal the 2 detail records received.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-016"
+        ],
+        "storyRef": "STO-026"
+      },
+      {
+        "title": "Detail record of exactly 300 bytes plus CRLF is accepted",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file with every record exactly 300 bytes, each followed by CRLF (302 bytes per line including the terminator)",
+            "expected": "Every record measures 300 bytes before the terminator"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "No record-length error is reported and both members load"
+          }
+        ],
+        "testData": "Standard header, details (subscribers 99900000001 and 99900000002) and trailer (control total 000000040600616), each 300 bytes, with line terminator CRLF (x0D0A)",
+        "expected": "Records of exactly 300 bytes pass the length check, and the line terminator is not counted.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "storyRef": "STO-025"
+      },
+      {
+        "title": "Detail record of 299 bytes causes the file to be rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and remove the last filler space from detail record 2, so it is 299 bytes",
+            "expected": "Detail 2 measures 299 bytes before CRLF"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the record-length reason [to be confirmed], identifying record 3 of the file"
+          }
+        ],
+        "testData": "Detail 2 (subscriber 99900000002) with the filler at positions 288-299 (12 spaces instead of 13); all other records standard and 300 bytes",
+        "expected": "A file containing a 299-byte record is rejected and sent to the reject process.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "storyRef": "STO-025"
+      },
+      {
+        "title": "Detail record of 301 bytes causes the file to be rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file and add one extra space to the end of detail record 2, so it is 301 bytes",
+            "expected": "Detail 2 measures 301 bytes before CRLF"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the record-length reason [to be confirmed], identifying record 3 of the file"
+          }
+        ],
+        "testData": "Detail 2 (subscriber 99900000002) with 14 filler spaces at positions 288-301; all other records standard and 300 bytes",
+        "expected": "A file containing a 301-byte record is rejected and sent to the reject process.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "storyRef": "STO-025"
+      },
+      {
+        "title": "File with 49 of 1,000 detail records failing (4.9%) is not rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with 1,000 detail records, of which 49 have Member Last Name (17-51) as all spaces",
+            "expected": "49 records fail record-level validation"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "The file is not rejected; the 49 failing records are listed with their reasons"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "951 members are loaded"
+          }
+        ],
+        "testData": "Standard header. 1,000 standard detail records, subscribers 99900000001 to 99900001000, all with coverage effective date 20300301; records 99900000001 to 99900000049 have a blank last name. Trailer: total count '000001002'; detail count '000001000'; addition count '000001000'; change and termination counts '000000000'; control total '000020300301000'",
+        "expected": "At a 4.9% failure rate the file continues and only the failing records are rejected.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-018"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "File with 50 of 1,000 detail records failing (exactly 5%) is not rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with 1,000 detail records, of which 50 have Member Last Name (17-51) as all spaces",
+            "expected": "50 records fail record-level validation"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "The file is not rejected; the 50 failing records are listed with their reasons"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "950 members are loaded"
+          }
+        ],
+        "testData": "As the 4.9% case, except records 99900000001 to 99900000050 have a blank last name. Trailer control total '000020300301000', detail count '000001000'",
+        "expected": "At exactly 5% the file is not rejected as a whole, because rejection applies only above 5%.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-018"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "File with 51 of 1,000 detail records failing (5.1%) is rejected as a whole",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a file with 1,000 detail records, of which 51 have Member Last Name (17-51) as all spaces",
+            "expected": "51 records fail record-level validation"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The whole file is rejected with the failure-threshold reason [to be confirmed] and is passed to the reject process"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "None of the 1,000 members are loaded"
+          }
+        ],
+        "testData": "As the 4.9% case, except records 99900000001 to 99900000051 have a blank last name. Trailer control total '000020300301000', detail count '000001000'",
+        "expected": "At a 5.1% failure rate the whole file is rejected and no records are loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-018"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "File whose trailer control total does not equal the sum of coverage effective dates is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build the standard two-detail file with trailer control total 000000040600617",
+            "expected": "The control total is one more than 20300301 + 20300315 = 40600616"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the file reject report",
+            "expected": "The file is rejected with the control-total reason [to be confirmed] and no members are loaded"
+          }
+        ],
+        "testData": "Standard header and detail records (coverage effective dates 20300301 and 20300315). Trailer: 'TRL'; '0099900001'; '000000001'; '000000004'; '000000002'; '000000002'; '000000000'; '000000000'; control total '000000040600617'; 218 spaces",
+        "expected": "The file is rejected because the control total does not balance.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-020"
+        ],
+        "storyRef": "STO-027"
+      },
+      {
+        "title": "Detail record with all required fields populated and all optional fields blank is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a one-detail file where the detail has every required field populated and every optional field set to spaces",
+            "expected": "Middle initial, disabled indicator, address line 2, phone, termination date, hire date, PCP, other carrier, government indicator, language and filler are all spaces"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "No missing-field error is reported for the record"
+          }
+        ],
+        "testData": "Standard header. Detail: standard detail 1 (subscriber 99900000001, last name MCFAKERSON, first name TESTY, DOB 20300101, gender U, relationship SU, address 1 '1 FAKE STREET', city TESTVILLE, state WA, ZIP '99999    ', group 0099900001, plan PLNZZ1, EMP, effective 20300301, A, 01, A, COB N) but hire date 8 spaces. Trailer: total '000000003'; detail '000000001'; addition '000000001'; control total '000000020300301'",
+        "expected": "The record passes the required-field check and is loaded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-021",
+          "REQ-019"
+        ],
+        "storyRef": "STO-035"
+      },
+      {
+        "title": "Detail record with a blank required field is rejected with its reason",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file in which record 99900000025 has Member Last Name (17-51) as 35 spaces",
+            "expected": "One of 25 records (4%) is missing a required field"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is not rejected as a whole"
+          },
+          {
+            "action": "Open the record reject report",
+            "expected": "Record 99900000025 is listed with the missing required field reason [to be confirmed], naming Member Last Name"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "The other 24 members are loaded"
+          }
+        ],
+        "testData": "Standard header. 25 standard detail records, subscribers 99900000001 to 99900000025, all with coverage effective date 20300301; record 99900000025 has a blank last name. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507525'",
+        "expected": "The record missing a required field is rejected with its reason and the rest of the file loads.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "storyRef": "STO-035"
+      },
+      {
+        "title": "Valid CCYYMMDD dates, including a leap day, are accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a one-detail file with DOB 20300101, coverage effective 20300301, termination 20301231 and hire date 20280229",
+            "expected": "All four date fields hold valid CCYYMMDD dates"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "No date error is reported and the member loads"
+          }
+        ],
+        "testData": "Standard header (creation date 20300301). Standard detail 1 with termination date '20301231' and hire date '20280229'. Trailer: total '000000003'; detail '000000001'; addition '000000001'; control total '000000020300301'",
+        "expected": "Every date field passes the valid calendar date check.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "storyRef": "STO-036"
+      },
+      {
+        "title": "Record with an impossible calendar date is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file in which record 99900000025 has Hire Date (255-262) of 20300229 (2030 is not a leap year)",
+            "expected": "One of 25 records holds an invalid date"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is not rejected as a whole"
+          },
+          {
+            "action": "Open the record reject report",
+            "expected": "Record 99900000025 is listed with the invalid date reason [to be confirmed], naming Hire Date"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "The other 24 members are loaded"
+          }
+        ],
+        "testData": "Standard header. 25 standard detail records, subscribers 99900000001 to 99900000025, coverage effective 20300301; record 99900000025 has hire date '20300229'. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507525'",
+        "expected": "The record with an invalid calendar date is rejected and the rest of the file loads.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "storyRef": "STO-036"
+      },
+      {
+        "title": "Coverage effective 89 days after processing is accepted",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file in which record 99900000025 has coverage effective date 20300529",
+            "expected": "The date is 89 days after 2030-03-01"
+          },
+          {
+            "action": "Place the file in the landing zone and process it on 2030-03-01",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Check the member record for 99900000025",
+            "expected": "The member is loaded with coverage effective 2030-05-29"
+          }
+        ],
+        "testData": "Standard header. 24 standard details, subscribers 99900000001 to 99900000024, effective 20300301; detail 99900000025 effective '20300529'. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507753'",
+        "expected": "Coverage starting 89 days ahead is accepted.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-023"
+        ],
+        "storyRef": "STO-037"
+      },
+      {
+        "title": "Coverage effective exactly 90 days after processing is accepted",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file in which record 99900000025 has coverage effective date 20300530",
+            "expected": "The date is 90 days after 2030-03-01"
+          },
+          {
+            "action": "Place the file in the landing zone and process it on 2030-03-01",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Check the member record for 99900000025",
+            "expected": "The member is loaded with coverage effective 2030-05-30"
+          }
+        ],
+        "testData": "Standard header. 24 standard details, subscribers 99900000001 to 99900000024, effective 20300301; detail 99900000025 effective '20300530'. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507754'",
+        "expected": "Coverage starting exactly 90 days ahead is accepted, because rejection applies only above 90 days.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-023"
+        ],
+        "storyRef": "STO-037"
+      },
+      {
+        "title": "Coverage effective 91 days after processing is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan code PLNZZ1",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file in which record 99900000025 has coverage effective date 20300531",
+            "expected": "The date is 91 days after 2030-03-01"
+          },
+          {
+            "action": "Place the file in the landing zone and process it on 2030-03-01",
+            "expected": "The file is not rejected as a whole"
+          },
+          {
+            "action": "Open the record reject report",
+            "expected": "Record 99900000025 is listed with the future coverage date reason [to be confirmed]"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "The other 24 members are loaded and 99900000025 is not"
+          }
+        ],
+        "testData": "Standard header. 24 standard details, subscribers 99900000001 to 99900000024, effective 20300301; detail 99900000025 effective '20300531'. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507755'",
+        "expected": "Coverage starting 91 days ahead is rejected at record level.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-023"
+        ],
+        "storyRef": "STO-037"
+      },
+      {
+        "title": "Plan code configured for the employer group is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan codes PLNZZ1 and PLNZZ2",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a one-detail file for group 0099900001 with plan code PLNZZ2",
+            "expected": "The plan code is one of the group's configured codes"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is picked up"
+          },
+          {
+            "action": "Check the member record for 99900000001",
+            "expected": "The member is loaded on plan PLNZZ2"
+          }
+        ],
+        "testData": "Standard header (group 0099900001). Standard detail 1 with plan code 'PLNZZ2'. Trailer: total '000000003'; detail '000000001'; addition '000000001'; control total '000000020300301'",
+        "expected": "A record with a plan code valid for its group passes plan validation and is loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-024"
+        ],
+        "storyRef": "STO-042"
+      },
+      {
+        "title": "Plan code not offered by the employer group is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Validator deployed in the test environment",
+          "Employer group 0099900001 configured with plan codes PLNZZ1 and PLNZZ2 only",
+          "Employer group 0099900002 configured with plan code PLNZZ9",
+          "System processing date set to 2030-03-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a 25-detail file for group 0099900001 in which record 99900000025 has plan code PLNZZ9",
+            "expected": "PLNZZ9 exists, but only for group 0099900002"
+          },
+          {
+            "action": "Place the file in the landing zone",
+            "expected": "The file is not rejected as a whole"
+          },
+          {
+            "action": "Open the record reject report",
+            "expected": "Record 99900000025 is listed with the invalid plan for group reason [to be confirmed]"
+          },
+          {
+            "action": "Check the loaded member records",
+            "expected": "The other 24 members are loaded"
+          }
+        ],
+        "testData": "Standard header (group 0099900001). 25 standard details, subscribers 99900000001 to 99900000025, effective 20300301, plan PLNZZ1 except 99900000025 with plan 'PLNZZ9'. Trailer: total '000000027'; detail '000000025'; addition '000000025'; control total '000000507507525'",
+        "expected": "A record whose plan code is not configured for its employer group is rejected with its reason.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-024"
+        ],
+        "storyRef": "STO-042"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:52:36.981Z"
+}

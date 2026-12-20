@@ -1,0 +1,109 @@
+/* Document Forge design tokens.
+   The nine brand tokens are fixed by the brief; everything else is derived from them with color-mix
+   so the two themes stay in step. Meaning of colour (do not reuse for decoration):
+     --teal   the active moment only: current stage, focused lineage thread, primary action
+     --amber  a human needs to answer this: assumptions, open questions, approvals waiting
+     --red    failures and conflicts
+     --green  passed, approved                                                                  */
+
+:root,
+:root[data-theme='light'] {
+  --paper: #F3F6F7;
+  --surface: #FFFFFF;
+  --ink: #102230;
+  --muted: #4D6170;
+  --line: #D4DEE3;
+  --teal: #0B7472;
+  --amber: #8F5404;
+  --red: #A8322A;
+  --green: #2B7148;
+
+  /* text drawn on a solid fill of the colour */
+  --on-teal: #FFFFFF;
+  --on-amber: #FFFFFF;
+  --on-red: #FFFFFF;
+  --on-green: #FFFFFF;
+
+  --grid-line: rgba(16, 34, 48, .04);
+  --chrome: #FFFFFF;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  /* Navy palette matched to Ontology Studio's dark look (the default theme). */
+  --paper: #0C121B;
+  --surface: #131E2E;
+  --ink: #EEF2F7;
+  --muted: #9CABBE;
+  --line: #243247;
+  --teal: #56C8C1;
+  --amber: #E7B552;
+  --red: #F2918A;
+  --green: #73CF95;
+
+  --on-teal: #0C121B;
+  --on-amber: #0C121B;
+  --on-red: #0C121B;
+  --on-green: #0C121B;
+
+  --grid-line: rgba(150, 175, 210, .05);
+  --chrome: #111828;
+  color-scheme: dark;
+}
+
+:root {
+  /* faint engineering-paper grid behind the page (the Ontology Studio look) */
+  --grid: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px;
+
+  /* derived surfaces */
+  --surface-2: color-mix(in srgb, var(--paper) 55%, var(--surface));   /* table header, wells */
+  --line-strong: color-mix(in srgb, var(--line) 25%, var(--muted));      /* control borders */
+  --hover: color-mix(in srgb, var(--ink) 5%, var(--surface));
+
+  /* soft tints: backgrounds behind text of the same hue (contrast checked by scripts/contrast.mjs) */
+  --teal-tint: color-mix(in srgb, var(--teal) 11%, var(--surface));
+  --amber-tint: color-mix(in srgb, var(--amber) 13%, var(--surface));
+  --red-tint: color-mix(in srgb, var(--red) 11%, var(--surface));
+  --green-tint: color-mix(in srgb, var(--green) 11%, var(--surface));
+  --teal-line: color-mix(in srgb, var(--teal) 45%, var(--line));
+  --amber-line: color-mix(in srgb, var(--amber) 45%, var(--line));
+  --red-line: color-mix(in srgb, var(--red) 45%, var(--line));
+  --green-line: color-mix(in srgb, var(--green) 45%, var(--line));
+
+  /* type */
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Cascadia Mono', monospace;
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.875rem;  /* 14 body */
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.625rem;
+
+  /* space (4 px grid) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-overlay: 0 12px 32px color-mix(in srgb, #000 18%, transparent), 0 1px 0 var(--line);
+
+  /* motion: only where it explains something */
+  --t-fast: 120ms;
+  --t-med: 180ms;
+  --t-slow: 220ms;
+  --ease: cubic-bezier(.2, .6, .2, 1);
+
+  /* shell geometry */
+  --topbar-h: 52px;
+  --rail-w: 236px;
+  --rail-w-collapsed: 56px;
+  --source-w: 380px;
+  --source-w-folded: 36px;
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
+}

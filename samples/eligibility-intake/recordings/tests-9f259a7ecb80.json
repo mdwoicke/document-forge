@@ -1,0 +1,893 @@
+{
+  "key": "53b6a9d06303a1d5d560d1be2aadc1dff77b3840a23f668a42e204a5d24720ab",
+  "nearKey": "9f259a7ecb8066fb5a369bac15e5132b8f8545e5c9f6f9790adc84c1566bac91",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "No pickup runs at 04:59 Eastern Time, just before the pickup window opens",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Monday 2030-03-11",
+          "Inbound folder for employer group 0000077701 is configured and empty"
+        ],
+        "steps": [
+          {
+            "action": "At 04:50 ET on Monday 2030-03-11, place test file HVTEST_0000077701_000000201.txt in the group 0000077701 inbound folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log and the inbound folder at 04:59 ET",
+            "expected": "No pickup run is logged at 04:59 and the file is still in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log at 05:00 ET",
+            "expected": "The first pickup run of the day is logged at 05:00 and the file is collected"
+          }
+        ],
+        "testData": "One-record file for group 0000077701. HDR: Record Type HDR; Sender ID TIDEWATERDX; Receiver ID HARBORVIEWHP; Employer Group Number 0000077701; File Creation Date 20300311; File Creation Time 044500; File Control Number 000000201; Replaces Control Number spaces; File Type C; Layout Version 0200; Environment Indicator T. DTL: Subscriber ID 99900000001; Member Suffix 00; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender U; Relationship SU; Address Line 1 1 TEST STREET; City TESTVILLE; State DE; ZIP 99999 plus four spaces; Group 0000077701; Plan Code PLNZZ1; Coverage Level EMP; Coverage Effective Date 20300401; Maintenance Type A; Maintenance Reason 01; Employment Status A; COB N. TRL: group 0000077701; control number 000000201; total count 000000003; detail count 000000001.",
+        "expected": "No pickup runs at 04:59 ET and the file is first collected at 05:00 ET.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "Pickup runs at exactly 05:00 Eastern Time and then every 15 minutes",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Saturday 2030-03-09",
+          "Inbound folders for employer groups 0000077701 and 0000077702 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Before 05:00 ET on Saturday 2030-03-09, place a test file in the group 0000077701 folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log at 05:00 ET",
+            "expected": "A pickup run is logged at 05:00 and the group 0000077701 file is collected"
+          },
+          {
+            "action": "At 05:05 ET place a second test file in the group 0000077702 folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log at 05:15 and 05:30 ET",
+            "expected": "Pickup runs are logged at 05:15 and 05:30; the group 0000077702 file is collected at 05:15"
+          }
+        ],
+        "testData": "Two one-record files built from the dictionary as in the 04:59 case: group 0000077701 with File Control Number 000000202, and group 0000077702 with File Control Number 000000203; File Creation Date 20300309; Environment Indicator T.",
+        "expected": "On a Saturday the first pickup runs at 05:00 ET and later pickups run every 15 minutes, collecting files from every group folder.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "Pickup runs at 21:45 Eastern Time, inside the end of the window",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Wednesday 2030-03-06"
+        ],
+        "steps": [
+          {
+            "action": "At 21:35 ET on Wednesday 2030-03-06, place a test file in the group 0000077701 inbound folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log at 21:45 ET",
+            "expected": "A pickup run is logged at 21:45 and the file is collected"
+          }
+        ],
+        "testData": "One-record file for group 0000077701 built as in the 04:59 case, File Control Number 000000204, File Creation Date 20300306, File Creation Time 213000.",
+        "expected": "The 21:45 ET pickup runs and collects the file.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "Pickup at exactly 22:00 Eastern Time follows the confirmed window end",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Wednesday 2030-03-06",
+          "Whether 22:00 is inside the pickup window is confirmed with the business [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "At 21:50 ET on Wednesday 2030-03-06, place a test file in the group 0000077701 inbound folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log and the inbound folder at 22:00 ET",
+            "expected": "A pickup runs at 22:00 and collects the file if 22:00 is inside the window, otherwise no run is logged and the file stays in the folder [to be confirmed]"
+          }
+        ],
+        "testData": "One-record file for group 0000077701 built as in the 04:59 case, File Control Number 000000205, File Creation Date 20300306, File Creation Time 214500.",
+        "expected": "The system's behaviour at 22:00 ET matches the confirmed window end [to be confirmed].",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "File placed at 22:01 Eastern Time on Saturday waits until 05:00 on Monday",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Saturday 2030-03-09"
+        ],
+        "steps": [
+          {
+            "action": "At 22:01 ET on Saturday 2030-03-09, place a test file in the group 0000077701 inbound folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log from 22:01 Saturday through 04:59 Monday 2030-03-11",
+            "expected": "No pickup run is logged and the file stays in the folder"
+          },
+          {
+            "action": "Check the pickup log at 05:00 ET on Monday 2030-03-11",
+            "expected": "A pickup run is logged at 05:00 and the file is collected"
+          }
+        ],
+        "testData": "One-record file for group 0000077701 built as in the 04:59 case, File Control Number 000000206, File Creation Date 20300309, File Creation Time 220000.",
+        "expected": "A file arriving after the Saturday window closes is first collected at 05:00 ET on the following Monday.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "No pickups run on a Sunday",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The pickup scheduler is deployed in the test environment",
+          "The test environment clock is set to Eastern Time on Sunday 2030-03-10"
+        ],
+        "steps": [
+          {
+            "action": "At 10:00 ET on Sunday 2030-03-10, place a test file in the group 0000077701 inbound folder",
+            "expected": "The file sits in the inbound folder"
+          },
+          {
+            "action": "Check the pickup log for the whole of Sunday 2030-03-10",
+            "expected": "No pickup run is logged at any time on Sunday"
+          },
+          {
+            "action": "Check the pickup log at 05:00 ET on Monday 2030-03-11",
+            "expected": "The file is collected by the 05:00 pickup"
+          }
+        ],
+        "testData": "One-record file for group 0000077701 built as in the 04:59 case, File Control Number 000000207, File Creation Date 20300310, File Creation Time 095500.",
+        "expected": "No pickups run on Sunday and the file is collected at 05:00 ET on Monday.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-002"
+        ],
+        "storyRef": "STO-004"
+      },
+      {
+        "title": "File one byte over 200 MB is rejected without being opened",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "The byte value of 200 MB is confirmed [to be confirmed: 209,715,200 or 200,000,000 bytes]",
+          "File-access logging is turned on for the intake service"
+        ],
+        "steps": [
+          {
+            "action": "Place a file of 200 MB plus 1 byte in the group 0000077701 inbound folder and let the next pickup collect it",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log and the reject report",
+            "expected": "The file is listed as rejected for size, with reject reason [to be confirmed]"
+          },
+          {
+            "action": "Check the file-access log and the validation log",
+            "expected": "No header or record was read from the file and no records were validated or loaded"
+          }
+        ],
+        "testData": "File HVTEST_0000077701_000000301.txt of 200 MB plus 1 byte (209,715,201 bytes if 200 MB = 209,715,200 bytes [to be confirmed]); valid HDR with Employer Group Number 0000077701, File Control Number 000000301, Environment Indicator T, followed by repeated valid DTL records for subscribers 99900000001 onward padded to the target size.",
+        "expected": "The file is rejected for size and none of its contents are read.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-007"
+        ],
+        "storyRef": "STO-011"
+      },
+      {
+        "title": "File with 399,999 detail records passes the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 399,999-record file in the group 0000077701 inbound folder and let the next pickup collect it",
+            "expected": "The file is collected; at about 120 MB it is under the 200 MB size limit"
+          },
+          {
+            "action": "Open the intake log",
+            "expected": "The file passes the record limit check and continues to validation"
+          }
+        ],
+        "testData": "HDR: HDR; TIDEWATERDX; HARBORVIEWHP; group 0000077701; date 20300306; time 090000; control number 000000401; replaces spaces; File Type F; 0200; T. 399,999 DTL records for Subscriber IDs 99900000001 to 99900399999, suffix 00, MCFAKERSON / TESTY, DOB 20300101, Gender U, Relationship SU, 1 TEST STREET, TESTVILLE, DE, ZIP 99999 plus four spaces, group 0000077701, plan PLNZZ1, EMP, effective 20300401, maintenance A / 01, status A, COB N. TRL: group 0000077701; control number 000000401; Total Record Count 000400001; Detail Record Count 000399999; Addition Count 000399999; Change and Termination Counts 000000000.",
+        "expected": "The file is not stopped by the record limit.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-012"
+      },
+      {
+        "title": "File with exactly 400,000 detail records passes the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 400,000-record file in the group 0000077701 inbound folder and let the next pickup collect it",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log",
+            "expected": "The file passes the record limit check and continues to validation"
+          }
+        ],
+        "testData": "As the 399,999 case but File Control Number 000000402, 400,000 DTL records for Subscriber IDs 99900000001 to 99900400000; TRL Total Record Count 000400002, Detail Record Count 000400000, Addition Count 000400000.",
+        "expected": "A file of exactly 400,000 detail records is not stopped by the record limit.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-012"
+      },
+      {
+        "title": "File with 400,001 detail records is stopped by the record limit",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 400,001-record file in the group 0000077701 inbound folder and let the next pickup collect it",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log and the reject report",
+            "expected": "The file is stopped for exceeding the record limit, with reject reason [to be confirmed]"
+          },
+          {
+            "action": "Check PlanCore 6 for Subscriber IDs 99900000001 to 99900400001",
+            "expected": "None of the records are loaded"
+          }
+        ],
+        "testData": "As the 399,999 case but File Control Number 000000403, 400,001 DTL records for Subscriber IDs 99900000001 to 99900400001; TRL Total Record Count 000400003, Detail Record Count 000400001, Addition Count 000400001.",
+        "expected": "The file is stopped by the record limit and no records are loaded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-008"
+        ],
+        "storyRef": "STO-012"
+      },
+      {
+        "title": "Eligibility update received on a business day before 14:00 completes all five stages within 4 hours",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Stage time-stamps for receipt, validation, translation and matching, PlanCore 6 load and acknowledgement are recorded",
+          "Clearinghouse test endpoint is available to receive acknowledgements"
+        ],
+        "steps": [
+          {
+            "action": "Place a 500-record test file in the group 0000077701 inbound folder so that it is received at 09:00 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is recorded as 09:00"
+          },
+          {
+            "action": "Check the stage time-stamps at 13:00 ET",
+            "expected": "Validation, translation and matching, PlanCore 6 load and the acknowledgement to the clearinghouse are all time-stamped at or before 13:00"
+          },
+          {
+            "action": "Look up Subscriber IDs 99900000001 to 99900000500 in PlanCore 6 and the acknowledgement at the clearinghouse test endpoint",
+            "expected": "All valid members are loaded and the acknowledgement was received"
+          }
+        ],
+        "testData": "500 synthetic DTL records for Subscriber IDs 99900000001 to 99900000500 built as in the 399,999 case, group 0000077701, plan PLNZZ1, HDR File Control Number 000000501, File Type C.",
+        "expected": "All five stages complete within 4 hours of receipt.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-083"
+      },
+      {
+        "title": "Update completed one minute before the 4-hour limit is recorded as on time",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Processing can be held so the acknowledgement is released at a chosen time"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 09:00 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 09:00"
+          },
+          {
+            "action": "Release processing so the acknowledgement is sent at 12:59 ET",
+            "expected": "All stages are time-stamped at or before 12:59"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000502",
+            "expected": "Every stage is recorded as on time"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000502, Subscriber IDs 99900000601 to 99900000610, built as in the 399,999 case.",
+        "expected": "An update finished 3 hours 59 minutes after receipt is recorded as on time for all five stages.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-083"
+      },
+      {
+        "title": "Update completed exactly at the 4-hour limit is recorded as on time",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Processing can be held so the acknowledgement is released at a chosen time"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 09:00 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 09:00"
+          },
+          {
+            "action": "Release processing so the acknowledgement is sent at 13:00 ET",
+            "expected": "All stages are time-stamped at or before 13:00"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000503",
+            "expected": "Every stage is recorded as on time"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000503, Subscriber IDs 99900000611 to 99900000620, built as in the 399,999 case.",
+        "expected": "An update finished exactly 4 hours after receipt is recorded as on time for all five stages.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-083"
+      },
+      {
+        "title": "Update loaded one minute after the 4-hour limit is recorded as a breach",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "The PlanCore 6 load can be held and released at a chosen time"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 09:00 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 09:00"
+          },
+          {
+            "action": "Hold the PlanCore 6 load and release it so it completes at 13:01 ET",
+            "expected": "The load is time-stamped 13:01 and the acknowledgement after it"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000504",
+            "expected": "The load and the acknowledgement are recorded as breaches of the 4-hour limit"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000504, Subscriber IDs 99900000621 to 99900000630, built as in the 399,999 case.",
+        "expected": "A load completed 4 hours 1 minute after receipt is recorded as a breach.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-081"
+      },
+      {
+        "title": "Update received at 13:59 on a business day is held to the 4-hour commitment",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Receipt time-stamping is in place"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 13:59 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 13:59"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000505",
+            "expected": "The update is flagged as under the 4-hour commitment with a due time of 17:59 for every stage"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000505, Subscriber IDs 99900000631 to 99900000640, built as in the 399,999 case.",
+        "expected": "An update received at 13:59 on a business day is given a 4-hour due time of 17:59.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-078"
+      },
+      {
+        "title": "Update received at exactly 14:00 on a business day is not held to the 4-hour commitment",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Receipt time-stamping is in place"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 14:00:00 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 14:00:00"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000506",
+            "expected": "The update is not flagged as under the 4-hour commitment; the target that applies instead is [to be confirmed]"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000506, Subscriber IDs 99900000641 to 99900000650, built as in the 399,999 case.",
+        "expected": "An update received at exactly 14:00 is not given a 4-hour due time.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-078"
+      },
+      {
+        "title": "Update received at 14:01 on a business day is not held to the 4-hour commitment",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Receipt time-stamping is in place"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 14:01 ET on Wednesday 2030-03-06",
+            "expected": "The receipt time-stamp is 14:01"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000507",
+            "expected": "The update is not flagged as under the 4-hour commitment; the target that applies instead is [to be confirmed]"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000507, Subscriber IDs 99900000651 to 99900000660, built as in the 399,999 case.",
+        "expected": "An update received at 14:01 is not given a 4-hour due time.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-078"
+      },
+      {
+        "title": "Public holiday is not counted as a business day for the 4-hour commitment",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays, including Thursday 2030-07-04 as a non-business day [to be confirmed]",
+          "Receipt time-stamping is in place"
+        ],
+        "steps": [
+          {
+            "action": "Have a test file received at 09:00 ET on Thursday 2030-07-04",
+            "expected": "The receipt time-stamp is 09:00 on 2030-07-04"
+          },
+          {
+            "action": "Query the timing record for File Control Number 000000508",
+            "expected": "The update is not flagged as under the 4-hour commitment; the target that applies instead is [to be confirmed]"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000508, File Creation Date 20300704, Subscriber IDs 99900000661 to 99900000670, built as in the 399,999 case.",
+        "expected": "An update received before 14:00 on a public holiday is not given a 4-hour due time.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "storyRef": "STO-078"
+      },
+      {
+        "title": "Rejected file is released for loading by override",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "A test file for group 0000077701 has been rejected by the system",
+          "A test user with the Enrollment Operations Manager role, Testy Mcfakerson, is set up"
+        ],
+        "steps": [
+          {
+            "action": "Log in as Testy Mcfakerson (Enrollment Operations Manager) and open the rejected file with File Control Number 000000601",
+            "expected": "The file shows as rejected with its reject reason"
+          },
+          {
+            "action": "Approve an override to release the file for loading",
+            "expected": "The override is recorded with the approver's name and time and the file status changes to released"
+          },
+          {
+            "action": "Look up Subscriber IDs 99900000701 to 99900000710 in PlanCore 6 after the next load",
+            "expected": "The valid records are loaded"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000601, Subscriber IDs 99900000701 to 99900000710, built as in the 399,999 case and rejected by the 5% rule (one record with Gender Code Q); approver user Testy Mcfakerson, role Enrollment Operations Manager.",
+        "expected": "A rejected file released by an override approved by the Enrollment Operations Manager is loaded.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "storyRef": "STO-109"
+      },
+      {
+        "title": "Rejected file without an override is not loaded",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "A test file for group 0000077701 has been rejected by the system",
+          "No override has been approved for it"
+        ],
+        "steps": [
+          {
+            "action": "Open the rejected file with File Control Number 000000602",
+            "expected": "The file shows as rejected with no override recorded"
+          },
+          {
+            "action": "Wait for the next scheduled load and look up Subscriber IDs 99900000711 to 99900000720 in PlanCore 6",
+            "expected": "None of the records are loaded"
+          }
+        ],
+        "testData": "10-record file for group 0000077701, File Control Number 000000602, Subscriber IDs 99900000711 to 99900000720, built as in the 399,999 case and rejected by the 5% rule (one record with Gender Code Q).",
+        "expected": "A rejected file with no approved override stays rejected and nothing is loaded.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "storyRef": "STO-109"
+      },
+      {
+        "title": "File with 49 of 1,000 detail records failing (4.9%) is not rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Submit the 1,000-record file in the group 0000077701 inbound folder",
+            "expected": "The file is collected and validated"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "49 records are listed as failed and the file is not rejected as a whole"
+          }
+        ],
+        "testData": "1,000 DTL records for Subscriber IDs 99900001001 to 99900002000 built as in the 399,999 case, File Control Number 000000701; records 99900001001 to 99900001049 have Gender Code Q (invalid, all other fields valid). TRL Detail Record Count 000001000, Total Record Count 000001002.",
+        "expected": "A file with 4.9% failing records is not rejected as a whole.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "File with 50 of 1,000 detail records failing (exactly 5%) is not rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Submit the 1,000-record file in the group 0000077701 inbound folder",
+            "expected": "The file is collected and validated"
+          },
+          {
+            "action": "Open the validation report",
+            "expected": "50 records are listed as failed and the file is not rejected as a whole"
+          }
+        ],
+        "testData": "As the 4.9% case but File Control Number 000000702; records 99900001001 to 99900001050 have Gender Code Q.",
+        "expected": "A file with exactly 5% failing records is not rejected as a whole, because the rule rejects only above 5%.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "File with 51 of 1,000 detail records failing (5.1%) is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "Employer group 0000077701 and plan code PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Submit the 1,000-record file in the group 0000077701 inbound folder",
+            "expected": "The file is collected and validated"
+          },
+          {
+            "action": "Open the reject report",
+            "expected": "The whole file is rejected with reject reason [to be confirmed]"
+          },
+          {
+            "action": "Look up Subscriber IDs 99900001052 to 99900002000 in PlanCore 6",
+            "expected": "None of the records, including the valid ones, are loaded"
+          }
+        ],
+        "testData": "As the 4.9% case but File Control Number 000000703; records 99900001001 to 99900001051 have Gender Code Q.",
+        "expected": "A file with 5.1% failing records is rejected as a whole and nothing is loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-030"
+      },
+      {
+        "title": "Daily reconciliation report shows received and loaded counts per employer group",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Employer groups 0000077701 and 0000077702 are configured",
+          "Reconciliation report job is scheduled in the test environment"
+        ],
+        "steps": [
+          {
+            "action": "On Wednesday 2030-03-06, submit a 10-record file for group 0000077701 with 2 invalid records, and a 5-record file for group 0000077702 with all records valid",
+            "expected": "Both files are processed; 8 records load for group 0000077701 and 5 for group 0000077702"
+          },
+          {
+            "action": "Open the daily reconciliation report for 2030-03-06",
+            "expected": "Group 0000077701 shows 10 received and 8 loaded; group 0000077702 shows 5 received and 5 loaded"
+          },
+          {
+            "action": "Compare the report with the PlanCore 6 records for both groups",
+            "expected": "The loaded counts match PlanCore 6"
+          }
+        ],
+        "testData": "Group 0000077701: File Control Number 000000801, Subscriber IDs 99900003001 to 99900003010, records 99900003001 and 99900003002 with Gender Code Q. Group 0000077702: File Control Number 000000802, Subscriber IDs 99900003011 to 99900003015, all valid. Records built as in the 399,999 case.",
+        "expected": "The daily report shows the correct received and loaded counts for each employer group.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "storyRef": "STO-135"
+      },
+      {
+        "title": "Reconciliation report counts match the source data for a group that sent nothing that day",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Employer groups 0000077701 and 0000077703 are configured",
+          "Group 0000077703 sends no file on 2030-03-06"
+        ],
+        "steps": [
+          {
+            "action": "Process a file for group 0000077701 only on Wednesday 2030-03-06",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the daily reconciliation report for 2030-03-06",
+            "expected": "Group 0000077703 is shown with 0 received and 0 loaded, or omitted, as confirmed [to be confirmed]; no counts from other groups appear against it"
+          }
+        ],
+        "testData": "Group 0000077701: 5-record file, File Control Number 000000803, Subscriber IDs 99900003021 to 99900003025. Group 0000077703: no file.",
+        "expected": "The report shows no received or loaded records for a group that sent nothing that day.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-081"
+        ],
+        "storyRef": "STO-135"
+      },
+      {
+        "title": "Repeat file control number for the same group inside 12 months is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "A file for group 0000077701 with File Control Number 000000901 was received on 2030-03-06"
+        ],
+        "steps": [
+          {
+            "action": "On 2031-03-05, submit a new file for group 0000077701 with File Control Number 000000901",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the reject report",
+            "expected": "The file is rejected as a duplicate with reject reason [to be confirmed]"
+          },
+          {
+            "action": "Look up Subscriber IDs 99900004001 to 99900004005 in PlanCore 6",
+            "expected": "No records from the second file are loaded"
+          }
+        ],
+        "testData": "Both files: HDR group 0000077701, File Control Number 000000901, Replaces Control Number spaces; 5 DTL records for Subscriber IDs 99900004001 to 99900004005 built as in the 399,999 case. First file received 2030-03-06; second received 2031-03-05, File Creation Date 20310305.",
+        "expected": "A file repeating a control number for the same group received 364 days earlier is rejected.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-123"
+        ],
+        "storyRef": "STO-177"
+      },
+      {
+        "title": "Repeat file control number for the same group exactly 12 months later follows the confirmed rule",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "A file for group 0000077701 with File Control Number 000000902 was received on 2030-03-06",
+          "Whether a file received exactly 12 months later is inside the window is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "On 2031-03-06, submit a new file for group 0000077701 with File Control Number 000000902",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log and the reject report",
+            "expected": "The file is rejected as a duplicate or accepted, as confirmed [to be confirmed]"
+          }
+        ],
+        "testData": "Both files: HDR group 0000077701, File Control Number 000000902; 5 DTL records for Subscriber IDs 99900004011 to 99900004015 built as in the 399,999 case. First received 2030-03-06; second received 2031-03-06.",
+        "expected": "The system's handling of a repeat exactly 12 months later matches the confirmed rule [to be confirmed].",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-123"
+        ],
+        "storyRef": "STO-177"
+      },
+      {
+        "title": "Repeat file control number for the same group after 12 months is accepted",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "A file for group 0000077701 with File Control Number 000000903 was received on 2030-03-06"
+        ],
+        "steps": [
+          {
+            "action": "On 2031-03-07, submit a new file for group 0000077701 with File Control Number 000000903",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log",
+            "expected": "The file passes the duplicate check and continues to validation"
+          }
+        ],
+        "testData": "Both files: HDR group 0000077701, File Control Number 000000903; 5 DTL records for Subscriber IDs 99900004021 to 99900004025 built as in the 399,999 case. First received 2030-03-06; second received 2031-03-07.",
+        "expected": "A file repeating a control number last received more than 12 months earlier is not rejected as a duplicate.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-123"
+        ],
+        "storyRef": "STO-177"
+      },
+      {
+        "title": "Same file control number from a different employer group is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "The intake service is deployed in the test environment",
+          "A file for group 0000077701 with File Control Number 000000904 was received on 2030-03-06",
+          "Employer group 0000077702 is configured"
+        ],
+        "steps": [
+          {
+            "action": "On 2030-03-07, submit a file for group 0000077702 with File Control Number 000000904",
+            "expected": "The file is collected"
+          },
+          {
+            "action": "Open the intake log",
+            "expected": "The file passes the duplicate check and continues to validation"
+          }
+        ],
+        "testData": "First file: group 0000077701, File Control Number 000000904. Second file: HDR, DTL and TRL group 0000077702, File Control Number 000000904; 5 DTL records for Subscriber IDs 99900004031 to 99900004035 built as in the 399,999 case.",
+        "expected": "A control number already used by a different employer group does not cause a duplicate rejection.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-123"
+        ],
+        "storyRef": "STO-177"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:41:03.057Z"
+}

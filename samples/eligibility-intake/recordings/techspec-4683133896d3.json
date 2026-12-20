@@ -1,0 +1,374 @@
+{
+  "key": "9b8c656d0f6dfce702230ae10cede83262f36188a93bfa0a8823a06f58fd46de",
+  "nearKey": "4683133896d32d738b6da217e0336056e35cce12f9b9fa263c6cfbf2ee9f9d91",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "10. Scheduling and Volumes",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Processing Schedule",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The clearinghouse delivers eligibility files by SFTP during fixed delivery windows. A file is written with a .part suffix and renamed when complete. The intake service picks up only complete files.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-01",
+          "REQ-089"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Day",
+          "Delivery windows (Eastern Time)",
+          "Notes"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Monday to Friday",
+              "05:30-09:00, 12:00-13:30, 18:00-21:00",
+              "Regular change and full files"
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Saturday",
+              "08:00-12:00",
+              "Full files only, by arrangement"
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Sunday",
+              "None",
+              "No deliveries"
+            ],
+            "refs": [
+              "IF-01"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "IF-01"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each file is processed on its own after it arrives. The service does not hold files for a single nightly batch. This replaces the prior ELGIN010 to ELGIN040 job chain. That chain started at 02:00 after the PlanCore 6 end-of-day cycle, so a file that arrived after 02:00 waited until the next night. It also sent the e-mail summary at about 06:00.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-02",
+          "IF-03",
+          "REQ-097"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Activity",
+          "Timing target",
+          "Basis"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Receive, validate, translate and match, load to PlanCore 6, and acknowledge each eligibility update",
+              "Within one business day of receipt",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-049",
+              "REQ-050",
+              "REQ-051",
+              "REQ-052",
+              "REQ-053"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Send the acknowledgement file to the clearinghouse",
+              "One per inbound file, within 30 minutes of the end of validation",
+              "Requirement (should)"
+            ],
+            "refs": [
+              "REQ-080",
+              "REQ-098",
+              "IF-02"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Load accepted files to PlanCore 6",
+              "Per accepted file, in sequence order, outside the 23:00-05:00 ET end-of-day cycle",
+              "Interface"
+            ],
+            "refs": [
+              "IF-03"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Process a file of 100,000 detail records",
+              "Within 60 minutes from pickup to completion of the PlanCore 6 load",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-056"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Median time from file receipt to PlanCore 6 load",
+              "Under 8 hours (currently 31 hours)",
+              "Objective (should)"
+            ],
+            "refs": [
+              "REQ-097"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Publish the daily reconciliation report (received versus loaded counts per employer group)",
+              "By 07:00 ET on business days",
+              "Interface"
+            ],
+            "refs": [
+              "IF-05",
+              "REQ-084"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Raise a missing-file alert naming the group and the expected time",
+              "When an expected file is late",
+              "Interface"
+            ],
+            "refs": [
+              "IF-07"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Intake service availability",
+              "99.5% between 05:00 and 22:00 ET on business days, measured monthly",
+              "Requirement"
+            ],
+            "refs": [
+              "REQ-087"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-080",
+          "IF-02",
+          "IF-03",
+          "REQ-056",
+          "REQ-097",
+          "IF-05",
+          "IF-07",
+          "REQ-087"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Some accepted files are ready while the PlanCore 6 end-of-day cycle is running. These files wait and are loaded after the cycle ends at 05:00 ET, in sequence order.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "IF-03"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "If a load fails part way through, it restarts from the point of failure. A restart does not create duplicate member records in PlanCore 6. A restarted load must still meet the one-business-day target.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-057",
+          "REQ-058",
+          "REQ-052"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Four points are not yet defined in the graph. First, the scheduler and job names for the new solution. Second, whether the job chain is triggered by events or by polling. Third, whether processing runs on weekends and holidays; the prior batch ran seven days a week, including holidays. Fourth, how a business day is defined for the one-business-day targets.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "Volumes",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The graph does not hold volume figures. The figures below describe the prior generation. They are used as the sizing baseline until confirmed. Run times were typically 10 to 25 minutes for ELGIN020 and 40 to 90 minutes for ELGIN030, with ELGIN030 running longer at the start of each month (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Employer groups using the clearinghouse",
+              "205 (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Files per month",
+              "About 1,100 (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Rows per month",
+              "About 1.5 million (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Largest single file",
+              "About 180,000 rows, a full monthly file (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Reject rate",
+              "Between 2% and 4% of rows in a typical month (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The 60-minute performance target is stated for a file of 100,000 detail records. The largest known file is about 180,000 rows. Two points need agreement before performance testing: the run time expected for the largest full files, and the load expected at the start of each month.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "risk",
+        "refs": [
+          "REQ-056"
+        ],
+        "assumption": true
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The volume figures are carried as unconfirmed assumptions. The nightly 02:00 batch is replaced by per-file processing within delivery windows. New timing targets are set for loading, acknowledgement, reporting, alerts and availability."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:30:23.354Z"
+}

@@ -1,0 +1,736 @@
+{
+  "key": "89cc3522c8b921e64d12ccf4bf2cd4d8aba64d5540990805393377f8ed4b680c",
+  "nearKey": "e7870d22e614d0ac0c9a5544e6219a9670159208e746c178c6cf1e4de77aaf80",
+  "stage": "quality",
+  "task": "quality",
+  "promptVersion": "quality@3",
+  "output": {
+    "scores": [
+      {
+        "id": "REQ-002",
+        "ambiguity": 90,
+        "testability": 90,
+        "completeness": 80,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"The inbound folders\" are not identified, although the companion guide says each employer group has its own folder under /inbound/.",
+            "suggestion": "The system shall check every employer group inbound folder under [inbound root path] for new files every 15 minutes between 05:00 and 22:00 Eastern Time, Monday to Saturday, including plan holidays."
+          },
+          {
+            "dimension": "completeness",
+            "note": "Nothing says what happens when a scheduled check cannot be completed.",
+            "suggestion": "The system shall check the inbound folders for new files every 15 minutes between 05:00 and 22:00 Eastern Time, Monday to Saturday, and shall alert [role] within [N] minutes when a scheduled check fails."
+          }
+        ]
+      },
+      {
+        "id": "REQ-005",
+        "ambiguity": 70,
+        "testability": 70,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"The published naming pattern\" does not name the document or version that defines it.",
+            "suggestion": "The system shall move any file whose name does not follow the naming pattern in section 3.1 of the Tidewater Data Exchange Eligibility Companion Guide version [N] to the unrecognised-files folder without processing it."
+          },
+          {
+            "dimension": "completeness",
+            "note": "Files still being transferred under a .part name would be moved mid-transfer, and nobody is told when a file is moved.",
+            "suggestion": "The system shall ignore files whose names end in .part, shall move any other file whose name does not follow the companion guide naming pattern to the unrecognised-files folder without processing it, and shall notify [role] within [N] minutes."
+          }
+        ]
+      },
+      {
+        "id": "REQ-006",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "conflict",
+            "note": "A record count cannot be registered for a file that REQ-007 rejects without opening, or for one that REQ-005 moves without processing.",
+            "suggestion": null
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "It is not said whether the record count is read from the trailer or counted, or whether the group number comes from the file name or the header.",
+            "suggestion": "The system shall register every file it picks up with a unique intake identifier, the date and time received, the employer group number taken from [file name / header], the file size and the record count taken from [trailer / actual count]."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path for a file whose group number or record count cannot be read.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-007",
+        "ambiguity": 85,
+        "testability": 85,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "It does not say where the rejected file goes, whether it is registered, or who is told.",
+            "suggestion": "The system shall reject any file larger than 200 MB without opening it, move it to [folder], register it with the fields available without opening it, and notify [role] within [N] minutes."
+          }
+        ]
+      },
+      {
+        "id": "REQ-008",
+        "ambiguity": 70,
+        "testability": 60,
+        "completeness": 35,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "There is no actor and no action for a file over the limit; it reads as a fact about the file, not an obligation on the system.",
+            "suggestion": "The system shall reject any inbound file whose trailer detail record count exceeds [N] detail records, and shall [notification and handling]."
+          },
+          {
+            "dimension": "conflict",
+            "note": "The companion guide splits files only above 500,000 records, so the clearinghouse may send files the system must refuse.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-018",
+        "ambiguity": 70,
+        "testability": 80,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "duplicate",
+            "note": "REQ-068 states the same whole-file reject rule.",
+            "suggestion": null
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "It is not said whether records routed for review or held count as failures, or how the percentage is rounded.",
+            "suggestion": "The system shall reject the whole file when more than [N] percent of its detail records, counting [rejected / review-routed / held] records, fail record-level validation."
+          },
+          {
+            "dimension": "completeness",
+            "note": "The kickoff notes record the figure as still to be confirmed by the Business Sponsor.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-023",
+        "ambiguity": 75,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"The date the file is processed\" could mean the receipt, validation or load date, which differ for holiday files.",
+            "suggestion": "The system shall reject any record whose coverage effective date is more than 90 days after the [receipt / validation] date of the file."
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say where the rejected record goes or what reason is recorded.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-041",
+        "ambiguity": 70,
+        "testability": 60,
+        "completeness": 45,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The source says the record \"shall not load\", but the atomic requirement dropped this, so a tester cannot check that the record is held back.",
+            "suggestion": "Where a match on name and date of birth finds more than one PlanCore 6 member, the system shall not load the record and shall route it to the Enrollment Operations review queue with the candidate member ids."
+          },
+          {
+            "dimension": "completeness",
+            "note": "Neither a review deadline nor what happens after the review is resolved is stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "\"Route to Enrollment Operations for review\" does not say by what mechanism.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-049",
+        "ambiguity": 30,
+        "testability": 30,
+        "completeness": 30,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The actor is \"the plan\", a business, but the work is done by the system.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "Receiving an update \"within 4 hours of receipt\" is circular, so there is nothing to test.",
+            "suggestion": "Delete REQ-049, or replace it with: The system shall pick up each eligibility file within [N] minutes of its arrival in the inbound folder."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no target for files received after 14:00, on Saturdays or on holidays.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-050",
+        "ambiguity": 55,
+        "testability": 65,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The actor is \"the plan\", but validation is done by the system.",
+            "suggestion": "The system shall complete validation of each eligibility file received before 14:00 Eastern Time on a business day within 4 hours of receipt."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no target for files received after 14:00, on Saturdays or on holidays.",
+            "suggestion": null
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "\"Receipt\" is not defined as arrival in the folder or pickup.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-051",
+        "ambiguity": 50,
+        "testability": 60,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The actor is \"the plan\", but translation and matching are done by the system.",
+            "suggestion": "The system shall complete translation and PlanCore 6 member matching of each eligibility file received before 14:00 Eastern Time on a business day within 4 hours of receipt."
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "Two actions are joined, and the target is unclear for records routed for manual review.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-052",
+        "ambiguity": 55,
+        "testability": 65,
+        "completeness": 40,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The actor is \"the plan\", but loading is done by the system.",
+            "suggestion": "The system shall complete the PlanCore 6 load of each eligibility file received before 14:00 Eastern Time on a business day within 4 hours of receipt."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no target for files received after 14:00, on Saturdays or on holidays, and no rule for a load that misses the target.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-053",
+        "ambiguity": 45,
+        "testability": 50,
+        "completeness": 35,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The actor is \"the plan\", but the acknowledgement is produced by the system.",
+            "suggestion": "The system shall place an acknowledgement file in the clearinghouse outbound folder for each eligibility file received before 14:00 Eastern Time on a business day within 4 hours of receipt."
+          },
+          {
+            "dimension": "testability",
+            "note": "The acknowledgement content, layout and naming are not defined, and \"each eligibility update\" includes rejected files, which the kickoff notes say the clearinghouse does not want; both are already under open questions.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-056",
+        "ambiguity": 75,
+        "testability": 75,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "Test conditions are not stated: concurrent files, mix of maintenance types, and the share of records routed for review.",
+            "suggestion": "The system shall process a file of 100,000 detail records from pickup to completion of the PlanCore 6 load within 60 minutes while [N] other files are being processed."
+          },
+          {
+            "dimension": "completeness",
+            "note": "No target is given for larger files up to the REQ-008 maximum.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-067",
+        "ambiguity": 55,
+        "testability": 55,
+        "completeness": 50,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "The kickoff notes add the Senior Analyst as approver when the Manager is away and require the approver's name and reason to be recorded; neither appears here.",
+            "suggestion": "The system shall allow a rejected file to be released for loading only when the Enrollment Operations Manager, or the Enrollment Operations Senior Analyst when the Manager is away, approves the release, and shall record the approver's name and the reason."
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "A control over loading rejected data has priority \"should\", so it may not be built.",
+            "suggestion": null
+          },
+          {
+            "dimension": "testability",
+            "note": "It is not said how approval is captured in the system or what happens to the file after release.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-068",
+        "ambiguity": 60,
+        "testability": 80,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "duplicate",
+            "note": "It repeats REQ-018, but says \"validation\" where REQ-018 says \"record-level validation\".",
+            "suggestion": null
+          },
+          {
+            "dimension": "conflict",
+            "note": "The kickoff notes record BR-035 as \"10% or more\", not \"more than 5%\", and the figure is still to be confirmed.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-081",
+        "ambiguity": 65,
+        "testability": 55,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Daily\" conflicts in spirit with REQ-085's \"each business day\", and the period the report covers is not defined.",
+            "suggestion": "The system shall produce, each business day, a reconciliation report covering files received between [cut-off] on the previous business day and [cut-off] on the reporting day, comparing for each employer group the records received, rejected, routed for review and loaded to PlanCore 6."
+          },
+          {
+            "dimension": "testability",
+            "note": "The layout and the counts shown are not defined.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-085",
+        "ambiguity": 80,
+        "testability": 85,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "Nothing says what happens if the report is not ready by 07:00.",
+            "suggestion": "The system shall publish the daily reconciliation report to the Enrollment Operations reporting area by 07:00 Eastern Time each business day, and shall alert [role] if it is not published by then."
+          }
+        ]
+      },
+      {
+        "id": "REQ-087",
+        "ambiguity": 60,
+        "testability": 70,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Available\" is not defined, for example SFTP reachable, pickup running or load running.",
+            "suggestion": "The intake service shall [defined availability measure] for 99.5% of the minutes between 05:00 and 22:00 Eastern Time on [days], measured each calendar month."
+          },
+          {
+            "dimension": "completeness",
+            "note": "It covers business days only, although REQ-002 picks up files on Saturdays and the kickoff notes say holiday files are picked up and validated.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-091",
+        "ambiguity": 80,
+        "testability": 75,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "It does not record the approver or the reason, which the kickoff notes require for overrides.",
+            "suggestion": "The system shall record every manual action on a file or record, including overrides, corrections and releases, with the user, the approver where one is required, the reason, the date and time, and the values before and after the change."
+          },
+          {
+            "dimension": "ambiguity",
+            "note": "\"Including\" leaves the full list of manual actions open.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-092",
+        "ambiguity": 75,
+        "testability": 80,
+        "completeness": 70,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"An Enrollment Operations role\" is not defined; there may be several roles with different rights.",
+            "suggestion": "The system shall allow only users holding the [named role] to correct records, and shall refuse and log any correction attempted by another user."
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path for an unauthorised attempt.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-097",
+        "ambiguity": 70,
+        "testability": 50,
+        "completeness": 55,
+        "issues": [
+          {
+            "dimension": "testability",
+            "note": "This is a business objective; the measurement period and method are not stated.",
+            "suggestion": "The median time from file receipt to completion of the PlanCore 6 load, measured over [period] after go-live, shall be under 8 hours."
+          },
+          {
+            "dimension": "completeness",
+            "note": "The actor is a solution, not a system component, and the objective cannot be verified in system test.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-110",
+        "ambiguity": 85,
+        "testability": 80,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "completeness",
+            "note": "There is no latest start time and no rule for a load still running at 23:00.",
+            "suggestion": "The system shall not start any PlanCore 6 load after [HH:MM] Eastern Time, and shall [pause / stop / finish] any load still running at 23:00."
+          }
+        ]
+      },
+      {
+        "id": "REQ-123",
+        "ambiguity": 80,
+        "testability": 85,
+        "completeness": 65,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "\"Previous 12 months\" is not said to count from the receipt date.",
+            "suggestion": "The system shall reject a file whose header file control number matches that of a file received for the same employer group in the 12 months before the new file's receipt date."
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say where the duplicate goes or who is told.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-124",
+        "ambiguity": 75,
+        "testability": 80,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "Handling of a blank or invalid disabled dependent indicator is not stated.",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "It does not say when the system acts (on receipt of a record or by a scheduled check), and the age-out handling is still being proposed.",
+            "suggestion": null
+          }
+        ]
+      },
+      {
+        "id": "REQ-125",
+        "ambiguity": 75,
+        "testability": 80,
+        "completeness": 60,
+        "issues": [
+          {
+            "dimension": "ambiguity",
+            "note": "The source says \"shall\" but the priority is \"should\".",
+            "suggestion": null
+          },
+          {
+            "dimension": "completeness",
+            "note": "There is no error path when no contact is on file or the e-mail fails, and files moved as unrecognised cannot be tied to a group.",
+            "suggestion": "The system shall send an e-mail to the employer group's file contact within one hour of a file being rejected, giving the file name and the reason for rejection, and shall alert [role] when no contact is held or the e-mail cannot be sent."
+          }
+        ]
+      }
+    ],
+    "conflicts": [
+      {
+        "a": "REQ-006",
+        "b": "REQ-007",
+        "note": "REQ-006 requires a record count for every file picked up, but REQ-007 rejects oversized files without opening them, so their record count cannot be known."
+      },
+      {
+        "a": "REQ-005",
+        "b": "REQ-006",
+        "note": "REQ-006 registers every file with a group number and record count, but REQ-005 moves unrecognised files without processing them, so these values may not be available."
+      }
+    ],
+    "duplicates": [
+      {
+        "a": "REQ-018",
+        "b": "REQ-068",
+        "note": "Both reject the whole file when more than 5% of detail records fail validation; only the wording of the validation scope differs."
+      }
+    ],
+    "gaps": [
+      {
+        "topic": "volumes",
+        "description": "No typical or peak counts of files per day or per window, or of records per file, are given, apart from one group expected to send about 320,000 records.",
+        "relatedIds": [
+          "REQ-002",
+          "REQ-008",
+          "REQ-056"
+        ],
+        "question": "How many employer groups and files are expected per day and per transmission window, and what are the typical and peak record counts per file, including evening and Saturday full files?",
+        "addressedTo": "Plan Integration Analyst",
+        "why": "Volumes drive the load design, the evening load schedule before 23:00 and the performance tests.",
+        "blocking": false,
+        "proposedAssumption": null,
+        "cites": [
+          "C:S-19",
+          "B:S-30"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "topic": "reconciliation",
+        "description": "The period covered by the daily reconciliation report, the treatment of Saturday and holiday files, and the counts shown are not defined.",
+        "relatedIds": [
+          "REQ-081",
+          "REQ-085"
+        ],
+        "question": "What period does each daily reconciliation report cover, how are files received on Saturdays and plan holidays reported, and should it show rejected and review-routed records as well as received and loaded?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Without a defined period the report totals cannot be checked against the intake register.",
+        "blocking": false,
+        "proposedAssumption": "Assume each report covers files received between [cut-off] on the previous business day and [cut-off] on the reporting day, including any Saturday and holiday files in that span, until the Enrollment Operations Manager confirms.",
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "topic": "security",
+        "description": "Nothing says whether files in the inbound, unrecognised-files and rejected locations are encrypted at rest or who may access those folders; the companion guide says files are not separately encrypted.",
+        "relatedIds": [
+          "REQ-002",
+          "REQ-005",
+          "REQ-007"
+        ],
+        "question": "Must eligibility files be encrypted at rest in the inbound, unrecognised-files and rejected locations, and which roles may access those folders?",
+        "addressedTo": "Information Security Officer",
+        "why": "The files hold member personal and health data and arrive without file-level encryption.",
+        "blocking": false,
+        "proposedAssumption": "Assume all intake folders are encrypted at rest and access is limited to the intake service account and the Enrollment Operations role, until the Information Security Officer confirms.",
+        "cites": [
+          "B:S-19"
+        ],
+        "answeredInSources": null
+      }
+    ],
+    "questions": [
+      {
+        "question": "REQ-018 and REQ-068 now both reject a whole file above 5% failed records, but the kickoff notes record BR-035 as 10% or more and say the figure is still to be confirmed. Is \"more than 5%\" the confirmed figure, and do records routed for review under REQ-041 count as failures toward it?",
+        "addressedTo": "Business Sponsor",
+        "why": "The threshold and what counts toward it decide which files are rejected, and the tests depend on both.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-018",
+          "REQ-068",
+          "REQ-041"
+        ],
+        "cites": [
+          "C:S-18",
+          "C:S-23"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-049 to REQ-053 name \"the plan\" as actor and give a 4-hour target only for files received before 14:00 on a business day. Should these be one end-to-end system target from receipt to load and acknowledgement, what is \"receipt\" (arrival or pickup), and what deadline applies to files received after 14:00, in the Saturday window, and to records routed for review?",
+        "addressedTo": "Product Owner",
+        "why": "Evening full files and Saturday files have no target, so the schedule, alerting and performance tests would be guesswork.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "cites": [
+          "C:S-20",
+          "C:S-24",
+          "B:S-23",
+          "B:S-24"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What calendar defines business days and holidays for the time-bound requirements, do holidays count toward time limits, and should the rule that holiday files are validated but not loaded until the next business day be added as a requirement?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "The 4-hour target, the 07:00 report and the availability measure all depend on the calendar, and the clearinghouse holiday list differs from the plan's.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-085",
+          "REQ-087"
+        ],
+        "cites": [
+          "C:S-16",
+          "B:S-27"
+        ],
+        "answeredInSources": "Files received on a plan holiday are picked up and validated as normal but not loaded to PlanCore 6 until the next business day; the plan holiday calendar is the Harborview corporate calendar published by Human Resources each December; holiday days do not count towards any processing time target (kickoff notes)."
+      },
+      {
+        "question": "Who may approve releasing a rejected file for loading, and what must be recorded?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-067 names only the Manager and REQ-091 does not record a reason, so the control and its audit trail would be built incompletely.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-067",
+          "REQ-091"
+        ],
+        "cites": [
+          "C:S-15"
+        ],
+        "answeredInSources": "Only the Enrollment Operations Manager, or the Senior Analyst when the Manager is away, may approve releasing a rejected file; an analyst cannot release a file on their own authority; the approver's name and reason must be recorded (kickoff notes)."
+      },
+      {
+        "question": "REQ-008 limits a file to 400,000 detail records, but the companion guide says the clearinghouse splits files only above 500,000 records. Which limit applies, will the clearinghouse split at the plan's limit, and what must the system do with a file over it?",
+        "addressedTo": "Product Owner",
+        "why": "A file of 400,001 to 500,000 records would be sent unsplit and its handling is undefined.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-008"
+        ],
+        "cites": [
+          "B:S-30",
+          "C:S-19"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "REQ-087 measures availability on business days only, but REQ-002 picks up files Monday to Saturday including plan holidays. On which days and hours must the availability target apply, and what counts as \"available\"?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Saturday full files and holiday pickups would have no availability commitment, and the measure cannot be monitored without a definition.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-087",
+          "REQ-002"
+        ],
+        "cites": [
+          "B:S-24",
+          "C:S-16"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "Should files still being transferred under a .part name be ignored rather than moved to the unrecognised-files folder?",
+        "addressedTo": "Plan Integration Analyst",
+        "why": "REQ-005 as written would move files mid-transfer and break deliveries.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-005"
+        ],
+        "cites": [
+          "B:S-18"
+        ],
+        "answeredInSources": "The clearinghouse writes each file under a temporary name ending in .part and renames it once the transfer is complete; the receiver must ignore .part files (companion guide)."
+      },
+      {
+        "question": "For the 90-day future-date check in REQ-023, does \"the date the file is processed\" mean the receipt date, the validation date or the load date, given that holiday files are validated on receipt but loaded the next business day?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "Records near the 90-day boundary pass or fail depending on the date used.",
+        "blocking": false,
+        "relatedIds": [
+          "REQ-023"
+        ],
+        "cites": [
+          "C:S-16"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "What is the latest time a PlanCore 6 load may start, and should a load still running at 23:00 be paused, stopped or allowed to finish?",
+        "addressedTo": "IT Director, Core Systems",
+        "why": "Evening full files arrive until 21:00 and large files may not finish before the end-of-day cycle starts.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-110",
+          "REQ-052",
+          "REQ-056"
+        ],
+        "cites": [
+          "B:S-23"
+        ],
+        "answeredInSources": null
+      },
+      {
+        "question": "Must files rejected for size (REQ-007) or moved as unrecognised (REQ-005) still be registered under REQ-006, and if so which fields are recorded when the file is not opened?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "REQ-006 requires a record count that cannot be known for unopened files, so the register design and its tests conflict.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-005",
+          "REQ-006",
+          "REQ-007"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      },
+      {
+        "question": "For a record routed for review under REQ-041, should it be held back from loading as the source BR-022 states, how long may it wait for review, and what happens once the reviewer picks a member or none?",
+        "addressedTo": "Enrollment Operations Manager",
+        "why": "The atomic requirement dropped \"shall not load it\", and without a review deadline and outcome the workflow and its effect on the 4-hour target cannot be designed.",
+        "blocking": true,
+        "relatedIds": [
+          "REQ-041"
+        ],
+        "cites": [],
+        "answeredInSources": null
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:32:56.803Z"
+}

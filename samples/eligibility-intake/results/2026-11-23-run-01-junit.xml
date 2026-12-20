@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Harborview eligibility intake system tests: Run 01, build 0.3.1, system test" tests="52" failures="34" errors="0" skipped="0" time="247.631" timestamp="2026-11-23T21:00:00">
+  <testsuite name="1.0 File Receipt" tests="8" failures="4" errors="0" skipped="0" time="20.115" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0006 Pickup at exactly 22:00 Eastern Time follows the confirmed window end" classname="eligibility.file-receipt" time="0.300">
+      <failure message="Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found." type="AssertionError">AssertionError: Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found.
+    at tests/1-0-file-receipt.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0009 File named to the companion guide pattern is accepted for processing" classname="eligibility.file-receipt" time="3.361" />
+    <testcase name="TC-0019 Test-indicator file is validated and acknowledged in test mode and never loaded to PlanCore 6" classname="eligibility.file-receipt" time="5.489" />
+    <testcase name="TC-0024 Employer group is configured with all required intake settings" classname="eligibility.file-receipt" time="1.398">
+      <failure message="Timed out after 30000 ms waiting for the file to leave the inbound folder." type="AssertionError">AssertionError: Timed out after 30000 ms waiting for the file to leave the inbound folder.
+    at tests/1-0-file-receipt.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0213 Old FTP with PGP transfer is retired by 31 December 2027" classname="eligibility.file-receipt" time="2.319">
+      <failure message="Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found." type="AssertionError">AssertionError: Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found.
+    at tests/1-0-file-receipt.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0223 File with the wrong layout version is rejected" classname="eligibility.file-receipt" time="4.452" />
+    <testcase name="TC-0230 Clearinghouse connects over SFTP with the Information Security-issued key through the approved firewall rule" classname="eligibility.file-receipt" time="1.511" />
+    <testcase name="TC-0232 SFTP connection from a source address outside the approved firewall rules is blocked" classname="eligibility.file-receipt" time="1.285">
+      <failure message="Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found." type="AssertionError">AssertionError: Expected file HHP_ELIG_0000041872_20261123_014.dat to be registered within 15 minutes of arrival; no intake record was found.
+    at tests/1-0-file-receipt.spec.ts</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="2.0 Validation" tests="8" failures="6" errors="0" skipped="0" time="31.002" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0037 Detail record of 301 bytes causes the file to be rejected" classname="eligibility.validation" time="6.352" />
+    <testcase name="TC-0043 Detail record with a blank required field is rejected with its reason" classname="eligibility.validation" time="2.489">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0044 Valid CCYYMMDD dates, including a leap day, are accepted" classname="eligibility.validation" time="4.279">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0057 Member suffix of three digits is rejected" classname="eligibility.validation" time="4.591">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0059 Relationship code inconsistent with suffix is rejected" classname="eligibility.validation" time="2.021">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0061 Dependent of a subscriber already in PlanCore is accepted" classname="eligibility.validation" time="1.492">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0066 Coverage termination date earlier than effective date is rejected" classname="eligibility.validation" time="6.864" />
+    <testcase name="TC-0245 Unreadable file that gets past the clearinghouse is not loaded and is reported" classname="eligibility.validation" time="2.914">
+      <failure message="Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted." type="AssertionError">AssertionError: Expected record 37 to be rejected with reason REQUIRED_FIELD_MISSING (Member First Name), but the record was accepted.
+    at tests/2-0-validation.spec.ts</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="3.0 Transformation" tests="4" failures="2" errors="0" skipped="0" time="12.159" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0072 Every relationship code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="1.723" />
+    <testcase name="TC-0074 Every maintenance type code is translated to its PlanCore 6 value" classname="eligibility.transformation" time="4.077">
+      <failure message="Expected PlanCore 6 relationship code 03 for clearinghouse code CH; the translation table returned a blank value." type="AssertionError">AssertionError: Expected PlanCore 6 relationship code 03 for clearinghouse code CH; the translation table returned a blank value.
+    at tests/3-0-transformation.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0075 Records with a code that has no translation are held and not loaded" classname="eligibility.transformation" time="2.750" />
+    <testcase name="TC-0083 Identifier match is used even when name and date of birth would match several members" classname="eligibility.transformation" time="3.609">
+      <failure message="Expected PlanCore 6 relationship code 03 for clearinghouse code CH; the translation table returned a blank value." type="AssertionError">AssertionError: Expected PlanCore 6 relationship code 03 for clearinghouse code CH; the translation table returned a blank value.
+    at tests/3-0-transformation.spec.ts</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="4.0 Load to Core" tests="19" failures="12" errors="0" skipped="0" time="134.433" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0091 Addition record adds a new member to PlanCore 6" classname="eligibility.load-to-core" time="17.527">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0092 Addition for a member who already exists does not create a duplicate" classname="eligibility.load-to-core" time="8.068">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0093 Change record updates the existing member in PlanCore 6" classname="eligibility.load-to-core" time="9.574">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0094 Terminating a dependent ends only that dependent's coverage" classname="eligibility.load-to-core" time="15.526">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0095 Terminating a subscriber ends all dependents' coverage on the same date" classname="eligibility.load-to-core" time="14.637">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0096 Record with an unrecognised maintenance type code is not applied" classname="eligibility.load-to-core" time="19.362">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0097 Eligibility update received Friday afternoon completes all five stages within one business day" classname="eligibility.load-to-core" time="14.255">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0098 Update completed one minute before the one-business-day limit is recorded as on time" classname="eligibility.load-to-core" time="11.138">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0100 Update loaded one minute after the one-business-day limit is recorded as a breach" classname="eligibility.load-to-core" time="1.219" />
+    <testcase name="TC-0111 Pickup-to-load time of 60 minutes 1 second is reported as exceeding the limit" classname="eligibility.load-to-core" time="2.501" />
+    <testcase name="TC-0112 Failed load restarts from the point of failure" classname="eligibility.load-to-core" time="1.808">
+      <failure message="Timed out after 30000 ms waiting for the file to leave the inbound folder." type="AssertionError">AssertionError: Timed out after 30000 ms waiting for the file to leave the inbound folder.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0113 Restarted load does not create duplicate member records" classname="eligibility.load-to-core" time="1.342" />
+    <testcase name="TC-0114 Repeated restart request after a failure does not reload or duplicate members" classname="eligibility.load-to-core" time="0.663" />
+    <testcase name="TC-0116 Duplicate retroactive termination in a later file does not change the member again" classname="eligibility.load-to-core" time="1.836" />
+    <testcase name="TC-0122 Retroactive addition 61 days before receipt is held until Enrollment Operations approves it" classname="eligibility.load-to-core" time="1.672" />
+    <testcase name="TC-0123 Future-dated change is loaded to PlanCore 6 on the day it is received" classname="eligibility.load-to-core" time="3.404">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0191 Median receipt-to-load time of 7 hours 59 minutes is reported as meeting the 8-hour target" classname="eligibility.load-to-core" time="1.311">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0211 Hub transactions load into PlanCore 6 as the membership record" classname="eligibility.load-to-core" time="5.115">
+      <failure message="PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied." type="AssertionError">AssertionError: PlanCore 6 load returned status LD-17 (benefit package not found for plan HV2100, group 0000041872); 0 of 12 records were applied.
+    at tests/4-0-load-to-core.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0228 Masked PlanCore 6 test region holds a full copy of production membership" classname="eligibility.load-to-core" time="3.475" />
+  </testsuite>
+  <testsuite name="5.0 Error and Reject Handling" tests="2" failures="2" errors="0" skipped="0" time="7.307" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0133 Failing record goes to the error suspense queue while the rest of the file loads" classname="eligibility.error-and-reject-handling" time="4.466">
+      <failure message="Expected a suspense work item for record 12 with reason DOB_INVALID; the suspense queue was empty." type="AssertionError">AssertionError: Expected a suspense work item for record 12 with reason DOB_INVALID; the suspense queue was empty.
+    at tests/5-0-error-and-reject-handling.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0138 User who is not an Enrollment Operations analyst cannot correct a suspended record" classname="eligibility.error-and-reject-handling" time="2.841">
+      <failure message="Expected a suspense work item for record 12 with reason DOB_INVALID; the suspense queue was empty." type="AssertionError">AssertionError: Expected a suspense work item for record 12 with reason DOB_INVALID; the suspense queue was empty.
+    at tests/5-0-error-and-reject-handling.spec.ts</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="6.0 Acknowledgements and Reporting" tests="4" failures="3" errors="0" skipped="0" time="19.086" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0147 Acknowledgement whose counts do not add up is stopped" classname="eligibility.acknowledgements-and-reporting" time="5.272">
+      <failure message="Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0)." type="AssertionError">AssertionError: Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0).
+    at tests/6-0-acknowledgements-and-reporting.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0152 Acknowledgement sent exactly 30 minutes after end of validation meets the target" classname="eligibility.acknowledgements-and-reporting" time="4.496" />
+    <testcase name="TC-0157 Daily reconciliation report is available to Enrollment Operations by 07:00" classname="eligibility.acknowledgements-and-reporting" time="2.855">
+      <failure message="Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0)." type="AssertionError">AssertionError: Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0).
+    at tests/6-0-acknowledgements-and-reporting.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0161 Report that cannot be ready by 07:00 ET raises an alert before the deadline is missed" classname="eligibility.acknowledgements-and-reporting" time="6.463">
+      <failure message="Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0)." type="AssertionError">AssertionError: Expected acknowledgement detail count 250, found 248 (accepted 240, rejected 8, suspended 0).
+    at tests/6-0-acknowledgements-and-reporting.spec.ts</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="7.0 Operations and Security" tests="7" failures="5" errors="0" skipped="0" time="23.529" timestamp="2026-11-23T21:00:00" hostname="qa-runner-02">
+    <testcase name="TC-0166 Monthly availability just outside target (99.4%) is reported as missing 99.5%" classname="eligibility.operations-and-security" time="0.391">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0173 SFTP connection with an unregistered key is refused" classname="eligibility.operations-and-security" time="1.692">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0181 Enrollment Operations user can correct and resubmit a record" classname="eligibility.operations-and-security" time="5.832" />
+    <testcase name="TC-0189 File and acknowledgement 1 day past 10 years are no longer required to be retained" classname="eligibility.operations-and-security" time="0.790" />
+    <testcase name="TC-0209 Unauthorised access attempts against the hub are refused" classname="eligibility.operations-and-security" time="5.918">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0210 Evidence pack for the annual security review is complete" classname="eligibility.operations-and-security" time="5.764">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+    <testcase name="TC-0221 Writing member data to an unapproved location is stopped or flagged" classname="eligibility.operations-and-security" time="3.142">
+      <failure message="Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised." type="AssertionError">AssertionError: Expected an alert to the on-call analyst within 5 minutes of the missed file window; no alert was raised.
+    at tests/7-0-operations-and-security.spec.ts</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

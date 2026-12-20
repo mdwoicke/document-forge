@@ -1,0 +1,73 @@
+/* Change from any document (screens/change/DocChange.tsx). Tokens only, so light and dark both follow.
+   Amber marks the step waiting on a person, teal the one under way, green what is done. */
+
+/* ---- the panel ---- */
+.chg-bring { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5); margin-bottom: var(--s6); border-color: var(--teal-line); }
+.chg-bring-head { display: flex; align-items: flex-start; gap: var(--s3); }
+.chg-bring-head > div { flex: 1; min-width: 0; }
+.chg-bring-head h2 { margin: 0 0 var(--s1); font-size: var(--fs-xl); }
+.chg-bring-head p { margin: 0; max-width: 80ch; }
+.chg-bring-form { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr); gap: var(--s3) var(--s4); align-items: end; }
+.chg-field { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.chg-field .select { width: 100%; }
+.chg-bring-go { grid-column: 1 / -1; align-items: center; }
+.chg-bring-existing { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.chg-bring-existing .select { min-width: 280px; max-width: 100%; }
+@media (max-width: 720px) { .chg-bring-form { grid-template-columns: 1fr; } }
+
+/* ---- the change view ---- */
+.chg-detail { display: flex; flex-direction: column; gap: var(--s5); }
+.chg-back { align-self: flex-start; }
+.chg-head { display: flex; align-items: flex-start; gap: var(--s4); }
+.chg-head-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--teal-line); background: var(--teal-tint); color: var(--teal); }
+.chg-head-icon svg { width: 22px; height: 22px; }
+.chg-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.chg-head-main h1 { margin: 0; font-family: var(--font-serif); font-size: var(--fs-2xl); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.chg-head-tags { align-items: center; gap: var(--s2); }
+.chg-summary { margin: 0; font-size: var(--fs-lg); color: var(--ink); max-width: 90ch; }
+.chg-sub { margin: 0 0 var(--s3); font-size: var(--fs-xl); }
+
+/* ---- the step tracker ---- */
+.chg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.chg-step { position: relative; display: flex; gap: var(--s4); padding: 0 0 var(--s5) 0; }
+.chg-step:last-child { padding-bottom: 0; }
+/* the rail between markers */
+.chg-step::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--line); }
+.chg-step:last-child::before { display: none; }
+.chg-step.done::before { background: var(--green-line); }
+.chg-mark {
+  width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; position: relative; z-index: 1;
+  font-size: var(--fs-sm); font-weight: 600; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--muted);
+}
+.chg-step.done .chg-mark { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.chg-step.ready .chg-mark { border-color: var(--amber); color: var(--amber); background: var(--amber-tint); }
+.chg-step.in-progress .chg-mark { border-color: var(--teal); color: var(--teal); background: var(--teal-tint); }
+.chg-step.skipped .chg-mark { border-style: dashed; }
+.chg-step.current .chg-mark { box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 18%, transparent); }
+.chg-step.current.in-progress .chg-mark { box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 18%, transparent); }
+.chg-step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s1) var(--s4) var(--s3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.chg-step.current .chg-step-body { border-color: var(--amber-line); }
+.chg-step.current.in-progress .chg-step-body { border-color: var(--teal-line); }
+.chg-step.waiting .chg-step-body, .chg-step.skipped .chg-step-body { background: var(--surface-2); }
+.chg-step-top { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding-top: var(--s2); }
+.chg-step-title { color: var(--ink); font-size: var(--fs-md); }
+.chg-step.waiting .chg-step-title, .chg-step.skipped .chg-step-title { color: var(--muted); }
+.chg-progress { color: var(--ink); }
+.chg-step-detail { margin: 0; max-width: 100ch; }
+.chg-proposals { margin-top: var(--s3); }
+
+/* ---- the ripple inline ---- */
+.chg-ripple { padding-top: var(--s2); border-top: 1px solid var(--line); scroll-margin-top: var(--s6); }
+
+/* ---- affected documents ---- */
+.chg-affected { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.chg-affected li { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; padding: var(--s2) var(--s4); border-top: 1px solid var(--line); }
+.chg-affected li:first-child { border-top: 0; }
+.chg-affected li > svg { color: var(--muted); align-self: center; flex: none; }
+.chg-affected-title { color: var(--ink); font-weight: 500; }
+.chg-affected li.expected .chg-affected-title { color: var(--muted); }
+.chg-affected-why { flex: 1 1 280px; }
+
+/* ---- the history row ---- */
+.chg-hist > svg { color: var(--muted); flex: none; }
+.chg-hist b { color: var(--ink); font-weight: 500; }

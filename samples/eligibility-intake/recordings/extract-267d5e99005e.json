@@ -1,0 +1,158 @@
+{
+  "key": "9389a0b224a4a6f8a24f7736f910b9fa92c866df2b4a6051d2fedcc39f6449a6",
+  "nearKey": "267d5e99005ee78017bb134b384727021dac9fadf83ea207a7fdeaee93771b14",
+  "stage": "understand",
+  "task": "extract",
+  "promptVersion": "extract@2",
+  "output": {
+    "requirements": [
+      {
+        "statement": "The system shall check the inbound folders for new files every 15 minutes between 05:00 and 22:00 Eastern Time, Monday to Saturday.",
+        "type": "functional",
+        "priority": "must",
+        "capabilityRef": "1.1",
+        "sourceRef": "BR-002",
+        "actor": "system",
+        "cites": [
+          "S-138"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "A single inbound file shall contain no more than 400,000 detail records.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-006",
+        "actor": null,
+        "cites": [
+          "S-143"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject a file whose header file control number matches that of a file already received for the same employer group in the previous 12 months.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "1.2",
+        "sourceRef": "BR-046",
+        "actor": "system",
+        "cites": [
+          "S-144"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall end coverage for a dependent child at the end of the month in which the child reaches age 26, unless the record carries a disabled dependent indicator of Y.",
+        "type": "business-rule",
+        "priority": "must",
+        "capabilityRef": "2.3",
+        "sourceRef": "BR-047",
+        "actor": "system",
+        "cites": [
+          "S-162"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The plan shall receive each eligibility update within 4 hours of receipt when it is received on a business day before 14:00.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "plan",
+        "cites": [
+          "S-177"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall validate each eligibility update within 4 hours of receipt when it is received on a business day before 14:00.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "plan",
+        "cites": [
+          "S-177"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall translate and match each eligibility update to PlanCore 6 within 4 hours of receipt when it is received on a business day before 14:00.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "plan",
+        "cites": [
+          "S-177"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall load each eligibility update to PlanCore 6 within 4 hours of receipt when it is received on a business day before 14:00.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "plan",
+        "cites": [
+          "S-177"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The plan shall acknowledge each eligibility update to the clearinghouse within 4 hours of receipt when it is received on a business day before 14:00.",
+        "type": "non-functional",
+        "priority": "must",
+        "capabilityRef": "4.1",
+        "sourceRef": "BR-027",
+        "actor": "plan",
+        "cites": [
+          "S-177"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "statement": "The system should allow a rejected file to be released for loading by an override approved by the Enrollment Operations Manager.",
+        "type": "business-rule",
+        "priority": "should",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-034",
+        "actor": "system",
+        "cites": [
+          "S-187"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system shall reject the whole file when more than 5% of its detail records fail validation.",
+        "type": "error-handling",
+        "priority": "must",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-035",
+        "actor": "system",
+        "cites": [
+          "S-188"
+        ],
+        "confidence": "high"
+      },
+      {
+        "statement": "The system should send an e-mail to the employer group's file contact within one hour of a file being rejected, giving the file name and the reason for rejection.",
+        "type": "error-handling",
+        "priority": "should",
+        "capabilityRef": "5.1",
+        "sourceRef": "BR-048",
+        "actor": "system",
+        "cites": [
+          "S-189"
+        ],
+        "confidence": "high"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:29:54.315Z"
+}

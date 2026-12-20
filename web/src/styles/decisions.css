@@ -1,0 +1,65 @@
+/* Decision trail (screens/decisions/DecisionTrail.tsx). Tokens only, so light and dark both follow.
+   Amber marks what waits on a person; green what was accepted; the cited words read as quotes. */
+
+.decisions { display: flex; flex-direction: column; gap: var(--s6); }
+.dt-part { display: flex; flex-direction: column; gap: var(--s3); container-type: inline-size; }
+.dt-part .section-head { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.dt-part .section-head h2 { margin: 0; }
+.dt-proposals-head { justify-content: space-between; align-items: center; }
+.dt-summary { margin: 0; font-size: var(--fs-lg); color: var(--ink); max-width: 90ch; }
+.dt-reader { margin: 0; max-width: 90ch; }
+
+/* ---- meetings ---- */
+.dt-meetings { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.dt-meeting { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.dt-meeting:first-child { border-top: 0; }
+.dt-meeting > svg { color: var(--muted); flex: none; }
+.dt-meeting.refused { box-shadow: inset 3px 0 0 var(--amber); }
+.dt-meeting-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.dt-meeting-main b { color: var(--ink); overflow-wrap: anywhere; }
+.dt-read { white-space: nowrap; }
+
+/* ---- refresh link ---- */
+.dt-refresh {
+  display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin: 0; padding: var(--s2) var(--s3);
+  border: 1px solid var(--teal-line); border-radius: var(--radius); background: var(--teal-tint); color: var(--ink); font-size: var(--fs-sm);
+}
+.dt-refresh > svg { color: var(--teal); flex: none; }
+.dt-refresh .linklike { margin-left: auto; font-weight: 500; }
+
+/* ---- proposals ---- */
+.dt-group { display: flex; flex-direction: column; gap: var(--s2); }
+.dt-group h3 { margin: var(--s2) 0 0; font-size: var(--fs-lg); display: flex; gap: var(--s2); align-items: baseline; }
+.dt-cards { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.dt-card { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4) var(--s5); }
+.dt-card.proposed { box-shadow: inset 3px 0 0 var(--amber); }
+.dt-card.accepted { box-shadow: inset 3px 0 0 var(--green); }
+.dt-card.dismissed { box-shadow: inset 3px 0 0 var(--line-strong); }
+.dt-card-head { display: flex; align-items: flex-start; gap: var(--s2); flex-wrap: wrap; }
+.dt-card-head h4 { flex: 1 1 320px; margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--ink); line-height: 1.45; overflow-wrap: anywhere; }
+.dt-target { margin: 0; color: var(--ink); font-size: var(--fs-sm); }
+.dt-target .linklike { font-weight: 600; }
+.dt-diff { display: flex; flex-direction: column; gap: var(--s2); }
+.dt-proposed { display: flex; flex-direction: column; gap: 4px; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface-2); }
+.dt-proposed p { margin: 0; color: var(--ink); }
+
+.dt-cites { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.dt-cites li { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s3); border-left: 2px solid var(--line-strong); }
+.dt-cites q { color: var(--ink); font-family: var(--font-serif); quotes: '“' '”'; }
+.dt-who { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); font-family: var(--font-mono); }
+.dt-why { margin: 0; }
+.dt-decided { margin: 0; color: var(--muted); }
+.dt-decided.accepted { color: var(--green); }
+
+.dt-actions { gap: var(--s2); }
+.dt-form { display: flex; flex-direction: column; gap: var(--s2); max-width: 760px; }
+.dt-form label { font-weight: 500; font-size: var(--fs-sm); color: var(--ink); }
+
+@container (max-width: 560px) {
+  .dt-meeting { flex-wrap: wrap; }
+  .dt-read { white-space: normal; }
+}
+
+/* links that look like links (the Documents screen defines the same; this screen may open first) */
+.decisions .linklike { background: none; border: 0; padding: 0; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; }
+.decisions .linklike:hover { color: var(--ink); }

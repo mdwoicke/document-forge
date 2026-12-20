@@ -1,0 +1,850 @@
+{
+  "key": "6d23e69b26a04567a8d6e3b66c9539ec058e76401c6125e02d2d547f3aec000e",
+  "nearKey": "c2e0c5dc70a875d595700cc0b95b02efe98fa72997c0ca9bba3601ca3cd3500d",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Subscriber ID of exactly 11 alphanumeric characters is accepted",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01",
+          "Employer group 000000ZZ01 is configured with plan PLNZZ1"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with the standard header, one DTL record using Subscriber ID 999ZZ000001 (11 characters, letters and digits), and a matching trailer",
+            "expected": "The file is built at 300 characters per record"
+          },
+          {
+            "action": "Submit the file to the intake landing zone",
+            "expected": "The file is accepted for processing"
+          },
+          {
+            "action": "Open the validation results for the file",
+            "expected": "The record is shown as passing the Subscriber ID rule, with no Subscriber ID reject reason"
+          }
+        ],
+        "testData": "HDR: Record Type HDR; Sender ID TIDEWATERDX; Receiver ID HARBORVIEWHP; Employer Group 000000ZZ01; File Creation Date 20300115; Time 080000; File Control Number 000000101; Replaces spaces; File Type C; Layout Version 0200; Environment T. DTL: Subscriber ID 999ZZ000001; Member Suffix 00; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Relationship SU; Disabled N; Address Line 1 1 FAKE STREET; City TESTVILLE; State WA; ZIP 999990000; Employer Group 000000ZZ01; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Termination spaces; Maintenance A; Reason 01; Employment A; COB N; other optional fields spaces. TRL: group 000000ZZ01, control 000000101, counts matching the file.",
+        "expected": "The 11-character alphanumeric Subscriber ID passes validation.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-027"
+        ],
+        "storyRef": "STO-038"
+      },
+      {
+        "title": "Subscriber ID of 10 characters is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with the standard header, one DTL record whose Subscriber ID positions 4-14 hold 9990000001 followed by one space, and a second valid DTL record for subscriber 99900000002/00",
+            "expected": "The file is built with both records at 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output for the file",
+            "expected": "The 10-character record is listed with a Subscriber ID format reason (reason code [to be confirmed]); the second record is accepted"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000102, File Type C, Environment T). DTL 1: Subscriber ID '9990000001 ' (10 digits plus space); Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as the base record. DTL 2: same but Subscriber ID 99900000002, First Name TESTINA. TRL with matching counts.",
+        "expected": "The 10-character Subscriber ID record is rejected with its reason and the valid record still processes.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-027"
+        ],
+        "storyRef": "STO-038"
+      },
+      {
+        "title": "Subscriber ID of 12 characters is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record where a 12-character Subscriber ID 999000000012 is written starting at position 4, so the record is one character longer than the layout",
+            "expected": "The record is 301 characters long"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The record is rejected; the reason shown is Subscriber ID format or record layout [to be confirmed which]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000103, File Type C, Environment T). DTL: Subscriber ID 999000000012 (12 digits); Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "A record carrying a 12-character Subscriber ID is not accepted.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-027"
+        ],
+        "storyRef": "STO-038"
+      },
+      {
+        "title": "Subscriber ID containing a non-alphanumeric character is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record whose Subscriber ID is 99900000-01 (11 characters including a hyphen)",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The record is listed with a Subscriber ID format reason (reason code [to be confirmed])"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000104, File Type C, Environment T). DTL: Subscriber ID 99900000-01; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "A Subscriber ID with a character outside A to Z and 0 to 9 is rejected.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-027"
+        ],
+        "storyRef": "STO-038"
+      },
+      {
+        "title": "Two-digit suffixes consistent with relationship are accepted (00 subscriber, 01 child)",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01",
+          "Plan PLNZZ1 allows child dependents"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with DTL 1 for subscriber 99900000011 suffix 00 relationship SU and DTL 2 for the same subscriber suffix 01 relationship CH",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "Both records pass the member suffix and relationship-suffix rules"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000105, File Type C, Environment T). DTL 1: Subscriber ID 99900000011; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000011; Suffix 01; Relationship CH; First Name TESTKID; DOB 20300301; Gender F; other fields as DTL 1. TRL with matching counts.",
+        "expected": "Suffix 00 with SU and suffix 01 with CH both pass validation.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-028",
+          "REQ-026"
+        ],
+        "storyRef": "STO-040"
+      },
+      {
+        "title": "Member suffix of one digit is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with a subscriber record 99900000012/00 and a dependent record whose suffix positions 15-16 hold '1 ' (one digit and a space)",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The dependent record is listed with a member suffix format reason (reason code [to be confirmed]); the subscriber record is accepted"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000106, File Type C, Environment T). DTL 1: Subscriber ID 99900000012; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000012; Suffix '1 '; Relationship CH; First Name TESTKID; DOB 20300301; other fields as DTL 1. TRL with matching counts.",
+        "expected": "A one-digit member suffix is rejected.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-028"
+        ],
+        "storyRef": "STO-039"
+      },
+      {
+        "title": "Member suffix of three digits is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with a subscriber record 99900000013/00 and a dependent record where suffix 001 is written starting at position 15, making the record 301 characters",
+            "expected": "The dependent record is 301 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The dependent record is rejected; the reason is member suffix format or record layout [to be confirmed which]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000107, File Type C, Environment T). DTL 1: Subscriber ID 99900000013; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000013; Suffix 001 (three digits); Relationship CH; First Name TESTKID; DOB 20300301; other fields as DTL 1. TRL with matching counts.",
+        "expected": "A three-digit member suffix is not accepted.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-028"
+        ],
+        "storyRef": "STO-039"
+      },
+      {
+        "title": "Member suffix containing a letter is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with a subscriber record 99900000014/00 and a dependent record with suffix 0A",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The dependent record is listed with a member suffix format reason (reason code [to be confirmed])"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000108, File Type C, Environment T). DTL 1: Subscriber ID 99900000014; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000014; Suffix 0A; Relationship CH; First Name TESTKID; DOB 20300301; other fields as DTL 1. TRL with matching counts.",
+        "expected": "A non-numeric member suffix is rejected.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-028"
+        ],
+        "storyRef": "STO-039"
+      },
+      {
+        "title": "Relationship code inconsistent with suffix is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with DTL 1: subscriber 99900000015 suffix 01 relationship SU, and DTL 2: subscriber 99900000016 suffix 00 relationship CH",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "Both records are listed with a relationship-suffix mismatch reason (reason code [to be confirmed])"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000109, File Type C, Environment T). DTL 1: Subscriber ID 99900000015; Suffix 01; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000016; Suffix 00; Relationship CH; First Name TESTKID; other fields as DTL 1. TRL with matching counts.",
+        "expected": "SU with a non-00 suffix and CH with suffix 00 are both rejected for relationship-suffix mismatch.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-026"
+        ],
+        "storyRef": "STO-040"
+      },
+      {
+        "title": "Record failing several validations is captured with every reason",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "The intake validator is deployed in the test environment",
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record that has Subscriber ID 99900000-17 and relationship SU with suffix 01",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The record is listed once with both the Subscriber ID format reason and the relationship-suffix mismatch reason [to be confirmed that all reasons are reported, not only the first]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000110, File Type C, Environment T). DTL: Subscriber ID 99900000-17; Suffix 01; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "The failed record is captured with all of its failure reasons.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-027",
+          "REQ-026",
+          "REQ-025",
+          "REQ-028"
+        ],
+        "storyRef": "STO-041"
+      },
+      {
+        "title": "Dependent of a subscriber already in PlanCore is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "PlanCore 6 test region holds subscriber 99900000021 suffix 00 (TESTY MCFAKERSON) in group 000000ZZ01, plan PLNZZ1",
+          "Plan PLNZZ1 allows spouse dependents"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record adding spouse 99900000021 suffix 01 relationship SP",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "The record passes the subscriber-exists rule"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000111, File Type C, Environment T). DTL: Subscriber ID 99900000021; Suffix 01; Relationship SP; Last Name MCFAKERSON; First Name TESTINA; DOB 20300101; Gender F; Plan PLNZZ1; Coverage Level ESP; Effective 20300201; Maintenance A; Reason 02; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "A dependent whose subscriber already exists passes the subscriber check.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-025"
+        ],
+        "storyRef": "STO-043"
+      },
+      {
+        "title": "Dependent of a subscriber added in the same file is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "Subscriber 99900000022 does not exist in PlanCore 6 test region",
+          "Plan PLNZZ1 allows child dependents"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with DTL 1 adding subscriber 99900000022 suffix 00 and DTL 2 adding child 99900000022 suffix 01",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "Both records pass the subscriber-exists rule"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000112, File Type C, Environment T). DTL 1: Subscriber ID 99900000022; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000022; Suffix 01; Relationship CH; First Name TESTKID; DOB 20300301; other fields as DTL 1. TRL with matching counts.",
+        "expected": "A dependent is accepted when its subscriber is being added in the same file.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-025"
+        ],
+        "storyRef": "STO-043"
+      },
+      {
+        "title": "Dependent whose subscriber neither exists nor is in the file is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "Subscriber 99900000023 does not exist in PlanCore 6 test region"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record adding child 99900000023 suffix 01, with no suffix 00 record for that subscriber",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The record is listed with a subscriber-not-found reason (reason code [to be confirmed])"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000113, File Type C, Environment T). DTL: Subscriber ID 99900000023; Suffix 01; Relationship CH; Last Name MCFAKERSON; First Name TESTKID; DOB 20300301; Gender F; Plan PLNZZ1; Coverage Level ECH; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "An orphan dependent record is rejected with a subscriber-not-found reason.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-025"
+        ],
+        "storyRef": "STO-043"
+      },
+      {
+        "title": "Agreed duplicate-handling rule is documented and approved",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The duplicate member record handling decision has been made by the business"
+        ],
+        "steps": [
+          {
+            "action": "Open the approved business rule for BR-016",
+            "expected": "It states what counts as a duplicate member record and what the system does with each copy"
+          },
+          {
+            "action": "Check the sign-off on the rule",
+            "expected": "It is approved by the business owner"
+          }
+        ],
+        "testData": "None (document review of BR-016 and its sign-off).",
+        "expected": "The duplicate definition and handling are written down and approved, so the detection test has a defined expected result.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-029"
+        ],
+        "storyRef": "STO-045"
+      },
+      {
+        "title": "Duplicate member records in one file are detected and handled per the agreed rule",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "The duplicate-handling rule for BR-016 is agreed"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with two identical DTL records for 99900000031 suffix 00, plus one distinct DTL record for 99900000032 suffix 00",
+            "expected": "Three detail records are built"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "The two 99900000031 records are flagged as duplicates and handled as the agreed rule states [to be confirmed: duplicate definition and handling]; 99900000032 is not flagged"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000114, File Type C, Environment T). DTL 1 and DTL 2 (identical): Subscriber ID 99900000031; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 3: as DTL 1 but Subscriber ID 99900000032, First Name TESTINA. TRL with Detail Record Count 000000003 and matching totals.",
+        "expected": "Duplicates are detected and handled per the agreed rule, and the non-duplicate record is unaffected.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-029"
+        ],
+        "storyRef": "STO-046"
+      },
+      {
+        "title": "Coverage termination date earlier than effective date is rejected",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record with Effective Date 20300201 and Termination Date 20300131",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The record is listed with a termination-before-effective reason (reason code [to be confirmed])"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000115, File Type C, Environment T). DTL: Subscriber ID 99900000041; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Termination 20300131; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "A record whose coverage ends one day before it starts is rejected with its reason.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-030"
+        ],
+        "storyRef": "STO-047"
+      },
+      {
+        "title": "Coverage termination date equal to effective date passes the date rule",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with one DTL record with Effective Date 20300201 and Termination Date 20300201",
+            "expected": "The record is 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "The record does not fail the termination-before-effective rule"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000116, File Type C, Environment T). DTL: Subscriber ID 99900000042; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Termination 20300201; Maintenance A; Reason 01; Employment A; COB N; other fields as base. TRL with matching counts.",
+        "expected": "A termination date equal to the effective date is not rejected by this rule.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-030"
+        ],
+        "storyRef": "STO-047"
+      },
+      {
+        "title": "Coverage with later or blank termination date passes the date rule",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file with DTL 1 (Effective 20300201, Termination 20301231) and DTL 2 (Effective 20300201, Termination spaces)",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "Neither record fails the termination-before-effective rule"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000117, File Type C, Environment T). DTL 1: Subscriber ID 99900000043; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Termination 20301231; Maintenance A; Reason 01; Employment A; COB N. DTL 2: as DTL 1 but Subscriber ID 99900000044, First Name TESTINA, Termination spaces. TRL with matching counts.",
+        "expected": "Records with a later or blank termination date pass the date rule.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-030"
+        ],
+        "storyRef": "STO-047"
+      },
+      {
+        "title": "Dependent meeting its plan's dependent eligibility rule is accepted",
+        "type": "positive",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "Plan PLNZZ1 is configured with a test dependent eligibility rule that permits domestic partners (DP) [to be confirmed that relationship-based rules are a supported rule type; otherwise use any rule the dependent meets]"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file adding subscriber 99900000051/00 and domestic partner 99900000051/01 relationship DP, both in plan PLNZZ1",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the validation results",
+            "expected": "The dependent passes the plan dependent eligibility check"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000118, File Type C, Environment T). DTL 1: Subscriber ID 99900000051; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level ESP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000051; Suffix 01; Relationship DP; First Name TESTPAL; Gender X; other fields as DTL 1. TRL with matching counts.",
+        "expected": "A dependent who meets the enrolled plan's eligibility rule is accepted.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "storyRef": "STO-049"
+      },
+      {
+        "title": "Dependent failing the enrolled plan's rule is rejected even though another plan would allow it",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "Plan PLNZZ1 permits DP dependents and plan PLNZZ2 excludes them in the test eligibility configuration [to be confirmed that relationship-based rules are a supported rule type; otherwise use any rule that differs between the two plans]"
+        ],
+        "steps": [
+          {
+            "action": "Build a change file adding subscriber 99900000052/00 and domestic partner 99900000052/01 relationship DP, both in plan PLNZZ2",
+            "expected": "Both records are 300 characters"
+          },
+          {
+            "action": "Submit the file",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the reject output",
+            "expected": "The dependent is listed with a dependent-eligibility reason for plan PLNZZ2 (reason code [to be confirmed]); the subscriber is accepted"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000119, File Type C, Environment T). DTL 1: Subscriber ID 99900000052; Suffix 00; Relationship SU; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ2; Coverage Level ESP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. DTL 2: Subscriber ID 99900000052; Suffix 01; Relationship DP; First Name TESTPAL; Gender X; other fields as DTL 1. TRL with matching counts.",
+        "expected": "The dependent is checked against the rules of the plan it is enrolled in and rejected.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "storyRef": "STO-049"
+      },
+      {
+        "title": "Every gender code is translated to its PlanCore 6 value",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "The gender translation table is loaded with mappings for M, F, X and U"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change file with four subscriber add records, gender M, F, X and U",
+            "expected": "All four records pass validation"
+          },
+          {
+            "action": "Query the four members in the PlanCore 6 test region",
+            "expected": "Each member's gender holds the PlanCore 6 value mapped in the translation table for its source code [PlanCore 6 values to be confirmed]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000120, File Type C, Environment T). Four DTL records, Subscribers 99900000061 to 99900000064, Suffix 00, Relationship SU, Gender M, F, X, U respectively; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. TRL with matching counts.",
+        "expected": "Each clearinghouse gender code is stored as the PlanCore 6 value from the translation table.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-032"
+        ],
+        "storyRef": "STO-053"
+      },
+      {
+        "title": "Every relationship code is translated to its PlanCore 6 value",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "The relationship translation table is loaded with mappings for SU, SP, DP, CH and OD",
+          "Plan PLNZZ1 allows all dependent relationship types used"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change file adding subscriber 99900000071/00 (SU) with dependents 01 SP, 02 DP, 03 CH and 04 OD",
+            "expected": "All five records pass validation"
+          },
+          {
+            "action": "Query the five members in the PlanCore 6 test region",
+            "expected": "Each member's relationship holds the PlanCore 6 value mapped in the translation table [PlanCore 6 values to be confirmed]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000121, File Type C, Environment T). DTL records for Subscriber 99900000071: Suffix 00 SU, 01 SP, 02 DP, 03 CH, 04 OD; Last Name MCFAKERSON; First Names TESTY, TESTINA, TESTPAL, TESTKID, TESTKIN; DOB 20300101; Gender U; Plan PLNZZ1; Coverage Level FAM; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. TRL with matching counts.",
+        "expected": "Each clearinghouse relationship code is stored as the PlanCore 6 value from the translation table.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-033"
+        ],
+        "storyRef": "STO-054"
+      },
+      {
+        "title": "Every coverage level code is translated to its PlanCore 6 value",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "The coverage level translation table is loaded with mappings for EMP, ESP, ECH and FAM"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change file with four subscriber add records using coverage levels EMP, ESP, ECH and FAM",
+            "expected": "All four records pass validation"
+          },
+          {
+            "action": "Query the four coverages in the PlanCore 6 test region",
+            "expected": "Each coverage level holds the PlanCore 6 value mapped in the translation table [PlanCore 6 values to be confirmed]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000122, File Type C, Environment T). Four DTL records, Subscribers 99900000081 to 99900000084, Suffix 00, Relationship SU, Coverage Level EMP, ESP, ECH, FAM respectively; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. TRL with matching counts.",
+        "expected": "Each clearinghouse coverage level code is stored as the PlanCore 6 value from the translation table.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-034"
+        ],
+        "storyRef": "STO-055"
+      },
+      {
+        "title": "Every maintenance type code is translated to its PlanCore 6 value",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "The maintenance type translation table is loaded with mappings for A, C and T",
+          "PlanCore 6 test region holds subscribers 99900000092 and 99900000093 (suffix 00, plan PLNZZ1, effective 20300201)"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change file with an add (A) for 99900000091, a change (C) for 99900000092 and a termination (T) for 99900000093",
+            "expected": "All three records pass validation"
+          },
+          {
+            "action": "Inspect the transactions passed to PlanCore 6",
+            "expected": "Each transaction carries the PlanCore 6 maintenance value mapped in the translation table [PlanCore 6 values to be confirmed]"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000123, File Type C, Environment T). DTL 1: Subscriber 99900000091; Suffix 00; SU; Maintenance A; Reason 01. DTL 2: Subscriber 99900000092; Suffix 00; SU; Maintenance C; Reason 04; Address Line 1 2 FAKE STREET. DTL 3: Subscriber 99900000093; Suffix 00; SU; Maintenance T; Reason 05; Termination 20300430. All: Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Gender M; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Employment A; COB N. TRL with Addition 1, Change 1, Termination 1.",
+        "expected": "Each clearinghouse maintenance type code is passed as the PlanCore 6 value from the translation table.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-035"
+        ],
+        "storyRef": "STO-056"
+      },
+      {
+        "title": "Records with a code that has no translation are held and not loaded",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "Test environment business date is set to 2030-06-01",
+          "In the test translation tables, the mappings for gender X, relationship OD, coverage level FAM and maintenance type C have been removed",
+          "PlanCore 6 test region holds subscriber 99900000104/00"
+        ],
+        "steps": [
+          {
+            "action": "Submit a change file with one record each using gender X, relationship OD, coverage level FAM and maintenance type C, plus one fully mappable record",
+            "expected": "The file is processed"
+          },
+          {
+            "action": "Open the held records output",
+            "expected": "Each of the four records is held with a reason naming the untranslated code (reason code [to be confirmed])"
+          },
+          {
+            "action": "Query PlanCore 6",
+            "expected": "None of the four held records is loaded; the fully mappable record is loaded"
+          }
+        ],
+        "testData": "HDR as standard (group 000000ZZ01, control 000000124, File Type C, Environment T). DTL 1: 99900000101/00 SU, Gender X, EMP, A. DTL 2: 99900000102/00 SU, Gender M, ECH, A; DTL 3: 99900000102/01 OD, Gender M, ECH, A. DTL 4: 99900000103/00 SU, Gender M, FAM, A. DTL 5: 99900000104/00 SU, Gender M, EMP, C, Reason 04. DTL 6: 99900000105/00 SU, Gender M, EMP, A. All: Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Plan PLNZZ1; Effective 20300201; Employment A; COB N. TRL with matching counts. After the test, restore the removed mappings.",
+        "expected": "Records with untranslatable codes are held with a reason and kept out of PlanCore 6, while translatable records load.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-032",
+          "REQ-033",
+          "REQ-034",
+          "REQ-035"
+        ],
+        "storyRef": "STO-057"
+      },
+      {
+        "title": "Enrollment Systems changes a code mapping and it takes effect without a code release",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "A tester holds an Enrollment Systems maintenance account in the test environment",
+          "The gender mapping for U is recorded before the test",
+          "The deployment log for the test environment is available"
+        ],
+        "steps": [
+          {
+            "action": "As the Enrollment Systems user, change the PlanCore 6 target value for gender U to an alternative valid test value using the table maintenance facility",
+            "expected": "The change is saved"
+          },
+          {
+            "action": "Submit a change file adding subscriber 99900000111/00 with gender U",
+            "expected": "The record passes validation"
+          },
+          {
+            "action": "Query the member in PlanCore 6",
+            "expected": "Gender holds the newly mapped value"
+          },
+          {
+            "action": "Check the deployment log for the period of the test",
+            "expected": "No code release or deployment occurred"
+          },
+          {
+            "action": "Restore the original mapping",
+            "expected": "The original value is saved"
+          }
+        ],
+        "testData": "Gender U mapping changed to an alternative valid PlanCore 6 test value [to be confirmed]. HDR as standard (group 000000ZZ01, control 000000125, File Type C, Environment T). DTL: Subscriber 99900000111; Suffix 00; SU; Gender U; Last Name MCFAKERSON; First Name TESTY; DOB 20300101; Plan PLNZZ1; Coverage Level EMP; Effective 20300201; Maintenance A; Reason 01; Employment A; COB N. TRL with matching counts.",
+        "expected": "A mapping changed by Enrollment Systems is used for the next file with no code release.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-036"
+        ],
+        "storyRef": "STO-052"
+      },
+      {
+        "title": "User outside Enrollment Systems cannot change a code mapping",
+        "type": "non-functional",
+        "layer": "ui",
+        "preconditions": [
+          "A tester holds a test account without Enrollment Systems maintenance rights",
+          "Who may maintain translation tables is confirmed [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Log in with the non-Enrollment Systems account and open the translation table maintenance facility",
+            "expected": "Edit access is denied or the tables are read-only [to be confirmed]"
+          },
+          {
+            "action": "Attempt to change the gender M mapping",
+            "expected": "The change is not saved"
+          },
+          {
+            "action": "Check the gender M mapping as an Enrollment Systems user",
+            "expected": "The mapping is unchanged"
+          }
+        ],
+        "testData": "Test account TESTY.MCFAKERSON.RO with no maintenance rights; target mapping gender M.",
+        "expected": "Only authorised Enrollment Systems users can change translation mappings.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-036"
+        ],
+        "storyRef": "STO-052"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:55:21.102Z"
+}

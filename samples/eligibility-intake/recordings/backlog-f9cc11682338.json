@@ -1,0 +1,1593 @@
+{
+  "key": "f897a0da22dd9431f59ffb3ca878e56f3e09a96acd1a0469141a923b304ea9c3",
+  "nearKey": "f9cc11682338b47cab36efba8f802194ce43e74681aa3a2c1c684810775e9d45",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Validate every Harborview eligibility file before it is loaded",
+      "description": "Check every inbound eligibility file from Tidewater Data Exchange against the next-generation 300-byte layout before anything reaches PlanCore 6. The checks work at three levels: whole-file structure and control totals, record-level field and reference checks, and business rules. Failing records and files go to the reject and suspense processes with clear reasons. Reject rates and the go-live target of zero truncated or duplicated files loaded are monitored. Two assumptions need watching: REQ-118, that all groups move to the next-generation layout before legacy switch-off, and REQ-122, that the clearinghouse keeps its format checks. REQ-029 (duplicate member records) needs the business to agree the handling rule before it is built."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "File-level validation",
+        "description": "Check each file's structure, record lengths, header and trailer, record count and control total. Reject files that are unreadable, duplicated or have too many bad records. Monitor the 5% reject threshold and the zero truncated or duplicated files target.",
+        "capabilityNumber": "2.1",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-019",
+          "REQ-020",
+          "REQ-100",
+          "REQ-118",
+          "REQ-122"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Record-level validation",
+        "description": "Check each detail record for required fields, valid dates, the future-dated limit, identifier formats, plan code, subscriber existence and relationship to suffix. Capture rejects with reasons.",
+        "capabilityNumber": "2.2",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Business rule validation",
+        "description": "Apply the cross-record and plan rules: duplicate member records within a file, termination dates earlier than effective dates, and dependent eligibility by plan.",
+        "capabilityNumber": "2.3",
+        "requirementIds": [
+          "REQ-029",
+          "REQ-030",
+          "REQ-031"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Set up the next-generation file layout definition",
+        "asA": "Enrollment Hub",
+        "iWant": "a maintained definition of the 300-byte header, detail and trailer layouts, including field positions and which fields are required",
+        "soThat": "every validation rule reads the same agreed layout instead of hard-coded positions",
+        "acceptance": [
+          {
+            "given": "the layout definition loaded from the agreed next-generation specification",
+            "when": "a configuration analyst views the detail record definition",
+            "then": "each field shows its start position, length, type and required flag, and the positions add up to 300 bytes"
+          },
+          {
+            "given": "a layout change where the field lengths add up to 298 bytes",
+            "when": "the analyst tries to save it",
+            "then": "the save is refused with the message 'record layout must total 300 bytes' and the active layout is unchanged"
+          },
+          {
+            "given": "a field whose start position overlaps the previous field",
+            "when": "the analyst tries to save it",
+            "then": "the save is refused, naming the overlapping fields"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Configuration structure plus checks on save; the size depends on the number of fields in the specification.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-019",
+          "REQ-021"
+        ],
+        "cites": [
+          "S-216",
+          "B:S-14",
+          "S-152",
+          "B:S-16"
+        ],
+        "subtasks": [
+          {
+            "title": "Model the layout definition",
+            "description": "Create the configuration structure for record types, fields, positions, lengths, types and required flags."
+          },
+          {
+            "title": "Load the next-generation specification",
+            "description": "Enter the header, detail and trailer layouts from the Tidewater specification."
+          },
+          {
+            "title": "Add save-time checks",
+            "description": "Block layouts that do not total 300 bytes or that have overlapping fields."
+          },
+          {
+            "title": "Unit test the layout checks",
+            "description": "Test the valid, short and overlapping layout cases."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Read files in the next-generation layout",
+        "asA": "Enrollment Hub",
+        "iWant": "to read each inbound file as header, detail and trailer records using the layout definition",
+        "soThat": "every later check works on correctly identified records",
+        "acceptance": [
+          {
+            "given": "a file with one header, 250 detail records and one trailer in the next-generation layout",
+            "when": "file-level validation starts",
+            "then": "the file is recorded as 1 header, 250 detail and 1 trailer record, and each record's fields are available to later checks"
+          },
+          {
+            "given": "a file containing a record whose record-type indicator is not header, detail or trailer",
+            "when": "the file is read",
+            "then": "the file fails with reason 'unknown record type' and the line number of the first such record is recorded"
+          },
+          {
+            "given": "a file in the legacy layout",
+            "when": "the file is read",
+            "then": "the file fails with reason 'not next-generation layout' and is not passed to record-level validation"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Core parser that every other validator relies on; it must handle record typing and errors cleanly.",
+        "workType": "validate",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-019"
+        ],
+        "cites": [
+          "S-216",
+          "B:S-14"
+        ],
+        "subtasks": [
+          {
+            "title": "Build the layout-driven record reader",
+            "description": "Split each line into fields using the layout definition."
+          },
+          {
+            "title": "Identify record types",
+            "description": "Classify each record as header, detail or trailer and flag unknown types."
+          },
+          {
+            "title": "Detect legacy-layout files",
+            "description": "Recognise legacy files and fail them with a clear reason."
+          },
+          {
+            "title": "Unit test with sample files",
+            "description": "Use valid next-generation, legacy and mixed-type sample files."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Confirm each file has exactly one header and one trailer",
+        "asA": "Enrollment Hub",
+        "iWant": "to count the header and trailer records in every file",
+        "soThat": "incomplete or concatenated files are caught before any record is processed",
+        "acceptance": [
+          {
+            "given": "a file with one header as the first record and one trailer as the last",
+            "when": "file-level validation runs",
+            "then": "the header and trailer checks pass"
+          },
+          {
+            "given": "a file with no header record",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'missing header'"
+          },
+          {
+            "given": "a file with two trailer records",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'duplicate trailer' and the line numbers of both trailers are recorded"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Two simple counting rules on records that are already parsed.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-015"
+        ],
+        "cites": [
+          "S-148",
+          "B:S-11"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement header count rule",
+            "description": "Fail the file on zero or more than one header, with reason codes."
+          },
+          {
+            "title": "Implement trailer count rule",
+            "description": "Fail the file on zero or more than one trailer, with reason codes."
+          },
+          {
+            "title": "Unit test header and trailer cases",
+            "description": "Cover missing, duplicate and correctly placed header and trailer."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "Confirm every record is 300 bytes long",
+        "asA": "Enrollment Hub",
+        "iWant": "to check the length of every record, not counting the line terminator",
+        "soThat": "files with shifted fields are stopped before their data is misread",
+        "acceptance": [
+          {
+            "given": "a file where every record is 300 bytes followed by a line terminator",
+            "when": "file-level validation runs",
+            "then": "the record length check passes, whichever line terminator the file uses"
+          },
+          {
+            "given": "a file where record 57 is 297 bytes",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'invalid record length', naming record 57 and its length of 297"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Single rule; the only subtlety is handling the different line terminators.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-017"
+        ],
+        "cites": [
+          "S-149",
+          "B:S-12"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement record length rule",
+            "description": "Measure each record without its line terminator and compare it to 300."
+          },
+          {
+            "title": "Unit test terminator variants",
+            "description": "Test files with each line terminator type and short and long records."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Catch truncated files by matching the trailer record count",
+        "asA": "Enrollment Hub",
+        "iWant": "to compare the detail record count in the trailer with the number of detail records actually received",
+        "soThat": "truncated files are never loaded",
+        "acceptance": [
+          {
+            "given": "a trailer stating 1,200 detail records and a file containing 1,200 detail records",
+            "when": "file-level validation runs",
+            "then": "the count check passes"
+          },
+          {
+            "given": "a trailer stating 1,200 detail records and a file containing 1,150",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'trailer count mismatch' showing expected 1,200 and received 1,150, and it is marked as truncated for reporting"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Simple comparison using counts that are already available after parsing.",
+        "workType": "validate",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-016",
+          "REQ-100"
+        ],
+        "cites": [
+          "S-148",
+          "B:S-11",
+          "S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement trailer count rule",
+            "description": "Compare the trailer count with the actual detail count."
+          },
+          {
+            "title": "Flag truncation for reporting",
+            "description": "Mark count shortfalls as truncated in the file register."
+          },
+          {
+            "title": "Unit test count cases",
+            "description": "Cover equal, fewer and more detail records."
+          }
+        ]
+      },
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Reject files whose control total does not balance",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that the trailer control total equals the sum of the coverage effective dates on the detail records",
+        "soThat": "files altered or damaged in transit are rejected",
+        "acceptance": [
+          {
+            "given": "two detail records with effective dates 20270101 and 20270201 and a trailer control total of 40540302",
+            "when": "file-level validation runs",
+            "then": "the control total check passes"
+          },
+          {
+            "given": "the same detail records and a trailer control total of 40540301",
+            "when": "file-level validation runs",
+            "then": "the file is rejected with reason 'control total mismatch' showing the expected and calculated totals"
+          },
+          {
+            "given": "a detail record with a non-numeric effective date",
+            "when": "the control total is calculated",
+            "then": "the file is rejected with reason 'control total cannot be calculated', naming the record"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Simple sum, but the large totals need a numeric type that cannot overflow, and bad dates must be handled.",
+        "workType": "validate",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-020"
+        ],
+        "cites": [
+          "B:S-15"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement control total rule",
+            "description": "Sum the effective dates as CCYYMMDD numbers and compare the result with the trailer total."
+          },
+          {
+            "title": "Handle unusable effective dates",
+            "description": "Reject the file when the sum cannot be calculated."
+          },
+          {
+            "title": "Unit test totals",
+            "description": "Test balanced, unbalanced, very large and non-numeric cases."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Handle unreadable files that get past the clearinghouse",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "files that cannot be read at all to fail cleanly with a clear reason",
+        "soThat": "a lapse in the clearinghouse's format checks never stops intake or leaves a file half processed",
+        "acceptance": [
+          {
+            "given": "a file that is empty",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'empty file' and no records are passed on"
+          },
+          {
+            "given": "a file containing binary or non-text characters",
+            "when": "file-level validation runs",
+            "then": "the file fails with reason 'unreadable file', and the next file in the queue is still processed"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Guard checks around the existing reader; small, but it protects against a stated assumption failing.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-122",
+          "REQ-019"
+        ],
+        "cites": [
+          "S-230",
+          "S-216"
+        ],
+        "subtasks": [
+          {
+            "title": "Add empty and unreadable file guards",
+            "description": "Detect empty files and bad character encoding before parsing."
+          },
+          {
+            "title": "Keep the queue moving",
+            "description": "Make sure one bad file does not stop later files."
+          },
+          {
+            "title": "Unit test bad inputs",
+            "description": "Test empty, binary and badly encoded files."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f1",
+        "title": "Stop duplicated files before they are loaded",
+        "asA": "Enrollment Hub",
+        "iWant": "to record a fingerprint of every file received and compare each new file with the ones already registered",
+        "soThat": "a file sent twice is never loaded twice",
+        "acceptance": [
+          {
+            "given": "a file whose content has not been received before",
+            "when": "it is registered",
+            "then": "its fingerprint, group and receipt time are stored and it continues to validation"
+          },
+          {
+            "given": "a file whose content matches a file received earlier, even under a different file name",
+            "when": "it is registered",
+            "then": "it is rejected with reason 'duplicate file', naming the original file and its receipt time"
+          },
+          {
+            "given": "the file register is unavailable",
+            "when": "a new file arrives",
+            "then": "the file is held, not validated or loaded, and an alert is raised to operations"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "New data store work plus fingerprinting and a failure path when the register is unavailable.",
+        "workType": "validate",
+        "dependsOn": [],
+        "componentRef": "CMP-07",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Add fingerprint to file register",
+            "description": "Store a content hash, group and receipt time for each file."
+          },
+          {
+            "title": "Implement duplicate file check",
+            "description": "Compare each new hash with registered files and reject matches."
+          },
+          {
+            "title": "Handle register outage",
+            "description": "Hold the file and raise an alert when the register cannot be reached."
+          },
+          {
+            "title": "Unit and integration test",
+            "description": "Test new, renamed duplicate and outage cases."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f1",
+        "title": "Reject the whole file when more than 5% of records fail",
+        "asA": "Enrollment Hub",
+        "iWant": "to calculate the share of detail records that failed record-level validation and reject the file when it exceeds 5%",
+        "soThat": "badly built files are returned to the employer group instead of loading a partial picture",
+        "acceptance": [
+          {
+            "given": "a file with 1,000 detail records of which 50 fail record-level validation (exactly 5%)",
+            "when": "the threshold is evaluated",
+            "then": "the file is not rejected and the 950 valid records continue"
+          },
+          {
+            "given": "a file with 1,000 detail records of which 51 fail record-level validation",
+            "when": "the threshold is evaluated",
+            "then": "the whole file is rejected with reason 'reject threshold exceeded' showing 5.1%, and no record from it is loaded"
+          },
+          {
+            "given": "a file with zero detail records",
+            "when": "the threshold is evaluated",
+            "then": "no division error occurs and the file is handled by the structure checks"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Simple calculation, but the boundary at exactly 5% and the empty-file case need care.",
+        "workType": "validate",
+        "dependsOn": [
+          "s20"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-018"
+        ],
+        "cites": [
+          "S-150",
+          "B:S-13"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement threshold rule",
+            "description": "Divide failed by total detail records and reject when the result is over 5%."
+          },
+          {
+            "title": "Make the threshold configurable",
+            "description": "Hold 5% as a configured value with change control."
+          },
+          {
+            "title": "Unit test boundary values",
+            "description": "Test 5.0%, 5.1% and zero-record files."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f1",
+        "title": "Monitor reject rates against the 5% threshold",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see each file's record failure rate and be alerted when a file is rejected for exceeding 5% or comes close to it",
+        "soThat": "I can contact the employer group before their next file fails too",
+        "acceptance": [
+          {
+            "given": "a validated file with a 1.2% failure rate",
+            "when": "the dashboard is opened",
+            "then": "the file is shown with its group, record count, failures and 1.2% rate in normal status"
+          },
+          {
+            "given": "a file rejected for exceeding the 5% threshold",
+            "when": "the rejection is recorded",
+            "then": "an alert is sent to the operations queue within 15 minutes, naming the group, file and failure rate"
+          },
+          {
+            "given": "a group whose last three files each had a failure rate above 4%",
+            "when": "the third file is validated",
+            "then": "the group is flagged on the dashboard as at risk of breaching the threshold"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses the existing monitoring dashboard and alerting; the work is the new measures and rules.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s9"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-018"
+        ],
+        "cites": [
+          "S-150",
+          "B:S-13"
+        ],
+        "subtasks": [
+          {
+            "title": "Publish failure rate per file",
+            "description": "Send each file's failed and total counts to monitoring."
+          },
+          {
+            "title": "Configure threshold alert",
+            "description": "Route threshold rejections to the operations queue."
+          },
+          {
+            "title": "Add at-risk group flag",
+            "description": "Flag groups that repeatedly come close to the threshold."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f1",
+        "title": "Send failed files to the reject process with their reasons",
+        "asA": "Enrollment Hub",
+        "iWant": "every file that fails a file-level check to be passed to the file reject handler with all its failure reasons",
+        "soThat": "the employer group and operations know exactly why the file was refused",
+        "acceptance": [
+          {
+            "given": "a file that fails both the record length and trailer count checks",
+            "when": "file-level validation finishes",
+            "then": "the reject handler receives the file once, with both reasons, and the file register shows status 'rejected'"
+          },
+          {
+            "given": "a rejected file",
+            "when": "anyone tries to send it to record-level validation or load",
+            "then": "it is blocked, and the register shows that no records from it were loaded"
+          },
+          {
+            "given": "the reject handler is unavailable",
+            "when": "a file fails validation",
+            "then": "the rejection is retried, the file stays in 'rejected – pending notification' and an alert is raised after the third failed attempt"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Integration with a handler built elsewhere; most of the effort is gathering the reasons and the retry path.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s3",
+          "s9"
+        ],
+        "componentRef": "CMP-22",
+        "requirementIds": [
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-020",
+          "REQ-100"
+        ],
+        "cites": [
+          "S-148",
+          "S-149",
+          "S-150",
+          "B:S-15",
+          "S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Collect all file-level failure reasons",
+            "description": "Gather the reasons from every file check instead of stopping at the first one."
+          },
+          {
+            "title": "Hand off to the reject handler",
+            "description": "Pass the file and its reasons, then update the file register status."
+          },
+          {
+            "title": "Add retry and alert",
+            "description": "Retry failed hand-offs and alert after three attempts."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f1",
+        "title": "Prove zero truncated or duplicated files are loaded after go-live",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a running count of files caught as truncated or duplicated and any that reached load",
+        "soThat": "we can show the go-live target of zero is being met",
+        "acceptance": [
+          {
+            "given": "a month in which 3 truncated and 2 duplicated files were caught",
+            "when": "the monthly figures are viewed",
+            "then": "the dashboard shows 3 truncated and 2 duplicated files caught, 0 loaded, and target met"
+          },
+          {
+            "given": "a file flagged as truncated or duplicated that reaches load status",
+            "when": "the load is recorded",
+            "then": "an urgent alert is sent to operations and the dashboard shows target missed, with the file name"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "New measures on the existing dashboard; the cross-check against load status adds some work.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s5",
+          "s8"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-100"
+        ],
+        "cites": [
+          "S-51"
+        ],
+        "subtasks": [
+          {
+            "title": "Count caught truncated and duplicated files",
+            "description": "Feed the file register flags into monitoring."
+          },
+          {
+            "title": "Cross-check against loads",
+            "description": "Alert if a flagged file ever reaches load status."
+          },
+          {
+            "title": "Add target panel",
+            "description": "Show the monthly result against the zero target."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f1",
+        "title": "Confirm every group sends the new layout before legacy switch-off",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a tracked readiness check that every participating employer group has sent a valid next-generation file through Tidewater",
+        "soThat": "switching off the legacy layout does not stop any group's enrollment updates",
+        "acceptance": [
+          {
+            "given": "a group that has sent a next-generation file that passed file-level validation",
+            "when": "the readiness list is reviewed",
+            "then": "the group is marked ready, with the file name and date"
+          },
+          {
+            "given": "a group that has not yet sent a valid next-generation file two weeks before the planned switch-off",
+            "when": "the readiness list is reviewed",
+            "then": "the group is escalated to Tidewater Data Exchange and the switch-off decision is flagged as at risk"
+          },
+          {
+            "given": "a request to switch off the legacy layout while any group is not marked ready",
+            "when": "the go/no-go checkpoint is held",
+            "then": "the switch-off is not approved without a recorded exception signed off by the business owner"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Process and tracking work with the clearinghouse; no new build.",
+        "workType": "process",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-04",
+        "requirementIds": [
+          "REQ-118"
+        ],
+        "cites": [
+          "S-226"
+        ],
+        "subtasks": [
+          {
+            "title": "Build group readiness list",
+            "description": "List every participating group with its next-generation status."
+          },
+          {
+            "title": "Agree escalation with Tidewater",
+            "description": "Agree who is contacted, and when, for groups that are not ready."
+          },
+          {
+            "title": "Add go/no-go checkpoint",
+            "description": "Add the readiness check to the switch-off plan."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Reject records with missing required fields",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that every field marked as required in the layout is filled on each detail record",
+        "soThat": "incomplete member data never reaches PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a detail record with every required field filled",
+            "when": "record-level validation runs",
+            "then": "the record passes the required-field check"
+          },
+          {
+            "given": "a detail record where the required subscriber identifier is blank (all spaces)",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'required field missing: subscriber identifier' and the other records continue"
+          },
+          {
+            "given": "a field changed to required in the layout definition",
+            "when": "the next file is validated",
+            "then": "the new rule applies without any code change"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Generic rule driven by the layout flags; it needs careful handling of blanks versus zeros.",
+        "workType": "validate",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-021"
+        ],
+        "cites": [
+          "S-152",
+          "B:S-16"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement required-field rule",
+            "description": "Read the required flags from the layout and test each field for content."
+          },
+          {
+            "title": "Define what counts as empty",
+            "description": "Treat all-spaces as empty and confirm with the business how zero-filled fields are treated."
+          },
+          {
+            "title": "Unit test",
+            "description": "Cover filled, blank and newly required fields."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Reject records with invalid dates",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that every date field holds a real calendar date in CCYYMMDD format",
+        "soThat": "impossible or badly formatted dates never reach PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a date field of 20280229",
+            "when": "record-level validation runs",
+            "then": "the date passes because 2028 is a leap year"
+          },
+          {
+            "given": "a date field of 20270229",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'invalid date', naming the field"
+          },
+          {
+            "given": "a date field of 01/15/27",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'invalid date format', naming the field"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Standard date check applied to every date field in the layout.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-022"
+        ],
+        "cites": [
+          "S-153",
+          "B:S-17"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement date rule",
+            "description": "Check the format and calendar validity of every field typed as a date."
+          },
+          {
+            "title": "Unit test date edge cases",
+            "description": "Cover leap years, month ends and wrong formats."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Reject coverage starting more than 90 days ahead",
+        "asA": "Enrollment Hub",
+        "iWant": "to reject any record whose coverage effective date is more than 90 days after the processing date",
+        "soThat": "premature enrollments are sent back to the employer group",
+        "acceptance": [
+          {
+            "given": "a file processed on 2027-01-01 with a record whose effective date is 20270401 (90 days later)",
+            "when": "record-level validation runs",
+            "then": "the record passes"
+          },
+          {
+            "given": "a file processed on 2027-01-01 with a record whose effective date is 20270402 (91 days later)",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'effective date exceeds 90-day limit'"
+          },
+          {
+            "given": "a file received on 2027-01-01 but held and processed on 2027-01-03",
+            "when": "the rule runs",
+            "then": "the 90 days are counted from the processing date, 2027-01-03"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Single date rule; the boundary and the processing-date definition need agreement.",
+        "workType": "validate",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-023"
+        ],
+        "cites": [
+          "S-154",
+          "B:S-18"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement 90-day rule",
+            "description": "Compare the effective date with the processing date plus 90 days, held as a configured value."
+          },
+          {
+            "title": "Unit test boundary",
+            "description": "Test day 90, day 91 and held files."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Reject malformed subscriber identifiers",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that every subscriber identifier is exactly 11 alphanumeric characters",
+        "soThat": "bad identifiers never reach member matching",
+        "acceptance": [
+          {
+            "given": "a subscriber identifier of AB123456789",
+            "when": "record-level validation runs",
+            "then": "the record passes the identifier rule"
+          },
+          {
+            "given": "a subscriber identifier of AB12-456789",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'invalid subscriber identifier'"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "Single pattern rule.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-027"
+        ],
+        "cites": [
+          "S-217",
+          "B:S-20"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement subscriber identifier rule",
+            "description": "Check the value is 11 characters, letters and digits only."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f2",
+        "title": "Reject malformed member suffixes",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that every member suffix is two digits",
+        "soThat": "members are identified consistently with 00 for the subscriber",
+        "acceptance": [
+          {
+            "given": "a member suffix of 03",
+            "when": "record-level validation runs",
+            "then": "the record passes the suffix rule"
+          },
+          {
+            "given": "a member suffix of 3A",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'invalid member suffix'"
+          }
+        ],
+        "points": 1,
+        "estimateReasoning": "Single pattern rule.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-028"
+        ],
+        "cites": [
+          "S-217",
+          "B:S-20"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement member suffix rule",
+            "description": "Check the value is exactly two digits."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f2",
+        "title": "Reject records whose relationship does not match the suffix",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that each record's relationship code is consistent with its member suffix",
+        "soThat": "subscribers and dependents are not mixed up",
+        "acceptance": [
+          {
+            "given": "a record with suffix 00 and the subscriber relationship code",
+            "when": "record-level validation runs",
+            "then": "the record passes the consistency rule"
+          },
+          {
+            "given": "a record with suffix 00 and a dependent relationship code such as spouse",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'relationship inconsistent with suffix'"
+          },
+          {
+            "given": "a record with suffix 02 and the subscriber relationship code",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'relationship inconsistent with suffix'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Needs the business to confirm the relationship-to-suffix table beyond the 00 rule.",
+        "workType": "validate",
+        "dependsOn": [
+          "s18"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-026",
+          "REQ-028"
+        ],
+        "cites": [
+          "S-155",
+          "B:S-19",
+          "S-217"
+        ],
+        "subtasks": [
+          {
+            "title": "Confirm relationship-to-suffix table",
+            "description": "Agree with the business which relationship codes are valid for each suffix."
+          },
+          {
+            "title": "Implement consistency rule",
+            "description": "Check each relationship code against its suffix using the agreed table."
+          },
+          {
+            "title": "Unit test",
+            "description": "Cover subscriber and dependent combinations."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f2",
+        "title": "Capture every failed record with its reasons",
+        "asA": "Enrollment Hub",
+        "iWant": "each record that fails record-level validation to be set aside with all its reasons and counted per file",
+        "soThat": "valid records can continue, failures go to the error suspense queue and the 5% threshold can be calculated",
+        "acceptance": [
+          {
+            "given": "a record that fails both the date and required-field rules",
+            "when": "record-level validation finishes",
+            "then": "one suspense entry is created holding both reasons and the original record, and the file's failed count goes up by one"
+          },
+          {
+            "given": "a file with 10 failed and 990 passed records",
+            "when": "record-level validation finishes",
+            "then": "the file register shows 1,000 checked and 10 failed, and only the 990 continue"
+          },
+          {
+            "given": "the suspense queue is unavailable",
+            "when": "failed records are written",
+            "then": "the file is held, no records from it continue, and an alert is raised"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Integration with the suspense queue built elsewhere, plus the counting that the threshold rule needs.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-018"
+        ],
+        "cites": [
+          "S-152",
+          "S-153",
+          "S-154",
+          "S-155",
+          "S-217",
+          "S-150"
+        ],
+        "subtasks": [
+          {
+            "title": "Collect reasons per record",
+            "description": "Run all record rules and gather every failure reason."
+          },
+          {
+            "title": "Write to the error suspense queue",
+            "description": "Send each failed record with its reasons to the suspense queue."
+          },
+          {
+            "title": "Record counts in the file register",
+            "description": "Store checked and failed counts for the threshold rule."
+          },
+          {
+            "title": "Handle queue outage",
+            "description": "Hold the file and raise an alert if the suspense queue cannot be reached."
+          }
+        ]
+      },
+      {
+        "ref": "s21",
+        "featureRef": "f2",
+        "title": "Reject plan codes the employer group does not offer",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that each record's plan code is valid for its employer group",
+        "soThat": "members are only enrolled in plans their employer offers",
+        "acceptance": [
+          {
+            "given": "group 4410 configured with plans P100 and P200 and a record for plan P200",
+            "when": "record-level validation runs",
+            "then": "the record passes the plan code rule"
+          },
+          {
+            "given": "group 4410 and a record for plan P300",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'plan not valid for group'"
+          },
+          {
+            "given": "a record for a group that has no plans configured",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'group plan set-up missing' and operations are alerted once per file"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Lookup against the group configuration built elsewhere, plus the missing set-up path.",
+        "workType": "validate",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-024"
+        ],
+        "cites": [
+          "S-155",
+          "B:S-19"
+        ],
+        "subtasks": [
+          {
+            "title": "Read group plan list",
+            "description": "Look up the valid plans in the employer group configuration."
+          },
+          {
+            "title": "Implement plan code rule",
+            "description": "Reject plan codes that are not in the group's list."
+          },
+          {
+            "title": "Unit test",
+            "description": "Cover valid, invalid and unconfigured groups."
+          }
+        ]
+      },
+      {
+        "ref": "s22",
+        "featureRef": "f2",
+        "title": "Confirm the subscriber exists or is added in the same file",
+        "asA": "Enrollment Hub",
+        "iWant": "to check that each record's subscriber is already in PlanCore 6 or is being added as a subscriber in the same file",
+        "soThat": "dependents and changes are never loaded without a subscriber",
+        "acceptance": [
+          {
+            "given": "a dependent record whose subscriber is found in PlanCore 6",
+            "when": "record-level validation runs",
+            "then": "the record passes the subscriber rule"
+          },
+          {
+            "given": "a dependent record whose subscriber is not in PlanCore 6 but whose subscriber add (suffix 00) appears in the same file",
+            "when": "record-level validation runs",
+            "then": "the record passes, regardless of the order of the two records in the file"
+          },
+          {
+            "given": "a dependent record whose subscriber is in neither PlanCore 6 nor the file",
+            "when": "record-level validation runs",
+            "then": "the record is rejected with reason 'subscriber not found'"
+          },
+          {
+            "given": "the PlanCore 6 member lookup is unavailable",
+            "when": "the rule runs",
+            "then": "no records are rejected as 'subscriber not found', the file is held and an alert is raised"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs an in-file index plus calls to the PlanCore 6 lookup, with batching and outage handling.",
+        "workType": "validate",
+        "dependsOn": [
+          "s17"
+        ],
+        "componentRef": "CMP-12",
+        "requirementIds": [
+          "REQ-025"
+        ],
+        "cites": [
+          "S-155",
+          "B:S-19"
+        ],
+        "subtasks": [
+          {
+            "title": "Build in-file subscriber index",
+            "description": "Index the subscriber adds in the file before checking dependents."
+          },
+          {
+            "title": "Call PlanCore 6 member lookup",
+            "description": "Use the reused lookup interface, in batches, for subscribers not in the file."
+          },
+          {
+            "title": "Handle lookup outage",
+            "description": "Hold the file instead of falsely rejecting records."
+          },
+          {
+            "title": "Integration test against the masked test region",
+            "description": "Test existing, same-file, missing and outage cases."
+          }
+        ]
+      },
+      {
+        "ref": "s23",
+        "featureRef": "f2",
+        "title": "Train analysts on validation reasons and rejected files",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on each validation reason, the 5% file rejection rule and what to tell employer groups",
+        "soThat": "I can resolve rejects quickly and explain them correctly",
+        "acceptance": [
+          {
+            "given": "an analyst who has completed the module",
+            "when": "they take the check of 10 sample rejects",
+            "then": "they score 8 or more and are recorded as trained"
+          },
+          {
+            "given": "an analyst who scores below 8",
+            "when": "the result is recorded",
+            "then": "they are booked for a refresher and are not given access to work rejects until they pass"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Content is drawn from the finished rule list; preparing the materials and the check is moderate effort.",
+        "workType": "training",
+        "dependsOn": [
+          "s20"
+        ],
+        "componentRef": "CMP-36",
+        "requirementIds": [
+          "REQ-018",
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-030",
+          "REQ-031"
+        ],
+        "cites": [
+          "S-150",
+          "S-152",
+          "S-158",
+          "S-159"
+        ],
+        "subtasks": [
+          {
+            "title": "Write reason code guide",
+            "description": "Describe each reason, its cause and the usual fix."
+          },
+          {
+            "title": "Build sample reject exercise",
+            "description": "Prepare 10 sample rejects for the competency check."
+          },
+          {
+            "title": "Deliver sessions and record results",
+            "description": "Run the training and record pass or fail per analyst."
+          }
+        ]
+      },
+      {
+        "ref": "s24",
+        "featureRef": "f3",
+        "title": "Agree how duplicate member records in a file are handled",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a documented, signed-off rule for what counts as a duplicate member record within a file and what happens to it",
+        "soThat": "the vague 'handle appropriately' requirement becomes a rule the team can build and test",
+        "acceptance": [
+          {
+            "given": "a workshop with the business owner and operations",
+            "when": "the rule is agreed",
+            "then": "a signed-off decision records the matching fields that define a duplicate and the action taken (for example reject both, keep the last, or send to review)"
+          },
+          {
+            "given": "the sign-off has not been obtained by the end of the sprint",
+            "when": "sprint review is held",
+            "then": "the duplicate detection story is not started and the open decision is raised as a project risk"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Decision workshop and write-up only; there is no build.",
+        "workType": "process",
+        "dependsOn": [],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-029"
+        ],
+        "cites": [
+          "S-157",
+          "B:S-21"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare duplicate scenarios",
+            "description": "Collect real examples of repeated member records from sample files."
+          },
+          {
+            "title": "Hold decision workshop",
+            "description": "Agree the matching fields and the action with the business owner."
+          },
+          {
+            "title": "Record sign-off",
+            "description": "Store the decision and update REQ-029's wording."
+          }
+        ]
+      },
+      {
+        "ref": "s25",
+        "featureRef": "f3",
+        "title": "Detect duplicate member records within a file",
+        "asA": "Enrollment Hub",
+        "iWant": "to find member records that are repeated within one file and apply the agreed handling rule",
+        "soThat": "the same member change is not applied twice or in conflict",
+        "acceptance": [
+          {
+            "given": "a file in which two records match on the agreed duplicate fields",
+            "when": "business-rule validation runs",
+            "then": "the records are handled according to the signed-off rule, with reason 'duplicate member record in file'"
+          },
+          {
+            "given": "a file in which two records share a subscriber identifier but have different suffixes",
+            "when": "business-rule validation runs",
+            "then": "neither record is treated as a duplicate"
+          },
+          {
+            "given": "no duplicate rule has been configured",
+            "when": "business-rule validation runs",
+            "then": "duplicates are sent to review rather than loaded, and an alert is raised"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Grouping records within the file is straightforward once the rule is agreed.",
+        "workType": "validate",
+        "dependsOn": [
+          "s24",
+          "s2"
+        ],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-029"
+        ],
+        "cites": [
+          "S-157",
+          "B:S-21"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement duplicate grouping",
+            "description": "Group records on the agreed matching fields."
+          },
+          {
+            "title": "Apply agreed action",
+            "description": "Carry out the signed-off handling rule, held as configuration."
+          },
+          {
+            "title": "Unit test",
+            "description": "Cover true duplicates, near matches and the missing-rule case."
+          }
+        ]
+      },
+      {
+        "ref": "s26",
+        "featureRef": "f3",
+        "title": "Reject coverage that ends before it starts",
+        "asA": "Enrollment Hub",
+        "iWant": "to reject any record whose coverage termination date is earlier than its effective date",
+        "soThat": "impossible coverage periods never reach PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a record effective 20270101 and terminating 20271231",
+            "when": "business-rule validation runs",
+            "then": "the record passes"
+          },
+          {
+            "given": "a record effective 20270301 and terminating 20270228",
+            "when": "business-rule validation runs",
+            "then": "the record is rejected with reason 'termination before effective date'"
+          },
+          {
+            "given": "a record effective 20270101 with no termination date",
+            "when": "business-rule validation runs",
+            "then": "the record passes this rule"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Single comparison of two dates that are already validated.",
+        "workType": "validate",
+        "dependsOn": [
+          "s15"
+        ],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-030"
+        ],
+        "cites": [
+          "S-158",
+          "B:S-22"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement date order rule",
+            "description": "Compare the termination and effective dates, allowing a blank termination."
+          },
+          {
+            "title": "Unit test",
+            "description": "Cover valid, reversed, same-day and blank cases."
+          }
+        ]
+      },
+      {
+        "ref": "s27",
+        "featureRef": "f3",
+        "title": "Set up each plan's dependent eligibility rules",
+        "asA": "Plan Configuration Analyst",
+        "iWant": "to record the dependent eligibility rules of each plan in a maintained table",
+        "soThat": "dependent checks follow each plan's own rules and can change without new code",
+        "acceptance": [
+          {
+            "given": "the dependent eligibility rules supplied by plan administration for plan P100",
+            "when": "they are entered and approved",
+            "then": "the rules for P100 are active from their effective date and visible on the rule list"
+          },
+          {
+            "given": "a rule entered for a plan code that does not exist",
+            "when": "the analyst saves it",
+            "then": "the save is refused with 'unknown plan code'"
+          },
+          {
+            "given": "a rule change entered without a second approver",
+            "when": "validation runs",
+            "then": "the previous approved rule is still applied"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Configuration table with maker-checker approval; the rule content comes from the business.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "cites": [
+          "S-159",
+          "B:S-23"
+        ],
+        "subtasks": [
+          {
+            "title": "Build dependent rule table",
+            "description": "Hold rules by plan with effective dates."
+          },
+          {
+            "title": "Add approval step",
+            "description": "Require a second person to approve before a rule becomes active."
+          },
+          {
+            "title": "Collect plan rules",
+            "description": "Obtain and enter the rules for every plan from plan administration."
+          }
+        ]
+      },
+      {
+        "ref": "s28",
+        "featureRef": "f3",
+        "title": "Check dependents against their plan's eligibility rules",
+        "asA": "Enrollment Hub",
+        "iWant": "to validate every dependent record against the eligibility rules of the plan it is enrolled in",
+        "soThat": "ineligible dependents are not given coverage",
+        "acceptance": [
+          {
+            "given": "a dependent who meets every configured rule for their plan",
+            "when": "business-rule validation runs",
+            "then": "the record passes"
+          },
+          {
+            "given": "a dependent who fails a configured rule for their plan",
+            "when": "business-rule validation runs",
+            "then": "the record is rejected with reason 'dependent not eligible for plan', naming the rule that failed"
+          },
+          {
+            "given": "a dependent enrolled in a plan with no dependent rules configured",
+            "when": "business-rule validation runs",
+            "then": "the record is sent to review with reason 'dependent rules missing for plan' and is not loaded"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Rule engine over configurable rules, with variation between plans; testing across plans drives the size.",
+        "workType": "validate",
+        "dependsOn": [
+          "s27",
+          "s19"
+        ],
+        "componentRef": "CMP-13",
+        "requirementIds": [
+          "REQ-031"
+        ],
+        "cites": [
+          "S-159",
+          "B:S-23"
+        ],
+        "subtasks": [
+          {
+            "title": "Build dependent rule evaluation",
+            "description": "Apply the plan's active rules to each dependent record."
+          },
+          {
+            "title": "Handle plans with missing rules",
+            "description": "Send these records to review instead of loading them."
+          },
+          {
+            "title": "Test across plans",
+            "description": "Test passing and failing dependents for each configured plan."
+          }
+        ]
+      },
+      {
+        "ref": "s29",
+        "featureRef": "f3",
+        "title": "Send business-rule failures to suspense with reasons",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "records that fail a business rule to arrive in the error suspense queue with the rule and reason",
+        "soThat": "I can correct and resubmit them without searching the file",
+        "acceptance": [
+          {
+            "given": "a record rejected for termination before effective date",
+            "when": "business-rule validation finishes",
+            "then": "a suspense entry shows the group, file, member, rule and reason, and the record is not loaded"
+          },
+          {
+            "given": "a record that fails two business rules",
+            "when": "business-rule validation finishes",
+            "then": "one suspense entry lists both reasons"
+          },
+          {
+            "given": "the suspense queue is unavailable",
+            "when": "failures are written",
+            "then": "the file is held, nothing from it is loaded, and an alert is raised"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the hand-off pattern from record-level validation; it adds the business-rule reasons.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s26",
+          "s20"
+        ],
+        "componentRef": "CMP-24",
+        "requirementIds": [
+          "REQ-029",
+          "REQ-030",
+          "REQ-031"
+        ],
+        "cites": [
+          "S-157",
+          "S-158",
+          "S-159"
+        ],
+        "subtasks": [
+          {
+            "title": "Collect business-rule reasons per record",
+            "description": "Gather every failed rule for each record."
+          },
+          {
+            "title": "Write to the error suspense queue",
+            "description": "Send the entries with rule, reason and the original record."
+          },
+          {
+            "title": "Update the operations work queue procedure",
+            "description": "Add handling steps for each business-rule reason."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:37:49.970Z"
+}

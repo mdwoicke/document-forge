@@ -1,0 +1,612 @@
+{
+  "key": "3afccd0d1edf780946008a1b7286e1ed831bbbd3f82146c30b68385f4a052d73",
+  "nearKey": "537a8d37017d41f040792d65cb24445ace846700b8c8099a3a01c151730e2370",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Retroactive addition 59 days before receipt is loaded without a hold",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured",
+          "Member 99900000001 does not exist in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Place a one-record change-only file in the intake landing folder on 2030-03-15",
+            "expected": "The file is received and passes file-level validation"
+          },
+          {
+            "action": "Open the Enrollment Operations approval queue",
+            "expected": "Member 99900000001 is not listed"
+          },
+          {
+            "action": "Look up member 99900000001 in PlanCore 6",
+            "expected": "The member is loaded with coverage effective 2030-01-15"
+          }
+        ],
+        "testData": "HDR: Record Type HDR; Sender ID TIDEWATERDX space-filled to 15; Receiver ID HARBORVIEWHP space-filled to 15; Employer Group Number 0000ZZ0001; File Creation Date 20300315; File Creation Time 090000; File Control Number 000000101; Replaces Control Number spaces; File Type C; Layout Version 0200; Environment Indicator T. DTL: Subscriber ID 99900000001; Member Suffix 00; Last Name MCFAKERSON; First Name TESTY; Middle Initial space; Date of Birth 20300101; Gender F; Relationship SU; Address Line 1 '1 FAKE TEST LANE'; City TESTVILLE; State OH; ZIP 999990000; Employer Group 0000ZZ0001; Plan Code PLNZZ1; Coverage Level EMP; Coverage Effective Date 20300115 (59 days before receipt); Termination Date spaces; Maintenance Type A; Reason 01; Employment Status A; Hire Date 20300101; COB N; Language ENG. TRL: group 0000ZZ0001; control 000000101; total 000000003; detail 000000001; additions 000000001; changes 000000000; terminations 000000000; control total [to be confirmed: calculation rule not given].",
+        "expected": "An addition 59 days retroactive is loaded to PlanCore 6 without being held for approval.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-061"
+        ],
+        "storyRef": "STO-099"
+      },
+      {
+        "title": "Retroactive addition exactly 60 days before receipt is loaded without a hold",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured",
+          "Member 99900000002 does not exist in PlanCore 6"
+        ],
+        "steps": [
+          {
+            "action": "Place a one-record change-only file in the intake landing folder on 2030-03-15",
+            "expected": "The file is received and passes file-level validation"
+          },
+          {
+            "action": "Open the Enrollment Operations approval queue",
+            "expected": "Member 99900000002 is not listed"
+          },
+          {
+            "action": "Look up member 99900000002 in PlanCore 6",
+            "expected": "The member is loaded with coverage effective 2030-01-14"
+          }
+        ],
+        "testData": "Same file as the 59-day case (File Control Number 000000102) with the DTL changed to Subscriber ID 99900000002 and Coverage Effective Date 20300114 (exactly 60 days before receipt 20300315).",
+        "expected": "An addition exactly 60 days retroactive is not held and is loaded to PlanCore 6.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-061"
+        ],
+        "storyRef": "STO-099"
+      },
+      {
+        "title": "Retroactive addition 61 days before receipt is held until Enrollment Operations approves it",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured",
+          "Member 99900000003 does not exist in PlanCore 6",
+          "A tester has an Enrollment Operations login with approval access"
+        ],
+        "steps": [
+          {
+            "action": "Place a one-record change-only file in the intake landing folder on 2030-03-15",
+            "expected": "The file is received and passes file-level validation"
+          },
+          {
+            "action": "Look up member 99900000003 in PlanCore 6",
+            "expected": "The member is not loaded"
+          },
+          {
+            "action": "Open the Enrollment Operations approval queue",
+            "expected": "Member 99900000003 is listed as held for approval with effective date 2030-01-13"
+          },
+          {
+            "action": "As Enrollment Operations, approve the held addition",
+            "expected": "The approval is recorded"
+          },
+          {
+            "action": "Look up member 99900000003 in PlanCore 6",
+            "expected": "The member is loaded with coverage effective 2030-01-13"
+          }
+        ],
+        "testData": "Same file as the 59-day case (File Control Number 000000103) with the DTL changed to Subscriber ID 99900000003 and Coverage Effective Date 20300113 (61 days before receipt 20300315).",
+        "expected": "An addition 61 days retroactive is held and is loaded to PlanCore 6 only after Enrollment Operations approves it.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-061"
+        ],
+        "storyRef": "STO-099"
+      },
+      {
+        "title": "Future-dated change is loaded to PlanCore 6 on the day it is received",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Member 99900000201 exists in PlanCore 6 with plan PLNZZ1, coverage level EMP, effective 2030-01-01"
+        ],
+        "steps": [
+          {
+            "action": "Place a one-record change-only file in the intake landing folder on 2030-03-15",
+            "expected": "The file is received and passes validation"
+          },
+          {
+            "action": "On 2030-03-15, look up member 99900000201 in PlanCore 6",
+            "expected": "The change to coverage level ESP with effective date 2030-05-01 is present in PlanCore 6"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000201. DTL: Subscriber ID 99900000201; Member Suffix 00; Last Name MCFAKERSON; First Name TESTY; Date of Birth 20300101; Gender F; Relationship SU; Address '1 FAKE TEST LANE'; City TESTVILLE; State OH; ZIP 999990000; Employer Group 0000ZZ0001; Plan Code PLNZZ1; Coverage Level ESP; Coverage Effective Date 20300501; Maintenance Type C; Reason 02; Employment Status A; COB N. TRL: total 000000003; detail 000000001; additions 000000000; changes 000000001; terminations 000000000; control total [to be confirmed].",
+        "expected": "The future-dated change is in PlanCore 6 on the day of receipt rather than waiting for its effective date.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-062"
+        ],
+        "storyRef": "STO-101"
+      },
+      {
+        "title": "Future-dated change takes effect on its effective date",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The future-dated change for member 99900000201 has been loaded on 2030-03-15 (previous case)",
+          "The test environment date can be moved forward"
+        ],
+        "steps": [
+          {
+            "action": "Set the test environment date to 2030-05-01",
+            "expected": "The date change is in place"
+          },
+          {
+            "action": "Look up member 99900000201's coverage in force on 2030-05-01 in PlanCore 6",
+            "expected": "Coverage level ESP is in force from 2030-05-01"
+          }
+        ],
+        "testData": "Member 99900000201; prior coverage EMP effective 20300101; change to ESP effective 20300501 received 20300315.",
+        "expected": "The change is in force from 2030-05-01, its effective date.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-063"
+        ],
+        "storyRef": "STO-102"
+      },
+      {
+        "title": "Future-dated change is not in force the day before its effective date",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "The future-dated change for member 99900000201 has been loaded on 2030-03-15",
+          "The test environment date can be moved forward"
+        ],
+        "steps": [
+          {
+            "action": "Set the test environment date to 2030-04-30",
+            "expected": "The date change is in place"
+          },
+          {
+            "action": "Look up member 99900000201's coverage in force on 2030-04-30 in PlanCore 6",
+            "expected": "Coverage level EMP is still in force; the ESP change shows as loaded but not yet effective"
+          }
+        ],
+        "testData": "Member 99900000201; prior coverage EMP effective 20300101; change to ESP effective 20300501 received 20300315.",
+        "expected": "The member keeps the prior coverage until the change's effective date even though the change is already loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-062",
+          "REQ-063"
+        ],
+        "storyRef": "STO-102"
+      },
+      {
+        "title": "Rejected file is quarantined, reported to the clearinghouse and raised as a work item",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "The test clearinghouse notification endpoint or mailbox is available [to be confirmed: channel]",
+          "A tester can view the quarantine folder and the Enrollment Operations work queue"
+        ],
+        "steps": [
+          {
+            "action": "Place a change-only file with 10 detail records, one of which has Gender Code Z, in the intake landing folder",
+            "expected": "The file is rejected because 10% of its detail records fail validation"
+          },
+          {
+            "action": "Check the intake landing folder and the quarantine folder [to be confirmed: folder location]",
+            "expected": "The file is no longer in the landing folder and is in the quarantine folder"
+          },
+          {
+            "action": "Check the test clearinghouse notification endpoint",
+            "expected": "A rejection notice for File Control Number 000000301 has been received [to be confirmed: notice content]"
+          },
+          {
+            "action": "Open the Enrollment Operations work queue",
+            "expected": "A work item exists for File Control Number 000000301 stating that it was rejected because 10% or more of its detail records failed validation"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000301. 10 DTL records built as in the 59-day case with Subscriber IDs 99900000301 to 99900000310 and Coverage Effective Date 20300401; record 99900000310 has Gender Code Z (not M, F, X or U). TRL: total 000000012; detail 000000010; additions 000000010; changes 000000000; terminations 000000000; control total [to be confirmed].",
+        "expected": "The rejected file is in quarantine, the clearinghouse is notified and Enrollment Operations has a work item stating the reason.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Accepted file triggers no rejection notice, quarantine or work item",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "The test clearinghouse notification endpoint is available"
+        ],
+        "steps": [
+          {
+            "action": "Place a change-only file with 11 detail records, one of which has Gender Code Z, in the intake landing folder",
+            "expected": "The file is accepted (1 of 11 failures is below 10%)"
+          },
+          {
+            "action": "Check the quarantine folder",
+            "expected": "File Control Number 000000302 is not there"
+          },
+          {
+            "action": "Check the test clearinghouse notification endpoint",
+            "expected": "No rejection notice exists for File Control Number 000000302"
+          },
+          {
+            "action": "Open the Enrollment Operations work queue",
+            "expected": "No file rejection work item exists for File Control Number 000000302"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000302. 11 DTL records with Subscriber IDs 99900000321 to 99900000331, effective 20300401; record 99900000331 has Gender Code Z. TRL: total 000000013; detail 000000011; additions 000000011; changes 000000000; terminations 000000000; control total [to be confirmed].",
+        "expected": "A file that is not rejected produces no clearinghouse rejection notice, is not quarantined and creates no rejection work item.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-064",
+          "REQ-065",
+          "REQ-066"
+        ],
+        "storyRef": null
+      },
+      {
+        "title": "Rejected file is released for loading by override",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "File Control Number 000000301 has been rejected and is in quarantine",
+          "A tester has a login allowed to apply overrides [to be confirmed: which role]"
+        ],
+        "steps": [
+          {
+            "action": "Open the work item for File Control Number 000000301 and apply an override to release the file",
+            "expected": "The override is accepted and recorded"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900000301 to 99900000309",
+            "expected": "The valid records are loaded"
+          },
+          {
+            "action": "Check how record 99900000310 (Gender Code Z) was handled",
+            "expected": "[to be confirmed: whether failing records in an overridden file go to suspense]"
+          }
+        ],
+        "testData": "Rejected file 000000301: 10 DTL records 99900000301 to 99900000310, one with Gender Code Z.",
+        "expected": "A rejected file released by override is loaded to PlanCore 6.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "storyRef": "STO-109"
+      },
+      {
+        "title": "Rejected file without an override is not loaded",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "File Control Number 000000301 has been rejected and is in quarantine",
+          "No override has been applied"
+        ],
+        "steps": [
+          {
+            "action": "Wait for the next scheduled load run to complete",
+            "expected": "The run completes"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900000301 to 99900000309",
+            "expected": "None of the members are loaded"
+          },
+          {
+            "action": "Check the quarantine folder",
+            "expected": "File Control Number 000000301 is still in quarantine"
+          }
+        ],
+        "testData": "Rejected file 000000301: 10 DTL records 99900000301 to 99900000310, one with Gender Code Z.",
+        "expected": "A rejected file stays in quarantine and nothing from it is loaded until an override is applied.",
+        "priority": "medium",
+        "uat": false,
+        "requirementIds": [
+          "REQ-067"
+        ],
+        "storyRef": "STO-109"
+      },
+      {
+        "title": "File with 99 of 1,000 detail records failing (9.9%) is not rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 1,000-record change-only file in the intake landing folder",
+            "expected": "The file is received"
+          },
+          {
+            "action": "Check the file processing status",
+            "expected": "The file is accepted, not rejected"
+          },
+          {
+            "action": "Check PlanCore 6 for the 901 valid members",
+            "expected": "All 901 valid records are loaded"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000401. 1,000 DTL records built as in the 59-day case with Subscriber IDs 99900001001 to 99900002000, Coverage Effective Date 20300401; the last 99 records (99900001902 to 99900002000) have Gender Code Z. TRL: total 000001002; detail 000001000; additions 000001000; changes 000000000; terminations 000000000; control total [to be confirmed].",
+        "expected": "A file with 9.9% failing detail records is not rejected as a whole.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-104"
+      },
+      {
+        "title": "File with 100 of 1,000 detail records failing (exactly 10%) is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 1,000-record change-only file in the intake landing folder",
+            "expected": "The file is received"
+          },
+          {
+            "action": "Check the file processing status",
+            "expected": "The whole file is rejected"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900003001 to 99900003900",
+            "expected": "None are loaded"
+          }
+        ],
+        "testData": "As the 9.9% case but File Control Number 000000402, Subscriber IDs 99900003001 to 99900004000, and the last 100 records (99900003901 to 99900004000) have Gender Code Z.",
+        "expected": "A file with exactly 10% failing detail records is rejected as a whole and none of its records are loaded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-104"
+      },
+      {
+        "title": "File with 101 of 1,000 detail records failing (10.1%) is rejected",
+        "type": "boundary",
+        "layer": "file",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "Employer group 0000ZZ0001 and plan PLNZZ1 are configured"
+        ],
+        "steps": [
+          {
+            "action": "Place the 1,000-record change-only file in the intake landing folder",
+            "expected": "The file is received"
+          },
+          {
+            "action": "Check the file processing status",
+            "expected": "The whole file is rejected"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900005001 to 99900005899",
+            "expected": "None are loaded"
+          }
+        ],
+        "testData": "As the 9.9% case but File Control Number 000000403, Subscriber IDs 99900005001 to 99900006000, and the last 101 records (99900005900 to 99900006000) have Gender Code Z.",
+        "expected": "A file with 10.1% failing detail records is rejected as a whole.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-068"
+        ],
+        "storyRef": "STO-104"
+      },
+      {
+        "title": "Failing record goes to the error suspense queue while the rest of the file loads",
+        "type": "positive",
+        "layer": "data",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "The error suspense queue is empty for employer group 0000ZZ0001"
+        ],
+        "steps": [
+          {
+            "action": "Place a 20-record change-only file in which one record has Gender Code Z in the intake landing folder",
+            "expected": "The file is accepted (1 of 20 is 5%)"
+          },
+          {
+            "action": "Check the error suspense queue",
+            "expected": "Only member 99900000520 is in the queue"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900000501 to 99900000519",
+            "expected": "All 19 are loaded"
+          },
+          {
+            "action": "Check PlanCore 6 for member 99900000520",
+            "expected": "The member is not loaded"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000501. 20 DTL records with Subscriber IDs 99900000501 to 99900000520, effective 20300401; record 99900000520 has Gender Code Z. TRL: total 000000022; detail 000000020; additions 000000020; changes 000000000; terminations 000000000; control total [to be confirmed].",
+        "expected": "The failing record is in the error suspense queue and the 19 valid records are loaded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-069",
+          "REQ-070"
+        ],
+        "storyRef": "STO-111"
+      },
+      {
+        "title": "No records go to suspense when every record passes validation",
+        "type": "negative",
+        "layer": "data",
+        "preconditions": [
+          "The test environment date is set to 2030-03-15",
+          "The error suspense queue is empty for employer group 0000ZZ0001"
+        ],
+        "steps": [
+          {
+            "action": "Place a 20-record change-only file with no validation errors in the intake landing folder",
+            "expected": "The file is accepted"
+          },
+          {
+            "action": "Check the error suspense queue",
+            "expected": "No records from File Control Number 000000502 are in the queue"
+          },
+          {
+            "action": "Check PlanCore 6 for members 99900000521 to 99900000540",
+            "expected": "All 20 are loaded"
+          }
+        ],
+        "testData": "HDR as in the 59-day case with File Control Number 000000502. 20 valid DTL records with Subscriber IDs 99900000521 to 99900000540, Gender Code F, effective 20300401. TRL: total 000000022; detail 000000020; additions 000000020; changes 000000000; terminations 000000000; control total [to be confirmed].",
+        "expected": "Valid records are loaded and none are written to the error suspense queue.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-069",
+          "REQ-070"
+        ],
+        "storyRef": "STO-112"
+      },
+      {
+        "title": "Suspended record shows an error message explaining why it failed",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "Member 99900000520 is in the error suspense queue with Gender Code Z",
+          "A tester is logged in as an Enrollment Operations analyst"
+        ],
+        "steps": [
+          {
+            "action": "Open the error suspense queue and select member 99900000520",
+            "expected": "The record opens"
+          },
+          {
+            "action": "Read the error message shown on the record",
+            "expected": "The message identifies the Gender Code field and that Z is not an allowed value [to be confirmed: agreed message wording]"
+          }
+        ],
+        "testData": "Suspended member 99900000520, Gender Code Z.",
+        "expected": "The analyst can see from the message which field failed and why.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-071"
+        ],
+        "storyRef": "STO-113"
+      },
+      {
+        "title": "Analyst corrects a suspended record",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "Member 99900000520 is in the error suspense queue with Gender Code Z",
+          "A tester is logged in as an Enrollment Operations analyst"
+        ],
+        "steps": [
+          {
+            "action": "Open member 99900000520 in the error suspense queue",
+            "expected": "The record opens for editing"
+          },
+          {
+            "action": "Change Gender Code from Z to F and save",
+            "expected": "The correction is saved"
+          },
+          {
+            "action": "Check the record's status",
+            "expected": "The record shows Gender Code F and passes validation; what happens next (reload to PlanCore 6) is [to be confirmed]"
+          }
+        ],
+        "testData": "Suspended member 99900000520; correction Gender Code Z to F.",
+        "expected": "The Enrollment Operations analyst can correct the suspended record and the correction is saved.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-072"
+        ],
+        "storyRef": "STO-115"
+      },
+      {
+        "title": "Invalid correction to a suspended record is refused with an error message",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "Member 99900000520 is in the error suspense queue with Gender Code Z",
+          "A tester is logged in as an Enrollment Operations analyst"
+        ],
+        "steps": [
+          {
+            "action": "Open member 99900000520 and change Gender Code from Z to Q, then save",
+            "expected": "An error message states Q is not an allowed Gender Code [to be confirmed: wording]"
+          },
+          {
+            "action": "Check the record",
+            "expected": "The record stays in suspense and is not loaded [to be confirmed]"
+          }
+        ],
+        "testData": "Suspended member 99900000520; attempted correction Gender Code Z to Q (not M, F, X or U).",
+        "expected": "A correction that still fails validation is not accepted and the analyst sees an error message.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-071",
+          "REQ-072"
+        ],
+        "storyRef": "STO-115"
+      },
+      {
+        "title": "User who is not an Enrollment Operations analyst cannot correct a suspended record",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "Member 99900000520 is in the error suspense queue",
+          "A tester is logged in with a test account that does not have the Enrollment Operations analyst role"
+        ],
+        "steps": [
+          {
+            "action": "Try to open member 99900000520 in the error suspense queue for editing",
+            "expected": "Editing is not allowed [to be confirmed: whether the queue is hidden or read-only]"
+          },
+          {
+            "action": "Check the record",
+            "expected": "The record is unchanged"
+          }
+        ],
+        "testData": "Test account TESTUSER-ZZ9 without the Enrollment Operations analyst role; suspended member 99900000520.",
+        "expected": "Only Enrollment Operations analysts can change a record held in suspense.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-072"
+        ],
+        "storyRef": "STO-115"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:01:43.156Z"
+}

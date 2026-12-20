@@ -1,0 +1,1272 @@
+{
+  "key": "fb5b81b61f584770eb363db58431113210ab83522da65eb2184c48dc5bce7730",
+  "nearKey": "53eaf775c08b3d6101144f1fcc77d2a5ffaacb452843826d918260f4e0eba61a",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "6. Transformation and Mapping",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Harborview receives eligibility in the next-generation 300-byte fixed-width layout. Each file has one header (HDR), detail records (DTL) and one trailer (TRL). The header and trailer control the file and carry no member data. Each detail record is mapped to the PlanCore 6 member tables. This section covers three things: how each next-generation field relates to the legacy delimited field it replaces, how detail fields load to PlanCore 6, and the header and trailer control values.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-001",
+          "MAP-013",
+          "MAP-044",
+          "MAP-012",
+          "MAP-043",
+          "MAP-053"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "6.1 Header Record",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-001",
+          "MAP-012"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The legacy file has no header. The legacy file carried the group number and the creation date only in the file name. Every header field is new.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-001",
+          "MAP-004",
+          "MAP-005",
+          "MAP-007"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Field",
+          "Value",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Record Type",
+              "Literal HDR",
+              "Exactly one header per file"
+            ],
+            "refs": [
+              "MAP-001"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Sender ID",
+              "TIDEWATERDX, left-justified and space-filled",
+              "—"
+            ],
+            "refs": [
+              "MAP-002"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Receiver ID",
+              "HARBORVIEWHP, left-justified and space-filled",
+              "—"
+            ],
+            "refs": [
+              "MAP-003"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Number",
+              "10-character zero-filled Harborview group number",
+              "Must match the group number in the file name"
+            ],
+            "refs": [
+              "MAP-004"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Creation Date",
+              "CCYYMMDD",
+              "Must match the date in the file name"
+            ],
+            "refs": [
+              "MAP-005"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Creation Time",
+              "HHMMSS, Eastern Time",
+              "—"
+            ],
+            "refs": [
+              "MAP-006"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Control Number",
+              "Unique 9-digit zero-filled number per file for the group; replaces the legacy letter suffix in the file name",
+              "Used to detect duplicated files"
+            ],
+            "refs": [
+              "MAP-007"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Replaces Control Number",
+              "Control number of the replaced file on a resubmission, otherwise spaces",
+              "—"
+            ],
+            "refs": [
+              "MAP-008"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Type",
+              "F (full file) or C (change-only file)",
+              "—"
+            ],
+            "refs": [
+              "MAP-009"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Layout Version",
+              "Literal 0200",
+              "—"
+            ],
+            "refs": [
+              "MAP-010"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Environment Indicator",
+              "P (production) or T (test)",
+              "T files are never loaded to PlanCore 6"
+            ],
+            "refs": [
+              "MAP-011"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Filler",
+              "Spaces to 300 bytes",
+              "—"
+            ],
+            "refs": [
+              "MAP-012"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "MAP-001",
+          "MAP-002",
+          "MAP-003",
+          "MAP-004",
+          "MAP-005",
+          "MAP-006",
+          "MAP-007",
+          "MAP-008",
+          "MAP-009",
+          "MAP-010",
+          "MAP-011",
+          "MAP-012"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "6.2 Detail Record: Legacy to Next-Generation Fields",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-013"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The table shows how each detail field in the next-generation layout relates to the legacy field it replaces. Fields marked \"none\" have no legacy source, and the clearinghouse supplies them. Text fields are left-justified and space-filled.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-013",
+          "MAP-016",
+          "MAP-023"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Next-generation field",
+          "Legacy field",
+          "Transformation",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Record Type",
+              "none",
+              "Literal DTL; legacy records carried no record type",
+              "—"
+            ],
+            "refs": [
+              "MAP-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Subscriber ID",
+              "SUB_ID",
+              "Meaning and format change: the legacy value is a 9-digit employer-assigned number; the new value is an 11-character alphanumeric Harborview subscriber identifier. This is not a reformat; it needs a crosswalk (to be confirmed)",
+              "11 alphanumeric characters"
+            ],
+            "refs": [
+              "MAP-014"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Suffix",
+              "DEP_SEQ",
+              "Widened from 1 to 2 digits, zero-filled (0 to 00, 1-9 to 01-09); dependents up to 99",
+              "00 for the subscriber"
+            ],
+            "refs": [
+              "MAP-015"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Last Name",
+              "LNAME",
+              "Length 30 to 35. Allowed characters narrow from any except pipe to letters, space, hyphen and apostrophe. Legacy non-ASCII characters arrive as question marks",
+              "Upper-case; remove characters PlanCore 6 cannot store"
+            ],
+            "refs": [
+              "MAP-016"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member First Name",
+              "FNAME",
+              "Length 20 to 25. Allowed characters narrow to letters, space, hyphen and apostrophe",
+              "Upper-case; remove characters PlanCore 6 cannot store"
+            ],
+            "refs": [
+              "MAP-017"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Member Middle Initial",
+              "MI",
+              "Copied as is; blank becomes a space",
+              "—"
+            ],
+            "refs": [
+              "MAP-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Date of Birth",
+              "DOB",
+              "MM/DD/YYYY to CCYYMMDD",
+              "Valid calendar date, not in the future (new rule)"
+            ],
+            "refs": [
+              "MAP-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Gender Code",
+              "SEX",
+              "1 to M, 2 to F, 0 to U; X (non-binary) is new, with no legacy equivalent",
+              "Translated to the PlanCore 6 value through the translation table"
+            ],
+            "refs": [
+              "MAP-020"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Relationship Code",
+              "REL",
+              "E to SU, S to SP, C to CH, O to OD; DP (domestic partner) is new. Whether legacy S or O carried partners is to be confirmed",
+              "SU only with suffix 00"
+            ],
+            "refs": [
+              "MAP-021"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Disabled Dependent Indicator",
+              "none",
+              "Y for a disabled dependent, otherwise N or space",
+              "—"
+            ],
+            "refs": [
+              "MAP-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Address Line 1",
+              "ADDR1",
+              "Length 35 to 40; printable characters",
+              "—"
+            ],
+            "refs": [
+              "MAP-023"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Address Line 2",
+              "ADDR2",
+              "Length 35 to 40; printable characters",
+              "—"
+            ],
+            "refs": [
+              "MAP-024"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "City",
+              "CITY",
+              "Length stays 25, now space-filled; letters, space, hyphen and period",
+              "—"
+            ],
+            "refs": [
+              "MAP-025"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "State Code",
+              "ST",
+              "Copied as is",
+              "—"
+            ],
+            "refs": [
+              "MAP-026"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "ZIP Code",
+              "ZIP5",
+              "Length 5 to 9; five digits in positions 1-5; ZIP+4 (new) is four digits or four spaces",
+              "—"
+            ],
+            "refs": [
+              "MAP-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Phone Number",
+              "none",
+              "Ten digits when available",
+              "—"
+            ],
+            "refs": [
+              "MAP-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Number",
+              "GRP_NO",
+              "Length 8 to 10. Changes from digits without leading zeros to zero-filled alphanumeric. Changes from the PlanCore 6 group number to the Harborview employer group number; whether the two use the same numbering is to be confirmed",
+              "Must equal the header group number"
+            ],
+            "refs": [
+              "MAP-029"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Plan Code",
+              "PLAN_ID",
+              "Length 4 to 6. Changes from PlanCore 6 plan identifiers to plan codes configured for the group, from which the benefit package is derived. The crosswalk is to be confirmed",
+              "Must be valid for the employer group"
+            ],
+            "refs": [
+              "MAP-030"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Level Code",
+              "COV_TIER",
+              "1 to EMP, 2 to ESP, 3 to ECH, 4 to FAM; ESP now covers spouse or partner",
+              "Translated to the PlanCore 6 value through the translation table"
+            ],
+            "refs": [
+              "MAP-031"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Effective Date",
+              "EFF_DT",
+              "MM/DD/YYYY to CCYYMMDD; meaning widens to include the date a change takes effect",
+              "Not more than 90 days after processing; summed into the trailer control total"
+            ],
+            "refs": [
+              "MAP-032"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Coverage Termination Date",
+              "TERM_DT",
+              "MM/DD/YYYY to CCYYMMDD; blank becomes eight spaces; now required when the maintenance type is T",
+              "Not earlier than the coverage effective date"
+            ],
+            "refs": [
+              "MAP-033"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Maintenance Type Code",
+              "ACTION",
+              "ADD to A, CHG to C, DEL to T. Whether legacy DEL always meant termination is to be confirmed",
+              "Translated to the PlanCore 6 value through the translation table"
+            ],
+            "refs": [
+              "MAP-034"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Maintenance Reason Code",
+              "REASON",
+              "Changes from optional free text (20 characters) to a required two-digit code that the clearinghouse assigns at source. Use of 99 for unclassified legacy text is to be confirmed",
+              "Must be one of the listed codes"
+            ],
+            "refs": [
+              "MAP-035"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employment Status Code",
+              "none",
+              "A, C, R or L",
+              "—"
+            ],
+            "refs": [
+              "MAP-036"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Hire Date",
+              "none",
+              "CCYYMMDD on subscriber records, otherwise spaces",
+              "—"
+            ],
+            "refs": [
+              "MAP-037"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PCP Identifier",
+              "PCP_NO",
+              "Length 8 to 10. Changes from PlanCore 6 provider numbers to Harborview provider identifiers; whether the two use the same numbering is to be confirmed",
+              "—"
+            ],
+            "refs": [
+              "MAP-038"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "COB Indicator",
+              "OTH_INS",
+              "Now required with an explicit no value. Y stays Y; a legacy blank (none or unknown) becomes U; N cannot be derived from legacy data",
+              "—"
+            ],
+            "refs": [
+              "MAP-039"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Other Coverage Carrier ID",
+              "none",
+              "Carrier identifier when the COB indicator is Y",
+              "—"
+            ],
+            "refs": [
+              "MAP-040"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Government Coverage Indicator",
+              "none",
+              "Y, N or space",
+              "—"
+            ],
+            "refs": [
+              "MAP-041"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Language Preference Code",
+              "none",
+              "Three-letter language code when known",
+              "—"
+            ],
+            "refs": [
+              "MAP-042"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Filler",
+              "none",
+              "Spaces to 300 bytes",
+              "—"
+            ],
+            "refs": [
+              "MAP-043"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "MAP-013",
+          "MAP-014",
+          "MAP-015",
+          "MAP-016",
+          "MAP-017",
+          "MAP-018",
+          "MAP-019",
+          "MAP-020",
+          "MAP-021",
+          "MAP-022",
+          "MAP-023",
+          "MAP-024",
+          "MAP-025",
+          "MAP-026",
+          "MAP-027",
+          "MAP-028",
+          "MAP-029",
+          "MAP-030",
+          "MAP-031",
+          "MAP-032",
+          "MAP-033",
+          "MAP-034",
+          "MAP-035",
+          "MAP-036",
+          "MAP-037",
+          "MAP-038",
+          "MAP-039",
+          "MAP-040",
+          "MAP-041",
+          "MAP-042",
+          "MAP-043"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "6.3 Detail Record: Load to PlanCore 6",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-011"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Only detail records from production files (Environment Indicator P) are loaded to PlanCore 6. The graph does not name PlanCore 6 target columns. The targets below are carried from the prior-generation specification and updated to the new field names. Where the graph changes a field's values or format, the load rule reflects the change.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-011"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Next-generation field",
+          "PlanCore 6 column",
+          "Load transformation"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Subscriber ID + Member Suffix",
+              "MBR_MASTER.MBR_ID",
+              "Prior rule: 9-digit subscriber number followed by the 2-digit suffix. The graph does not define how the 11-character Harborview identifier and suffix form MBR_ID (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-014",
+              "MAP-015"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Member Last Name",
+              "MBR_MASTER.MBR_LAST_NM",
+              "Upper-case; remove characters PlanCore 6 cannot store. The prior rule truncated to 30; the new field is 35, and the column width is not confirmed (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-016"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Member First Name",
+              "MBR_MASTER.MBR_FIRST_NM",
+              "Upper-case; remove characters PlanCore 6 cannot store. The prior rule truncated to 20; the new field is 25, and the column width is not confirmed (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-017"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Member Middle Initial",
+              "MBR_MASTER.MBR_MID_INIT",
+              "Upper-case (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-018"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Date of Birth",
+              "MBR_MASTER.MBR_BIRTH_DT",
+              "CCYYMMDD converted to the PlanCore 6 date type (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-019"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Gender Code",
+              "MBR_MASTER.MBR_GENDER_CD",
+              "Translated through the translation table. M, F and U load as before; the PlanCore 6 value for X is not defined (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-020"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Relationship Code",
+              "MBR_MASTER.MBR_REL_CD",
+              "SU to 01, SP to 02, CH to 03, OD to 09, following the prior E/S/C/O values. The PlanCore 6 value for DP is not defined (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-021"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Address Line 1, Address Line 2, City, State Code, ZIP Code",
+              "MBR_ADDRESS (type H)",
+              "Copied as received, with no standardisation; ZIP Code now carries up to 9 digits (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-023",
+              "MAP-024",
+              "MAP-025",
+              "MAP-026",
+              "MAP-027"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Employer Group Number",
+              "MBR_COVERAGE.GRP_ID",
+              "The prior rule left-padded to 8 digits. The new value is a 10-character Harborview group number, and its relationship to the PlanCore 6 group number is to be confirmed (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-029"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Plan Code",
+              "MBR_COVERAGE.PLAN_ID",
+              "Requires a crosswalk from the group's plan code to the PlanCore 6 plan identifier. PlanCore 6 looks up the benefit package from the group and plan (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-030"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Coverage Level Code",
+              "MBR_COVERAGE.COV_TIER_CD",
+              "Translated through the translation table; expected values are EMP to EE, ESP to ES, ECH to EC, FAM to FA (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-031"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Coverage Effective Date",
+              "MBR_COVERAGE.COV_EFF_DT",
+              "CCYYMMDD converted to the PlanCore 6 date type (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-032"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Coverage Termination Date",
+              "MBR_COVERAGE.COV_TERM_DT",
+              "CCYYMMDD converted to the PlanCore 6 date type; eight spaces become 12/31/9999 (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-033"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Maintenance Type Code",
+              "Not named in the graph",
+              "Translated through the translation table to the PlanCore 6 add, change or termination value"
+            ],
+            "refs": [
+              "MAP-034"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "PCP Identifier",
+              "MBR_PCP.PROV_ID",
+              "Assigned only when rule V-13 passes. Whether the Harborview provider identifier matches the PlanCore 6 provider number is to be confirmed (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-038"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "COB Indicator",
+              "MBR_MASTER.COB_FLAG",
+              "Y to Y, N to N. The load value for U is not defined; the prior rule mapped anything other than Y to N (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-039"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Maintenance Reason Code",
+              "Not mapped; ELG_STAGE only",
+              "Written to ELG_STAGE for reference (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "MAP-035"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "Disabled Dependent Indicator, Phone Number, Employment Status Code, Hire Date, Other Coverage Carrier ID, Government Coverage Indicator, Language Preference Code",
+              "Not defined",
+              "These fields are new. The graph does not say whether or where they load in PlanCore 6"
+            ],
+            "refs": [
+              "MAP-022",
+              "MAP-028",
+              "MAP-036",
+              "MAP-037",
+              "MAP-040",
+              "MAP-041",
+              "MAP-042"
+            ],
+            "assumption": true
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "MAP-014",
+          "MAP-015",
+          "MAP-016",
+          "MAP-017",
+          "MAP-018",
+          "MAP-019",
+          "MAP-020",
+          "MAP-021",
+          "MAP-023",
+          "MAP-027",
+          "MAP-029",
+          "MAP-030",
+          "MAP-031",
+          "MAP-032",
+          "MAP-033",
+          "MAP-034",
+          "MAP-035",
+          "MAP-038",
+          "MAP-039"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 3,
+        "text": "Member Identification",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-014",
+          "MAP-015"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Members are identified only by Subscriber ID and Member Suffix. There is no matching on name or date of birth (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-014",
+          "MAP-015"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "Today, a change of employer subscriber number arrives as a delete followed by an add. Claims history is then not linked to the new member record without manual work by Enrollment Operations. The new Subscriber ID is a Harborview identifier rather than an employer number, which may remove this case. The graph does not confirm this, and it does not define how existing PlanCore 6 members are crosswalked to the new identifier.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "MAP-014",
+          "MAP-034"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "6.4 Trailer Record",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-044",
+          "MAP-053"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The legacy file has no trailer and transmitted no record counts. The trailer lets Harborview detect truncated or altered files before load.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-044",
+          "MAP-047",
+          "MAP-052"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Field",
+          "Value",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Record Type",
+              "Literal TRL",
+              "Exactly one trailer per file"
+            ],
+            "refs": [
+              "MAP-044"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Employer Group Number",
+              "Repeats the header group number",
+              "Must equal the header group number"
+            ],
+            "refs": [
+              "MAP-045"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "File Control Number",
+              "Repeats the header file control number",
+              "Must equal the header file control number"
+            ],
+            "refs": [
+              "MAP-046"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Total Record Count",
+              "Count of all records, including header and trailer",
+              "Used to detect truncated files"
+            ],
+            "refs": [
+              "MAP-047"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Detail Record Count",
+              "Count of detail records",
+              "Must equal the detail records received"
+            ],
+            "refs": [
+              "MAP-048"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Addition Count",
+              "Count of detail records with maintenance type A",
+              "—"
+            ],
+            "refs": [
+              "MAP-049"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Change Count",
+              "Count of detail records with maintenance type C",
+              "—"
+            ],
+            "refs": [
+              "MAP-050"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Termination Count",
+              "Count of detail records with maintenance type T",
+              "—"
+            ],
+            "refs": [
+              "MAP-051"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Control Total",
+              "Sum of every detail Coverage Effective Date read as an eight-digit number, zero-filled to 15 digits",
+              "File rejected when it does not equal the computed sum"
+            ],
+            "refs": [
+              "MAP-052",
+              "MAP-032"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "Filler",
+              "Spaces to 300 bytes",
+              "—"
+            ],
+            "refs": [
+              "MAP-053"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "MAP-044",
+          "MAP-045",
+          "MAP-046",
+          "MAP-047",
+          "MAP-048",
+          "MAP-049",
+          "MAP-050",
+          "MAP-051",
+          "MAP-052",
+          "MAP-053"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "6.5 Open Mapping Questions",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-014",
+          "MAP-021",
+          "MAP-029",
+          "MAP-030",
+          "MAP-034",
+          "MAP-035",
+          "MAP-038",
+          "MAP-039"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": true,
+        "items": [
+          {
+            "text": "The crosswalk from the employer-assigned subscriber number to the 11-character Harborview subscriber identifier, and how that identifier forms MBR_MASTER.MBR_ID.",
+            "refs": [
+              "MAP-014"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Whether legacy S or O relationship codes carried domestic partners, and the PlanCore 6 value for DP.",
+            "refs": [
+              "MAP-021"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Whether the Harborview employer group number and the PlanCore 6 group number use the same numbering.",
+            "refs": [
+              "MAP-029"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The crosswalk from group plan codes to PlanCore 6 plan identifiers.",
+            "refs": [
+              "MAP-030"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Whether legacy DEL always meant termination.",
+            "refs": [
+              "MAP-034"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Whether 99 is used for unclassified legacy reason text.",
+            "refs": [
+              "MAP-035"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Whether Harborview provider identifiers match PlanCore 6 provider numbers.",
+            "refs": [
+              "MAP-038"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The PlanCore 6 COB_FLAG value for a COB Indicator of U, and the PlanCore 6 gender value for X.",
+            "refs": [
+              "MAP-039",
+              "MAP-020"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "MAP-014",
+          "MAP-020",
+          "MAP-021",
+          "MAP-029",
+          "MAP-030",
+          "MAP-034",
+          "MAP-035",
+          "MAP-038",
+          "MAP-039"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The same PlanCore 6 member, address, coverage and PCP tables are loaded, but the source becomes the 300-byte next-generation layout with new identifiers, recoded values and new fields, and the header and trailer control records are new."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:27:45.645Z"
+}

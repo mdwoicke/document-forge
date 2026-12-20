@@ -1,0 +1,1361 @@
+{
+  "key": "5dfa2bf1aced2db80d210be71443fe62e62128be884283328b10100970421dea",
+  "nearKey": "b331498e7180123ae963fc7d65ba23cd86cfee59c5d96dae11593c7b1e5f9bce",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "4. File Layout",
+    "blocks": [
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.1 File Structure",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Inbound eligibility files use the next-generation fixed-width layout, version 0200. Each file has exactly one header record, one or more detail records and exactly one trailer record, in that order. Every record is exactly 300 bytes long, not counting the line terminator. The first three bytes of each record identify its type: HDR, DTL or TRL.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "REQ-017",
+          "DE-001",
+          "DE-010",
+          "DE-013",
+          "DE-044"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "This layout replaces the prior pipe-delimited layout, which had variable-length fields and no header or trailer. Under that layout the record count was not known in advance and was not checked, and PlanCore 6 truncated values longer than the target column. Under the new layout, field positions and lengths are fixed. The trailer states the record counts and a control total, and the system checks them against the records received.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "DE-047",
+          "DE-048",
+          "DE-052"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each record ends with a carriage return and line feed (carried from the prior-generation specification; confirm).",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-017"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph does not state the character encoding of the file. Because the 300-byte length check depends on one byte per character, the encoding needs to be confirmed with the clearinghouse.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "REQ-017"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.2 Field Conventions",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "Alphanumeric text fields are left-justified and filled with spaces.",
+            "refs": [
+              "DE-002",
+              "DE-016",
+              "DE-023"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Group numbers, control numbers and counts are zero-filled.",
+            "refs": [
+              "DE-004",
+              "DE-007",
+              "DE-047"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "All dates use CCYYMMDD format and must be valid calendar dates. This replaces the prior MM/DD/YYYY format.",
+            "refs": [
+              "REQ-022",
+              "DE-005",
+              "DE-019",
+              "DE-032"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Optional dates are left as spaces when they do not apply. Examples are the coverage termination date while coverage is open, and the hire date.",
+            "refs": [
+              "DE-033",
+              "DE-037"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Gender, relationship, coverage level and maintenance type codes are translated to PlanCore 6 code values using the maintained translation table.",
+            "refs": [
+              "DE-020",
+              "DE-021",
+              "DE-031",
+              "DE-034"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "Filler at the end of each record is spaces and pads the record to 300 bytes.",
+            "refs": [
+              "DE-012",
+              "DE-043",
+              "DE-053"
+            ],
+            "assumption": false
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-022",
+          "REQ-017"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.3 Header Record (HDR)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Positions",
+          "Field",
+          "Length",
+          "Type / format",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1-3",
+              "Record Type",
+              "3",
+              "Alphanumeric, literal",
+              "Must be HDR. The file must have exactly one header record."
+            ],
+            "refs": [
+              "DE-001",
+              "REQ-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "4-18",
+              "Sender ID",
+              "15",
+              "Alphanumeric, left-justified, space-filled",
+              "Must be TIDEWATERDX."
+            ],
+            "refs": [
+              "DE-002"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "19-33",
+              "Receiver ID",
+              "15",
+              "Alphanumeric, left-justified, space-filled",
+              "Must be HARBORVIEWHP."
+            ],
+            "refs": [
+              "DE-003"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "34-43",
+              "Employer Group Number",
+              "10",
+              "Alphanumeric, zero-filled",
+              "Must be a configured group. Must match the group number in the file name. Recorded in the file register."
+            ],
+            "refs": [
+              "DE-004",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "44-51",
+              "File Creation Date",
+              "8",
+              "Date, CCYYMMDD",
+              "Must be a valid calendar date. Must match the date in the file name."
+            ],
+            "refs": [
+              "DE-005",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "52-57",
+              "File Creation Time",
+              "6",
+              "Numeric, HHMMSS, Eastern Time",
+              "Must be between 000000 and 235959."
+            ],
+            "refs": [
+              "DE-006"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "58-66",
+              "File Control Number",
+              "9",
+              "Numeric, zero-filled",
+              "Must equal the trailer file control number. If the number was already received for the group, the file is a duplicate."
+            ],
+            "refs": [
+              "DE-007",
+              "DE-046"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "67-75",
+              "Replaces Control Number",
+              "9",
+              "Numeric, zero-filled",
+              "Populated on a resubmission. When populated, must be a file control number already received for the group. Handling of the replaced file is to be confirmed."
+            ],
+            "refs": [
+              "DE-008"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "76",
+              "File Type",
+              "1",
+              "Alphanumeric, code",
+              "Full file or change-only. Expected to agree with the file type configured for the group. Action on a mismatch is to be confirmed."
+            ],
+            "refs": [
+              "DE-009",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "77-80",
+              "Layout Version",
+              "4",
+              "Alphanumeric, literal",
+              "Must be 0200."
+            ],
+            "refs": [
+              "DE-010"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "81",
+              "Environment Indicator",
+              "1",
+              "Alphanumeric, code",
+              "When T, the file is validated and acknowledged in test mode and is never loaded to PlanCore 6."
+            ],
+            "refs": [
+              "DE-011"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "82-300",
+              "Filler",
+              "219",
+              "Spaces",
+              "Pads the record to 300 bytes."
+            ],
+            "refs": [
+              "DE-012"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "DE-001",
+          "DE-012"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.4 Detail Record (DTL)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Each detail record carries one member. The subscriber ID and member suffix together form the primary match key. Last name, first name and date of birth form the secondary match key.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "DE-014",
+          "DE-015",
+          "DE-016",
+          "DE-017",
+          "DE-019"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Positions",
+          "Field",
+          "Length",
+          "Type / format",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1-3",
+              "Record Type",
+              "3",
+              "Alphanumeric, literal",
+              "Must be DTL. Detail records are counted for the trailer check."
+            ],
+            "refs": [
+              "DE-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "4-14",
+              "Subscriber ID",
+              "11",
+              "Alphanumeric, left-justified",
+              "Must be 11 alphanumeric characters. The subscriber must already exist or be added in the same file. Primary match key with the member suffix."
+            ],
+            "refs": [
+              "DE-014",
+              "REQ-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "15-16",
+              "Member Suffix",
+              "2",
+              "Numeric, zero-filled",
+              "Two digits, with 00 for the subscriber. Must be consistent with the relationship code. Primary match key with the subscriber ID."
+            ],
+            "refs": [
+              "DE-015",
+              "REQ-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "17-51",
+              "Member Last Name",
+              "35",
+              "Alphanumeric, left-justified, space-filled",
+              "Converted to upper case. Characters PlanCore 6 cannot store are removed. Secondary match key."
+            ],
+            "refs": [
+              "DE-016"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "52-76",
+              "Member First Name",
+              "25",
+              "Alphanumeric, left-justified, space-filled",
+              "Converted to upper case. Characters PlanCore 6 cannot store are removed. Secondary match key."
+            ],
+            "refs": [
+              "DE-017"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "77",
+              "Member Middle Initial",
+              "1",
+              "Letter or space",
+              "A to Z or space."
+            ],
+            "refs": [
+              "DE-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "78-85",
+              "Date of Birth",
+              "8",
+              "Date, CCYYMMDD",
+              "Must be a valid calendar date and not in the future. Secondary match key with last and first name."
+            ],
+            "refs": [
+              "DE-019",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "86",
+              "Gender Code",
+              "1",
+              "Alphanumeric, code",
+              "Translated to the PlanCore 6 value using the maintained translation table."
+            ],
+            "refs": [
+              "DE-020"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "87-88",
+              "Relationship Code",
+              "2",
+              "Alphanumeric, code",
+              "SU is allowed only with suffix 00. Translated to the PlanCore 6 value using the maintained translation table."
+            ],
+            "refs": [
+              "DE-021",
+              "DE-015"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "89",
+              "Disabled Dependent Indicator",
+              "1",
+              "Alphanumeric, code",
+              "Marks a dependent who remains eligible because of a disability. Used when applying the plan's dependent eligibility rules."
+            ],
+            "refs": [
+              "DE-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "90-129",
+              "Address Line 1",
+              "40",
+              "Alphanumeric, left-justified, space-filled",
+              "Required. May be standardised where possible."
+            ],
+            "refs": [
+              "DE-023"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "130-169",
+              "Address Line 2",
+              "40",
+              "Alphanumeric, left-justified, space-filled",
+              "Apartment, suite or unit. May be standardised where possible."
+            ],
+            "refs": [
+              "DE-024"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "170-194",
+              "City",
+              "25",
+              "Alphanumeric, left-justified, space-filled",
+              "Required. May be standardised where possible."
+            ],
+            "refs": [
+              "DE-025"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "195-196",
+              "State Code",
+              "2",
+              "Alphanumeric, code",
+              "Must be a two-letter postal state code."
+            ],
+            "refs": [
+              "DE-026"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "197-205",
+              "ZIP Code",
+              "9",
+              "Numeric",
+              "Five digits, then either four digits (ZIP+4) or four spaces."
+            ],
+            "refs": [
+              "DE-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "206-215",
+              "Phone Number",
+              "10",
+              "Numeric",
+              "When populated, must be ten digits."
+            ],
+            "refs": [
+              "DE-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "216-225",
+              "Employer Group Number",
+              "10",
+              "Alphanumeric, zero-filled",
+              "Must equal the header group number. Used with the plan code to derive the benefit package."
+            ],
+            "refs": [
+              "DE-029",
+              "DE-004"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "226-231",
+              "Plan Code",
+              "6",
+              "Alphanumeric, code",
+              "Must be valid for the employer group. Used with the group number to derive the PlanCore 6 benefit package."
+            ],
+            "refs": [
+              "DE-030",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "232-234",
+              "Coverage Level Code",
+              "3",
+              "Alphanumeric, code",
+              "Coverage tier for the family. Translated to the PlanCore 6 value using the maintained translation table."
+            ],
+            "refs": [
+              "DE-031"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "235-242",
+              "Coverage Effective Date",
+              "8",
+              "Date, CCYYMMDD",
+              "Required on every detail record. Must be a valid calendar date. The record is rejected when the date is more than 90 days after the date the file is processed. Each value is read as an eight-digit number and added to the trailer control total. (Positions are derived from the adjacent fields; confirm.)"
+            ],
+            "refs": [
+              "DE-032",
+              "DE-031",
+              "DE-033",
+              "DE-052",
+              "REQ-022"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "243-250",
+              "Coverage Termination Date",
+              "8",
+              "Date, CCYYMMDD or spaces",
+              "Spaces when coverage is open. Required when the maintenance type code is T. Rejected when earlier than the coverage effective date. Retroactive terminations are limited to the period allowed by the group agreement."
+            ],
+            "refs": [
+              "DE-033",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "251",
+              "Maintenance Type Code",
+              "1",
+              "Alphanumeric, code",
+              "Drives addition (A), change (C) or termination (T) in PlanCore 6. Translated to the PlanCore 6 value using the maintained translation table."
+            ],
+            "refs": [
+              "DE-034",
+              "DE-049",
+              "DE-050",
+              "DE-051"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "252-253",
+              "Maintenance Reason Code",
+              "2",
+              "Alphanumeric, code",
+              "Reason for the change. Must be one of the listed codes."
+            ],
+            "refs": [
+              "DE-035"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "254",
+              "Employment Status Code",
+              "1",
+              "Alphanumeric, code",
+              "Subscriber's employment status with the group. Must be one of the listed codes."
+            ],
+            "refs": [
+              "DE-036"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "255-262",
+              "Hire Date",
+              "8",
+              "Date, CCYYMMDD or spaces",
+              "Subscriber records only. When populated, must be a valid calendar date."
+            ],
+            "refs": [
+              "DE-037",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "263-272",
+              "PCP Identifier",
+              "10",
+              "Alphanumeric, left-justified, space-filled",
+              "When populated, must be a Harborview provider identifier."
+            ],
+            "refs": [
+              "DE-038"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "273",
+              "COB Indicator",
+              "1",
+              "Alphanumeric, code",
+              "Whether the member has other health coverage. Must be Y, N or U."
+            ],
+            "refs": [
+              "DE-039"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "274-283",
+              "Other Coverage Carrier ID",
+              "10",
+              "Alphanumeric, left-justified, space-filled",
+              "Expected when the COB indicator is Y."
+            ],
+            "refs": [
+              "DE-040",
+              "DE-039"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "284",
+              "Government Coverage Indicator",
+              "1",
+              "Alphanumeric, code",
+              "Whether the member also holds government health coverage. Used for coordination of benefits. No validation rule is defined."
+            ],
+            "refs": [
+              "DE-041"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "285-287",
+              "Language Preference Code",
+              "3",
+              "Alphanumeric, code",
+              "Member's preferred language for correspondence. No validation rule is defined."
+            ],
+            "refs": [
+              "DE-042"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "288-300",
+              "Filler",
+              "13",
+              "Spaces",
+              "Pads the record to 300 bytes."
+            ],
+            "refs": [
+              "DE-043"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "DE-013",
+          "DE-043"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.5 Trailer Record (TRL)",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The trailer repeats the group number and file control number from the header. It states the sender's record counts and a control total, and the system checks each one against the records received. The acknowledgement file reports how many detail records were received, accepted, rejected and held in suspense.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "DE-045",
+          "DE-046",
+          "DE-047",
+          "DE-048",
+          "DE-052",
+          "REQ-078"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Positions",
+          "Field",
+          "Length",
+          "Type / format",
+          "Rule"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1-3",
+              "Record Type",
+              "3",
+              "Alphanumeric, literal",
+              "Must be TRL. The file must have exactly one trailer record."
+            ],
+            "refs": [
+              "DE-044",
+              "REQ-019"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "4-13",
+              "Employer Group Number",
+              "10",
+              "Alphanumeric, zero-filled",
+              "Must equal the header group number."
+            ],
+            "refs": [
+              "DE-045",
+              "DE-004"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "14-22",
+              "File Control Number",
+              "9",
+              "Numeric, zero-filled",
+              "Must equal the header file control number."
+            ],
+            "refs": [
+              "DE-046",
+              "DE-007"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "23-31",
+              "Total Record Count",
+              "9",
+              "Numeric, zero-filled",
+              "Number of records in the file, including the header and trailer. Must equal the number of records received. A shortfall indicates a truncated file."
+            ],
+            "refs": [
+              "DE-047"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "32-40",
+              "Detail Record Count",
+              "9",
+              "Numeric, zero-filled",
+              "Must equal the number of detail records actually received; otherwise the file fails file-level validation. A file may hold no more than 400,000 detail records. (Positions are derived from the adjacent fields; confirm.)"
+            ],
+            "refs": [
+              "DE-048",
+              "DE-047",
+              "DE-049"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "41-49",
+              "Addition Count",
+              "9",
+              "Numeric, zero-filled",
+              "Expected to equal the number of detail records with maintenance type code A. Action on a mismatch is to be confirmed."
+            ],
+            "refs": [
+              "DE-049"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "50-58",
+              "Change Count",
+              "9",
+              "Numeric, zero-filled",
+              "Expected to equal the number of detail records with maintenance type code C. Action on a mismatch is to be confirmed."
+            ],
+            "refs": [
+              "DE-050"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "59-67",
+              "Termination Count",
+              "9",
+              "Numeric, zero-filled",
+              "Expected to equal the number of detail records with maintenance type code T. Action on a mismatch is to be confirmed."
+            ],
+            "refs": [
+              "DE-051"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "68-82",
+              "Control Total",
+              "15",
+              "Numeric, zero-filled",
+              "Sum of the coverage effective dates of all detail records, each read as an eight-digit number. The file is rejected when the total does not match."
+            ],
+            "refs": [
+              "DE-052",
+              "DE-032"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "83-300",
+              "Filler",
+              "218",
+              "Spaces",
+              "Pads the record to 300 bytes."
+            ],
+            "refs": [
+              "DE-053"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-019",
+          "DE-044",
+          "DE-053"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.6 Changes from the Prior Layout",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The table below lines up each prior pipe-delimited field with its new fixed-width counterpart, matched by field meaning. Check it against the field mapping before build.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-019"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "Prior field",
+          "New field (positions)",
+          "Change"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "SUB_ID",
+              "Subscriber ID (4-14)",
+              "Changes from 9 numeric to 11 alphanumeric characters."
+            ],
+            "refs": [
+              "DE-014",
+              "REQ-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "DEP_SEQ",
+              "Member Suffix (15-16)",
+              "Changes from one digit (0 for the subscriber) to two digits (00 for the subscriber)."
+            ],
+            "refs": [
+              "DE-015",
+              "REQ-028"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "LNAME, FNAME, MI",
+              "Member Last Name (17-51), First Name (52-76), Middle Initial (77)",
+              "Name lengths increase from 30 to 35 and from 20 to 25. Names are converted to upper case and cleaned of characters PlanCore 6 cannot store."
+            ],
+            "refs": [
+              "DE-016",
+              "DE-017",
+              "DE-018"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "DOB",
+              "Date of Birth (78-85)",
+              "Format changes from MM/DD/YYYY to CCYYMMDD. Future dates are not allowed."
+            ],
+            "refs": [
+              "DE-019",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "SEX",
+              "Gender Code (86)",
+              "Prior values 1, 2 and 0 give way to codes translated through the maintained translation table."
+            ],
+            "refs": [
+              "DE-020"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "REL",
+              "Relationship Code (87-88)",
+              "Changes from one to two characters. SU is used for the subscriber."
+            ],
+            "refs": [
+              "DE-021"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "ADDR1, ADDR2, CITY, ST",
+              "Address Line 1 (90-129), Address Line 2 (130-169), City (170-194), State Code (195-196)",
+              "Address lines increase from 35 to 40. City and state keep their lengths."
+            ],
+            "refs": [
+              "DE-023",
+              "DE-024",
+              "DE-025",
+              "DE-026"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "ZIP5",
+              "ZIP Code (197-205)",
+              "Increases from 5 to 9 characters, with an optional ZIP+4."
+            ],
+            "refs": [
+              "DE-027"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "GRP_NO",
+              "Employer Group Number (216-225), also on header and trailer",
+              "Changes from 8 characters without leading zeros to 10 characters, zero-filled."
+            ],
+            "refs": [
+              "DE-029",
+              "DE-004",
+              "DE-045"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PLAN_ID",
+              "Plan Code (226-231)",
+              "Increases from 4 to 6 characters and is validated against the group's configured plan codes."
+            ],
+            "refs": [
+              "DE-030",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "COV_TIER",
+              "Coverage Level Code (232-234)",
+              "Changes from a one-digit tier to a three-character code translated through the maintained translation table."
+            ],
+            "refs": [
+              "DE-031"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "EFF_DT, TERM_DT",
+              "Coverage Effective Date (235-242), Coverage Termination Date (243-250)",
+              "Format changes to CCYYMMDD. The termination date is spaces when coverage is open."
+            ],
+            "refs": [
+              "DE-032",
+              "DE-033",
+              "REQ-022"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "ACTION",
+              "Maintenance Type Code (251)",
+              "ADD, CHG and DEL become the one-character codes A, C and T."
+            ],
+            "refs": [
+              "DE-034",
+              "DE-049",
+              "DE-050",
+              "DE-051"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "REASON",
+              "Maintenance Reason Code (252-253)",
+              "Unvalidated free text becomes a two-character code from the listed values."
+            ],
+            "refs": [
+              "DE-035"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "PCP_NO",
+              "PCP Identifier (263-272)",
+              "Increases from 8 to 10 characters and must be a Harborview provider identifier."
+            ],
+            "refs": [
+              "DE-038"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "OTH_INS",
+              "COB Indicator (273), Other Coverage Carrier ID (274-283)",
+              "The prior Y-only flag becomes Y, N or U, with the other carrier's identifier."
+            ],
+            "refs": [
+              "DE-039",
+              "DE-040"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "(none)",
+              "Disabled Dependent Indicator, Phone Number, Employment Status Code, Hire Date, Government Coverage Indicator, Language Preference Code",
+              "New fields."
+            ],
+            "refs": [
+              "DE-022",
+              "DE-028",
+              "DE-036",
+              "DE-037",
+              "DE-041",
+              "DE-042"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "REQ-019"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "h",
+        "level": 2,
+        "text": "4.7 Open Points",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [],
+        "assumption": true
+      },
+      {
+        "kind": "list",
+        "level": null,
+        "text": null,
+        "ordered": false,
+        "items": [
+          {
+            "text": "How a replaced file is handled when the Replaces Control Number is populated.",
+            "refs": [
+              "DE-008"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "What action to take when the header File Type does not agree with the file type configured for the group.",
+            "refs": [
+              "DE-009",
+              "REQ-013"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "How a file with more than 400,000 detail records is handled.",
+            "refs": [
+              "DE-048"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "What action to take when the trailer addition, change or termination count does not match the detail records.",
+            "refs": [
+              "DE-049",
+              "DE-050",
+              "DE-051"
+            ],
+            "assumption": false
+          },
+          {
+            "text": "The code values for File Type, Environment Indicator (only T is defined), Disabled Dependent Indicator, Maintenance Reason, Employment Status, Government Coverage and Language Preference are not held in the graph.",
+            "refs": [
+              "DE-009",
+              "DE-011",
+              "DE-022",
+              "DE-035",
+              "DE-036",
+              "DE-041",
+              "DE-042"
+            ],
+            "assumption": true
+          }
+        ],
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "DE-008",
+          "DE-009",
+          "DE-048"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The inbound file still carries one member per record, but the pipe-delimited layout with no header or trailer is replaced by a 300-byte fixed-width layout with a header, a trailer, record counts, a control total, CCYYMMDD dates, longer identifiers and several new fields."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:46:11.665Z"
+}

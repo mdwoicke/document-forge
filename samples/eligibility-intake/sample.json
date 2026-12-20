@@ -1,0 +1,75 @@
+{
+  "name": "Harborview Eligibility File Intake",
+  "key": "HEFI",
+  "description": "Synthetic sample project: Harborview Health Plan (fictional) is modernising the intake of employer group eligibility files sent through the Tidewater Data Exchange clearinghouse (fictional), moving from a nightly pipe-delimited batch into PlanCore 6 (fictional) to validation and acknowledgement in Meridian Enrollment Hub (fictional) with a 300-byte fixed-width layout. Includes a BRD with a second version, a requirements workbook, the prior-generation technical specification, old and new file layouts, a current-state flow, kickoff notes, a clearinghouse companion guide excerpt and three weeks of recorded test results.",
+  "synthetic": true,
+  "files": [
+    {
+      "file": "files/BRD-Eligibility-File-Intake-v1.docx",
+      "docType": "brd",
+      "format": "docx",
+      "primary": true,
+      "version": 1,
+      "title": "Business Requirements Document, Inbound Eligibility File Intake Modernisation, version 1.0"
+    },
+    {
+      "file": "files/Requirements-Capability-Map.xlsx",
+      "docType": "requirements-sheet",
+      "format": "xlsx",
+      "title": "Requirements and capability map workbook"
+    },
+    {
+      "file": "files/TechSpec-Eligibility-Intake-PlanCore6-PriorGen.docx",
+      "docType": "spec-template",
+      "format": "docx",
+      "title": "Prior-generation technical specification, eligibility intake for PlanCore 6"
+    },
+    {
+      "file": "files/Eligibility-File-Layout-NextGen.xlsx",
+      "docType": "file-layout",
+      "format": "xlsx",
+      "title": "Next-generation 300-byte fixed-width file layout"
+    },
+    {
+      "file": "files/Eligibility-File-Layout-Legacy.xlsx",
+      "docType": "file-layout",
+      "format": "xlsx",
+      "title": "Legacy pipe-delimited file layout"
+    },
+    {
+      "file": "files/Current-State-Flow.drawio",
+      "docType": "current-state-flow",
+      "format": "drawio",
+      "title": "Current-state intake process flow"
+    },
+    {
+      "file": "files/Kickoff-Meeting-Notes.md",
+      "docType": "meeting-notes",
+      "format": "md",
+      "title": "Delivery kickoff meeting notes, 16 November 2026"
+    },
+    {
+      "file": "files/Companion-Guide-Excerpt.md",
+      "docType": "companion-guide",
+      "format": "md",
+      "title": "Clearinghouse companion guide excerpt: file submission rules"
+    }
+  ],
+  "laterVersions": [
+    {
+      "file": "files/BRD-Eligibility-File-Intake-v2.docx",
+      "docType": "brd",
+      "format": "docx",
+      "versionOf": "files/BRD-Eligibility-File-Intake-v1.docx",
+      "version": 2,
+      "title": "Business Requirements Document, version 2.0",
+      "changes": "CHANGES-v1-to-v2.md"
+    }
+  ],
+  "results": {
+    "dir": "results",
+    "manifest": "results/manifest.json",
+    "testIdPattern": "TC-\\d{4}",
+    "note": "Generated against default ids TC-0001 to TC-0120; regenerate with generateResults() from samples/build-samples.ts once the real test case ids are known."
+  }
+}

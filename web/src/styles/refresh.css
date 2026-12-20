@@ -1,0 +1,149 @@
+/* Documents > Refresh documents (screens/documents/Refresh.tsx) and the banner over the document library.
+   Tokens only, so light and dark both follow. Kinds of change read by word and colour: added green, removed red,
+   changed amber. */
+
+.refresh { display: flex; flex-direction: column; gap: var(--s6); }
+.refresh .rf-part { container-type: inline-size; }
+.rf-part { display: flex; flex-direction: column; gap: var(--s3); }
+.rf-part .section-head h2 { display: flex; align-items: center; gap: var(--s2); }
+.rf-step {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--ink); color: var(--surface); font-size: var(--fs-xs); font-weight: 600; font-family: var(--font-sans);
+}
+.rf-summary { margin: 0; font-size: var(--fs-lg); color: var(--ink); max-width: 90ch; }
+
+/* ---- banner on the library ---- */
+.refresh-banner {
+  display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s2) var(--s3);
+  border: 1px solid var(--amber-line); border-radius: var(--radius); background: var(--amber-tint); color: var(--ink); font-size: var(--fs-sm);
+}
+.refresh-banner > svg { color: var(--amber); flex: none; }
+.refresh-banner .linklike { margin-left: auto; font-weight: 500; }
+
+/* ---- cause chips ---- */
+.rf-causes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.rf-causes > li { min-width: 0; max-width: 100%; }
+.rf-causes > li > span { display: inline-flex; max-width: 100%; }
+.rf-chip-btn { display: inline-flex; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; cursor: pointer; border-radius: 999px; max-width: 100%; }
+.rf-chip-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.rf-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 2px 10px; border: 1px solid var(--line-strong);
+  border-radius: 999px; background: var(--surface); color: var(--ink); font-size: var(--fs-xs); line-height: 1.5; min-width: 0; overflow: hidden;
+}
+.rf-chip b { font-weight: 600; white-space: nowrap; flex: none; }
+.rf-chip span { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52ch; }
+.rf-chip.teal { border-color: var(--teal-line); background: var(--teal-tint); }
+.rf-chip.amber { border-color: var(--amber-line); background: var(--amber-tint); }
+.rf-chip.red { border-color: var(--red-line); background: var(--red-tint); }
+.rf-chip-btn:hover .rf-chip { border-color: var(--ink); }
+
+/* ---- 1. plan ---- */
+.rf-docs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.rf-doc { display: flex; flex-direction: column; gap: 6px; padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.rf-doc:first-child { border-top: 0; }
+.rf-doc.changed { box-shadow: inset 3px 0 0 var(--amber); }
+.rf-doc.new { box-shadow: inset 3px 0 0 var(--teal); }
+.rf-doc-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rf-doc-title { font-weight: 600; color: var(--ink); text-decoration: none; }
+.rf-doc-title:hover { text-decoration: underline; }
+.rf-doc-redraft { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); }
+.rf-doc-redraft svg { color: var(--amber); flex: none; }
+.rf-counts { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.rf-same { display: flex; flex-direction: column; gap: var(--s2); }
+.rf-same .linklike { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
+.rf-same-list { display: flex; flex-wrap: wrap; gap: 4px var(--s4); margin: 0; padding: 0 0 0 var(--s4); list-style: none; font-size: var(--fs-sm); }
+.rf-inputs { margin: 6px 0; padding-left: var(--s4); }
+
+.rf-redraft { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s5); border-left: 3px solid var(--line-strong); }
+.rf-redraft.lead { border-left-color: var(--amber); }
+.rf-redraft h3 { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: var(--fs-lg); }
+.rf-redraft h3 svg { color: var(--amber); }
+.rf-redraft p { margin: 0; }
+.rf-sections { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.rf-sections > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.rf-sec-line { flex: 1 1 320px; color: var(--ink); font-size: var(--fs-sm); }
+.rf-sections .rf-causes { flex-basis: 100%; }
+.rf-howto { margin: 0; padding-left: var(--s5); color: var(--muted); }
+.rf-howto li.now { color: var(--ink); font-weight: 600; }
+.rf-howto li.done { text-decoration: line-through; }
+
+/* ---- 2. create ---- */
+.rf-create { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s5); }
+.rf-create p { margin: 0; }
+.rf-note { display: flex; flex-direction: column; gap: 4px; max-width: 640px; font-weight: 500; font-size: var(--fs-sm); }
+.rf-skip { display: flex; align-items: flex-start; gap: var(--s2); max-width: 80ch; color: var(--ink); }
+.rf-skip input { margin-top: 3px; accent-color: var(--teal); }
+
+/* ---- 3. deltas ---- */
+.rf-deltas { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.rf-batches { position: sticky; top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.rf-batches h3 { margin: 0; }
+.rf-batches ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; max-height: 70vh; overflow: auto; }
+.rf-batch {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.rf-batch:hover { background: var(--hover); }
+.rf-batch.on { border-color: var(--teal-line); background: var(--teal-tint); box-shadow: inset 3px 0 0 var(--teal); }
+.rf-batch:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.rf-batch-when { font-size: var(--fs-xs); color: var(--muted); }
+.rf-batch-note { font-size: var(--fs-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.rf-batch-view { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.rf-batch-head { display: flex; align-items: flex-start; gap: var(--s3); }
+.rf-batch-head > div { flex: 1 1 auto; min-width: 0; }
+.rf-batch-head > .xmenu-host { flex: none; }
+.rf-batch-head h3 { margin: 0; font-family: var(--font-serif); font-size: var(--fs-lg); font-weight: 600; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.rf-batch-head p { margin: 2px 0 0; }
+.rf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.rf-filters label { display: inline-flex; align-items: center; gap: 6px; }
+.rf-filters select { max-width: 260px; }
+.rf-find { width: 200px; }
+.rf-kinds { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.rf-kind { padding: 3px 10px; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.rf-kind:first-child { border-left: 0; }
+.rf-kind .num { color: var(--muted); margin-left: 2px; }
+.rf-kind:hover { background: var(--hover); }
+.rf-kind.on { background: var(--ink); color: var(--surface); }
+.rf-kind.on .num { color: inherit; opacity: .8; }
+.rf-kind:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.rf-none { margin: 0; }
+
+.rf-batch-docs { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.rf-dd { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); }
+.rf-dd-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rf-dd-toggle { display: inline-flex; align-items: center; gap: var(--s2); padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.rf-dd-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.rf-dd-title { font-weight: 600; font-size: var(--fs-lg); }
+.rf-ver { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+.rf-dd-body { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.rf-dd-body > p { margin: 0; }
+.rf-dl { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.rf-delta { display: flex; flex-direction: column; gap: 6px; padding-left: var(--s3); border-left: 3px solid var(--line-strong); }
+.rf-delta.added { border-left-color: var(--green); }
+.rf-delta.removed { border-left-color: var(--red); }
+.rf-delta.changed { border-left-color: var(--amber); }
+.rf-delta-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rf-section { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.rf-ref {
+  padding: 0 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted);
+  font-family: var(--font-mono); font-size: var(--fs-xs); cursor: pointer;
+}
+.rf-ref:hover { color: var(--ink); border-color: var(--line-strong); }
+.rf-text {
+  margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius); font-family: var(--font-sans); font-size: var(--fs-sm);
+  white-space: pre-wrap; word-break: break-word; color: var(--ink); max-height: 360px; overflow: auto;
+}
+.rf-text.added { background: var(--green-tint); border: 1px solid var(--green-line); }
+.rf-text.removed { background: var(--red-tint); border: 1px solid var(--red-line); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 60%, transparent); }
+.rf-delta .diff { font-size: var(--fs-sm); white-space: pre-wrap; max-height: 360px; overflow: auto; }
+
+/* narrow work area (the source panel open beside it): the refreshes become a strip above the changes */
+@container (max-width: 860px) {
+  .rf-deltas { grid-template-columns: minmax(0, 1fr); }
+  .rf-batches { position: static; min-width: 0; }
+  .rf-batches ul { flex-direction: row; overflow-x: auto; max-height: none; padding-bottom: 4px; }
+  .rf-batches li { flex: 0 0 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .refresh * { scroll-behavior: auto; } }

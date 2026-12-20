@@ -1,0 +1,87 @@
+{
+  "key": "f4fac6e778d564c10af10d092af8301cc88a8c72cfda0edf3aac19359447d46b",
+  "nearKey": "aa89a7c2c9bc63e8f133dd81d9703dee4f1f8f6c1f90b93e94a4a1d586caeaca",
+  "stage": "design",
+  "task": "design",
+  "promptVersion": "design@2",
+  "output": {
+    "capabilities": [],
+    "components": [],
+    "interfaces": [],
+    "dataElements": [
+      {
+        "name": "Coverage Effective Date",
+        "description": "First day of coverage, or the date a change takes effect. The trailer control total is the sum of this field across all detail records.",
+        "dataType": "date",
+        "length": 8,
+        "required": true,
+        "format": "CCYYMMDD",
+        "allowedValues": [
+          "Valid calendar date"
+        ],
+        "start": 235,
+        "end": 242,
+        "record": "Detail (DTL)",
+        "pii": false,
+        "rule": "Required on every detail record. Must be a valid calendar date in CCYYMMDD format. Reject the record when the date is more than 90 days after the date the file is processed. Read each value as an eight-digit number and add them up across all detail records. Reject the whole file when that sum does not equal the trailer Control Total. Load records with a future date when they are received, and make them take effect on this date.",
+        "requirementIds": [
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-020",
+          "REQ-062",
+          "REQ-063"
+        ],
+        "cites": [
+          "C:S-33",
+          "C:S-54",
+          "S-154",
+          "S-155",
+          "S-156",
+          "S-183",
+          "E:S-15",
+          "E:S-16",
+          "E:S-17",
+          "E:S-18",
+          "E:S-39"
+        ]
+      },
+      {
+        "name": "Detail Record Count",
+        "description": "Number of detail records in the file, as stated by the sender in the trailer.",
+        "dataType": "numeric",
+        "length": 9,
+        "required": true,
+        "format": "Zero-filled",
+        "allowedValues": [
+          "000000001 or more"
+        ],
+        "start": 32,
+        "end": 40,
+        "record": "Trailer (TRL)",
+        "pii": false,
+        "rule": "Must equal the number of detail records actually received. If it does not, the file fails file-level validation. A single file may hold no more than 400,000 detail records; how an over-limit file is handled is [to be confirmed]. The received count is reported in the acknowledgement file.",
+        "requirementIds": [
+          "REQ-016",
+          "REQ-008",
+          "REQ-078"
+        ],
+        "cites": [
+          "C:S-50",
+          "S-150",
+          "S-143",
+          "S-199",
+          "E:S-11",
+          "E:S-48"
+        ]
+      }
+    ],
+    "mappings": [],
+    "flows": [],
+    "risks": [],
+    "terms": []
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T02:35:34.257Z"
+}

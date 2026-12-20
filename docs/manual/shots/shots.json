@@ -1,0 +1,3297 @@
+[
+ {
+  "id": "01-login",
+  "file": "01-login.png",
+  "chapter": 1,
+  "title": "Sign in",
+  "what": "The sign-in page with the username and password fields.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 50,
+    "y": 42,
+    "label": "Username",
+    "note": "Type the username your admin gave you; each person has their own account and role."
+   },
+   {
+    "n": 2,
+    "x": 50,
+    "y": 50.5,
+    "label": "Password",
+    "note": "Type your password; if your admin asked for a new one, you choose it right after signing in."
+   },
+   {
+    "n": 3,
+    "x": 50,
+    "y": 60.9,
+    "label": "Sign in",
+    "note": "Opens the Projects page."
+   }
+  ]
+ },
+ {
+  "id": "01-projects",
+  "file": "01-projects.png",
+  "chapter": 1,
+  "title": "The Projects page",
+  "what": "Every project with its pipeline progress, plus the buttons to load the sample or start a new project.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.4,
+    "y": 27.1,
+    "label": "A project",
+    "note": "Click a project to open it at the stage the team reached."
+   },
+   {
+    "n": 2,
+    "x": 83.8,
+    "y": 29.7,
+    "label": "Stage marks",
+    "note": "One mark per stage: green is approved, amber waits for a person to approve, hollow is not done yet."
+   },
+   {
+    "n": 3,
+    "x": 76.8,
+    "y": 19.2,
+    "label": "Load the sample",
+    "note": "Loads Harborview Eligibility File Intake, a synthetic project with every stage filled in, to explore safely."
+   },
+   {
+    "n": 4,
+    "x": 87.4,
+    "y": 19.2,
+    "label": "New project",
+    "note": "Starts an empty project for your own BRD or FRD."
+   },
+   {
+    "n": 5,
+    "x": 77.9,
+    "y": 2.8,
+    "label": "Model in use",
+    "note": "Shows which model drafts the stages and whether it is reachable; click it to open the provider settings."
+   }
+  ]
+ },
+ {
+  "id": "01-shell-palette",
+  "file": "01-shell-palette.png",
+  "chapter": 1,
+  "title": "The shell and the command palette",
+  "what": "The project shell with the command palette open over the Intake screen.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 50,
+    "y": 15.7,
+    "label": "Command palette",
+    "note": "Press Ctrl+K anywhere and type a stage, an item id such as REQ-014, or an action."
+   },
+   {
+    "n": 2,
+    "x": 50,
+    "y": 24.3,
+    "label": "Actions first",
+    "note": "The most useful action for this screen is listed first; press Enter to run it."
+   },
+   {
+    "n": 3,
+    "x": 8.2,
+    "y": 29.3,
+    "label": "Pipeline rail",
+    "note": "The eleven stages in order, each with its main count and a mark for its state."
+   },
+   {
+    "n": 4,
+    "x": 77,
+    "y": 2.8,
+    "label": "Answers needed",
+    "note": "How many questions and approvals wait for a person; click it to see them and jump to each one."
+   },
+   {
+    "n": 5,
+    "x": 86.8,
+    "y": 24.6,
+    "label": "Source panel",
+    "note": "The primary source document, sentence by sentence, beside every stage."
+   }
+  ]
+ },
+ {
+  "id": "01-new-project",
+  "file": "01-new-project.png",
+  "chapter": 1,
+  "title": "Create a project",
+  "what": "The New project form: a name, a short key and a one-sentence description.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 50,
+    "y": 38.4,
+    "label": "Name",
+    "note": "The name everyone sees on the Projects page."
+   },
+   {
+    "n": 2,
+    "x": 38.3,
+    "y": 46.9,
+    "label": "Key",
+    "note": "A short code in capitals used in ids and Jira labels; leave it empty to make one from the name."
+   },
+   {
+    "n": 3,
+    "x": 50,
+    "y": 60.1,
+    "label": "Description",
+    "note": "One sentence on what is being delivered and for whom."
+   },
+   {
+    "n": 4,
+    "x": 64.2,
+    "y": 72.2,
+    "label": "Create",
+    "note": "Creates the project and opens its Intake stage."
+   }
+  ]
+ },
+ {
+  "id": "02-intake",
+  "file": "02-intake.png",
+  "chapter": 2,
+  "title": "Intake",
+  "what": "The Intake screen with the drop zone, the reading summary and the first of the eight HEFI source documents.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 65.1,
+    "y": 31.4,
+    "label": "Add documents",
+    "note": "Drop files on this box or choose them: Word, PDF, Excel, Markdown, text, CSV, draw.io and Visio are read."
+   },
+   {
+    "n": 2,
+    "x": 51.4,
+    "y": 47.9,
+    "label": "Reading summary",
+    "note": "How many documents and sentences were read, how many personal details were masked, and any reading warnings."
+   },
+   {
+    "n": 3,
+    "x": 32.1,
+    "y": 67.8,
+    "label": "A source document",
+    "note": "Each file shows its format, its version and whether it is the primary document the requirements come from."
+   },
+   {
+    "n": 4,
+    "x": 62.9,
+    "y": 67.8,
+    "label": "New version",
+    "note": "Upload a changed copy of the same document; the Change screen then shows what it affects."
+   },
+   {
+    "n": 5,
+    "x": 25,
+    "y": 95.4,
+    "label": "Stage gate",
+    "note": "A person approves what was read before anything is generated; Reopen sends the stage back."
+   }
+  ]
+ },
+ {
+  "id": "02-intake-read",
+  "file": "02-intake-read.png",
+  "chapter": 2,
+  "title": "What was read",
+  "what": "The primary document as it was read: its detected type, notes on the reading, the outline and the scrub report.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 29,
+    "y": 12.9,
+    "label": "Detected type",
+    "note": "What kind of document this was read as, with a confidence score; change it if it is wrong."
+   },
+   {
+    "n": 2,
+    "x": 28.1,
+    "y": 16.4,
+    "label": "Why this type",
+    "note": "Says how the type was decided: from what the reader found in the file, or by the person who uploaded it."
+   },
+   {
+    "n": 3,
+    "x": 26.2,
+    "y": 72.4,
+    "label": "How it was read",
+    "note": "Anything worth knowing about how a file was read, such as which sheets of a workbook were used."
+   },
+   {
+    "n": 4,
+    "x": 25.9,
+    "y": 28.9,
+    "label": "Outline",
+    "note": "Open it to see the headings rebuilt from the file, each with its range of sentences."
+   },
+   {
+    "n": 5,
+    "x": 76.4,
+    "y": 9.4,
+    "label": "Scrub report",
+    "note": "Which personal details were replaced with placeholders before any model saw the text."
+   }
+  ]
+ },
+ {
+  "id": "03-understand",
+  "file": "03-understand.png",
+  "chapter": 3,
+  "title": "Requirements and capabilities",
+  "what": "The Understand screen: 122 requirements grouped by capability, each cited to source sentences.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 45,
+    "y": 31.9,
+    "label": "Counts",
+    "note": "How many requirements were drawn, how many rest on assumptions and how many a person has edited."
+   },
+   {
+    "n": 2,
+    "x": 22.9,
+    "y": 46.7,
+    "label": "Group by",
+    "note": "Group the requirements by capability or by the source section they came from."
+   },
+   {
+    "n": 3,
+    "x": 45.1,
+    "y": 46.7,
+    "label": "Filter",
+    "note": "Type an id, a word or a type to narrow the list."
+   },
+   {
+    "n": 4,
+    "x": 37.7,
+    "y": 68.7,
+    "label": "A requirement",
+    "note": "One obligation per row with its type, priority, confidence and the number of sentences it cites."
+   },
+   {
+    "n": 5,
+    "x": 86.8,
+    "y": 34,
+    "label": "Source panel",
+    "note": "The primary document; the sentences behind a requirement light up when you pick it."
+   }
+  ]
+ },
+ {
+  "id": "03-understand-source",
+  "file": "03-understand-source.png",
+  "chapter": 3,
+  "title": "A requirement and its source sentence",
+  "what": "REQ-002 selected: its source sentence is highlighted in the source panel and its trace strip is open.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 37.7,
+    "y": 24.6,
+    "label": "Selected requirement",
+    "note": "Click a row, or press Enter on it, to focus that requirement."
+   },
+   {
+    "n": 2,
+    "x": 86.7,
+    "y": 56,
+    "label": "Cited sentence",
+    "note": "The sentence the requirement was drawn from is underlined and scrolled into view."
+   },
+   {
+    "n": 3,
+    "x": 45,
+    "y": 69.4,
+    "label": "Trace strip",
+    "note": "The thread from the source sentence through stories, components and tests for the focused item."
+   },
+   {
+    "n": 4,
+    "x": 72.9,
+    "y": 21.5,
+    "label": "Edit",
+    "note": "Change the wording; the edit is marked as made by a person and is kept when the stage runs again."
+   }
+  ]
+ },
+ {
+  "id": "04-quality-scores",
+  "file": "04-quality-scores.png",
+  "chapter": 4,
+  "title": "Quality scores",
+  "what": "Requirements scored for ambiguity, testability and completeness, weakest first, with a suggested rewrite.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 29.6,
+    "y": 9.6,
+    "label": "Scores tab",
+    "note": "The 19 requirements scoring below 60, which need rewording before they are built."
+   },
+   {
+    "n": 2,
+    "x": 70.6,
+    "y": 40.2,
+    "label": "Three scores",
+    "note": "Ambiguity (scored as clarity), testability and completeness, each out of 100."
+   },
+   {
+    "n": 3,
+    "x": 44.7,
+    "y": 29.1,
+    "label": "What to fix",
+    "note": "Each low score says in one line what is missing."
+   },
+   {
+    "n": 4,
+    "x": 44.7,
+    "y": 36.6,
+    "label": "Suggested rewrite",
+    "note": "A clearer wording; accepting it changes the requirement and marks it as edited by a person."
+   }
+  ]
+ },
+ {
+  "id": "04-quality-questions",
+  "file": "04-quality-questions.png",
+  "chapter": 4,
+  "title": "Questions by role",
+  "what": "Open questions grouped by the role who can answer them, with answer and accept-as-assumption controls.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 30.6,
+    "y": 9.1,
+    "label": "Grouped by role",
+    "note": "Questions are addressed to the role that can answer them, not to a named person."
+   },
+   {
+    "n": 2,
+    "x": 81.7,
+    "y": 9.1,
+    "label": "Copy message",
+    "note": "Copies all open questions for that role as one message you can paste into an email or chat."
+   },
+   {
+    "n": 3,
+    "x": 57,
+    "y": 17.5,
+    "label": "An open question",
+    "note": "Says what is unclear and which requirements it blocks."
+   },
+   {
+    "n": 4,
+    "x": 90.2,
+    "y": 37.2,
+    "label": "Save answer",
+    "note": "Type the answer from the business and save it; the requirements that depend on it are updated."
+   },
+   {
+    "n": 5,
+    "x": 81.8,
+    "y": 37.2,
+    "label": "Accept as assumption",
+    "note": "Proceed without an answer; the assumption is recorded and shown in amber everywhere it is used."
+   }
+  ]
+ },
+ {
+  "id": "04-quality-gate",
+  "file": "04-quality-gate.png",
+  "chapter": 4,
+  "title": "The quality gate",
+  "what": "The quality gate overview with its counts and the approval footer.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 26.7,
+    "y": 30.6,
+    "label": "Average score",
+    "note": "The average of all requirement scores; low scores, conflicts and duplicates are counted beside it."
+   },
+   {
+    "n": 2,
+    "x": 87.1,
+    "y": 30.6,
+    "label": "Amber warnings",
+    "note": "Amber marks what was accepted without a stated assumption, so it is not forgotten."
+   },
+   {
+    "n": 3,
+    "x": 32.6,
+    "y": 95.3,
+    "label": "Who approved",
+    "note": "The footer shows who approved the stage, when, and what was outstanding at the time."
+   },
+   {
+    "n": 4,
+    "x": 79,
+    "y": 95.4,
+    "label": "Reopen",
+    "note": "Sends the stage back for changes; later stages are marked until it is approved again."
+   },
+   {
+    "n": 5,
+    "x": 88.9,
+    "y": 95.4,
+    "label": "Next stage",
+    "note": "Goes on to Design; Alt+N does the same."
+   }
+  ]
+ },
+ {
+  "id": "05-design-components",
+  "file": "05-design-components.png",
+  "chapter": 5,
+  "title": "Components",
+  "what": "The components to build, change or reuse, grouped by system, each linked to its requirements.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 31.2,
+    "y": 9.6,
+    "label": "Components tab",
+    "note": "36 components that deliver the capabilities, grouped by the system they live in."
+   },
+   {
+    "n": 2,
+    "x": 26.8,
+    "y": 20.7,
+    "label": "Systems",
+    "note": "Each system with its number of components, the effort in days and how many are new."
+   },
+   {
+    "n": 3,
+    "x": 21.6,
+    "y": 49.7,
+    "label": "Component id",
+    "note": "Every component has an id that follows it into the backlog, documents and Jira."
+   },
+   {
+    "n": 4,
+    "x": 52.3,
+    "y": 49.7,
+    "label": "Change",
+    "note": "Whether the component is new, changed, reused or retired, with its effort in days."
+   },
+   {
+    "n": 5,
+    "x": 76.3,
+    "y": 49.7,
+    "label": "Requirements",
+    "note": "The requirements this component serves; click one to follow the thread."
+   }
+  ]
+ },
+ {
+  "id": "05-design-interfaces",
+  "file": "05-design-interfaces.png",
+  "chapter": 5,
+  "title": "Interfaces",
+  "what": "The eight interfaces with direction, parties, protocol, format and schedule.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 38.2,
+    "y": 9.6,
+    "label": "Interfaces tab",
+    "note": "Every exchange of data with another party."
+   },
+   {
+    "n": 2,
+    "x": 21.9,
+    "y": 19.6,
+    "label": "An interface",
+    "note": "Each interface has an id, a direction and the parties at both ends."
+   },
+   {
+    "n": 3,
+    "x": 41.2,
+    "y": 30.2,
+    "label": "How it travels",
+    "note": "Protocol, format and schedule, as stated in the sources or marked as an assumption."
+   }
+  ]
+ },
+ {
+  "id": "05-design-flow",
+  "file": "05-design-flow.png",
+  "chapter": 5,
+  "title": "Flows",
+  "what": "A future-state process flow drawn as a swimlane flowchart, with new and changed steps marked.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 49.1,
+    "y": 12.9,
+    "label": "A flow",
+    "note": "One card per process the requirements change, current or future state."
+   },
+   {
+    "n": 2,
+    "x": 86,
+    "y": 15.3,
+    "label": "Step counts",
+    "note": "How many steps the flow has and how many are new or changed."
+   },
+   {
+    "n": 3,
+    "x": 56.9,
+    "y": 25.4,
+    "label": "Lanes",
+    "note": "Each swimlane is a party: people, a system or an external organisation."
+   },
+   {
+    "n": 4,
+    "x": 56.9,
+    "y": 54.4,
+    "label": "Flowchart",
+    "note": "New steps have a thick border and changed steps a dashed one; the same steps are listed in a table below."
+   }
+  ]
+ },
+ {
+  "id": "05-design-flow-popup",
+  "file": "05-design-flow-popup.png",
+  "chapter": 5,
+  "title": "The flowchart close up",
+  "what": "The future-state eligibility file intake flowchart (FLW-01) at full size.",
+  "w": 2124,
+  "h": 5940,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "06-backlog",
+  "file": "06-backlog.png",
+  "chapter": 6,
+  "title": "The backlog tree",
+  "what": "Epics, features, stories and sub-tasks in one tree beside the selected story, with filters for problems.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 27.3,
+    "y": 15.1,
+    "label": "View",
+    "note": "Switch between the backlog with its detail and a split view."
+   },
+   {
+    "n": 2,
+    "x": 64.3,
+    "y": 15.1,
+    "label": "Problem filters",
+    "note": "Show only stories that fail INVEST, have no component, are unestimated, rest on an open question or may be duplicates."
+   },
+   {
+    "n": 3,
+    "x": 35.2,
+    "y": 28.4,
+    "label": "The hierarchy",
+    "note": "Parent epic, epic, feature, story and sub-task, with the points rolled up at each level."
+   },
+   {
+    "n": 4,
+    "x": 73.6,
+    "y": 47,
+    "label": "Story detail",
+    "note": "The selected story with its acceptance criteria, estimate and dependencies."
+   }
+  ]
+ },
+ {
+  "id": "06-backlog-detail",
+  "file": "06-backlog-detail.png",
+  "chapter": 6,
+  "title": "A story in detail",
+  "what": "Story STO-004 selected: acceptance criteria, estimate with its reasoning, and the INVEST check.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 35.2,
+    "y": 43.9,
+    "label": "Selected story",
+    "note": "Pick any item in the tree to see it here; J and K move to the next and previous item."
+   },
+   {
+    "n": 2,
+    "x": 73.6,
+    "y": 15.8,
+    "label": "Story",
+    "note": "The story title, written from the requirement it delivers."
+   },
+   {
+    "n": 3,
+    "x": 73.6,
+    "y": 51.9,
+    "label": "Acceptance criteria",
+    "note": "Given, when, then criteria the tests are written from."
+   },
+   {
+    "n": 4,
+    "x": 89.9,
+    "y": 10.9,
+    "label": "Edit",
+    "note": "Change the story; a person's edit is kept when the stage runs again."
+   }
+  ]
+ },
+ {
+  "id": "07-tests",
+  "file": "07-tests.png",
+  "chapter": 7,
+  "title": "Test cases",
+  "what": "The 245 test cases grouped under their requirements, with type, priority, automation and last result.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 34.3,
+    "y": 49.9,
+    "label": "Grouped by requirement",
+    "note": "Each requirement is followed by the tests that verify it."
+   },
+   {
+    "n": 2,
+    "x": 69.1,
+    "y": 36.5,
+    "label": "Type",
+    "note": "Positive, negative, boundary or non-functional, and the layer it runs at."
+   },
+   {
+    "n": 3,
+    "x": 83.8,
+    "y": 56,
+    "label": "Last result",
+    "note": "The automation status and the latest recorded result; red means it failed."
+   },
+   {
+    "n": 4,
+    "x": 29.6,
+    "y": 32.5,
+    "label": "Unconfirmed value",
+    "note": "The test uses a value still marked \"to be confirmed\", so a pass proves less than it looks."
+   },
+   {
+    "n": 5,
+    "x": 91.1,
+    "y": 54.2,
+    "label": "Open",
+    "note": "Opens the test with its steps, data and expected outcome."
+   }
+  ]
+ },
+ {
+  "id": "07-coverage-map",
+  "file": "07-coverage-map.png",
+  "chapter": 7,
+  "title": "The coverage map",
+  "what": "For each capability: how many requirements have stories, tests, executed tests and passing tests.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 41.8,
+    "y": 17.5,
+    "label": "Legend",
+    "note": "The fill shows how much of each capability has stories, tests, executed tests and passing tests."
+   },
+   {
+    "n": 2,
+    "x": 34.3,
+    "y": 34.4,
+    "label": "A capability",
+    "note": "Capabilities and their sub-capabilities, with the number of requirements in each."
+   },
+   {
+    "n": 3,
+    "x": 90.6,
+    "y": 30.3,
+    "label": "Must-have failing",
+    "note": "A must-have requirement whose latest result failed; click the cell for the fixes."
+   },
+   {
+    "n": 4,
+    "x": 91.4,
+    "y": 35.3,
+    "label": "Passing, but unconfirmed",
+    "note": "Its tests pass but an open question or conflict sits behind it, so it does not count as passing."
+   }
+  ]
+ },
+ {
+  "id": "07-test-detail",
+  "file": "07-test-detail.png",
+  "chapter": 7,
+  "title": "A test and its steps",
+  "what": "TC-0016 opened: what it verifies, its last result, steps, test data and expected outcome.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 72.4,
+    "y": 20.6,
+    "label": "Last run",
+    "note": "The latest recorded result for this test."
+   },
+   {
+    "n": 2,
+    "x": 67.7,
+    "y": 30.8,
+    "label": "Verifies",
+    "note": "The requirement and story this test proves; click to follow the thread."
+   },
+   {
+    "n": 3,
+    "x": 82,
+    "y": 46.5,
+    "label": "Steps",
+    "note": "Each step with its expected result."
+   },
+   {
+    "n": 4,
+    "x": 82,
+    "y": 70.2,
+    "label": "Test data",
+    "note": "The exact data the tester or the automated script needs."
+   },
+   {
+    "n": 5,
+    "x": 94.9,
+    "y": 96.9,
+    "label": "Edit",
+    "note": "Change the test; press E."
+   }
+  ]
+ },
+ {
+  "id": "08-documents-library",
+  "file": "08-documents-library.png",
+  "chapter": 8,
+  "title": "The document library",
+  "what": "The 31 generated documents in six groups, led by the technical specification.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 22.7,
+    "y": 83,
+    "label": "Groups",
+    "note": "Specification, Design, Planning, Testing, Release and Scrum documents."
+   },
+   {
+    "n": 2,
+    "x": 29.3,
+    "y": 90.4,
+    "label": "A document",
+    "note": "Click a card to open the document; each says what it contains."
+   },
+   {
+    "n": 3,
+    "x": 29.3,
+    "y": 98.4,
+    "label": "Version and marks",
+    "note": "Version, how many blocks are cited to sources and how many rest on assumptions."
+   },
+   {
+    "n": 4,
+    "x": 85.8,
+    "y": 19.2,
+    "label": "Whole package",
+    "note": "Downloads every document in one zip file."
+   }
+  ]
+ },
+ {
+  "id": "08-document-open",
+  "file": "08-document-open.png",
+  "chapter": 8,
+  "title": "An open document",
+  "what": "The Interface Control Document open in the reader, with its contents, versions and export controls.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 26.1,
+    "y": 26.6,
+    "label": "Contents",
+    "note": "Click a heading to jump to it; the current section is highlighted."
+   },
+   {
+    "n": 2,
+    "x": 59.8,
+    "y": 28.6,
+    "label": "Version and marks",
+    "note": "Version, date, cited blocks and assumptions for this document."
+   },
+   {
+    "n": 3,
+    "x": 73.8,
+    "y": 10.8,
+    "label": "Versions",
+    "note": "Save a version before sharing so later edits can be compared with it."
+   },
+   {
+    "n": 4,
+    "x": 82.3,
+    "y": 10.8,
+    "label": "Mark as reviewed",
+    "note": "Saves a version with a note naming you as reviewer."
+   },
+   {
+    "n": 5,
+    "x": 91.2,
+    "y": 10.8,
+    "label": "Export",
+    "note": "Download as Word, PDF or Markdown, and some documents as Excel or draw.io."
+   }
+  ]
+ },
+ {
+  "id": "08-document-edit",
+  "file": "08-document-edit.png",
+  "chapter": 8,
+  "title": "Editing a block",
+  "what": "A paragraph of the High-Level Design open for editing in place.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 59.8,
+    "y": 29.5,
+    "label": "Edit in place",
+    "note": "Double-click a paragraph, list or table, or select it and press E."
+   },
+   {
+    "n": 2,
+    "x": 63.4,
+    "y": 37.8,
+    "label": "Your text is kept",
+    "note": "Ctrl+Enter saves and Esc cancels; your text survives when the document is generated again."
+   },
+   {
+    "n": 3,
+    "x": 39.9,
+    "y": 37.8,
+    "label": "Save",
+    "note": "Saves the block; it is then marked as edited by a person."
+   }
+  ]
+ },
+ {
+  "id": "08-document-versions",
+  "file": "08-document-versions.png",
+  "chapter": 8,
+  "title": "Document versions",
+  "what": "The versions drawer of the High-Level Design with one saved version.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 82,
+    "y": 11.1,
+    "label": "Current",
+    "note": "The live document with every edit so far."
+   },
+   {
+    "n": 2,
+    "x": 82,
+    "y": 23.2,
+    "label": "A saved version",
+    "note": "Who saved it, when, and the note they wrote."
+   },
+   {
+    "n": 3,
+    "x": 79,
+    "y": 27.1,
+    "label": "Compare",
+    "note": "Shows every block reworded, added or removed since that version."
+   },
+   {
+    "n": 4,
+    "x": 93.9,
+    "y": 96.9,
+    "label": "Save a version",
+    "note": "Keeps a copy of the document as it is now, with a note."
+   }
+  ]
+ },
+ {
+  "id": "08-diagram-context",
+  "file": "08-diagram-context.png",
+  "chapter": 8,
+  "title": "Context diagram",
+  "what": "The solution at the centre with every party it exchanges data with (High-Level Design).",
+  "w": 1352,
+  "h": 656,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-diagram-component",
+  "file": "08-diagram-component.png",
+  "chapter": 8,
+  "title": "Component view",
+  "what": "Components grouped by system, with their dependencies (High-Level Design).",
+  "w": 1352,
+  "h": 812,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-diagram-flow",
+  "file": "08-diagram-flow.png",
+  "chapter": 8,
+  "title": "Flow overview",
+  "what": "The main future-state flow at a glance, stage by stage (High-Level Design).",
+  "w": 1352,
+  "h": 1814,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-diagram-cutover",
+  "file": "08-diagram-cutover.png",
+  "chapter": 8,
+  "title": "Cutover timeline",
+  "what": "The first part of the cutover sequence (Cutover and Rollback Plan).",
+  "w": 1352,
+  "h": 538,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-diagram-rollback",
+  "file": "08-diagram-rollback.png",
+  "chapter": 8,
+  "title": "Rollback decision tree",
+  "what": "The questions that decide whether to roll back (Cutover and Rollback Plan).",
+  "w": 1352,
+  "h": 2746,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-diagram-critical-path",
+  "file": "08-diagram-critical-path.png",
+  "chapter": 8,
+  "title": "Critical path",
+  "what": "The chain of stories that sets the earliest finish (Dependency Map).",
+  "w": 1352,
+  "h": 584,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "08-export-menu",
+  "file": "08-export-menu.png",
+  "chapter": 8,
+  "title": "The export menu",
+  "what": "The export menu of a document: Word, PDF and Markdown.",
+  "w": 748,
+  "h": 474,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "09-plan-sprints",
+  "file": "09-plan-sprints.png",
+  "chapter": 9,
+  "title": "Sprints",
+  "what": "The backlog packed into 18 sprints of 10 working days, with points per sprint.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 26.7,
+    "y": 31.8,
+    "label": "Plan at a glance",
+    "note": "Stories placed, story points planned, number of sprints, the go-live date and the critical path."
+   },
+   {
+    "n": 2,
+    "x": 90,
+    "y": 21.5,
+    "label": "Sprint settings",
+    "note": "Change sprint length, capacity, velocity or start date and the plan is redrawn."
+   },
+   {
+    "n": 3,
+    "x": 20.8,
+    "y": 46.4,
+    "label": "Plan tabs",
+    "note": "Sprints, release, dependencies, who waits on whom, long poles, review gates and more."
+   },
+   {
+    "n": 4,
+    "x": 48.6,
+    "y": 59.3,
+    "label": "A sprint",
+    "note": "Its dates, its load against capacity and the stories in dependency order."
+   },
+   {
+    "n": 5,
+    "x": 56.9,
+    "y": 65,
+    "label": "Holidays counted",
+    "note": "Holidays lower that sprint's capacity, and the reason is written out."
+   }
+  ]
+ },
+ {
+  "id": "09-plan-critical-path",
+  "file": "09-plan-critical-path.png",
+  "chapter": 9,
+  "title": "Critical path",
+  "what": "The Dependencies tab: the sentence that names what sets go-live, and the critical path across sprints.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 45,
+    "y": 18.4,
+    "label": "What sets go-live",
+    "note": "One sentence names the story that sets the go-live date and the chain it ends."
+   },
+   {
+    "n": 2,
+    "x": 29.7,
+    "y": 31.2,
+    "label": "Find a story",
+    "note": "Find any story to see its own chain of dependencies."
+   },
+   {
+    "n": 3,
+    "x": 88.7,
+    "y": 31.2,
+    "label": "Play the path",
+    "note": "Steps through the chain one story at a time; the arrows choose another chain."
+   },
+   {
+    "n": 4,
+    "x": 25,
+    "y": 37.1,
+    "label": "The critical path",
+    "note": "The stories with no slack, sprint by sprint; each waits for the one on its left."
+   },
+   {
+    "n": 5,
+    "x": 24.4,
+    "y": 67.8,
+    "label": "Try a slip",
+    "note": "Slip one sprint or Pull in one tries the change on screen, without saving it, and shows whether go-live moves."
+   }
+  ]
+ },
+ {
+  "id": "09-plan-raid",
+  "file": "09-plan-raid.png",
+  "chapter": 9,
+  "title": "RAID log",
+  "what": "Risks, assumptions, issues and dependencies with probability, impact, mitigation and owner.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 69.4,
+    "y": 9.7,
+    "label": "RAID",
+    "note": "Risks, assumptions, issues and dependencies raised by the quality gate and design stages."
+   },
+   {
+    "n": 2,
+    "x": 25.9,
+    "y": 15.9,
+    "label": "Show",
+    "note": "Show every entry, or only risks, assumptions, issues or dependencies."
+   },
+   {
+    "n": 3,
+    "x": 58.1,
+    "y": 21,
+    "label": "Probability and impact",
+    "note": "Each entry is rated for probability and impact; the list starts with the highest impact."
+   },
+   {
+    "n": 4,
+    "x": 91.1,
+    "y": 25.2,
+    "label": "Edit",
+    "note": "Select the pencil, or a row and press E, to change probability, impact, owner and mitigation."
+   }
+  ]
+ },
+ {
+  "id": "10-jira-connection",
+  "file": "10-jira-connection.png",
+  "chapter": 10,
+  "title": "Jira connection",
+  "what": "Settings, Jira connection: the site address, account and token (shown only as saved).",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 28.9,
+    "y": 7.8,
+    "label": "Site and account",
+    "note": "The Jira site address and the account Document Forge signs in as."
+   },
+   {
+    "n": 2,
+    "x": 28.2,
+    "y": 39.4,
+    "label": "API token",
+    "note": "Saved encrypted on this computer and never shown again."
+   },
+   {
+    "n": 3,
+    "x": 74.2,
+    "y": 27.1,
+    "label": "Test the connection",
+    "note": "Signs in to Jira and reports who it signed in as."
+   }
+  ]
+ },
+ {
+  "id": "10-jira-dry-run",
+  "file": "10-jira-dry-run.png",
+  "chapter": 10,
+  "title": "Jira dry run",
+  "what": "A dry run against a test Jira: what would be created and updated, before anything is pushed.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.3,
+    "y": 9.1,
+    "label": "Dry run",
+    "note": "Reads Jira and works out every change; nothing is written."
+   },
+   {
+    "n": 2,
+    "x": 56.9,
+    "y": 20.8,
+    "label": "Dry run counts",
+    "note": "How many issues would be created, updated or left alone, and when this dry run expires."
+   },
+   {
+    "n": 3,
+    "x": 56.9,
+    "y": 27.4,
+    "label": "Where and when",
+    "note": "The site the dry run read and the time it ran."
+   },
+   {
+    "n": 4,
+    "x": 38.9,
+    "y": 13.5,
+    "label": "Push",
+    "note": "Pushes the changes after a confirmation; only authors and admins can push."
+   }
+  ]
+ },
+ {
+  "id": "10-jira-csv",
+  "file": "10-jira-csv.png",
+  "chapter": 10,
+  "title": "CSV export",
+  "what": "The Export file tab: the check, then a CSV or Excel file for Jira's own importer.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.4,
+    "y": 8.6,
+    "label": "Check",
+    "note": "Lists every warning before you download, grouped, with the item ids as links."
+   },
+   {
+    "n": 2,
+    "x": 27.3,
+    "y": 13.7,
+    "label": "Result of the check",
+    "note": "Amber when there are warnings; each one says what it changes in Jira."
+   },
+   {
+    "n": 3,
+    "x": 40.9,
+    "y": 58.3,
+    "label": "Trace links",
+    "note": "Give the address people open Document Forge at, so each issue links back to its trace; leave it empty for no link."
+   }
+  ]
+ },
+ {
+  "id": "11-automation",
+  "file": "11-automation.png",
+  "chapter": 11,
+  "title": "Generated test project",
+  "what": "The Playwright and Cucumber project generated from the test cases: counts by state and the file list.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 27.5,
+    "y": 25.3,
+    "label": "Counts by state",
+    "note": "How many tests run as they are and what the rest still need; click a count to show only those files."
+   },
+   {
+    "n": 2,
+    "x": 88.2,
+    "y": 19.2,
+    "label": "Download",
+    "note": "Downloads the whole project as a zip, ready to unpack and run."
+   },
+   {
+    "n": 3,
+    "x": 22.5,
+    "y": 42.6,
+    "label": "File list",
+    "note": "Every generated file; the dot shows whether it is complete or what it needs."
+   },
+   {
+    "n": 4,
+    "x": 51.1,
+    "y": 47.4,
+    "label": "What is missing",
+    "note": "Says exactly what a person has to supply before this test can run."
+   }
+  ]
+ },
+ {
+  "id": "11-automation-file",
+  "file": "11-automation-file.png",
+  "chapter": 11,
+  "title": "A generated file",
+  "what": "A complete, runnable test file with the test case it covers.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 54.3,
+    "y": 42.5,
+    "label": "The file",
+    "note": "Its path in the generated project."
+   },
+   {
+    "n": 2,
+    "x": 64.2,
+    "y": 42.5,
+    "label": "State",
+    "note": "Complete, or what the file still needs before it can run."
+   },
+   {
+    "n": 3,
+    "x": 55,
+    "y": 47.5,
+    "label": "What it needs",
+    "note": "Says whether the file runs as generated or what a person must supply."
+   },
+   {
+    "n": 4,
+    "x": 47.8,
+    "y": 52.2,
+    "label": "Covers",
+    "note": "The test case this file was generated from."
+   }
+  ]
+ },
+ {
+  "id": "12-progress-dashboard",
+  "file": "12-progress-dashboard.png",
+  "chapter": 12,
+  "title": "Test progress dashboard",
+  "what": "The test progress dashboard: the readiness verdict for the reference run and its exit criteria.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 54.6,
+    "y": 26.1,
+    "label": "Reference run",
+    "note": "The sample ships recorded results; your own project shows your runs."
+   },
+   {
+    "n": 2,
+    "x": 55,
+    "y": 44.5,
+    "label": "Can we ship?",
+    "note": "One sentence answers whether the release is ready, and why not."
+   },
+   {
+    "n": 3,
+    "x": 23.8,
+    "y": 63.9,
+    "label": "Exit criteria",
+    "note": "Each criterion with a tick, a cross or an amber caution; point at one to see its evidence."
+   },
+   {
+    "n": 4,
+    "x": 90,
+    "y": 19.2,
+    "label": "Record results",
+    "note": "Upload report files or enter manual and UAT results."
+   }
+  ]
+ },
+ {
+  "id": "12-progress-verdict",
+  "file": "12-progress-verdict.png",
+  "chapter": 12,
+  "title": "Verdict and exit criteria",
+  "what": "The readiness verdict with each exit criterion and the cautions behind it.",
+  "w": 2240,
+  "h": 992,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "12-progress-runs",
+  "file": "12-progress-runs.png",
+  "chapter": 12,
+  "title": "Test runs",
+  "what": "The twelve recorded runs with pass and fail counts per run.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 56.9,
+    "y": 8.9,
+    "label": "Test burn-up",
+    "note": "Tests planned, executed and passed over time."
+   },
+   {
+    "n": 2,
+    "x": 47.9,
+    "y": 55.1,
+    "label": "Runs",
+    "note": "Every uploaded or recorded run, newest first."
+   },
+   {
+    "n": 3,
+    "x": 36.3,
+    "y": 65.4,
+    "label": "A run",
+    "note": "Click a run to see each of its results, failures first."
+   },
+   {
+    "n": 4,
+    "x": 78.2,
+    "y": 65.4,
+    "label": "Failed",
+    "note": "Passed, failed, blocked and unmatched counts for the run; unmatched results carried no test case id."
+   }
+  ]
+ },
+ {
+  "id": "12-progress-record",
+  "file": "12-progress-record.png",
+  "chapter": 12,
+  "title": "Record a result",
+  "what": "The Record results tab: upload report files, or mark manual and UAT tests as passed, failed or blocked.",
+  "w": 2232,
+  "h": 1022,
+  "kind": "spotlight",
+  "callouts": []
+ },
+ {
+  "id": "12-progress-defects",
+  "file": "12-progress-defects.png",
+  "chapter": 12,
+  "title": "Failures and defects",
+  "what": "Failed tests from recent runs with their error, each with a button to raise a defect.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 29.7,
+    "y": 9.7,
+    "label": "Failures",
+    "note": "Failed tests and open defects together."
+   },
+   {
+    "n": 2,
+    "x": 24,
+    "y": 20.7,
+    "label": "A failed test",
+    "note": "Select it to see its requirement and the source sentence behind it."
+   },
+   {
+    "n": 3,
+    "x": 89.7,
+    "y": 20.7,
+    "label": "Raise defect",
+    "note": "Drafts a defect from the failure; until one is raised the failure counts as an open defect."
+   }
+  ]
+ },
+ {
+  "id": "13-trace-strip",
+  "file": "13-trace-strip.png",
+  "chapter": 13,
+  "title": "The trace strip",
+  "what": "The trace of failed test TC-0016 as a strip: source sentence, requirement, story, component, test and Jira.",
+  "w": 2336,
+  "h": 414,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 9.3,
+    "y": 46.8,
+    "label": "Source sentence",
+    "note": "Where it all starts: the sentence in the BRD."
+   },
+   {
+    "n": 2,
+    "x": 25.1,
+    "y": 46.8,
+    "label": "Requirement",
+    "note": "The obligation drawn from that sentence."
+   },
+   {
+    "n": 3,
+    "x": 65.8,
+    "y": 46.8,
+    "label": "Test",
+    "note": "The focused test, with its latest result."
+   },
+   {
+    "n": 4,
+    "x": 64.6,
+    "y": 10.7,
+    "label": "Expand",
+    "note": "Shows every card; press X."
+   }
+  ]
+ },
+ {
+  "id": "13-trace-expanded",
+  "file": "13-trace-expanded.png",
+  "chapter": 13,
+  "title": "The trace expanded",
+  "what": "The trace of TC-0016 made taller, showing every linked card in each column.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 22.1,
+    "y": 24.9,
+    "label": "Focused item",
+    "note": "The item the trace is drawn for; Esc closes it."
+   },
+   {
+    "n": 2,
+    "x": 22.5,
+    "y": 39.9,
+    "label": "Sources",
+    "note": "Every sentence the chain rests on."
+   },
+   {
+    "n": 3,
+    "x": 42.5,
+    "y": 39.9,
+    "label": "Stories",
+    "note": "The stories that deliver the requirement."
+   },
+   {
+    "n": 4,
+    "x": 53.2,
+    "y": 25.4,
+    "label": "Full screen",
+    "note": "Gives the trace the whole screen; press Shift+X."
+   },
+   {
+    "n": 5,
+    "x": 86.8,
+    "y": 56.1,
+    "label": "Cited in the source",
+    "note": "The source panel underlines the sentence the chain starts from."
+   }
+  ]
+ },
+ {
+  "id": "13-trace-full",
+  "file": "13-trace-full.png",
+  "chapter": 13,
+  "title": "The trace full screen",
+  "what": "The trace of TC-0016 full screen: from the failed test back to the sentence in the BRD.",
+  "w": 2880,
+  "h": 502,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 9.1,
+    "y": 44.8,
+    "label": "Source sentence",
+    "note": "Click a sentence to show it in the source panel."
+   },
+   {
+    "n": 2,
+    "x": 25,
+    "y": 48.1,
+    "label": "Requirement",
+    "note": "Click any card to open it in its own stage."
+   },
+   {
+    "n": 3,
+    "x": 65.9,
+    "y": 44.8,
+    "label": "The failed test",
+    "note": "The test that started the trace."
+   },
+   {
+    "n": 4,
+    "x": 90,
+    "y": 10,
+    "label": "Remove",
+    "note": "Removes the focused item after a preview of what depends on it."
+   },
+   {
+    "n": 5,
+    "x": 81.9,
+    "y": 10,
+    "label": "Exit full screen",
+    "note": "Back to the screen you were on; Esc does the same."
+   }
+  ]
+ },
+ {
+  "id": "13-trace-answer",
+  "file": "13-trace-answer.png",
+  "chapter": 13,
+  "title": "Answering a question in the trace",
+  "what": "An open question focused in the trace, with its answer typed into the form inside the trace (not saved).",
+  "w": 1648,
+  "h": 1538,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 50,
+    "y": 13.1,
+    "label": "The question",
+    "note": "The open question, the role it is addressed to and why it matters."
+   },
+   {
+    "n": 2,
+    "x": 50,
+    "y": 24.6,
+    "label": "Answer here",
+    "note": "Type the answer without leaving the trace."
+   },
+   {
+    "n": 3,
+    "x": 89.7,
+    "y": 54.9,
+    "label": "Save answer",
+    "note": "Saves it; the requirements and items that depend on it update."
+   },
+   {
+    "n": 4,
+    "x": 28.2,
+    "y": 67.1,
+    "label": "What it affects",
+    "note": "The requirements this question blocks."
+   }
+  ]
+ },
+ {
+  "id": "14-change-upload",
+  "file": "14-change-upload.png",
+  "chapter": 14,
+  "title": "Uploading a new version",
+  "what": "The Change screen before a new version: drop the changed BRD, or use the sample's version 2.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 89.4,
+    "y": 29.9,
+    "label": "New version",
+    "note": "Drop the changed BRD; it is compared sentence by sentence with the current version."
+   },
+   {
+    "n": 2,
+    "x": 87.1,
+    "y": 41.2,
+    "label": "Sample's version 2",
+    "note": "The sample ships a second version of its BRD so you can see a change ripple."
+   },
+   {
+    "n": 3,
+    "x": 41.9,
+    "y": 31.3,
+    "label": "Nothing changes yet",
+    "note": "Downstream items change only after a person approves the ripple."
+   }
+  ]
+ },
+ {
+  "id": "14-change-ripples",
+  "file": "14-change-ripples.png",
+  "chapter": 14,
+  "title": "Ripples of a change",
+  "what": "Version 2 of the BRD compared with version 1, waiting for approval: what changed in the document, which requirements change, and what goes stale downstream.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 32.6,
+    "y": 10.7,
+    "label": "In the document",
+    "note": "Sentences changed, added and removed, with the old and new wording marked."
+   },
+   {
+    "n": 2,
+    "x": 58.7,
+    "y": 10.7,
+    "label": "Requirement changes",
+    "note": "Each requirement the change rewords, adds or removes, and what is linked to it now."
+   },
+   {
+    "n": 3,
+    "x": 83.1,
+    "y": 9.4,
+    "label": "Goes stale downstream",
+    "note": "Every item that rests on a changed requirement, with the reason it went stale."
+   },
+   {
+    "n": 4,
+    "x": 87.7,
+    "y": 85.6,
+    "label": "Approve the ripple",
+    "note": "Marks the affected items stale; nothing is regenerated yet."
+   }
+  ]
+ },
+ {
+  "id": "14-change-stale",
+  "file": "14-change-stale.png",
+  "chapter": 14,
+  "title": "Regenerate only what is stale",
+  "what": "After the ripple is approved: each stage holds its stale items and re-drafts only those, one stage at a time.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 33.3,
+    "y": 14.7,
+    "label": "Stale items",
+    "note": "How many items in that stage went stale and how many are new."
+   },
+   {
+    "n": 2,
+    "x": 90.8,
+    "y": 14.7,
+    "label": "Waiting",
+    "note": "Nothing is re-drafted until you start it; edits made by a person are kept and new text waits beside them as a proposal."
+   },
+   {
+    "n": 3,
+    "x": 27,
+    "y": 54.8,
+    "label": "Start",
+    "note": "Runs the first stage with stale items; you approve it before the next one runs."
+   },
+   {
+    "n": 4,
+    "x": 29.3,
+    "y": 63.5,
+    "label": "Check by hand",
+    "note": "Items the regeneration did not change but that may still state an old value; open each and confirm it."
+   },
+   {
+    "n": 5,
+    "x": 13.9,
+    "y": 34,
+    "label": "Stale marks",
+    "note": "The rail marks the stages that now hold stale items."
+   }
+  ]
+ },
+ {
+  "id": "14-remove-dialog",
+  "file": "14-remove-dialog.png",
+  "chapter": 14,
+  "title": "The Remove dialog",
+  "what": "Removing a requirement: a preview of every linked item, with the ones drawn only from it ticked.",
+  "w": 1808,
+  "h": 1752,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 5.9,
+    "y": 46.8,
+    "label": "Linked items",
+    "note": "Items drawn only from this requirement are ticked to go with it; untick any you want to keep."
+   },
+   {
+    "n": 2,
+    "x": 79.4,
+    "y": 95.3,
+    "label": "Confirm",
+    "note": "The button says exactly how many items will be removed."
+   },
+   {
+    "n": 3,
+    "x": 58,
+    "y": 95.3,
+    "label": "Cancel",
+    "note": "Nothing is removed until you confirm, and removed items can be restored later."
+   }
+  ]
+ },
+ {
+  "id": "14-removed-items",
+  "file": "14-removed-items.png",
+  "chapter": 14,
+  "title": "Removed items",
+  "what": "Governance, Removed items: what was removed, by whom and when, with Restore.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 28.5,
+    "y": 25.7,
+    "label": "Removed items",
+    "note": "Everything removed in this project, newest first."
+   },
+   {
+    "n": 2,
+    "x": 41.3,
+    "y": 31.7,
+    "label": "Filter",
+    "note": "Narrow the list by kind, id, title or the reason given."
+   },
+   {
+    "n": 3,
+    "x": 47,
+    "y": 37.1,
+    "label": "Who and when",
+    "note": "Who removed each item, when, and the reason they gave."
+   },
+   {
+    "n": 4,
+    "x": 76.8,
+    "y": 37.1,
+    "label": "Removed with",
+    "note": "The linked items that went with it in the same removal."
+   },
+   {
+    "n": 5,
+    "x": 90.9,
+    "y": 47.5,
+    "label": "Restore",
+    "note": "Brings the item back with the linked items removed with it, after a preview."
+   }
+  ]
+ },
+ {
+  "id": "15-governance-audit",
+  "file": "15-governance-audit.png",
+  "chapter": 15,
+  "title": "Audit log",
+  "what": "Every action by a person or an agent, filterable by person, action and stage.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.1,
+    "y": 25.7,
+    "label": "Governance tabs",
+    "note": "Audit log, removed items, agent cards, evaluation set, regeneration proposals and the scrub report."
+   },
+   {
+    "n": 2,
+    "x": 27.5,
+    "y": 31.7,
+    "label": "Filters",
+    "note": "Narrow the log by person, action or stage."
+   },
+   {
+    "n": 3,
+    "x": 85.9,
+    "y": 31.7,
+    "label": "Entry count",
+    "note": "How many entries match and how many were generated by a model."
+   },
+   {
+    "n": 4,
+    "x": 41.9,
+    "y": 42.2,
+    "label": "An entry",
+    "note": "When, who, what happened and in which stage."
+   }
+  ]
+ },
+ {
+  "id": "15-governance-agents",
+  "file": "15-governance-agents.png",
+  "chapter": 15,
+  "title": "Agent cards",
+  "what": "One card per stage agent: what it reads and produces, the prompt version and the human gate.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 31.4,
+    "y": 44,
+    "label": "An agent",
+    "note": "What the agent does and which role it supports."
+   },
+   {
+    "n": 2,
+    "x": 22,
+    "y": 59.7,
+    "label": "Reads and produces",
+    "note": "Its inputs and outputs, so you know what it can and cannot see."
+   },
+   {
+    "n": 3,
+    "x": 25.6,
+    "y": 82.1,
+    "label": "Human gate",
+    "note": "The approval a person must give before the next stage starts."
+   },
+   {
+    "n": 4,
+    "x": 89.7,
+    "y": 33.4,
+    "label": "Export",
+    "note": "Downloads every card to reuse on another project."
+   }
+  ]
+ },
+ {
+  "id": "15-governance-evals",
+  "file": "15-governance-evals.png",
+  "chapter": 15,
+  "title": "Evaluation set",
+  "what": "The fixed evaluation set the prompts are scored against.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 42.2,
+    "y": 25.7,
+    "label": "Evaluation set",
+    "note": "A fixed set of cases the current results are scored against."
+   },
+   {
+    "n": 2,
+    "x": 27,
+    "y": 40.3,
+    "label": "Run it",
+    "note": "Scores the current project against the fixed cases without calling the model; only an admin can run it."
+   },
+   {
+    "n": 3,
+    "x": 47.8,
+    "y": 52,
+    "label": "A case",
+    "note": "What the case checks, the stage it belongs to, its score and notes."
+   },
+   {
+    "n": 4,
+    "x": 85.7,
+    "y": 48.2,
+    "label": "Score",
+    "note": "Each case shows its latest score and the change from the run before."
+   }
+  ]
+ },
+ {
+  "id": "15-settings-users",
+  "file": "15-settings-users.png",
+  "chapter": 15,
+  "title": "Users and roles",
+  "what": "The four accounts with their roles, and the table of what each role can do.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 77.8,
+    "y": 29.1,
+    "label": "Add user",
+    "note": "Creates an account with a role; the person chooses their own password at first sign-in."
+   },
+   {
+    "n": 2,
+    "x": 78.4,
+    "y": 44.5,
+    "label": "Disable",
+    "note": "Stops an account signing in; the last active admin cannot be disabled."
+   },
+   {
+    "n": 3,
+    "x": 30.3,
+    "y": 68.6,
+    "label": "Roles",
+    "note": "Admin, author, reviewer and viewer, and what each may do."
+   }
+  ]
+ },
+ {
+  "id": "15-settings-provider",
+  "file": "15-settings-provider.png",
+  "chapter": 15,
+  "title": "Provider settings",
+  "what": "Settings, Model provider: which model drafts the stages, and how it is reached.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 28.7,
+    "y": 18.6,
+    "label": "Settings sections",
+    "note": "Model provider, users and roles, the Jira connection, and about and network."
+   },
+   {
+    "n": 2,
+    "x": 76,
+    "y": 2.9,
+    "label": "Claude",
+    "note": "Uses the Claude command already signed in on this computer, so no key is stored here."
+   },
+   {
+    "n": 3,
+    "x": 34.5,
+    "y": 39.6,
+    "label": "Other endpoint",
+    "note": "An OpenAI-compatible or Azure OpenAI endpoint for an enterprise model."
+   },
+   {
+    "n": 4,
+    "x": 33.5,
+    "y": 48.8,
+    "label": "Recorded replay",
+    "note": "Replays recorded outputs; no model is called and nothing leaves the computer."
+   }
+  ]
+ },
+ {
+  "id": "08-thumb-hld",
+  "file": "08-thumb-hld.png",
+  "chapter": 8,
+  "title": "High-Level Design",
+  "what": "A page of the generated High-Level Design.",
+  "w": 1424,
+  "h": 1012,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-process-flows",
+  "file": "08-thumb-process-flows.png",
+  "chapter": 8,
+  "title": "Process Flows",
+  "what": "A page of the generated Process Flows.",
+  "w": 1424,
+  "h": 1012,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-dependency-map",
+  "file": "08-thumb-dependency-map.png",
+  "chapter": 8,
+  "title": "Dependency Map",
+  "what": "A page of the generated Dependency Map.",
+  "w": 1424,
+  "h": 1012,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-sprint-plan",
+  "file": "08-thumb-sprint-plan.png",
+  "chapter": 8,
+  "title": "Sprint Plan",
+  "what": "A page of the generated Sprint Plan.",
+  "w": 1424,
+  "h": 1012,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-release-plan",
+  "file": "08-thumb-release-plan.png",
+  "chapter": 8,
+  "title": "Release Plan",
+  "what": "A page of the generated Release Plan.",
+  "w": 1424,
+  "h": 1012,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-raci",
+  "file": "08-thumb-raci.png",
+  "chapter": 8,
+  "title": "RACI Matrix",
+  "what": "A page of the generated RACI Matrix.",
+  "w": 1376,
+  "h": 976,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-rtm",
+  "file": "08-thumb-rtm.png",
+  "chapter": 8,
+  "title": "Requirements Traceability Matrix",
+  "what": "A page of the generated Requirements Traceability Matrix.",
+  "w": 1376,
+  "h": 976,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "08-thumb-data-dictionary",
+  "file": "08-thumb-data-dictionary.png",
+  "chapter": 8,
+  "title": "Data Dictionary",
+  "what": "A page of the generated Data Dictionary.",
+  "w": 1376,
+  "h": 976,
+  "kind": "thumb",
+  "callouts": []
+ },
+ {
+  "id": "01-home",
+  "file": "01-home.png",
+  "chapter": 1,
+  "title": "Your home page",
+  "what": "The home page of one role: what waits on it, most urgent first, with the reason and a link to act.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 26.7,
+    "y": 30.9,
+    "label": "Where you stand",
+    "note": "One line on how much waits for your role."
+   },
+   {
+    "n": 2,
+    "x": 49.4,
+    "y": 49.4,
+    "label": "Waiting on you",
+    "note": "Questions, approvals and checks for your role, urgent ones first, each with why it is yours and a link to act."
+   },
+   {
+    "n": 3,
+    "x": 47.2,
+    "y": 24.1,
+    "label": "Change role",
+    "note": "Roles come from the project, never from names. The browser remembers yours."
+   }
+  ]
+ },
+ {
+  "id": "01-storyboard",
+  "file": "01-storyboard.png",
+  "chapter": 1,
+  "title": "The storyboard",
+  "what": "The storyboard at the Design frame: owner, agent, what went in, what came out and the human gate.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.8,
+    "y": 27.2,
+    "label": "Play",
+    "note": "Moves on every 6 seconds; arrow keys step and Space pauses."
+   },
+   {
+    "n": 2,
+    "x": 85.1,
+    "y": 45.7,
+    "label": "Real examples",
+    "note": "Every count and example comes from this project."
+   },
+   {
+    "n": 3,
+    "x": 63.1,
+    "y": 71.1,
+    "label": "Human gate",
+    "note": "Who must approve the stage, and who did."
+   },
+   {
+    "n": 4,
+    "x": 76.7,
+    "y": 19.2,
+    "label": "Download",
+    "note": "The same frames as a 12-slide deck or a PDF."
+   }
+  ]
+ },
+ {
+  "id": "06-split",
+  "file": "06-split.png",
+  "chapter": 6,
+  "title": "Watch it split",
+  "what": "One requirement on top and the stories behind it as cards, each with five readiness lights.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 81.3,
+    "y": 12,
+    "label": "Whose words",
+    "note": "Standard names, Epic as feature, or this project's own names."
+   },
+   {
+    "n": 2,
+    "x": 80.7,
+    "y": 29.5,
+    "label": "The requirement",
+    "note": "With the sentence it came from, and a line on how it splits."
+   },
+   {
+    "n": 3,
+    "x": 34.7,
+    "y": 69.5,
+    "label": "Five lights",
+    "note": "Estimate, acceptance criteria, INVEST, questions and tests, in words as well as colour."
+   },
+   {
+    "n": 4,
+    "x": 22.7,
+    "y": 84,
+    "label": "Split, merge, move",
+    "note": "Regroup the work; each change can be undone or is in the audit log."
+   }
+  ]
+ },
+ {
+  "id": "08-generations",
+  "file": "08-generations.png",
+  "chapter": 8,
+  "title": "Compare generations",
+  "what": "The technical specification side by side: the current generation from the template, the next generation as drafted.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 30.6,
+    "y": 30.8,
+    "label": "Side by side or slider",
+    "note": "Side by side opens first; the slider wipes one over the other."
+   },
+   {
+    "n": 2,
+    "x": 36.7,
+    "y": 40.3,
+    "label": "What happened",
+    "note": "Carried, changed, new or dropped, with a note on why."
+   },
+   {
+    "n": 3,
+    "x": 88.9,
+    "y": 37.7,
+    "label": "Copy all changes",
+    "note": "Plain text, ready to paste into Word."
+   }
+  ]
+ },
+ {
+  "id": "09-long-poles",
+  "file": "09-long-poles.png",
+  "chapter": 9,
+  "title": "Long poles",
+  "what": "The long poles: open blocking questions ranked by how much schedule each one holds.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 60.7,
+    "y": 8.4,
+    "label": "Where the plan stands",
+    "note": "Go-live as planned today, if nothing slips."
+   },
+   {
+    "n": 2,
+    "x": 34.3,
+    "y": 26.1,
+    "label": "Slack",
+    "note": "How long the answer can wait. \"No slack\" means go-live already depends on it."
+   },
+   {
+    "n": 3,
+    "x": 46.9,
+    "y": 35.2,
+    "label": "What waits on it",
+    "note": "The stories and points that cannot finish without this answer."
+   },
+   {
+    "n": 4,
+    "x": 29.7,
+    "y": 44.6,
+    "label": "Answered by",
+    "note": "Drag it to the date you expect the answer."
+   },
+   {
+    "n": 5,
+    "x": 41.8,
+    "y": 45,
+    "label": "Latest safe date",
+    "note": "The amber tick. Up to here go-live holds."
+   },
+   {
+    "n": 6,
+    "x": 89,
+    "y": 26.1,
+    "label": "Copy summary",
+    "note": "One sentence for a status email."
+   }
+  ]
+ },
+ {
+  "id": "09-long-pole-safe",
+  "file": "09-long-pole-safe.png",
+  "chapter": 9,
+  "title": "Answered in time",
+  "what": "The slider of a long pole at sprint 14, with the sprint track and the go-live line.",
+  "w": 1600,
+  "h": 438,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 34.3,
+    "y": 9.1,
+    "label": "The answer date",
+    "note": "Set to the latest safe sprint."
+   },
+   {
+    "n": 2,
+    "x": 86.4,
+    "y": 61,
+    "label": "The sprint track",
+    "note": "One box per sprint. No sprint is added."
+   },
+   {
+    "n": 3,
+    "x": 82.5,
+    "y": 77.7,
+    "label": "The go-live line",
+    "note": "Green: go-live does not move."
+   }
+  ]
+ },
+ {
+  "id": "09-long-pole-late",
+  "file": "09-long-pole-late.png",
+  "chapter": 9,
+  "title": "Answered late",
+  "what": "The slider of a long pole at sprint 17, with the sprint track and the go-live line.",
+  "w": 1600,
+  "h": 442,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 34.3,
+    "y": 9,
+    "label": "The answer date",
+    "note": "Moved three sprints past the safe date."
+   },
+   {
+    "n": 2,
+    "x": 86.4,
+    "y": 60.5,
+    "label": "The sprint track",
+    "note": "The added sprints appear at the end, in red."
+   },
+   {
+    "n": 3,
+    "x": 82.5,
+    "y": 77.6,
+    "label": "The go-live line",
+    "note": "Red, with the number of sprints go-live slips."
+   }
+  ]
+ },
+ {
+  "id": "12-wall",
+  "file": "12-wall.png",
+  "chapter": 12,
+  "title": "The test wall",
+  "what": "Every test case as one square, grouped by capability and coloured by its latest result.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 92.5,
+    "y": 28.2,
+    "label": "The verdict",
+    "note": "The same sentence as the dashboard, large enough to read across a room."
+   },
+   {
+    "n": 2,
+    "x": 72.1,
+    "y": 56.9,
+    "label": "What moved",
+    "note": "The change since the results day before; a ring marks each square that changed."
+   },
+   {
+    "n": 3,
+    "x": 43.1,
+    "y": 75.2,
+    "label": "One test case",
+    "note": "Choose a square for its last run and message. Hatched means a reference result only."
+   },
+   {
+    "n": 4,
+    "x": 90.7,
+    "y": 19.2,
+    "label": "Full screen",
+    "note": "For a team-room screen; with Cycle on it moves through the groups."
+   }
+  ]
+ },
+ {
+  "id": "04-share",
+  "file": "04-share.png",
+  "chapter": 4,
+  "title": "Share",
+  "what": "Share, Prepare a pack: one card per kind of pack, with a row for each role or party.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 41.5,
+    "y": 40,
+    "label": "Everything for one person",
+    "note": "One document per role with all its questions, assumptions and decisions. Usually the one to send."
+   },
+   {
+    "n": 2,
+    "x": 51.4,
+    "y": 53.2,
+    "label": "Review pack",
+    "note": "Opens it exactly as it will be sent; edit any wording before you save."
+   },
+   {
+    "n": 3,
+    "x": 28.8,
+    "y": 30.3,
+    "label": "Packs",
+    "note": "Saved packs: download, copy the email, import the reply."
+   }
+  ]
+ },
+ {
+  "id": "04-share-review",
+  "file": "04-share-review.png",
+  "chapter": 4,
+  "title": "Reviewing a pack",
+  "what": "The combined pack for one role, laid out as it will be sent.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 19.2,
+    "y": 34,
+    "label": "Sections",
+    "note": "Jump to a part of the pack."
+   },
+   {
+    "n": 2,
+    "x": 65.2,
+    "y": 26.9,
+    "label": "Edit in place",
+    "note": "Click any wording to change it. Item ids and answer spaces stay locked so a reply can be matched."
+   },
+   {
+    "n": 3,
+    "x": 38.2,
+    "y": 13.3,
+    "label": "Save and download",
+    "note": "Nothing is saved or sent until you choose to. The app never sends email."
+   }
+  ]
+ },
+ {
+  "id": "05-pins",
+  "file": "05-pins.png",
+  "chapter": 5,
+  "title": "Impact pins on a flow",
+  "what": "A future-state flow with numbered pins on its steps, teal where every item has a source sentence and amber where one does not.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 73.4,
+    "y": 51.4,
+    "label": "A pin",
+    "note": "The small number on the corner of a step. Click it to list what touches the step."
+   },
+   {
+    "n": 2,
+    "x": 81.4,
+    "y": 79.6,
+    "label": "An amber pin",
+    "note": "At least one item on it has no source sentence behind it yet."
+   },
+   {
+    "n": 3,
+    "x": 53,
+    "y": 64.9,
+    "label": "A step with no pin",
+    "note": "No item clearly belongs to this step, so none is claimed."
+   }
+  ]
+ },
+ {
+  "id": "05-pins-panel",
+  "file": "05-pins-panel.png",
+  "chapter": 5,
+  "title": "What is on a pin",
+  "what": "The panel of pin 2: the components, interfaces and stories that may touch the step, each with why it sits there.",
+  "w": 1072,
+  "h": 874,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 48.5,
+    "y": 44,
+    "label": "Suggested",
+    "note": "The app placed it. It reads \"Placed by\" once a person has."
+   },
+   {
+    "n": 2,
+    "x": 8.3,
+    "y": 70.4,
+    "label": "Why here",
+    "note": "Shared words, the same lane or the same kind of work."
+   },
+   {
+    "n": 3,
+    "x": 82.6,
+    "y": 83.4,
+    "label": "Move to",
+    "note": "Put it on another step or the whole flow, or set it aside. You can go back to the suggestion."
+   }
+  ]
+ },
+ {
+  "id": "05-pins-trays",
+  "file": "05-pins-trays.png",
+  "chapter": 5,
+  "title": "The four trays",
+  "what": "Under the flow, every item in four trays: Business, Technical, Config and IRAD, each with its pin number.",
+  "w": 2132,
+  "h": 938,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 23.2,
+    "y": 4.9,
+    "label": "Show or hide a tray",
+    "note": "Business, Technical, Config, and IRAD (risks, assumptions and open questions)."
+   },
+   {
+    "n": 2,
+    "x": 22.3,
+    "y": 77.8,
+    "label": "Click an item",
+    "note": "Works like a bookmark: the page scrolls up to its pin on the flow, and the pin pulses."
+   },
+   {
+    "n": 3,
+    "x": 27.3,
+    "y": 21.5,
+    "label": "Pin 0",
+    "note": "The whole flow: the item concerns it, but no single step is a clear match."
+   }
+  ]
+ },
+ {
+  "id": "14-bring-in",
+  "file": "14-bring-in.png",
+  "chapter": 14,
+  "title": "Bring in another document",
+  "what": "A meeting transcript chosen on Change: the app says what it looks like before it is brought in.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 87.5,
+    "y": 19.2,
+    "label": "Any intake document",
+    "note": "Meeting notes, an FRD, a companion guide, a file layout, a flow or a spec template."
+   },
+   {
+    "n": 2,
+    "x": 39.7,
+    "y": 53.3,
+    "label": "What it looks like",
+    "note": "The app suggests the type; change it if it is wrong."
+   },
+   {
+    "n": 3,
+    "x": 24.3,
+    "y": 58.3,
+    "label": "Bring it in",
+    "note": "Names of people are removed before anything is stored."
+   }
+  ]
+ },
+ {
+  "id": "14-doc-change",
+  "file": "14-doc-change.png",
+  "chapter": 14,
+  "title": "The steps of a change",
+  "what": "A change from a meeting: what the meeting settled, the stage to run again, then the documents to refresh.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 37.8,
+    "y": 36.1,
+    "label": "Steps in order",
+    "note": "Decide on the proposals, run the stage that reads the notes, then refresh the documents."
+   },
+   {
+    "n": 2,
+    "x": 65.6,
+    "y": 48.3,
+    "label": "A proposal",
+    "note": "What the meeting settled, with the words that settled it."
+   }
+  ]
+ },
+ {
+  "id": "08-refresh",
+  "file": "08-refresh.png",
+  "chapter": 8,
+  "title": "Refresh documents",
+  "what": "After one requirement was edited: the documents that changed, with counts and reasons.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 26.6,
+    "y": 19.2,
+    "label": "A changed document",
+    "note": "Compared with its last saved version."
+   },
+   {
+    "n": 2,
+    "x": 94.3,
+    "y": 20.6,
+    "label": "How much",
+    "note": "What was added, changed and removed."
+   },
+   {
+    "n": 3,
+    "x": 54.9,
+    "y": 23.8,
+    "label": "Why",
+    "note": "The item that caused it. Choose it to open the item."
+   }
+  ]
+ },
+ {
+  "id": "08-refresh-deltas",
+  "file": "08-refresh-deltas.png",
+  "chapter": 8,
+  "title": "Changes by document",
+  "what": "After the new versions are saved: for each document, the old and new version and every change.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 60.5,
+    "y": 26.8,
+    "label": "Old and new version",
+    "note": "Each document moves on by one version."
+   },
+   {
+    "n": 2,
+    "x": 72.5,
+    "y": 41.6,
+    "label": "A change",
+    "note": "The section, then the text before and after."
+   },
+   {
+    "n": 3,
+    "x": 91.2,
+    "y": 8.9,
+    "label": "Export",
+    "note": "The change report as Word, PDF or Markdown."
+   }
+  ]
+ },
+ {
+  "id": "14-decisions",
+  "file": "14-decisions.png",
+  "chapter": 14,
+  "title": "The decision trail",
+  "what": "Decisions proposed from a meeting, each citing a speaker placeholder and a time, never a name.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 56.9,
+    "y": 26.1,
+    "label": "A meeting",
+    "note": "Names removed before it is read. One uploaded before that rule is listed but not read."
+   },
+   {
+    "n": 2,
+    "x": 39.5,
+    "y": 77.1,
+    "label": "Who and when",
+    "note": "A role or a numbered speaker, and the time in the recording."
+   },
+   {
+    "n": 3,
+    "x": 26.2,
+    "y": 89.6,
+    "label": "Accept",
+    "note": "Nothing changes until you do; edit the text first if you need to."
+   },
+   {
+    "n": 4,
+    "x": 35.7,
+    "y": 89.6,
+    "label": "Dismiss",
+    "note": "A dismissed proposal never comes back."
+   }
+  ]
+ },
+ {
+  "id": "05-flow-talk",
+  "file": "05-flow-talk.png",
+  "chapter": 5,
+  "title": "Change a flow by typing",
+  "what": "A typed change shown as a proposal: the request, one line per edit and the flow redrawn.",
+  "w": 2140,
+  "h": 2210,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 78.4,
+    "y": 7.6,
+    "label": "Said in plain words",
+    "note": "Type it under the flow: add, move, rename, remove or re-route a step."
+   },
+   {
+    "n": 2,
+    "x": 59.5,
+    "y": 13.2,
+    "label": "One line per change",
+    "note": "Untick any line you do not want."
+   },
+   {
+    "n": 3,
+    "x": 31.1,
+    "y": 16.1,
+    "label": "Drawn first",
+    "note": "Added steps are green, removed red, changed amber."
+   },
+   {
+    "n": 4,
+    "x": 7,
+    "y": 96,
+    "label": "Accept",
+    "note": "Only now is the flow saved, as an edit by a person. Documents and pins follow."
+   }
+  ]
+ },
+ {
+  "id": "13-matrix",
+  "file": "13-matrix.png",
+  "chapter": 13,
+  "title": "Traceability",
+  "what": "The Traceability page: the totals, what is missing and the matrix tabs.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 46.3,
+    "y": 34,
+    "label": "Coverage",
+    "note": "How many counted requirements have a story, and how many have a test."
+   },
+   {
+    "n": 2,
+    "x": 76.5,
+    "y": 34,
+    "label": "Proof",
+    "note": "Only real runs count. The sample's reference results are set aside, so it says No data."
+   },
+   {
+    "n": 3,
+    "x": 54.5,
+    "y": 49.4,
+    "label": "What is missing",
+    "note": "Five kinds of hole. Choose a tile to list only those items."
+   },
+   {
+    "n": 4,
+    "x": 91.9,
+    "y": 39.8,
+    "label": "Left out, and why",
+    "note": "Won't-haves, assumptions and other parties' work are listed apart."
+   },
+   {
+    "n": 5,
+    "x": 88.6,
+    "y": 16.7,
+    "label": "Build review package",
+    "note": "A dated zip for an auditor. The next page shows what is in it."
+   }
+  ]
+ },
+ {
+  "id": "13-matrix-rows",
+  "file": "13-matrix-rows.png",
+  "chapter": 13,
+  "title": "The matrix",
+  "what": "One row per requirement with its source sentence, stories, tests and status.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 62.7,
+    "y": 46.8,
+    "label": "Source sentence",
+    "note": "The words the requirement rests on, with the document and section."
+   },
+   {
+    "n": 2,
+    "x": 66.2,
+    "y": 46.4,
+    "label": "Stories and tests",
+    "note": "What builds it and what proves it."
+   }
+  ]
+ },
+ {
+  "id": "13-packages",
+  "file": "13-packages.png",
+  "chapter": 13,
+  "title": "Review packages",
+  "what": "The list of review packages built, with what changed since the one before.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 56.9,
+    "y": 68.7,
+    "label": "Since the last one",
+    "note": "Which holes opened or closed since the last package."
+   },
+   {
+    "n": 2,
+    "x": 23.6,
+    "y": 85.9,
+    "label": "Each package",
+    "note": "Its number, date, counts and fingerprint are kept. The zip is yours to file."
+   }
+  ]
+ },
+ {
+  "id": "09-gates",
+  "file": "09-gates.png",
+  "chapter": 9,
+  "title": "Review gates",
+  "what": "Reviews the work will need from other teams, with the words that caused each one and the latest request date.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 75.8,
+    "y": 13.5,
+    "label": "What to ask for",
+    "note": "Only confirmed reviews count as requests. Suggestions wait for a person."
+   },
+   {
+    "n": 2,
+    "x": 75.1,
+    "y": 38.7,
+    "label": "Lead time",
+    "note": "How long this team needs. Marked \"placeholder\" until someone sets it."
+   },
+   {
+    "n": 3,
+    "x": 67.8,
+    "y": 50.9,
+    "label": "Why it is here",
+    "note": "The sentence, with the words that triggered it underlined."
+   },
+   {
+    "n": 4,
+    "x": 66.5,
+    "y": 43.4,
+    "label": "Request by",
+    "note": "Send the request by this date, or the sprint starts without the review."
+   },
+   {
+    "n": 5,
+    "x": 85.2,
+    "y": 63.6,
+    "label": "Confirm or dismiss",
+    "note": "Dismissing asks for a reason, which is kept."
+   },
+   {
+    "n": 6,
+    "x": 91.1,
+    "y": 24.9,
+    "label": "Take it elsewhere",
+    "note": "Copy a summary or export a CSV. The app sends nothing itself."
+   }
+  ]
+ },
+ {
+  "id": "09-gates-leads",
+  "file": "09-gates-leads.png",
+  "chapter": 9,
+  "title": "Lead times",
+  "what": "The lead time of each review type: one set by a person, the others still placeholders.",
+  "w": 2216,
+  "h": 940,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 65.5,
+    "y": 46.2,
+    "label": "Set by a person",
+    "note": "Privacy now uses 15 working days, with who set it and when."
+   },
+   {
+    "n": 2,
+    "x": 40.2,
+    "y": 57.1,
+    "label": "A placeholder",
+    "note": "Type the number the team gives you and save it, even if it is 10."
+   }
+  ]
+ },
+ {
+  "id": "13-objective-card",
+  "file": "13-objective-card.png",
+  "chapter": 13,
+  "title": "One objective, measured",
+  "what": "A confirmed objective with its backlog, built, tested and accepted figures and what is still open.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 52.1,
+    "y": 37,
+    "label": "Built",
+    "note": "Every story of the requirement is Done in Jira."
+   },
+   {
+    "n": 2,
+    "x": 73.7,
+    "y": 38.8,
+    "label": "Tested",
+    "note": "Every test passed in a real run and its expected value is agreed."
+   },
+   {
+    "n": 3,
+    "x": 64.2,
+    "y": 50.4,
+    "label": "Still open",
+    "note": "What stands between this objective and done. Choose an id to trace it."
+   },
+   {
+    "n": 4,
+    "x": 64.2,
+    "y": 59.8,
+    "label": "Why these requirements",
+    "note": "Each one is stated in the source or was confirmed by a person."
+   }
+  ]
+ },
+ {
+  "id": "13-objectives",
+  "file": "13-objectives.png",
+  "chapter": 13,
+  "title": "Objectives",
+  "what": "The Objectives page before anyone has confirmed: what was found in the BRD.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 72.2,
+    "y": 53,
+    "label": "An objective",
+    "note": "In the BRD's own words, with its measure and the section it came from."
+   },
+   {
+    "n": 2,
+    "x": 82.3,
+    "y": 49.8,
+    "label": "Confirm it",
+    "note": "Nothing is counted until a person says this is an objective."
+   },
+   {
+    "n": 3,
+    "x": 88.8,
+    "y": 24.3,
+    "label": "Tied to none",
+    "note": "Work that serves no stated objective is shown, never hidden."
+   },
+   {
+    "n": 4,
+    "x": 73.1,
+    "y": 14.4,
+    "label": "Read build status",
+    "note": "Looks up the status of the issues this project pushed. It changes nothing in Jira."
+   },
+   {
+    "n": 5,
+    "x": 87.8,
+    "y": 14.4,
+    "label": "Export",
+    "note": "The report as Word, PDF or Excel, with the definitions inside."
+   }
+  ]
+ },
+ {
+  "id": "04-questions-queue",
+  "file": "04-questions-queue.png",
+  "chapter": 4,
+  "title": "Questions",
+  "what": "The Questions page: counts by state and the questions grouped by the role that can answer.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 53.5,
+    "y": 40.9,
+    "label": "Pick a role",
+    "note": "Pick one role to see only what that role is asked."
+   },
+   {
+    "n": 2,
+    "x": 62,
+    "y": 47.4,
+    "label": "Holding up stories",
+    "note": "Questions that stories wait for. Choose a tile to list only those."
+   },
+   {
+    "n": 3,
+    "x": 77.3,
+    "y": 47.4,
+    "label": "Not in a pack yet",
+    "note": "Nobody has prepared these for their owner, so the owner may not know."
+   },
+   {
+    "n": 4,
+    "x": 92.6,
+    "y": 47.4,
+    "label": "Follow up",
+    "note": "With the same role for longer than the follow-up time you set."
+   },
+   {
+    "n": 5,
+    "x": 82.4,
+    "y": 59.9,
+    "label": "Take it with you",
+    "note": "Copy a summary or export a CSV. The app sends nothing itself."
+   }
+  ]
+ },
+ {
+  "id": "04-question-age",
+  "file": "04-question-age.png",
+  "chapter": 4,
+  "title": "One question",
+  "what": "One question with its age, when it was asked and the stories that wait for it.",
+  "w": 2180,
+  "h": 844,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 27.7,
+    "y": 34.3,
+    "label": "Age",
+    "note": "Working days since the question was raised in the project, with the date beside it."
+   },
+   {
+    "n": 2,
+    "x": 77.2,
+    "y": 49.2,
+    "label": "Asked",
+    "note": "The pack it went into and the reply date. \"Exported\" does not mean sent."
+   },
+   {
+    "n": 3,
+    "x": 68.8,
+    "y": 56.6,
+    "label": "What waits",
+    "note": "The stories it holds up and the latest date that keeps go-live, the same as Long poles."
+   }
+  ]
+ },
+ {
+  "id": "09-waits-alerts",
+  "file": "09-waits-alerts.png",
+  "chapter": 9,
+  "title": "Slip alerts",
+  "what": "What has moved since the saved plan, who waits on it and whether go-live changes.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 56.2,
+    "y": 9.1,
+    "label": "The saved plan",
+    "note": "Alerts compare today with this baseline. Save a new one when the team agrees a new plan."
+   },
+   {
+    "n": 2,
+    "x": 64.3,
+    "y": 48.1,
+    "label": "What moved",
+    "note": "From and to, and what to do next."
+   },
+   {
+    "n": 3,
+    "x": 68.7,
+    "y": 53.6,
+    "label": "Go-live",
+    "note": "Whether the go-live date changes with it."
+   },
+   {
+    "n": 4,
+    "x": 78.9,
+    "y": 65.2,
+    "label": "Who waits on it",
+    "note": "Each waiting story, with its sprint then and now."
+   },
+   {
+    "n": 5,
+    "x": 33.5,
+    "y": 66.8,
+    "label": "Acknowledge",
+    "note": "Copy the message, tell the people, then acknowledge. It returns if the item moves again."
+   }
+  ]
+ },
+ {
+  "id": "09-waits-holds",
+  "file": "09-waits-holds.png",
+  "chapter": 9,
+  "title": "What holds up the most work",
+  "what": "One row for each thing work waits on, the longest wait list first.",
+  "w": 2216,
+  "h": 1064,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 40.3,
+    "y": 37.1,
+    "label": "What is waited on",
+    "note": "A question, a role, a delivery or a story. The most waited on comes first."
+   },
+   {
+    "n": 2,
+    "x": 79,
+    "y": 32.2,
+    "label": "How many wait",
+    "note": "The stories that wait on it directly. Open lists them."
+   }
+  ]
+ },
+ {
+  "id": "09-waits-work",
+  "file": "09-waits-work.png",
+  "chapter": 9,
+  "title": "What each epic is waiting for",
+  "what": "One card for each epic, with a line for each thing its stories wait on.",
+  "w": 2216,
+  "h": 1052,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 29.9,
+    "y": 26.8,
+    "label": "One line, one wait",
+    "note": "The bar is the share of the epic's stories that wait on it."
+   },
+   {
+    "n": 2,
+    "x": 29.7,
+    "y": 92.3,
+    "label": "Suggestions",
+    "note": "Links the app found but is not sure of. They never count until a person confirms them."
+   }
+  ]
+ }
+]

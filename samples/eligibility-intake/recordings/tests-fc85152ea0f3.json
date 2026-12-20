@@ -1,0 +1,984 @@
+{
+  "key": "a480433533f92619ccd11995aaf70a4c89c1bf59a8e1a3a9f84f8c83e8e86d2b",
+  "nearKey": "fc85152ea0f3e47c659ae0c2846360335756417cfed3de77a491a7e6ea02e4f3",
+  "stage": "tests",
+  "task": "tests",
+  "promptVersion": "tests@2",
+  "output": {
+    "tests": [
+      {
+        "title": "Daily reconciliation report is published to the Enrollment Operations reporting area by 07:00 ET on a business day",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Monday 2030-03-04 and Tuesday 2030-03-05 are business days in the calendar",
+          "Test file TF-01 (defined in the SFTP acceptance case) is available",
+          "Tester has read access to the Enrollment Operations reporting area"
+        ],
+        "steps": [
+          {
+            "action": "Deliver TF-01 over SFTP at 10:00 ET on Monday 2030-03-04",
+            "expected": "The file is received and processed"
+          },
+          {
+            "action": "At 07:00 ET on Tuesday 2030-03-05, open the Enrollment Operations reporting area",
+            "expected": "A daily reconciliation report dated 2030-03-05 is present"
+          },
+          {
+            "action": "Check the report's publication timestamp in the reporting area or job log",
+            "expected": "The timestamp is at or before 07:00:00 ET on 2030-03-05"
+          },
+          {
+            "action": "Open the report",
+            "expected": "The report opens and lists file control number 000000101 for employer group 0000099901 [report content to be confirmed]"
+          }
+        ],
+        "testData": "TF-01: employer group 0000099901, file control number 000000101, one member 99900000001 Testy Mcfakerson; report date 2030-03-05",
+        "expected": "The reconciliation report for 2030-03-05 is in the Enrollment Operations reporting area by 07:00 ET.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-085"
+        ],
+        "storyRef": "STO-138"
+      },
+      {
+        "title": "Report schedule follows the business-day calendar across a holiday",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays, including Monday 2030-05-27 as a holiday",
+          "Report schedule configured from the business-day calendar"
+        ],
+        "steps": [
+          {
+            "action": "Check the report schedule for the week of 2030-05-27",
+            "expected": "Monday 2030-05-27 is not a scheduled business day; Tuesday 2030-05-28 is"
+          },
+          {
+            "action": "On 2030-05-27, check the Enrollment Operations reporting area",
+            "expected": "Behaviour on a non-business day matches the agreed schedule [to be confirmed whether a report is produced on non-business days]"
+          },
+          {
+            "action": "At 07:00 ET on Tuesday 2030-05-28, open the Enrollment Operations reporting area",
+            "expected": "The reconciliation report dated 2030-05-28 is present with a publication timestamp at or before 07:00:00 ET"
+          }
+        ],
+        "testData": "Holiday 2030-05-27 in the calendar; first business day after it 2030-05-28; employer group 0000099901",
+        "expected": "The report is published by 07:00 ET on the first business day after a holiday.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-085"
+        ],
+        "storyRef": "STO-137"
+      },
+      {
+        "title": "Report that cannot be ready by 07:00 ET raises an alert before the deadline is missed",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Business-day calendar loaded with 2030 holidays",
+          "Tester can hold the report job in the test environment",
+          "A test on-call analyst account is set up to receive alerts"
+        ],
+        "steps": [
+          {
+            "action": "On business day Wednesday 2030-03-06, hold the reconciliation report job so it cannot finish before 07:00 ET",
+            "expected": "The job shows as held or running"
+          },
+          {
+            "action": "Check the on-call analyst's alerts at the alert time [alert lead time to be confirmed], before 07:00 ET",
+            "expected": "An alert is received stating the 2030-03-06 report is at risk of missing 07:00 ET"
+          },
+          {
+            "action": "At 07:00 ET open the Enrollment Operations reporting area",
+            "expected": "No report for 2030-03-06 is shown as published on time"
+          },
+          {
+            "action": "Release the job and check the reporting area",
+            "expected": "The report is published and its actual publication time is recorded after 07:00 ET"
+          }
+        ],
+        "testData": "Business day 2030-03-06; on-call analyst test account for Testy Mcfakerson",
+        "expected": "Enrollment Operations is alerted before 07:00 ET when the report will be late, and the late publication time is recorded.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-085"
+        ],
+        "storyRef": "STO-139"
+      },
+      {
+        "title": "On-call analyst is alerted when an expected file has not arrived by its scheduled time",
+        "type": "positive",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 configured with an expected arrival time of 06:00 ET on business days",
+          "A test on-call analyst account is set up to receive alerts",
+          "No file for group 0000099901 has been delivered on 2030-03-07"
+        ],
+        "steps": [
+          {
+            "action": "Do not deliver any file for group 0000099901 on Thursday 2030-03-07",
+            "expected": "No file is received for the group"
+          },
+          {
+            "action": "Check the on-call analyst's alerts shortly after 06:00 ET [alert delay to be confirmed]",
+            "expected": "A missing-file alert is received"
+          },
+          {
+            "action": "Open the alert",
+            "expected": "It names employer group 0000099901 and the expected arrival time 06:00 ET on 2030-03-07"
+          }
+        ],
+        "testData": "Employer group 0000099901; expected arrival 06:00 ET on 2030-03-07; on-call analyst test account for Testy Mcfakerson",
+        "expected": "The on-call analyst receives an alert identifying the group whose file did not arrive by 06:00 ET.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "storyRef": "STO-145"
+      },
+      {
+        "title": "No missing-file alert is sent when the file arrives before its scheduled time",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "Employer group 0000099901 configured with an expected arrival time of 06:00 ET on business days",
+          "A test on-call analyst account is set up to receive alerts"
+        ],
+        "steps": [
+          {
+            "action": "Deliver TF-01 with File Creation Date 20300308 over SFTP at 05:45 ET on Friday 2030-03-08",
+            "expected": "The file is received and its arrival time 05:45 ET is logged"
+          },
+          {
+            "action": "Check the on-call analyst's alerts at 06:30 ET",
+            "expected": "No missing-file alert exists for group 0000099901 on 2030-03-08"
+          }
+        ],
+        "testData": "TF-01 with header File Creation Date 20300308, File Creation Time 054000, File Control Number 000000102; group 0000099901",
+        "expected": "No missing-file alert is raised for a file that arrived on time.",
+        "priority": "medium",
+        "uat": true,
+        "requirementIds": [
+          "REQ-086"
+        ],
+        "storyRef": "STO-145"
+      },
+      {
+        "title": "Monthly availability just inside target (99.6%) is reported as meeting 99.5%",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Availability monitoring active on the intake service in the test environment",
+          "Business-day calendar for March 2030 has 21 business days and no holidays [to be confirmed]",
+          "Service hours 05:00 to 22:00 ET give 21 x 17 hours = 21,420 minutes (1,285,200 seconds) in the month"
+        ],
+        "steps": [
+          {
+            "action": "Stop the intake service for 5,140 seconds (85 min 40 s) starting 10:00 ET on Tuesday 2030-03-12, then restart it",
+            "expected": "Monitoring records 5,140 seconds of unavailability in service hours"
+          },
+          {
+            "action": "Run the monthly availability report for March 2030",
+            "expected": "Availability is shown as 99.60% (1,280,060 of 1,285,200 seconds)"
+          },
+          {
+            "action": "Check the target status in the report",
+            "expected": "The 99.5% target is shown as met"
+          }
+        ],
+        "testData": "Month March 2030; outage 5,140 s on 2030-03-12 from 10:00 ET; total service time 1,285,200 s",
+        "expected": "Availability of 99.60% is reported as meeting the 99.5% target.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "storyRef": "STO-151"
+      },
+      {
+        "title": "Monthly availability exactly on target (99.5%) is reported as meeting 99.5%",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Availability monitoring active on the intake service in the test environment",
+          "Business-day calendar for March 2030 has 21 business days and no holidays [to be confirmed]",
+          "Service hours give 1,285,200 seconds in the month"
+        ],
+        "steps": [
+          {
+            "action": "Stop the intake service for 6,426 seconds (107 min 6 s) starting 10:00 ET on Tuesday 2030-03-12, then restart it",
+            "expected": "Monitoring records 6,426 seconds of unavailability in service hours"
+          },
+          {
+            "action": "Run the monthly availability report for March 2030",
+            "expected": "Availability is shown as exactly 99.50% (1,278,774 of 1,285,200 seconds)"
+          },
+          {
+            "action": "Check the target status in the report",
+            "expected": "The 99.5% target is shown as met"
+          }
+        ],
+        "testData": "Month March 2030; outage 6,426 s on 2030-03-12 from 10:00 ET; total service time 1,285,200 s",
+        "expected": "Availability of exactly 99.50% is reported as meeting the target.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "storyRef": "STO-151"
+      },
+      {
+        "title": "Monthly availability just outside target (99.4%) is reported as missing 99.5%",
+        "type": "boundary",
+        "layer": "manual",
+        "preconditions": [
+          "Availability monitoring active on the intake service in the test environment",
+          "Business-day calendar for March 2030 has 21 business days and no holidays [to be confirmed]",
+          "Service hours give 1,285,200 seconds in the month"
+        ],
+        "steps": [
+          {
+            "action": "Stop the intake service for 7,712 seconds (128 min 32 s) starting 10:00 ET on Tuesday 2030-03-12, then restart it",
+            "expected": "Monitoring records 7,712 seconds of unavailability in service hours"
+          },
+          {
+            "action": "Run the monthly availability report for March 2030",
+            "expected": "Availability is shown as 99.40% (1,277,488 of 1,285,200 seconds)"
+          },
+          {
+            "action": "Check the target status in the report",
+            "expected": "The 99.5% target is shown as not met"
+          }
+        ],
+        "testData": "Month March 2030; outage 7,712 s on 2030-03-12 from 10:00 ET; total service time 1,285,200 s",
+        "expected": "Availability of 99.40% is reported as missing the 99.5% target.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "storyRef": "STO-151"
+      },
+      {
+        "title": "Outages outside service hours and on non-business days do not count against availability",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "Availability monitoring active on the intake service in the test environment",
+          "Business-day calendar for March 2030 loaded",
+          "No other outages recorded in March 2030"
+        ],
+        "steps": [
+          {
+            "action": "Stop the intake service from 22:30 ET on Wednesday 2030-03-13 to 04:30 ET on Thursday 2030-03-14",
+            "expected": "Monitoring records the outage as outside service hours"
+          },
+          {
+            "action": "Stop the intake service from 10:00 to 14:00 ET on Saturday 2030-03-16",
+            "expected": "Monitoring records the outage as on a non-business day"
+          },
+          {
+            "action": "Run the monthly availability report for March 2030",
+            "expected": "Availability is shown as 100% and the target as met"
+          }
+        ],
+        "testData": "Outages 2030-03-13 22:30 to 2030-03-14 04:30 ET and 2030-03-16 10:00 to 14:00 ET",
+        "expected": "Only downtime between 05:00 and 22:00 ET on business days reduces measured availability.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-087"
+        ],
+        "storyRef": "STO-152"
+      },
+      {
+        "title": "File received 29 days ago is shown on the operations dashboard",
+        "type": "boundary",
+        "layer": "ui",
+        "preconditions": [
+          "Test environment date set to 2030-05-31",
+          "Dashboard user test account exists"
+        ],
+        "steps": [
+          {
+            "action": "Load TF-01 with File Control Number 000000201 recorded as received on 2030-05-02",
+            "expected": "The file is recorded with receipt date 2030-05-02"
+          },
+          {
+            "action": "Open the operations dashboard on 2030-05-31",
+            "expected": "File 000000201 for group 0000099901 is listed with its status"
+          }
+        ],
+        "testData": "TF-01 with File Control Number 000000201, File Creation Date 20300502; receipt date 2030-05-02 (29 days before 2030-05-31)",
+        "expected": "A file received 29 days ago appears on the dashboard with its status.",
+        "priority": "low",
+        "uat": true,
+        "requirementIds": [
+          "REQ-088"
+        ],
+        "storyRef": "STO-153"
+      },
+      {
+        "title": "File received exactly 30 days ago is shown on the operations dashboard",
+        "type": "boundary",
+        "layer": "ui",
+        "preconditions": [
+          "Test environment date set to 2030-05-31",
+          "Dashboard user test account exists"
+        ],
+        "steps": [
+          {
+            "action": "Load TF-01 with File Control Number 000000202 recorded as received on 2030-05-01",
+            "expected": "The file is recorded with receipt date 2030-05-01"
+          },
+          {
+            "action": "Open the operations dashboard on 2030-05-31",
+            "expected": "File 000000202 is listed with its status [to be confirmed that the 30th day back is included]"
+          }
+        ],
+        "testData": "TF-01 with File Control Number 000000202, File Creation Date 20300501; receipt date 2030-05-01 (30 days before 2030-05-31)",
+        "expected": "A file received exactly 30 days ago appears on the dashboard with its status.",
+        "priority": "low",
+        "uat": true,
+        "requirementIds": [
+          "REQ-088"
+        ],
+        "storyRef": "STO-153"
+      },
+      {
+        "title": "File received 31 days ago is not required on the operations dashboard",
+        "type": "boundary",
+        "layer": "ui",
+        "preconditions": [
+          "Test environment date set to 2030-05-31",
+          "Dashboard user test account exists"
+        ],
+        "steps": [
+          {
+            "action": "Load TF-01 with File Control Number 000000203 recorded as received on 2030-04-30",
+            "expected": "The file is recorded with receipt date 2030-04-30"
+          },
+          {
+            "action": "Open the operations dashboard on 2030-05-31 with default settings",
+            "expected": "File 000000203 is not listed in the last-30-days view"
+          }
+        ],
+        "testData": "TF-01 with File Control Number 000000203, File Creation Date 20300430; receipt date 2030-04-30 (31 days before 2030-05-31)",
+        "expected": "A file received 31 days ago does not appear in the dashboard's 30-day view.",
+        "priority": "low",
+        "uat": true,
+        "requirementIds": [
+          "REQ-088"
+        ],
+        "storyRef": "STO-153"
+      },
+      {
+        "title": "Eligibility file sent over SFTP is accepted and its acknowledgement is returned over SFTP",
+        "type": "non-functional",
+        "layer": "file",
+        "preconditions": [
+          "SFTP endpoint deployed in the test environment",
+          "Test clearinghouse SFTP key registered and firewall rule open for the test client",
+          "Employer group 0000099901 and plan code PLNZZ1 configured"
+        ],
+        "steps": [
+          {
+            "action": "Upload TF-01 as HVTEST01.TXT to the inbound SFTP folder using the registered key",
+            "expected": "The SFTP session is established and the upload completes"
+          },
+          {
+            "action": "Check the intake log",
+            "expected": "The file is received over SFTP with file control number 000000101"
+          },
+          {
+            "action": "Check the clearinghouse outbound SFTP folder",
+            "expected": "An acknowledgement file for control number 000000101 is delivered over SFTP"
+          }
+        ],
+        "testData": "TF-01, 3 records of 300 characters. HDR: Record Type 'HDR'; Sender ID 'TIDEWATERDX' + 4 spaces; Receiver ID 'HARBORVIEWHP' + 3 spaces; Employer Group Number '0000099901'; File Creation Date '20300304'; File Creation Time '053000'; File Control Number '000000101'; Replaces Control Number 9 spaces; File Type 'F'; Layout Version '0200'; Environment Indicator 'T'; Filler 219 spaces. DTL: Record Type 'DTL'; Subscriber ID '99900000001'; Member Suffix '00'; Last Name 'MCFAKERSON' padded to 35; First Name 'TESTY' padded to 25; Middle Initial space; Date of Birth '20300101'; Gender Code 'U'; Relationship Code 'SU'; Disabled Dependent Indicator space; Address Line 1 '1 FAKE TEST LANE' padded to 40; Address Line 2 40 spaces; City 'TESTVILLE' padded to 25; State Code 'NY'; ZIP Code '99999' + 4 spaces; Phone Number '5550100000'; Employer Group Number '0000099901'; Plan Code 'PLNZZ1'; Coverage Level Code 'EMP'; Coverage Effective Date '20300101'; Coverage Termination Date 8 spaces; Maintenance Type Code 'A'; Maintenance Reason Code '01'; Employment Status Code 'A'; Hire Date '20300101'; PCP Identifier 10 spaces; COB Indicator 'N'; Other Coverage Carrier ID 10 spaces; Government Coverage Indicator space; Language Preference Code 'ENG'; Filler 13 spaces. TRL: Record Type 'TRL'; Employer Group Number '0000099901'; File Control Number '000000101'; Total Record Count '000000003'; Detail Record Count '000000001'; Addition Count '000000001'; Change Count '000000000'; Termination Count '000000000'; Control Total 15 digits [calculation to be confirmed]; Filler 218 spaces.",
+        "expected": "The file arrives over SFTP and its acknowledgement goes back over SFTP.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "storyRef": "STO-155"
+      },
+      {
+        "title": "Eligibility file sent over an unencrypted protocol is refused",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "SFTP endpoint deployed in the test environment",
+          "Test client has FTP and HTTP tools available"
+        ],
+        "steps": [
+          {
+            "action": "Attempt to upload TF-01 as HVTEST02.TXT to the intake host using plain FTP on port 21",
+            "expected": "The connection or upload is refused"
+          },
+          {
+            "action": "Attempt to upload the same file to the intake host over plain HTTP",
+            "expected": "The connection or upload is refused"
+          },
+          {
+            "action": "Check the inbound folders and intake log",
+            "expected": "HVTEST02.TXT is not present and no file is recorded as received"
+          }
+        ],
+        "testData": "TF-01 saved as HVTEST02.TXT with File Control Number 000000104",
+        "expected": "No eligibility file can be delivered other than over SFTP.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "storyRef": "STO-155"
+      },
+      {
+        "title": "SFTP connection with an unregistered key is refused",
+        "type": "negative",
+        "layer": "file",
+        "preconditions": [
+          "SFTP endpoint deployed in the test environment",
+          "A test SSH key pair that is not registered with the hub has been generated"
+        ],
+        "steps": [
+          {
+            "action": "Attempt to connect to the inbound SFTP folder using the unregistered key",
+            "expected": "Authentication fails and no session is established"
+          },
+          {
+            "action": "Check the inbound folders and intake log",
+            "expected": "No file from this attempt is present and the failed attempt is logged"
+          }
+        ],
+        "testData": "Unregistered test key 'zz-fake-key-2030'; file TF-01 as HVTEST03.TXT with File Control Number 000000105",
+        "expected": "An SFTP client without a registered key cannot deliver a file.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-089"
+        ],
+        "storyRef": "STO-156"
+      },
+      {
+        "title": "Files held in the SFTP folders are encrypted at rest with AES-256",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "TF-01 delivered and processed",
+          "Tester has infrastructure read access to storage configuration"
+        ],
+        "steps": [
+          {
+            "action": "List every SFTP folder that held TF-01 (inbound, archive, outbound acknowledgement)",
+            "expected": "Each folder is identified"
+          },
+          {
+            "action": "Check the encryption configuration of each folder's storage",
+            "expected": "Each shows encryption at rest enabled with AES-256"
+          },
+          {
+            "action": "Read TF-01 through the application with an authorised account",
+            "expected": "The file content is readable through the application"
+          }
+        ],
+        "testData": "TF-01 (control number 000000101) and its acknowledgement file",
+        "expected": "Every SFTP folder holding the file and its acknowledgement is encrypted with AES-256.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "storyRef": "STO-158"
+      },
+      {
+        "title": "Eligibility data in hub databases is encrypted at rest with AES-256",
+        "type": "non-functional",
+        "layer": "data",
+        "preconditions": [
+          "TF-01 loaded into the hub databases",
+          "Tester has database administration read access"
+        ],
+        "steps": [
+          {
+            "action": "Check the encryption setting of each hub database and its data files",
+            "expected": "Encryption at rest is enabled with AES-256 for each"
+          },
+          {
+            "action": "Query member 99900000001 through the application",
+            "expected": "Testy Mcfakerson's record is returned in clear to the authorised user"
+          }
+        ],
+        "testData": "Member 99900000001, Testy Mcfakerson, group 0000099901, plan PLNZZ1",
+        "expected": "Every hub database holding eligibility data is encrypted with AES-256.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "storyRef": "STO-159"
+      },
+      {
+        "title": "Raw copies of stored files and database data are unreadable without the key",
+        "type": "negative",
+        "layer": "manual",
+        "preconditions": [
+          "TF-01 delivered and loaded",
+          "Tester has infrastructure access to copy raw storage without the encryption key"
+        ],
+        "steps": [
+          {
+            "action": "Copy the raw stored bytes of TF-01 from the archive folder storage and search them for 'MCFAKERSON'",
+            "expected": "The text is not found and the content is unreadable"
+          },
+          {
+            "action": "Copy a raw database data file and search it for '99900000001'",
+            "expected": "The value is not found and the content is unreadable"
+          }
+        ],
+        "testData": "Search strings 'MCFAKERSON' and '99900000001' from TF-01",
+        "expected": "Member data cannot be read from raw storage without the encryption key.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "storyRef": "STO-162"
+      },
+      {
+        "title": "Every folder and database that stores eligibility files is on the approved encrypted inventory",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "Storage inventory for the hub is available",
+          "TF-01 has been delivered, processed and archived"
+        ],
+        "steps": [
+          {
+            "action": "Trace TF-01 through every location it is written to, including temporary, archive and backup locations",
+            "expected": "A complete list of locations is produced"
+          },
+          {
+            "action": "Compare the list with the storage inventory",
+            "expected": "Every location is on the inventory"
+          },
+          {
+            "action": "Review the inventory evidence for each location",
+            "expected": "Each location shows AES-256 encryption at rest and approval"
+          }
+        ],
+        "testData": "TF-01 (control number 000000101)",
+        "expected": "No location holding eligibility files is missing from the encrypted, approved inventory.",
+        "priority": "high",
+        "uat": false,
+        "requirementIds": [
+          "REQ-090"
+        ],
+        "storyRef": "STO-162"
+      },
+      {
+        "title": "Override and release of a rejected file are recorded with user, date, time and before and after values",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "User eoanalyst.test1 has the Enrollment Operations role",
+          "TF-02 has been delivered and is held as rejected [reject reason to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "As eoanalyst.test1, override the rejection of TF-02 on 2030-03-11",
+            "expected": "The override is accepted"
+          },
+          {
+            "action": "Release TF-02 for processing",
+            "expected": "The release is accepted"
+          },
+          {
+            "action": "Open the manual action history for TF-02",
+            "expected": "Two entries exist (override and release), each showing user eoanalyst.test1, date 2030-03-11, time, and the file status before and after"
+          }
+        ],
+        "testData": "TF-02: TF-01 with File Control Number 000000106 and trailer Detail Record Count '000000002' while the file has one DTL record",
+        "expected": "Both the override and the release are recorded with user, date, time and before and after values.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "storyRef": "STO-168"
+      },
+      {
+        "title": "Correction and resubmission of a record are recorded and can be found by an auditor",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "User eoanalyst.test1 has the Enrollment Operations role",
+          "User auditor.test1 can view the manual action history",
+          "TF-03 has been processed and its record is held in error [reject reason to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "As eoanalyst.test1, correct Gender Code on member 99900000002 from 'Q' to 'U' on 2030-03-12",
+            "expected": "The correction is saved"
+          },
+          {
+            "action": "Resubmit the corrected record",
+            "expected": "The resubmission is accepted"
+          },
+          {
+            "action": "As auditor.test1, search the manual action history for subscriber 99900000002",
+            "expected": "A correction entry shows user eoanalyst.test1, date, time, before 'Q' and after 'U', and a resubmission entry shows user, date, time and status before and after"
+          }
+        ],
+        "testData": "TF-03: TF-01 with File Control Number 000000107 and DTL Subscriber ID '99900000002', Gender Code 'Q' (not an allowed value)",
+        "expected": "The correction and resubmission each appear in the history with user, date, time and before and after values.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "storyRef": "STO-169"
+      },
+      {
+        "title": "A manual action is blocked when it cannot be recorded",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "User eoanalyst.test1 has the Enrollment Operations role",
+          "TF-03 record for 99900000002 is held in error",
+          "Tester can make the audit store unavailable in the test environment"
+        ],
+        "steps": [
+          {
+            "action": "Make the audit store unavailable",
+            "expected": "The audit store cannot be written to"
+          },
+          {
+            "action": "As eoanalyst.test1, attempt to correct Gender Code on 99900000002 from 'Q' to 'U'",
+            "expected": "The correction is refused with a message [message text to be confirmed]"
+          },
+          {
+            "action": "Check the member record in the database",
+            "expected": "Gender Code is still 'Q'"
+          }
+        ],
+        "testData": "Member 99900000002 from TF-03, Gender Code 'Q' to 'U'",
+        "expected": "No manual change takes effect unless it is recorded.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-091"
+        ],
+        "storyRef": "STO-170"
+      },
+      {
+        "title": "Enrollment Operations user can correct and resubmit a record",
+        "type": "positive",
+        "layer": "ui",
+        "preconditions": [
+          "Enrollment Operations role set up",
+          "User eoanalyst.test1 has the Enrollment Operations role",
+          "TF-03 record for 99900000002 is held in error"
+        ],
+        "steps": [
+          {
+            "action": "Log in as eoanalyst.test1 and open member 99900000002",
+            "expected": "Correct and resubmit options are available"
+          },
+          {
+            "action": "Correct Gender Code from 'Q' to 'U' and save",
+            "expected": "The correction is saved"
+          },
+          {
+            "action": "Resubmit the record",
+            "expected": "The record is resubmitted"
+          }
+        ],
+        "testData": "User eoanalyst.test1 (Testy Mcfakerson); member 99900000002 from TF-03",
+        "expected": "A user with the Enrollment Operations role can correct and resubmit a record.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-092",
+          "REQ-093"
+        ],
+        "storyRef": "STO-163"
+      },
+      {
+        "title": "User without the Enrollment Operations role cannot correct a record",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "User viewer.test1 exists with no Enrollment Operations role",
+          "TF-03 record for 99900000002 is held in error"
+        ],
+        "steps": [
+          {
+            "action": "Log in as viewer.test1 and open member 99900000002",
+            "expected": "No correct option is available"
+          },
+          {
+            "action": "Send the correction request for 99900000002 (Gender Code 'Q' to 'U') directly to the service as viewer.test1",
+            "expected": "The request is refused as unauthorised"
+          },
+          {
+            "action": "Check the member record",
+            "expected": "Gender Code is still 'Q'"
+          }
+        ],
+        "testData": "User viewer.test1 (Testy Mcfakerson); member 99900000002",
+        "expected": "Only Enrollment Operations users can correct records; the record is unchanged.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-092"
+        ],
+        "storyRef": "STO-164"
+      },
+      {
+        "title": "User without the Enrollment Operations role cannot resubmit a record",
+        "type": "negative",
+        "layer": "ui",
+        "preconditions": [
+          "User viewer.test1 exists with no Enrollment Operations role",
+          "Record for 99900000002 has been corrected by eoanalyst.test1 and is awaiting resubmission"
+        ],
+        "steps": [
+          {
+            "action": "Log in as viewer.test1 and open member 99900000002",
+            "expected": "No resubmit option is available"
+          },
+          {
+            "action": "Send the resubmit request for 99900000002 directly to the service as viewer.test1",
+            "expected": "The request is refused as unauthorised"
+          },
+          {
+            "action": "Check the record status",
+            "expected": "The record is still awaiting resubmission"
+          }
+        ],
+        "testData": "User viewer.test1; member 99900000002",
+        "expected": "Only Enrollment Operations users can resubmit records; the record is not resubmitted.",
+        "priority": "critical",
+        "uat": true,
+        "requirementIds": [
+          "REQ-093"
+        ],
+        "storyRef": "STO-165"
+      },
+      {
+        "title": "File and acknowledgement 1 day short of 7 years are retained",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Retention period conflict between REQ-094 (10 years) and REQ-095/REQ-096 (7 years) resolved by STO-172 [to be confirmed]",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04",
+          "Test environment clock can be set forward"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2037-03-03 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Retrieve TF-01 and its acknowledgement from the archive",
+            "expected": "Both are present and readable"
+          }
+        ],
+        "testData": "TF-01 (control number 000000101) and acknowledgement; receipt date 2030-03-04; clock 2037-03-03",
+        "expected": "Both files are retained and not destroyed one day before 7 years.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-095",
+          "REQ-096"
+        ],
+        "storyRef": "STO-173"
+      },
+      {
+        "title": "File and acknowledgement exactly 7 years old are retained",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Retention period conflict resolved by STO-172 [to be confirmed]",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2037-03-04 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Retrieve TF-01 and its acknowledgement",
+            "expected": "Both are present [to be confirmed whether the anniversary day is inside the retention period]"
+          }
+        ],
+        "testData": "TF-01 and acknowledgement; receipt date 2030-03-04; clock 2037-03-04",
+        "expected": "Both files are still retained on the 7-year anniversary of receipt.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-095",
+          "REQ-096"
+        ],
+        "storyRef": "STO-174"
+      },
+      {
+        "title": "File and acknowledgement 1 day past 7 years are securely destroyed",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Retention period conflict resolved by STO-172 [to be confirmed]; REQ-094 would require these files to be kept",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2037-03-05 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Attempt to retrieve TF-01 and its acknowledgement",
+            "expected": "Neither can be retrieved"
+          },
+          {
+            "action": "Open the destruction report",
+            "expected": "Both files are listed as destroyed on 2037-03-05"
+          }
+        ],
+        "testData": "TF-01 and acknowledgement; receipt date 2030-03-04; clock 2037-03-05",
+        "expected": "Both files are securely destroyed after 7 years, unless the 10-year period is confirmed instead [to be confirmed].",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-094",
+          "REQ-095",
+          "REQ-096"
+        ],
+        "storyRef": "STO-175"
+      },
+      {
+        "title": "File and acknowledgement 1 day short of 10 years are retained",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Run only if STO-172 confirms the 10-year period [to be confirmed]",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2040-03-03 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Retrieve TF-01 and its acknowledgement",
+            "expected": "Both are present and readable"
+          }
+        ],
+        "testData": "TF-01 and acknowledgement; receipt date 2030-03-04; clock 2040-03-03",
+        "expected": "Both files are retained one day before 10 years from receipt.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-094"
+        ],
+        "storyRef": "STO-173"
+      },
+      {
+        "title": "File and acknowledgement exactly 10 years old are retained",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Run only if STO-172 confirms the 10-year period [to be confirmed]",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2040-03-04 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Retrieve TF-01 and its acknowledgement",
+            "expected": "Both are present [to be confirmed whether the anniversary day is inside the retention period]"
+          }
+        ],
+        "testData": "TF-01 and acknowledgement; receipt date 2030-03-04; clock 2040-03-04",
+        "expected": "Both files are still retained on the 10-year anniversary of receipt.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-094"
+        ],
+        "storyRef": "STO-174"
+      },
+      {
+        "title": "File and acknowledgement 1 day past 10 years are no longer required to be retained",
+        "type": "boundary",
+        "layer": "data",
+        "preconditions": [
+          "Run only if STO-172 confirms the 10-year period [to be confirmed]",
+          "TF-01 and its acknowledgement archived with receipt date 2030-03-04"
+        ],
+        "steps": [
+          {
+            "action": "Set the clock to 2040-03-05 and run the retention job",
+            "expected": "The job completes"
+          },
+          {
+            "action": "Check the status of TF-01 and its acknowledgement",
+            "expected": "Both are shown as past retention and handled as agreed [to be confirmed: destroyed or listed as due for destruction]"
+          }
+        ],
+        "testData": "TF-01 and acknowledgement; receipt date 2030-03-04; clock 2040-03-05",
+        "expected": "Both files are shown as past their 10-year retention period.",
+        "priority": "critical",
+        "uat": false,
+        "requirementIds": [
+          "REQ-094"
+        ],
+        "storyRef": "STO-176"
+      },
+      {
+        "title": "Destroyed files cannot be recovered and appear on the destruction report",
+        "type": "non-functional",
+        "layer": "manual",
+        "preconditions": [
+          "TF-01 and its acknowledgement have been destroyed by the retention job",
+          "Agreed secure destruction standard documented [to be confirmed]"
+        ],
+        "steps": [
+          {
+            "action": "Search every storage location on the encrypted inventory for TF-01 and its acknowledgement, including backups [backup scope to be confirmed]",
+            "expected": "No copy is found"
+          },
+          {
+            "action": "Attempt recovery of the files using the storage platform's restore tools",
+            "expected": "Recovery fails"
+          },
+          {
+            "action": "Review the destruction report and the files-due-for-destruction report",
+            "expected": "Both files are listed as destroyed with date and method, and are no longer listed as due"
+          }
+        ],
+        "testData": "TF-01 (control number 000000101) and its acknowledgement; receipt date 2030-03-04",
+        "expected": "Files past retention are unrecoverable from every location and their destruction is reported.",
+        "priority": "high",
+        "uat": true,
+        "requirementIds": [
+          "REQ-096"
+        ],
+        "storyRef": "STO-176"
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:06:15.010Z"
+}

@@ -1,0 +1,189 @@
+{
+  "key": "dbf06864e22d8fb41c3de6204e00d2d590b6bc97a482e0193d4ea6cc579774c2",
+  "nearKey": "5532b391d76b0811b5ba6033722c137b4eb1de3251325f3e02afbdc3f55ce994",
+  "stage": "documents",
+  "task": "techspec",
+  "promptVersion": "techspec@3",
+  "output": {
+    "heading": "13. Open Items",
+    "blocks": [
+      {
+        "kind": "p",
+        "level": null,
+        "text": "The items below must be resolved before build or before the affected function goes live. Where the graph records a working assumption, the build proceeds on that assumption until the owner confirms or replaces it.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "RSK-03",
+          "RSK-04"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "table",
+        "level": null,
+        "text": null,
+        "ordered": null,
+        "items": null,
+        "columns": [
+          "No.",
+          "Item",
+          "Current position",
+          "Owner"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "OI-1",
+              "Agree the whole-file error threshold above which a file is rejected in full rather than loaded in part.",
+              "The file-level validator applies a whole-file error threshold. The value is open: 5% (BR-011) versus 10% (BR-035). A rejected file goes to quarantine, the clearinghouse is notified and an Enrollment Operations work item is created.",
+              "Enrollment Operations Manager (owner carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "CMP-11",
+              "CMP-22",
+              "FLW-02"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-2",
+              "Confirm the channel used to notify the clearinghouse when a file is rejected.",
+              "The plan now acknowledges inbound files, including files in test mode. The reject notice goes through the acknowledgement file or another channel; the channel is to be confirmed.",
+              "IT Director, Core Systems (owner carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [
+              "CMP-08",
+              "CMP-22",
+              "FLW-02"
+            ],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-3",
+              "Replace FTP with a secure transfer protocol before the transfer standard deadline.",
+              "The graph holds no decision on the transfer protocol. (carried from the prior-generation specification; confirm)",
+              "Information Security Officer (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-4",
+              "Decide whether dependents are terminated automatically when a subscriber is terminated.",
+              "The graph holds no requirement for automatic dependent termination. (carried from the prior-generation specification; confirm)",
+              "Technical Lead, Core Systems (carried from the prior-generation specification; confirm)"
+            ],
+            "refs": [],
+            "assumption": true
+          },
+          {
+            "cells": [
+              "OI-5",
+              "Agree the retention period for inbound and acknowledgement files.",
+              "The retention and secure destruction job is designed, but the period is open: 10 years (NFR-005) versus 7 years (DR-003).",
+              "To be assigned"
+            ],
+            "refs": [
+              "CMP-33"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "OI-6",
+              "Agree retention and purge for unrecognised files, quarantined files, suspense records, work items, audit records and reports.",
+              "Working assumption: these items are kept for the same period as inbound files.",
+              "Compliance Officer"
+            ],
+            "refs": [
+              "RSK-03"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "OI-7",
+              "Define which roles may view member data in screens, reports, the dashboard, work items and e-mails, and the masking rules that apply.",
+              "Working assumption: only users with an Enrollment Operations role can view member-level data, and external e-mails contain no member-identifying data.",
+              "To be assigned"
+            ],
+            "refs": [
+              "RSK-04"
+            ],
+            "assumption": false
+          },
+          {
+            "cells": [
+              "OI-8",
+              "Confirm the protocol for creating Enrollment Operations work items.",
+              "Work items carry intake id, group, reason and record reference. They are created per rejected file, per multiple-match record and per retro addition hold. The protocol is to be confirmed.",
+              "To be assigned"
+            ],
+            "refs": [
+              "IF-06",
+              "REQ-066"
+            ],
+            "assumption": false
+          }
+        ],
+        "tone": null,
+        "refs": [
+          "CMP-08",
+          "CMP-11",
+          "CMP-22",
+          "CMP-33",
+          "FLW-02",
+          "IF-06",
+          "REQ-066",
+          "RSK-03",
+          "RSK-04"
+        ],
+        "assumption": false
+      },
+      {
+        "kind": "callout",
+        "level": null,
+        "text": "The graph names no owner for OI-5, OI-7 and OI-8, and does not confirm the owners of OI-1 to OI-4. Owners must be agreed before the specification is signed off.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": "question",
+        "refs": [
+          "CMP-33",
+          "RSK-04",
+          "IF-06"
+        ],
+        "assumption": true
+      },
+      {
+        "kind": "p",
+        "level": null,
+        "text": "Part of the prior open item on whole-file rejection is now settled: any file larger than 200 MB is rejected without being opened, and a file with more than 250,000 detail records is rejected. Each rejection creates a work item for Enrollment Operations that states the reason.",
+        "ordered": null,
+        "items": null,
+        "columns": null,
+        "rows": null,
+        "tone": null,
+        "refs": [
+          "REQ-007",
+          "CMP-08",
+          "REQ-066"
+        ],
+        "assumption": false
+      }
+    ],
+    "carried": "changed",
+    "changeNote": "The FTP replacement and dependent-termination items are carried unchanged; the rejection and acknowledgement items now cover the open error threshold and the reject-notice channel; retention, data access and the work-item protocol are new open items."
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T01:32:22.709Z"
+}

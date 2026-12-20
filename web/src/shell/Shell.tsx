@@ -1,0 +1,105 @@
+// The app frame. ProjectShell: top bar, rail, work area (scrolling content, lineage strip, gate) and
+// the source panel. PlainShell: top bar and work area only (projects list, settings).
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { useParams, useLocation } from 'react-router-dom';
+import type { StageId } from '@shared/types.ts';
+import { TopBar } from './TopBar.tsx';
+import { Rail } from './Rail.tsx';
+import { SourcePanel } from './SourcePanel.tsx';
+import { LineageStrip } from './LineageStrip.tsx';
+import { Palette } from './Palette.tsx';
+import { KeyHelp } from './KeyHelp.tsx';
+import { GateSlot, NextStageBar } from './Gate.tsx';
+import { FirstRunBanner } from './FirstRunBanner.tsx';
+import { useGlobalKeys } from './keyboard.ts';
+import { useUi } from '../store/ui.ts';
+import { useProject } from '../store/project.ts';
+import { useTrace } from '../store/trace.ts';
+import { blockingStage } from '../store/stages.ts';
+import { projectScreens, lazyScreen, OTHER_SCREENS, OTHER_SCREEN_TITLE, type ProjectScreenId } from '../screens/registry.ts';
+import { Empty, ErrorState, Loading, Locked } from '../components/states.tsx';
+import { Toasts } from '../components/Toasts.tsx';
+import { RemoveDialogHost } from '../components/RemoveDialog.tsx';
+import { STAGES, stageMeta } from '../lib/stages.ts';
+import { api } from '../api/client.ts';
+
+function useSystem() {
+  // /system leaves out provider status for a signed-out caller, so fetch again once signed in.
+  useEffect(() => { const s = useUi.getState().system; if (!s || s.signedIn === false || !s.providers.length) api.system.get().then((system) => useUi.getState().set({ system })).catch(() => {}); }, []);
+}
+
+function Overlays() {
+  return <><Palette /><KeyHelp /><RemoveDialogHost /><Toasts /></>;
+}
+
+export function PlainShell({ section, children }: { section?: string; children: ReactNode }) {
+  useGlobalKeys(); useSystem();
+  const railCollapsed = useUi((s) => s.railCollapsed);
+  return (
+    <div className={`app no-source plain ${railCollapsed ? 'rail-collapsed' : ''}`} style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
+      <TopBar section={section} />
+      <main className="work" id="main" style={{ gridColumn: '1 / -1' }}>
+        <FirstRunBanner />
+        <div className="work-scroll"><div className="work-inner" style={{ margin: '0 auto' }}>{children}</div></div>
+      </main>
+      <Overlays />
+    </div>
+  );
+}
+
+export function ProjectShell() {
+  const { key = '', screen = 'intake' } = useParams();
+  const loc = useLocation();
+  useGlobalKeys(); useSystem();
+  const { railCollapsed, sourceFolded, sourceWidth } = useUi();
+  const { project, error, stages } = useProject();
+  const tracing = useTrace((s) => !!s.focusId);
+  const [gateEl, setGateEl] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => { void useProject.getState().open(key); }, [key]);
+  // a new screen starts without a trace or a picked sentence
+  useEffect(() => { useTrace.getState().clear(); useUi.getState().set({ pickedSentence: undefined }); }, [key, screen]);
+  useEffect(() => { const m = stageMeta(screen); document.title = `${m ? `${m.n}. ${m.label}` : OTHER_SCREEN_TITLE[screen as keyof typeof OTHER_SCREEN_TITLE] ?? screen} · ${project?.name ?? key} · Document Forge`; }, [screen, project, key]);
+
+  const def = projectScreens[screen as ProjectScreenId];
+  const meta = stageMeta(screen);
+  const st = stages.find((s) => s.stage === screen);
+  let content: ReactNode;
+  if (error) content = <ErrorState title="This project could not be opened" message={error} onRetry={() => { useProject.getState().close(); void useProject.getState().open(key); }} />;
+  else if (!project || !stages.length) content = <Loading variant="page" label="Opening the project" />;
+  else if (!meta && !(OTHER_SCREENS as readonly string[]).includes(screen)) content = <Empty icon="info" title="There is no such screen" why={`The address ends in “${screen}”, which is not a stage or screen of Document Forge.`} />;
+  else if (meta && st?.state === 'locked' && !def?.allowWhenLocked) content = <Locked stage={screen as StageId} blockedBy={blockingStage(stages, screen as StageId)?.stage} projectKey={key} />;
+  else if (!def) content = <Placeholder screen={screen} />;
+  else { const C = lazyScreen(def.load); content = <C key={`${key}-${screen}`} />; }
+
+  const style = { ['--source-w' as string]: `${sourceWidth}px` };
+  return (
+    <div className={`app ${railCollapsed ? 'rail-collapsed' : ''} ${sourceFolded ? 'source-folded' : ''}`} style={style}>
+      <a href="#main" className="sr-only" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the work area</a>
+      <TopBar />
+      <Rail />
+      <main className="work" id="main" tabIndex={-1} aria-label={meta ? `${meta.n}. ${meta.label}` : screen}>
+        <FirstRunBanner />
+        <GateSlot.Provider value={gateEl}>
+          <div className="work-scroll" data-tracing={tracing ? '1' : '0'} key={loc.pathname}>
+            <div className="work-inner">
+              <Suspense fallback={<Loading variant="page" label="Loading the screen" />}>{content}</Suspense>
+            </div>
+          </div>
+          <LineageStrip />
+          <div ref={setGateEl} className="gate-slot" />
+          {project && stages.length > 0 && !error && <NextStageBar stage={screen} />}
+        </GateSlot.Provider>
+      </main>
+      <SourcePanel />
+      <Overlays />
+    </div>
+  );
+}
+
+function Placeholder({ screen }: { screen: string }) {
+  const m = STAGES.find((s) => s.id === screen);
+  const title = m ? `${m.n}. ${m.label}` : screen === 'change' ? 'Change' : 'Governance';
+  const what = m ? m.purpose : screen === 'change' ? 'New versions of the source document, the sentences that changed, and every item they affect.' : 'The audit log, the agent cards behind each stage, and evaluation scores.';
+  return <Empty icon="info" title={`${title} is being built`} why={`${what} This screen is being built and will appear here; the rest of the app works without it.`} />;
+}

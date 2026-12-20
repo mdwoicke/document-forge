@@ -1,0 +1,55 @@
+/* Role home (screens/home/RoleHome.tsx): the role chooser, the headline, what waits on you (urgent first, amber), your
+   agent coworker and what was done recently. Tokens only, so both themes follow. */
+
+.role-home { display: flex; flex-direction: column; gap: var(--s5); max-width: 1100px; }
+.role-home .page-head .actions a.btn { text-decoration: none; }
+
+.rh-chooser h2 { margin: 0 0 var(--s2); }
+.rh-current { margin: calc(-1 * var(--s2)) 0 0; display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rh-current b { color: var(--ink); }
+.rh-chips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.rh-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-sm);
+}
+.rh-chip:hover { background: var(--hover); }
+.rh-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.rh-chip.on { background: var(--teal-tint); border-color: var(--teal); color: var(--ink); font-weight: 600; }
+.rh-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--amber); color: var(--on-amber); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+
+.rh-headline { margin: 0; font-family: var(--font-serif); font-size: var(--fs-2xl); line-height: 1.3; color: var(--ink); padding: var(--s3) var(--s4); border-left: 5px solid var(--line-strong); background: var(--surface); border-radius: var(--radius); }
+.rh-headline.amber { border-left-color: var(--amber); }
+.rh-headline.calm { border-left-color: var(--green); }
+
+.rh-section > h2 { margin: 0 0 var(--s3); font-size: var(--fs-lg); color: var(--ink); }
+.rh-group { margin-bottom: var(--s4); }
+.rh-group > h3 { margin: 0 0 var(--s2); }
+.rh-wait { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.rh-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'head act' 'text act' 'why act';
+  gap: 2px var(--s4); align-items: center; padding: var(--s3) var(--s4); background: var(--surface);
+  border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius);
+}
+.rh-item.urgent { border-left-color: var(--amber); background: color-mix(in srgb, var(--amber-tint) 45%, var(--surface)); }
+.rh-item-head { grid-area: head; display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rh-urgent { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; background: var(--amber); color: var(--on-amber); }
+.rh-kind { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.rh-id { font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.rh-text { grid-area: text; margin: 0; color: var(--ink); font-size: var(--fs-md); }
+.rh-why { grid-area: why; margin: 0; color: var(--muted); }
+.rh-item.urgent .rh-why { color: var(--amber); }
+.rh-item > .btn { grid-area: act; text-decoration: none; white-space: nowrap; }
+@media (max-width: 720px) { .rh-item { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'text' 'why' 'act'; } .rh-item > .btn { justify-self: start; margin-top: var(--s1); } }
+
+.rh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
+.rh-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); }
+.rh-card header { display: flex; align-items: center; gap: var(--s2); color: var(--teal); }
+.rh-card h3 { margin: 0; font-size: var(--fs-md); color: var(--ink); }
+.rh-drafted { margin: 0; font-size: var(--fs-md); color: var(--ink); font-weight: 600; }
+.rh-card p.small { margin: 0; }
+.rh-card a { display: inline-flex; align-items: center; gap: 4px; }
+
+.rh-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.rh-recent li { display: flex; gap: var(--s3); align-items: baseline; }
+.rh-recent li > span:first-child { min-width: 7.5em; font-variant-numeric: tabular-nums; }
+

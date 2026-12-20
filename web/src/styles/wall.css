@@ -1,0 +1,100 @@
+/* The test wall (screens/progress/TestWall.tsx): one square tile per test case. Passed green, failed red, blocked
+   amber, not run a plain line colour, reference-only passes hatched in neutral grey (never green), flaky half green and
+   half red, skipped a hollow square. Tokens only, so both themes follow. */
+
+.wall { --tile: 24px; display: flex; flex-direction: column; gap: var(--s4); }
+
+/* ---- top: verdict, counts, change line, legend ---- */
+.wall-top { display: flex; flex-direction: column; gap: var(--s3); }
+.wall-verdict { display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; padding: var(--s4) var(--s5); border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); border-left-width: 6px; }
+.wall-verdict.ready { border-left-color: var(--green); }
+.wall-verdict.not-ready { border-left-color: var(--red); }
+.wall-verdict-word { font-family: var(--font-mono); font-weight: 700; font-size: 1.75rem; letter-spacing: .04em; line-height: 1.1; }
+.wall-verdict.ready .wall-verdict-word { color: var(--green); }
+.wall-verdict.not-ready .wall-verdict-word { color: var(--red); }
+.wall-verdict-sentence { margin: 0; flex: 1 1 360px; font-family: var(--font-serif); font-size: var(--fs-2xl); line-height: 1.3; color: var(--ink); }
+
+.wall-counts { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); font-size: var(--fs-md); color: var(--muted); }
+.wall-counts > b { color: var(--ink); }
+.wall-count { display: inline-flex; align-items: center; gap: 6px; }
+.wall-count b { color: var(--ink); }
+.wall-change { margin: 0; font-size: var(--fs-lg); color: var(--ink); }
+
+.wall-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--fs-xs); color: var(--muted); }
+.wall-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.wall-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none; }
+
+/* ---- groups and tiles ---- */
+.wall-groups { display: flex; flex-direction: column; gap: var(--s5); }
+.wall-group { scroll-margin-top: var(--s4); }
+.wall-group-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
+.wall-group-sum { white-space: nowrap; font-weight: 400; font-size: var(--fs-xs); color: var(--muted); font-family: var(--font-mono); }
+.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--tile)); gap: 3px; }
+.wall-cell { display: block; width: var(--tile); height: var(--tile); }
+
+.wall-tile {
+  display: block; width: 100%; height: 100%; padding: 0; margin: 0; cursor: pointer; border-radius: 3px;
+  border: 1px solid transparent; background: var(--line);
+  transition: background-color 600ms var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.wall-tile:hover { transform: scale(1.12); }
+.wall-tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wall-tile.is-open { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+
+.s-passed { background: var(--green); }
+.s-failed { background: var(--red); }
+.s-blocked { background: var(--amber); }
+.s-not-run { background: var(--line); }
+.s-flaky { background: linear-gradient(135deg, var(--green) 0 50%, var(--red) 50% 100%); }
+.s-skipped { background: transparent; border: 2px solid var(--line-strong); }
+.s-reference {
+  background: repeating-linear-gradient(45deg, var(--muted) 0 2px, var(--surface) 2px 5px);
+  border: 1px solid var(--line-strong);
+}
+.wall-tile.s-skipped { border-width: 2px; }
+
+/* changed since the day before: a subtle ring */
+.wall-tile.is-changed, .wall-swatch.is-changed { box-shadow: 0 0 0 1px var(--surface), 0 0 0 2.5px var(--teal); }
+.wall-tile.is-changed:focus-visible { box-shadow: var(--focus-ring); }
+/* a tile that just changed with a new result: a short colour change (the global reduced-motion rule removes it) */
+.wall-tile.is-flipped { animation: wall-flip 900ms var(--ease); }
+@keyframes wall-flip { 0% { transform: rotateY(90deg); } 60% { transform: rotateY(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .wall-tile { transition: none; }
+  .wall-tile.is-flipped { animation: none; }
+}
+
+/* ---- the side panel ---- */
+.wall-panel { display: flex; flex-direction: column; gap: var(--s3); }
+.wall-panel p { margin: 0; }
+.wall-panel-state { display: flex; align-items: center; gap: var(--s3); }
+.wall-panel-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; font-size: var(--fs-sm); }
+.wall-panel-facts dt { color: var(--muted); }
+.wall-panel-facts dd { margin: 0; }
+.wall-msg { white-space: pre-wrap; }
+.wall-ids { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.wall-ids .id { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wall-panel > .btn { align-self: flex-start; }
+.wall a.btn, .wall-panel a.btn { text-decoration: none; }
+
+/* ---- full screen: laid over the app chrome, larger type, larger tiles; it pages through the groups on its own ---- */
+.wall-full {
+  position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--paper);
+  padding: var(--s6) var(--s8) var(--s12); --tile: 28px; gap: var(--s5);
+}
+.wall-full .wall-top { position: sticky; top: calc(-1 * var(--s6)); z-index: 1; background: var(--paper); padding: var(--s4) 0 var(--s3); border-bottom: 1px solid var(--line); }
+.wall-full-bar { position: absolute; top: var(--s3); right: 0; display: flex; gap: var(--s2); }
+.wall-full .wall-verdict { padding-right: 300px; }
+.wall-full .wall-verdict-word { font-size: 2.5rem; }
+.wall-full .wall-verdict-sentence { font-size: 1.625rem; }
+/* several groups side by side, so a room screen shows most of the wall at once */
+.wall-full .wall-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); align-items: start; gap: var(--s3); }
+.wall-full .wall-counts { font-size: var(--fs-xl); }
+.wall-full .wall-change { font-size: var(--fs-2xl); }
+.wall-full .wall-legend { font-size: var(--fs-md); }
+.wall-full .wall-swatch { width: 16px; height: 16px; }
+.wall-full .wall-group-title { font-size: var(--fs-xl); }
+.wall-full .wall-group-sum { font-size: var(--fs-md); }
+.wall-full .wall-group { padding: var(--s3); border-radius: var(--radius-lg); border: 1px solid transparent; }
+.wall-full .wall-group.is-current { border-color: var(--teal-line); background: var(--surface); }
+@media (max-width: 900px) { .wall-full .wall-verdict { padding-right: var(--s5); } .wall-full-bar { position: static; justify-content: flex-end; } }

@@ -1,0 +1,1574 @@
+{
+  "key": "bd6fb4739db521b19709848fc250f024b1b8a17610344e7536bfc0f8aa3eecc4",
+  "nearKey": "ded0ca7d5253b09c3b1d9f73c88311ec38310ff5c917225a4e6d1d6a8e3da3f3",
+  "stage": "backlog",
+  "task": "backlog",
+  "promptVersion": "backlog@3",
+  "output": {
+    "epic": {
+      "title": "Load to Core: apply eligibility updates to PlanCore 6",
+      "description": "Turn validated, translated and matched eligibility records into PlanCore 6 member maintenance through the existing batch load interface. This covers additions, changes and terminations, including dependents. Files load in sequence, only after file-level validation, and never during the end-of-day cycle. Failed loads restart without creating duplicates. Retroactive and future-dated changes are handled under the group's rules. Every step is timed against the one-business-day commitment and the 60-minute volume limit."
+    },
+    "features": [
+      {
+        "ref": "f1",
+        "title": "Maintenance application",
+        "description": "Apply additions, changes and terminations, including dependent terminations, to PlanCore 6 through the existing batch interface. Time every step against the one-business-day commitment and report progress toward the 8-hour median target.",
+        "capabilityNumber": "4.1",
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047",
+          "REQ-048",
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053",
+          "REQ-097",
+          "REQ-108",
+          "REQ-119"
+        ]
+      },
+      {
+        "ref": "f2",
+        "title": "Load sequencing and control",
+        "description": "Load each group's files in sequence and only after file-level validation passes. Keep loads outside the end-of-day cycle, restart failed loads without duplicates, and meet the 60-minute limit for 100,000 records, proven in a masked test region.",
+        "capabilityNumber": "4.2",
+        "requirementIds": [
+          "REQ-054",
+          "REQ-055",
+          "REQ-056",
+          "REQ-057",
+          "REQ-058",
+          "REQ-110",
+          "REQ-115"
+        ]
+      },
+      {
+        "ref": "f3",
+        "title": "Retroactive and future-dated changes",
+        "description": "Apply retroactive terminations within each group's allowed window, hold old retroactive additions for approval, and load future-dated changes so they take effect on their effective date.",
+        "capabilityNumber": "4.3",
+        "requirementIds": [
+          "REQ-059",
+          "REQ-060",
+          "REQ-061",
+          "REQ-062",
+          "REQ-063"
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "ref": "s6",
+        "featureRef": "f1",
+        "title": "Prove PlanCore 6 accepts hub transactions without model changes",
+        "asA": "Enrollment Hub",
+        "iWant": "to send sample add, change and termination transactions through the existing PlanCore 6 batch load interface in the test region",
+        "soThat": "we confirm early that PlanCore 6 stays the system of record with no change to its member data model",
+        "acceptance": [
+          {
+            "given": "a sample batch with one addition, one change and one termination in the existing batch format",
+            "when": "it is submitted to the PlanCore 6 test region",
+            "then": "all three transactions are applied and visible through member lookup"
+          },
+          {
+            "given": "a hub field that has no place in the PlanCore 6 member data model",
+            "when": "the mapping is reviewed",
+            "then": "the gap is logged as a risk against the assumption and raised to the PlanCore 6 team before build continues"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "This is a spike using a reused interface. The effort goes into setting up sample data and joint review with the PlanCore 6 team.",
+        "workType": "other",
+        "dependsOn": [
+          "s22"
+        ],
+        "componentRef": "CMP-20",
+        "requirementIds": [
+          "REQ-119",
+          "REQ-108"
+        ],
+        "cites": [
+          "S-227",
+          "S-232"
+        ],
+        "subtasks": [
+          {
+            "title": "Build sample transaction batch",
+            "description": "Create add, change and termination samples in the existing batch load layout."
+          },
+          {
+            "title": "Run batch in the test region",
+            "description": "Submit the batch and confirm the results through the member lookup interface."
+          },
+          {
+            "title": "Record mapping gaps",
+            "description": "List any hub field the PlanCore 6 model cannot hold and review the list with the PlanCore 6 team."
+          }
+        ]
+      },
+      {
+        "ref": "s1",
+        "featureRef": "f1",
+        "title": "Add new members to PlanCore 6",
+        "asA": "Enrollment Hub",
+        "iWant": "to build a PlanCore 6 addition transaction for every record whose maintenance type code indicates an addition",
+        "soThat": "new members get coverage in the system of record",
+        "acceptance": [
+          {
+            "given": "a matched record with the addition maintenance type code",
+            "when": "the load runs",
+            "then": "one addition transaction is built and the member appears in PlanCore 6 with the sent coverage dates"
+          },
+          {
+            "given": "a record with a maintenance type code that is missing or not recognised",
+            "when": "the transaction builder processes it",
+            "then": "no transaction is built and the record goes to the error suspense queue with reason 'unknown maintenance type'"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "This is the first use of the new transaction builder, so it includes the shared framework that the change and termination stories reuse.",
+        "workType": "load",
+        "dependsOn": [
+          "s6"
+        ],
+        "componentRef": "CMP-18",
+        "requirementIds": [
+          "REQ-045",
+          "REQ-119"
+        ],
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "subtasks": [
+          {
+            "title": "Build transaction builder framework",
+            "description": "Route records by maintenance type code to the right transaction type."
+          },
+          {
+            "title": "Map addition transaction",
+            "description": "Fill the batch load addition layout from the hub member model."
+          },
+          {
+            "title": "Unit test addition paths",
+            "description": "Cover valid additions and unknown maintenance type codes."
+          }
+        ]
+      },
+      {
+        "ref": "s2",
+        "featureRef": "f1",
+        "title": "Apply member changes to PlanCore 6",
+        "asA": "Enrollment Hub",
+        "iWant": "to build a PlanCore 6 change transaction for every record whose maintenance type code indicates a change",
+        "soThat": "member details and coverage stay current in the system of record",
+        "acceptance": [
+          {
+            "given": "a matched existing member with the change maintenance type code and a new address",
+            "when": "the load runs",
+            "then": "PlanCore 6 shows the new address and no new member record is created"
+          },
+          {
+            "given": "a change record for a member who cannot be found in PlanCore 6",
+            "when": "the transaction is built",
+            "then": "the record is not loaded and goes to the error suspense queue with reason 'member not found for change'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the builder framework. Only the change layout and the not-found handling are new.",
+        "workType": "load",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-18",
+        "requirementIds": [
+          "REQ-046"
+        ],
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "subtasks": [
+          {
+            "title": "Map change transaction",
+            "description": "Fill the batch load change layout."
+          },
+          {
+            "title": "Check member exists",
+            "description": "Use member lookup before building the change."
+          },
+          {
+            "title": "Unit test change paths",
+            "description": "Cover found and not-found members."
+          }
+        ]
+      },
+      {
+        "ref": "s3",
+        "featureRef": "f1",
+        "title": "Terminate member coverage in PlanCore 6",
+        "asA": "Enrollment Hub",
+        "iWant": "to build a PlanCore 6 termination transaction for every record whose maintenance type code indicates a termination",
+        "soThat": "members who leave stop being covered on the right date",
+        "acceptance": [
+          {
+            "given": "an active member with a termination record dated 31 March",
+            "when": "the load runs",
+            "then": "PlanCore 6 shows the member's coverage ending 31 March"
+          },
+          {
+            "given": "a termination record for a member whose coverage is already terminated",
+            "when": "the transaction is built",
+            "then": "no duplicate termination is sent and the record is reported as 'already terminated' in the load results"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Same pattern as changes, with one extra check for members already terminated.",
+        "workType": "load",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-18",
+        "requirementIds": [
+          "REQ-047"
+        ],
+        "cites": [
+          "S-172",
+          "B:S-30"
+        ],
+        "subtasks": [
+          {
+            "title": "Map termination transaction",
+            "description": "Fill the batch load termination layout."
+          },
+          {
+            "title": "Handle already-terminated members",
+            "description": "Skip and report repeat terminations."
+          },
+          {
+            "title": "Unit test termination paths",
+            "description": "Cover active and already-terminated members."
+          }
+        ]
+      },
+      {
+        "ref": "s4",
+        "featureRef": "f1",
+        "title": "End dependents' coverage when the subscriber is terminated",
+        "asA": "Enrollment Hub",
+        "iWant": "to add a termination for each of a terminated subscriber's dependents with the subscriber's end date",
+        "soThat": "no dependent stays covered after the subscriber's coverage ends",
+        "acceptance": [
+          {
+            "given": "a subscriber with a spouse and two children, terminated on 30 April",
+            "when": "the load runs",
+            "then": "all four members show coverage ending 30 April in PlanCore 6"
+          },
+          {
+            "given": "a subscriber termination where the file also carries a dependent termination with a different date",
+            "when": "the transactions are built",
+            "then": "the dependent is terminated on the subscriber's date and the conflicting record is flagged in the load results"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Needs a dependent lookup through the existing interface and a conflict rule. No new transaction types are needed.",
+        "workType": "transform",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-18",
+        "requirementIds": [
+          "REQ-048"
+        ],
+        "cites": [
+          "S-173",
+          "B:S-31"
+        ],
+        "subtasks": [
+          {
+            "title": "Look up the subscriber's dependents",
+            "description": "Use member lookup to find all of the subscriber's dependents in PlanCore 6."
+          },
+          {
+            "title": "Generate dependent terminations",
+            "description": "Build one termination per dependent using the subscriber's end date."
+          },
+          {
+            "title": "Unit test dependent cascade",
+            "description": "Cover no dependents, several dependents and conflicting dates."
+          }
+        ]
+      },
+      {
+        "ref": "s5",
+        "featureRef": "f1",
+        "title": "Route transactions PlanCore 6 refuses to the suspense queue",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "every transaction refused by the PlanCore 6 batch load to come back with its reason and be placed in the suspense queue",
+        "soThat": "no member update is silently lost",
+        "acceptance": [
+          {
+            "given": "a batch where PlanCore 6 refuses one transaction with a return code",
+            "when": "the load results are read",
+            "then": "that record appears in the suspense queue with the PlanCore 6 reason and the other records show as loaded"
+          },
+          {
+            "given": "the PlanCore 6 load results file is missing after the batch run",
+            "when": "the results check runs",
+            "then": "the load is marked failed and the operations queue is alerted"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "This reads an existing results format and hands records to a queue built elsewhere.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-20",
+        "requirementIds": [
+          "REQ-045",
+          "REQ-046",
+          "REQ-047"
+        ],
+        "cites": [
+          "S-172"
+        ],
+        "subtasks": [
+          {
+            "title": "Parse load results",
+            "description": "Read the PlanCore 6 return codes for each transaction."
+          },
+          {
+            "title": "Send refusals to suspense",
+            "description": "Create suspense entries with the reason text."
+          },
+          {
+            "title": "Alert on missing results",
+            "description": "Mark the load failed and notify operations."
+          }
+        ]
+      },
+      {
+        "ref": "s7",
+        "featureRef": "f1",
+        "title": "Time-stamp file receipt to start the one-day clock",
+        "asA": "Enrollment Hub",
+        "iWant": "to record the exact receipt time of every eligibility file when the pickup finds it",
+        "soThat": "every later step can be measured against one business day from receipt",
+        "acceptance": [
+          {
+            "given": "a file arriving in a group's inbound folder at 10:15 on a business day",
+            "when": "the pickup scheduler collects it",
+            "then": "the file register shows a receipt time of 10:15 and a due time one business day later"
+          },
+          {
+            "given": "a file that arrives but is not picked up within the configured pickup interval",
+            "when": "the interval passes",
+            "then": "a 'pickup late' warning is raised to the operations queue naming the file"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "The pickup is built elsewhere. This story adds time-stamps and a due-time calculation.",
+        "workType": "receive",
+        "dependsOn": [],
+        "componentRef": "CMP-05",
+        "requirementIds": [
+          "REQ-049"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Record receipt time",
+            "description": "Write the arrival time and due time to the file register."
+          },
+          {
+            "title": "Add pickup-late warning",
+            "description": "Warn operations when pickup is slower than the interval."
+          }
+        ]
+      },
+      {
+        "ref": "s8",
+        "featureRef": "f1",
+        "title": "Time validation against the one-day limit",
+        "asA": "Enrollment Hub",
+        "iWant": "to record when validation of each file starts and ends and compare it with the file's due time",
+        "soThat": "slow validation is spotted before it puts the one-day commitment at risk",
+        "acceptance": [
+          {
+            "given": "a received file",
+            "when": "file and record validation complete",
+            "then": "the file register shows the validation start time, end time and elapsed time"
+          },
+          {
+            "given": "a file still in validation when half of its one-day window has passed",
+            "when": "the timing check runs",
+            "then": "a 'validation running late' warning is sent to the operations queue"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds time-stamps and one threshold check to validators built elsewhere.",
+        "workType": "validate",
+        "dependsOn": [
+          "s7"
+        ],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-050"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp validation step",
+            "description": "Record start and end times in the file register."
+          },
+          {
+            "title": "Add late-validation warning",
+            "description": "Compare elapsed time with the due time."
+          }
+        ]
+      },
+      {
+        "ref": "s9",
+        "featureRef": "f1",
+        "title": "Time translation and matching against the one-day limit",
+        "asA": "Enrollment Hub",
+        "iWant": "to record how long translation and member matching take for each file",
+        "soThat": "delays in translating or matching are visible before the one-day limit is missed",
+        "acceptance": [
+          {
+            "given": "a validated file",
+            "when": "translation and matching complete",
+            "then": "the file register shows start, end and elapsed time for the step"
+          },
+          {
+            "given": "matching that is still running when three quarters of the file's window has passed",
+            "when": "the timing check runs",
+            "then": "a 'translate and match running late' warning names the file and the group"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Same timing pattern as validation, applied to two components built elsewhere.",
+        "workType": "transform",
+        "dependsOn": [
+          "s8"
+        ],
+        "componentRef": "CMP-15",
+        "requirementIds": [
+          "REQ-051"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp translation and matching",
+            "description": "Record step times in the file register."
+          },
+          {
+            "title": "Add late warning",
+            "description": "Warn when the step exceeds its share of the window."
+          }
+        ]
+      },
+      {
+        "ref": "s10",
+        "featureRef": "f1",
+        "title": "Time the PlanCore 6 load against the one-day limit",
+        "asA": "Enrollment Hub",
+        "iWant": "to record when each file's PlanCore 6 load starts and completes",
+        "soThat": "we can prove each update reached PlanCore 6 within one business day of receipt",
+        "acceptance": [
+          {
+            "given": "a file whose load completes",
+            "when": "the load results are read",
+            "then": "the file register shows the load completion time and whether it was within the due time"
+          },
+          {
+            "given": "a file whose load has not completed by its due time",
+            "when": "the due time passes",
+            "then": "the file is marked 'load late' and the operations queue is alerted"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds timing to the load sequencer. The rule is simple.",
+        "workType": "load",
+        "dependsOn": [
+          "s9",
+          "s14"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-052"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp load step",
+            "description": "Record load start and completion times."
+          },
+          {
+            "title": "Flag late loads",
+            "description": "Mark and alert files that pass their due time."
+          }
+        ]
+      },
+      {
+        "ref": "s11",
+        "featureRef": "f1",
+        "title": "Time the acknowledgement to the clearinghouse against the one-day limit",
+        "asA": "Enrollment Hub",
+        "iWant": "to record when each file's acknowledgement is sent to the clearinghouse",
+        "soThat": "the clearinghouse hears back within one business day of receipt",
+        "acceptance": [
+          {
+            "given": "a loaded file",
+            "when": "its acknowledgement is sent by SFTP",
+            "then": "the file register shows the send time and on-time status"
+          },
+          {
+            "given": "an acknowledgement that fails to send because the SFTP connection is unavailable",
+            "when": "the send is attempted",
+            "then": "the send is retried and, if it is still unsent within one hour of the due time, an alert is raised to operations"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "The acknowledgement generator exists elsewhere. This adds timing and a retry alert.",
+        "workType": "acknowledge",
+        "dependsOn": [
+          "s10"
+        ],
+        "componentRef": "CMP-27",
+        "requirementIds": [
+          "REQ-053"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Time-stamp acknowledgement",
+            "description": "Record the send time in the file register."
+          },
+          {
+            "title": "Alert on failed sends",
+            "description": "Retry, then alert before the due time is missed."
+          }
+        ]
+      },
+      {
+        "ref": "s12",
+        "featureRef": "f1",
+        "title": "Alert operations before a file misses the one-day commitment",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a dashboard of every file's progress from receipt to acknowledgement, with an alert when a file is at risk",
+        "soThat": "no eligibility update misses the one-business-day commitment",
+        "acceptance": [
+          {
+            "given": "a file received at 09:00 Monday and acknowledged at 15:00 Monday",
+            "when": "I open the dashboard",
+            "then": "it shows the file as on time with the elapsed time of each step"
+          },
+          {
+            "given": "a file received at 09:00 Monday that is not acknowledged by 09:00 Tuesday minus the alert margin",
+            "when": "the at-risk check runs",
+            "then": "an alert naming the file, the group and the current step is sent to the operations queue"
+          },
+          {
+            "given": "a public holiday on the calendar",
+            "when": "the due time is calculated",
+            "then": "the holiday is skipped as a non-business day"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs the business-day calendar, a view across all steps and the alert rule.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s7",
+          "s11"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-049",
+          "REQ-050",
+          "REQ-051",
+          "REQ-052",
+          "REQ-053"
+        ],
+        "cites": [
+          "S-174",
+          "B:S-32"
+        ],
+        "subtasks": [
+          {
+            "title": "Load business-day calendar",
+            "description": "Holiday calendar used by the due-time clock."
+          },
+          {
+            "title": "Build end-to-end timeline view",
+            "description": "Show each step's time for every file."
+          },
+          {
+            "title": "Configure at-risk alert",
+            "description": "Route alerts to the operations queue with an alert margin."
+          }
+        ]
+      },
+      {
+        "ref": "s13",
+        "featureRef": "f1",
+        "title": "Report median receipt-to-load time against the 8-hour target",
+        "asA": "Enrollment Operations Manager",
+        "iWant": "a weekly figure of the median time from file receipt to PlanCore 6 load",
+        "soThat": "we can show progress from 31 hours toward under 8 hours",
+        "acceptance": [
+          {
+            "given": "a week of loaded files",
+            "when": "the weekly report runs",
+            "then": "it shows the median receipt-to-load time, the file count and the 8-hour target"
+          },
+          {
+            "given": "a week where the median exceeds 8 hours",
+            "when": "the report runs",
+            "then": "the figure is highlighted and the five slowest files are listed with their slowest step"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses data already in the file register. The work is the calculation and layout.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-097"
+        ],
+        "cites": [
+          "S-48"
+        ],
+        "subtasks": [
+          {
+            "title": "Calculate weekly median",
+            "description": "Compute the median from receipt and load times."
+          },
+          {
+            "title": "Add slowest-files breakdown",
+            "description": "List the slowest files with their slowest step."
+          }
+        ]
+      },
+      {
+        "ref": "s14",
+        "featureRef": "f2",
+        "title": "Load each group's files in sequence-number order",
+        "asA": "Enrollment Hub",
+        "iWant": "to load files for the same employer group in the order of the sequence number in their file names",
+        "soThat": "a later update never gets overwritten by an earlier one",
+        "acceptance": [
+          {
+            "given": "files with sequence numbers 0041 and 0042 for the same group both ready",
+            "when": "the sequencer runs",
+            "then": "0041 is fully loaded before 0042 starts"
+          },
+          {
+            "given": "file 0043 arrives but 0042 has not been received",
+            "when": "the sequencer runs",
+            "then": "0043 is held and not loaded"
+          },
+          {
+            "given": "files for two different groups",
+            "when": "both are ready",
+            "then": "neither waits for the other"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "This is the core sequencer logic. It needs to track the last loaded sequence number for each group.",
+        "workType": "load",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-054"
+        ],
+        "cites": [
+          "S-176",
+          "B:S-33"
+        ],
+        "subtasks": [
+          {
+            "title": "Track last loaded sequence",
+            "description": "Store the last loaded sequence number per group."
+          },
+          {
+            "title": "Order the load queue",
+            "description": "Release files only in sequence order within each group."
+          },
+          {
+            "title": "Unit test sequencing",
+            "description": "Cover in-order, gap and multi-group cases."
+          }
+        ]
+      },
+      {
+        "ref": "s15",
+        "featureRef": "f2",
+        "title": "Alert operations when a group's files are held for a missing sequence",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to be told when a group's files are held because a sequence number is missing or duplicated",
+        "soThat": "I can chase the missing file before the one-day limit is at risk",
+        "acceptance": [
+          {
+            "given": "file 0043 held because 0042 is missing",
+            "when": "the hold starts",
+            "then": "the operations queue receives an alert naming the group and the missing sequence number"
+          },
+          {
+            "given": "a second file arriving with a sequence number that was already loaded",
+            "when": "the sequencer checks it",
+            "then": "the duplicate is not loaded and is sent to the reject handler with reason 'duplicate sequence'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Alerting and duplicate handling around the existing sequencer state.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-054"
+        ],
+        "cites": [
+          "S-176"
+        ],
+        "subtasks": [
+          {
+            "title": "Raise sequence-gap alert",
+            "description": "Name the group and the missing number."
+          },
+          {
+            "title": "Reject duplicate sequences",
+            "description": "Send duplicates to the reject handler with a reason."
+          }
+        ]
+      },
+      {
+        "ref": "s16",
+        "featureRef": "f2",
+        "title": "Load nothing from a file until the whole file passes file-level checks",
+        "asA": "Enrollment Hub",
+        "iWant": "to release a file's records for loading only after file-level validation has passed for the whole file",
+        "soThat": "a file that fails part way never leaves part of its records in PlanCore 6",
+        "acceptance": [
+          {
+            "given": "a file that passes file-level validation",
+            "when": "validation completes",
+            "then": "the file is marked released and its records become eligible to load"
+          },
+          {
+            "given": "a file whose trailer record count does not match its detail count",
+            "when": "file-level validation fails",
+            "then": "no record from that file is loaded and the file goes to the reject handler"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A gate flag between the validator and the sequencer. The logic is small, but it needs careful testing.",
+        "workType": "validate",
+        "dependsOn": [],
+        "componentRef": "CMP-11",
+        "requirementIds": [
+          "REQ-055"
+        ],
+        "cites": [
+          "S-177",
+          "B:S-34"
+        ],
+        "subtasks": [
+          {
+            "title": "Add file release flag",
+            "description": "Set it only when all file-level checks pass."
+          },
+          {
+            "title": "Make the sequencer honour the flag",
+            "description": "Skip files that have not been released."
+          },
+          {
+            "title": "Test failure paths",
+            "description": "Confirm a failed file loads zero records."
+          }
+        ]
+      },
+      {
+        "ref": "s17",
+        "featureRef": "f2",
+        "title": "Keep loads out of the PlanCore 6 end-of-day cycle",
+        "asA": "PlanCore 6 operations team",
+        "iWant": "the hub never to start or run a load between 23:00 and 05:00 Eastern Time",
+        "soThat": "the end-of-day cycle is never disturbed",
+        "acceptance": [
+          {
+            "given": "a file ready to load at 22:30 Eastern that is estimated to finish after 23:00",
+            "when": "the sequencer checks the window",
+            "then": "the load is deferred to 05:00 Eastern"
+          },
+          {
+            "given": "someone enters a blackout window in the wrong time zone",
+            "when": "the configuration is saved",
+            "then": "the save is refused unless the window is stated in Eastern Time"
+          },
+          {
+            "given": "a load still running at 23:00 because it ran longer than its estimate",
+            "when": "23:00 Eastern is reached",
+            "then": "the load stops at the last committed batch and resumes at 05:00 under restart control"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Needs a configured window, a time-zone check and a link to the restart logic.",
+        "workType": "config",
+        "dependsOn": [
+          "s14",
+          "s18"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-110"
+        ],
+        "cites": [
+          "S-234"
+        ],
+        "subtasks": [
+          {
+            "title": "Configure blackout window",
+            "description": "Store 23:00 to 05:00 in Eastern Time."
+          },
+          {
+            "title": "Defer and pause loads",
+            "description": "Defer new loads and pause running loads at the window."
+          },
+          {
+            "title": "Test across daylight saving",
+            "description": "Check the window holds when the clocks change."
+          }
+        ]
+      },
+      {
+        "ref": "s18",
+        "featureRef": "f2",
+        "title": "Restart a failed load from where it stopped",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a load that fails part way to restart from the point of failure",
+        "soThat": "records already loaded are not sent again and the rest of the file still makes the deadline",
+        "acceptance": [
+          {
+            "given": "a load of 10,000 records that fails after record 6,200 was committed",
+            "when": "I restart it",
+            "then": "loading resumes at record 6,201 and the file completes"
+          },
+          {
+            "given": "a restart requested for a file that is not in a failed state",
+            "when": "the restart is attempted",
+            "then": "it is refused with the message 'file is not in a failed state'"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs a checkpoint after each committed batch and a restart action, both new.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s14"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-057"
+        ],
+        "cites": [
+          "S-214",
+          "B:S-36"
+        ],
+        "subtasks": [
+          {
+            "title": "Write checkpoints",
+            "description": "Record the last committed position after each batch."
+          },
+          {
+            "title": "Build restart action",
+            "description": "Resume from the last checkpoint."
+          },
+          {
+            "title": "Test mid-load failures",
+            "description": "Simulate failures at several points."
+          }
+        ]
+      },
+      {
+        "ref": "s19",
+        "featureRef": "f2",
+        "title": "Prevent duplicate members when a load is restarted",
+        "asA": "Enrollment Hub",
+        "iWant": "to check whether an addition already exists in PlanCore 6 before re-sending it on restart",
+        "soThat": "a restarted load never creates a duplicate member",
+        "acceptance": [
+          {
+            "given": "a load that failed after an addition was applied but before the checkpoint was written",
+            "when": "the load is restarted",
+            "then": "member lookup finds the member and the addition is not sent again"
+          },
+          {
+            "given": "member lookup is unavailable during a restart",
+            "when": "the restart begins",
+            "then": "the restart stops before sending anything and alerts operations"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Covers the edge case between commit and checkpoint, with a lookup that depends on the interface.",
+        "workType": "error-handling",
+        "dependsOn": [
+          "s18"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-058"
+        ],
+        "cites": [
+          "S-214",
+          "B:S-36"
+        ],
+        "subtasks": [
+          {
+            "title": "Add lookup before re-send",
+            "description": "Check the records since the last checkpoint against PlanCore 6."
+          },
+          {
+            "title": "Handle lookup unavailable",
+            "description": "Stop the restart safely and alert."
+          },
+          {
+            "title": "Test duplicate scenarios",
+            "description": "Confirm zero duplicates after forced failures."
+          }
+        ]
+      },
+      {
+        "ref": "s22",
+        "featureRef": "f2",
+        "title": "Provide a masked PlanCore 6 test region",
+        "asA": "Enrollment Hub delivery team",
+        "iWant": "a PlanCore 6 test region holding a masked copy of production membership",
+        "soThat": "we can test loads and volumes on realistic data without exposing member information",
+        "acceptance": [
+          {
+            "given": "the test region is refreshed",
+            "when": "a sample of members is reviewed",
+            "then": "names, identifiers and addresses are masked and member counts match production within 1%"
+          },
+          {
+            "given": "an unmasked field is found in the test region",
+            "when": "the masking check runs",
+            "then": "the region is withdrawn from use until the field is masked and the refresh is repeated"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "The PlanCore 6 team delivers the region. Our work is defining masking rules, checking them and scheduling refreshes.",
+        "workType": "infrastructure",
+        "dependsOn": [],
+        "componentRef": "CMP-21",
+        "requirementIds": [
+          "REQ-115"
+        ],
+        "cites": [
+          "S-240"
+        ],
+        "subtasks": [
+          {
+            "title": "Agree masking rules",
+            "description": "List the fields to mask with the PlanCore 6 team."
+          },
+          {
+            "title": "Run masking check",
+            "description": "Scan the region for unmasked values."
+          },
+          {
+            "title": "Schedule refresh",
+            "description": "Agree how often the region is refreshed."
+          }
+        ]
+      },
+      {
+        "ref": "s20",
+        "featureRef": "f2",
+        "title": "Prove a 100,000-record file loads within 60 minutes",
+        "asA": "Enrollment Hub delivery team",
+        "iWant": "to run a 100,000-record file from pickup to completed PlanCore 6 load in the test region and tune it until it finishes within 60 minutes",
+        "soThat": "the largest group files meet the volume limit",
+        "acceptance": [
+          {
+            "given": "a 100,000-record test file",
+            "when": "it is run end to end in the masked test region",
+            "then": "pickup to load completion takes 60 minutes or less"
+          },
+          {
+            "given": "a run that exceeds 60 minutes",
+            "when": "the results are reviewed",
+            "then": "the slowest step is identified and the test is repeated after tuning before release"
+          }
+        ],
+        "points": 8,
+        "estimateReasoning": "Large because it includes building the test data, repeated runs and tuning across several steps.",
+        "workType": "other",
+        "dependsOn": [
+          "s22",
+          "s14"
+        ],
+        "componentRef": "CMP-19",
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "cites": [
+          "S-209",
+          "B:S-35"
+        ],
+        "subtasks": [
+          {
+            "title": "Build 100,000-record test file",
+            "description": "Generate realistic data from masked members."
+          },
+          {
+            "title": "Run timed end-to-end test",
+            "description": "Capture the timing of each step."
+          },
+          {
+            "title": "Tune slow steps",
+            "description": "Adjust batch size and parallelism."
+          }
+        ]
+      },
+      {
+        "ref": "s21",
+        "featureRef": "f2",
+        "title": "Monitor every file's pickup-to-load time against the 60-minute limit",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to see the pickup-to-load time of each file alongside its record count and be alerted when a file of 100,000 records or fewer exceeds 60 minutes",
+        "soThat": "volume slowdowns are caught in production, not just in testing",
+        "acceptance": [
+          {
+            "given": "a 90,000-record file loaded in 45 minutes",
+            "when": "I view the dashboard",
+            "then": "it shows 45 minutes against the 60-minute limit"
+          },
+          {
+            "given": "an 80,000-record file still loading at 60 minutes",
+            "when": "the limit is exceeded",
+            "then": "an alert is sent to the operations queue with the file and its current step"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Reuses the step time-stamps and alerting. The work is the new rule and view.",
+        "workType": "reporting",
+        "dependsOn": [
+          "s12"
+        ],
+        "componentRef": "CMP-29",
+        "requirementIds": [
+          "REQ-056"
+        ],
+        "cites": [
+          "S-209"
+        ],
+        "subtasks": [
+          {
+            "title": "Add 60-minute rule",
+            "description": "Alert when a file of up to 100,000 records exceeds 60 minutes."
+          },
+          {
+            "title": "Show duration by volume",
+            "description": "Display duration with the record count."
+          }
+        ]
+      },
+      {
+        "ref": "s23",
+        "featureRef": "f2",
+        "title": "Document how operations handle held and failed loads",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "written procedures for sequence holds, failed loads and restarts",
+        "soThat": "every analyst handles them the same way and on time",
+        "acceptance": [
+          {
+            "given": "a sequence-gap alert",
+            "when": "an analyst follows the procedure",
+            "then": "the procedure names who to contact, the time allowed and how to record the outcome"
+          },
+          {
+            "given": "an analyst skips the check for duplicates after a restart",
+            "when": "the procedure checklist is reviewed",
+            "then": "the case cannot be closed until the duplicate check is recorded"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Writing and reviewing procedures. No build work.",
+        "workType": "process",
+        "dependsOn": [
+          "s15",
+          "s18"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-054",
+          "REQ-057",
+          "REQ-058"
+        ],
+        "cites": [
+          "S-176",
+          "S-214"
+        ],
+        "subtasks": [
+          {
+            "title": "Write hold and restart procedures",
+            "description": "Add them to the work queue procedures."
+          },
+          {
+            "title": "Review with operations lead",
+            "description": "Sign off the checklist."
+          }
+        ]
+      },
+      {
+        "ref": "s24",
+        "featureRef": "f2",
+        "title": "Train analysts on sequence holds and load restarts",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "hands-on training in handling sequence holds and restarting failed loads",
+        "soThat": "I can act quickly without risking duplicates",
+        "acceptance": [
+          {
+            "given": "an analyst has completed the session",
+            "when": "they restart a simulated failed load in test",
+            "then": "the load completes with no duplicate members"
+          },
+          {
+            "given": "a trainee fails the practical check",
+            "when": "the results are recorded",
+            "then": "the trainee is booked for a repeat session and is not given restart access until they pass"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One short session using the test region and the procedures.",
+        "workType": "training",
+        "dependsOn": [
+          "s23"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-057",
+          "REQ-058"
+        ],
+        "cites": [
+          "S-214"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare practice scenarios",
+            "description": "Set up failed and held loads in test."
+          },
+          {
+            "title": "Run session and check",
+            "description": "Record pass or fail for each analyst."
+          }
+        ]
+      },
+      {
+        "ref": "s25",
+        "featureRef": "f3",
+        "title": "Apply retroactive terminations promptly",
+        "asA": "Enrollment Hub",
+        "iWant": "to load retroactive terminations in the same load cycle as the file that carries them, with no extra hold",
+        "soThat": "coverage ends as soon as we learn of it",
+        "acceptance": [
+          {
+            "given": "a termination dated 20 days before receipt and within the group's allowed period",
+            "when": "the file is loaded",
+            "then": "the termination is applied in that file's load with the past end date"
+          },
+          {
+            "given": "a retroactive termination that PlanCore 6 refuses because of a claim after the end date",
+            "when": "the load results are read",
+            "then": "the record goes to the suspense queue with the PlanCore 6 reason"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Builds on the existing termination path. The work is classifying terminations as retroactive and adding test cases.",
+        "workType": "load",
+        "dependsOn": [
+          "s3"
+        ],
+        "componentRef": "CMP-17",
+        "requirementIds": [
+          "REQ-059"
+        ],
+        "cites": [
+          "S-179",
+          "B:S-37"
+        ],
+        "subtasks": [
+          {
+            "title": "Classify retroactive terminations",
+            "description": "Compare the end date with the receipt date."
+          },
+          {
+            "title": "Test retroactive termination loads",
+            "description": "Cover in-period terminations and refusals."
+          }
+        ]
+      },
+      {
+        "ref": "s26",
+        "featureRef": "f3",
+        "title": "Record each group's allowed retroactive termination period",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "to set the retroactive termination period from each employer group agreement on the group's set-up screen",
+        "soThat": "the hub enforces the right limit for each group",
+        "acceptance": [
+          {
+            "given": "a group agreement allowing 60 days",
+            "when": "I enter 60 and save",
+            "then": "the group's set-up shows a 60-day retroactive termination limit"
+          },
+          {
+            "given": "I enter a negative or blank value",
+            "when": "I save",
+            "then": "the save is refused with 'enter the number of days from the group agreement'"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "Adds one field to an existing set-up screen, with validation.",
+        "workType": "config",
+        "dependsOn": [],
+        "componentRef": "CMP-09",
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "cites": [
+          "S-179",
+          "B:S-37"
+        ],
+        "subtasks": [
+          {
+            "title": "Add period field",
+            "description": "Add the field to the group configuration and screen."
+          },
+          {
+            "title": "Validate the entry",
+            "description": "Refuse blank or negative values."
+          }
+        ]
+      },
+      {
+        "ref": "s27",
+        "featureRef": "f3",
+        "title": "Stop retroactive terminations beyond the group's allowed period",
+        "asA": "Enrollment Hub",
+        "iWant": "to check each retroactive termination against the group's allowed period before loading it",
+        "soThat": "members are never terminated further back than the agreement allows",
+        "acceptance": [
+          {
+            "given": "a 60-day limit and a termination 45 days back",
+            "when": "the rule runs",
+            "then": "the termination is loaded"
+          },
+          {
+            "given": "a 60-day limit and a termination 75 days back",
+            "when": "the rule runs",
+            "then": "the termination is not loaded and goes to the Enrollment Operations work queue with reason 'exceeds retroactive limit'"
+          },
+          {
+            "given": "a group with no retroactive period configured",
+            "when": "a retroactive termination arrives",
+            "then": "the termination is held in the work queue with reason 'limit not configured'"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "A single rule that reads group configuration and routes exceptions.",
+        "workType": "validate",
+        "dependsOn": [
+          "s26",
+          "s25"
+        ],
+        "componentRef": "CMP-17",
+        "requirementIds": [
+          "REQ-060"
+        ],
+        "cites": [
+          "S-179",
+          "B:S-37"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement period check",
+            "description": "Compare the days back with the configured limit."
+          },
+          {
+            "title": "Route exceptions",
+            "description": "Send to the work queue with a reason."
+          },
+          {
+            "title": "Unit test limits",
+            "description": "Cover inside, outside and missing limits."
+          }
+        ]
+      },
+      {
+        "ref": "s28",
+        "featureRef": "f3",
+        "title": "Hold retroactive additions older than 60 days for approval",
+        "asA": "Enrollment Hub",
+        "iWant": "to hold any addition whose coverage effective date is more than 60 days before receipt",
+        "soThat": "Enrollment Operations can approve it before it reaches PlanCore 6",
+        "acceptance": [
+          {
+            "given": "an addition effective 61 days before receipt",
+            "when": "the rule runs",
+            "then": "the addition is held, not loaded, and appears in the approval queue"
+          },
+          {
+            "given": "an addition effective exactly 60 days before receipt",
+            "when": "the rule runs",
+            "then": "it is loaded without a hold"
+          },
+          {
+            "given": "a held addition followed by a change for the same member in a later file",
+            "when": "the later file loads",
+            "then": "the change is also held until the addition is decided"
+          }
+        ],
+        "points": 5,
+        "estimateReasoning": "Needs the hold rule, the queue hand-off and handling of follow-on records for the held member.",
+        "workType": "validate",
+        "dependsOn": [
+          "s1"
+        ],
+        "componentRef": "CMP-17",
+        "requirementIds": [
+          "REQ-061"
+        ],
+        "cites": [
+          "S-180",
+          "B:S-38"
+        ],
+        "subtasks": [
+          {
+            "title": "Implement 60-day rule",
+            "description": "Compare the effective date with the receipt date."
+          },
+          {
+            "title": "Send to approval queue",
+            "description": "Create a held item with the member details."
+          },
+          {
+            "title": "Hold follow-on records",
+            "description": "Keep later records for the member behind the hold."
+          }
+        ]
+      },
+      {
+        "ref": "s29",
+        "featureRef": "f3",
+        "title": "Approve or reject held retroactive additions",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "a procedure to approve or reject each held retroactive addition",
+        "soThat": "approved additions load and rejected ones are returned with a reason",
+        "acceptance": [
+          {
+            "given": "a held addition",
+            "when": "I approve it",
+            "then": "it is released and loaded in the next load cycle, and my approval is recorded"
+          },
+          {
+            "given": "a held addition",
+            "when": "I reject it without entering a reason",
+            "then": "the rejection is refused until a reason is entered"
+          },
+          {
+            "given": "a held addition with no decision after the procedure's time allowance",
+            "when": "the allowance passes",
+            "then": "it is escalated to the operations lead"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "This is a procedure change in the existing work queue, with release and record steps.",
+        "workType": "process",
+        "dependsOn": [
+          "s28"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-061"
+        ],
+        "cites": [
+          "S-180",
+          "B:S-38"
+        ],
+        "subtasks": [
+          {
+            "title": "Write approval procedure",
+            "description": "Cover approve, reject, reasons and escalation."
+          },
+          {
+            "title": "Configure release on approval",
+            "description": "Release approved items to the next load."
+          }
+        ]
+      },
+      {
+        "ref": "s30",
+        "featureRef": "f3",
+        "title": "Load future-dated changes as soon as they are received",
+        "asA": "Enrollment Hub",
+        "iWant": "to send changes with a future effective date to PlanCore 6 in the load for the file that carries them",
+        "soThat": "the system of record knows about the change in advance",
+        "acceptance": [
+          {
+            "given": "a change received on 10 June effective 1 July",
+            "when": "the file loads on 10 June",
+            "then": "PlanCore 6 holds the change with a 1 July effective date"
+          },
+          {
+            "given": "a future-dated change refused by PlanCore 6",
+            "when": "the load results are read",
+            "then": "it goes to the suspense queue with the PlanCore 6 reason"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Uses the change path. The work is passing the effective date through and testing it.",
+        "workType": "load",
+        "dependsOn": [
+          "s2"
+        ],
+        "componentRef": "CMP-17",
+        "requirementIds": [
+          "REQ-062"
+        ],
+        "cites": [
+          "S-181",
+          "B:S-39"
+        ],
+        "subtasks": [
+          {
+            "title": "Pass future effective date",
+            "description": "Carry the date into the change transaction."
+          },
+          {
+            "title": "Test future-dated loads",
+            "description": "Cover accepted and refused changes."
+          }
+        ]
+      },
+      {
+        "ref": "s31",
+        "featureRef": "f3",
+        "title": "Make future-dated changes take effect on their effective date",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "confirmation that each future-dated change becomes active on its effective date",
+        "soThat": "members see the right coverage on the right day",
+        "acceptance": [
+          {
+            "given": "a change loaded on 10 June effective 1 July",
+            "when": "member lookup is run on 30 June and 1 July",
+            "then": "the old details show on 30 June and the new details show on 1 July"
+          },
+          {
+            "given": "a future-dated change that is not active on its effective date",
+            "when": "the daily effective-date check runs",
+            "then": "the member is listed for operations follow-up"
+          }
+        ],
+        "points": 3,
+        "estimateReasoning": "Mostly verification in the test region, plus a daily check.",
+        "workType": "other",
+        "dependsOn": [
+          "s30",
+          "s22"
+        ],
+        "componentRef": "CMP-17",
+        "requirementIds": [
+          "REQ-063"
+        ],
+        "cites": [
+          "S-181",
+          "B:S-39"
+        ],
+        "subtasks": [
+          {
+            "title": "Verify effective-date behaviour",
+            "description": "Test in the masked region across dates."
+          },
+          {
+            "title": "Add daily effective-date check",
+            "description": "List changes not active on their date."
+          }
+        ]
+      },
+      {
+        "ref": "s32",
+        "featureRef": "f3",
+        "title": "Train analysts on retroactive approvals and limits",
+        "asA": "Enrollment Operations Analyst",
+        "iWant": "training on approving held retroactive additions and handling terminations beyond the allowed period",
+        "soThat": "I make consistent decisions on retroactive changes",
+        "acceptance": [
+          {
+            "given": "an analyst has completed the session",
+            "when": "they work three practice held additions",
+            "then": "each one is decided with a recorded reason"
+          },
+          {
+            "given": "a trainee approves a practice item that should have been rejected",
+            "when": "the check is marked",
+            "then": "the trainee repeats the session before working live items"
+          }
+        ],
+        "points": 2,
+        "estimateReasoning": "One short session using the new procedure.",
+        "workType": "training",
+        "dependsOn": [
+          "s29"
+        ],
+        "componentRef": "CMP-26",
+        "requirementIds": [
+          "REQ-060",
+          "REQ-061"
+        ],
+        "cites": [
+          "S-179",
+          "S-180"
+        ],
+        "subtasks": [
+          {
+            "title": "Prepare practice items",
+            "description": "Build held additions and over-limit terminations in test."
+          },
+          {
+            "title": "Run session and check",
+            "description": "Record pass or fail for each analyst."
+          }
+        ]
+      }
+    ]
+  },
+  "provider": "claude",
+  "model": "opus",
+  "createdAt": "2026-12-14T00:41:42.207Z"
+}
