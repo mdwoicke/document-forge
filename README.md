@@ -23,6 +23,7 @@ Document Forge turns a BRD or FRD, plus optional context files, into a delivery 
 - [Documents produced](#documents-produced)
 - [Removing items](#removing-items)
 - [Jira](#jira)
+- [The requirements register: from register sheet to Jira file](#the-requirements-register-from-register-sheet-to-jira-file)
 - [The automation project](#the-automation-project)
 - [Getting test results in](#getting-test-results-in)
 - [When the BRD changes (version 2)](#when-the-brd-changes-version-2)
@@ -147,7 +148,7 @@ The app binds to every network adapter and may also be published through a tunne
 - **Signed out, `/api/system` answers with the app name and the internal-use notice only.** The version, port, network addresses and QR code are shown after sign-in.
 - **No caching of API answers:** every `/api/` response, exports and downloads included, carries `Cache-Control: no-store`, so project data is not kept in a browser or proxy cache.
 - **Results upload token:** `POST /api/ingest/<project key>` with the `x-forge-token` header. Only a SHA-256 fingerprint of the token is stored; the token itself is shown once, when it is issued (an author or admin presses **Issue upload token**; opening the page never issues one) or rotated by an admin. Tokens stored in plain text by earlier builds are converted to fingerprints when the server starts and keep working. Wrong tokens go through the same slow-down as failed sign-ins (per project key and per address) and every refused or unreadable upload is in the audit log (`ingest.fail`), without the token.
-- **Audit log:** besides changes, it records who viewed the stakeholder register (counts only, never names), refused results uploads, and for question answers only their length, never their words.
+- **Audit log:** besides changes, it records who viewed, changed or downloaded the stakeholder register (counts and record ids only, never names), refused results uploads, and for question answers only their length, never their words.
 
 ### What each role can do
 
@@ -160,9 +161,16 @@ The app binds to every network adapter and may also be published through a tunne
 | Confirm a Jira rollback (so the author who pushed is not the only one deciding) | yes | no | yes | no |
 | Review gates: confirm, dismiss or add a review. Objectives: confirm, dismiss, add or remove a link between a requirement and an objective, read build status from Jira | yes | yes | yes | no |
 | Who waits on whom: confirm, dismiss or reopen a suggested link, add or remove a link, change the date of an added delivery, acknowledge an alert, read dates and status from Jira | yes | yes | yes | no |
+| Plan > Stakeholders: name a person for a role, link a role to a person, mark a role as asked, correct what was read from a document, leave an entry out, clear any of these, read names again from a file | yes | yes | no | no |
 | Who waits on whom: save the plan as the baseline, add a link to the backlog. Questions: set the follow-up time | yes | yes | no | no |
 | Review gates: set a lead time, switch a review type on or off. Objectives: confirm an objective, mark one as not an objective, add one. Traceability: build a review package | yes | yes | no | no |
+| Register: download the check (Excel), the Jira file (CSV or Excel) and the feature forms (Word or zip) | yes | yes | yes | yes |
+| Register: download the flow coverage (Excel), the register workbook with Forge's changes and the baseline tags (Excel); try the Plan what-ifs without saving | yes | yes | yes | yes |
+| Register: acknowledge the check's warnings, record a feature's sign-off state | yes | yes | yes | no |
+| Register: upload, map, import or replace the register, set Solution, leave rows out of Jira or move them, dismiss and put back findings, make, change, merge, split and delete features, save the Jira profile, switch shared Jira mode on or change the team label, upload or remove the form template | yes | yes | no | no |
+| Register: upload, match and remove flow files, set the callout marker, link callouts or make a feature from one; save capacity, point ranges, waves and day one, and confirm a Plan what-if; preview and record Jira keys; upload, map and delete the current-system document, confirm, change or clear baseline tags and "existed before" links | yes | yes | no | no |
 | See the results ingest token | yes | yes | no | no |
+| Register: remove the register, switch shared Jira mode off | yes | no | no | no |
 | Rotate the ingest token, delete a project | yes | no | no | no |
 | Users, model provider and keys, Jira site and token, run the evaluation set | yes | no | no | no |
 
@@ -259,7 +267,7 @@ The app uses a navy colour scheme with a faint checkered grid behind the page. D
 - **Stage list (left rail).** The eleven stages in order, each with its state. `[` collapses it. `Alt+1` to `Alt+9`, `Alt+0` and `Alt+-` go to stages 1 to 11.
 - **Next button.** At the bottom of each stage, once it is approved (or on a stage with no approval step), a **Next: <n>. <stage>** button goes to the next stage. `Alt+N` does the same.
 - **Back button.** The top bar shows **Back to <page>** on every page. It returns to the page you came from, not just the stage before. `Alt+Left` does the same.
-- **Trace strip.** Select an item and press `T` (or `Enter`) to open its trace under the work: source sentence, requirement, story, component, test, Jira issue and result. `X` makes it taller and shows every card in full, `Shift+X` shows it full screen, and dragging its top edge resizes it. `Esc` clears it.
+- **Trace strip.** Select an item and press `T` (or `Enter`) to open its trace under the work: source sentence, requirement, story, component, test, Jira issue and result. `X` makes it taller and shows every card in full, `Shift+X` shows it full screen, and dragging its top edge resizes it. When the item is a question, its answer form stands beside the flow chart in a wide window and above it in a narrow one; **Pop out flow chart** shows the chart alone, full screen, and `Esc` or **Back to the question** returns to the form with anything typed kept. `Esc` clears it.
 - **Source panel.** The cited sentences on the right. `]` folds it; drag its edge, or use the arrow keys on it, to resize.
 - **Command palette.** `Ctrl+K` goes to any stage, finds any item and runs the actions the current page offers.
 - **Waiting for a person.** The amber badge in the top bar counts open questions, answers to confirm and approvals waiting, for example "16 answers to confirm" or "25 answers needed" when some questions are still open. Choosing it opens the list, grouped by kind, each item a link.
@@ -310,7 +318,7 @@ Every live result is recorded, so a project processed live can later be replayed
 
 ### Where keys are stored
 
-- API keys and the Jira token are stored in the database encrypted with AES-256-GCM. Stakeholder names, roles and organisations read from documents are encrypted with the same key. The key is the file `data\secret.key`, unless the environment variable `FORGE_SECRET_KEY` is set (see below).
+- API keys and the Jira token are stored in the database encrypted with AES-256-GCM. Stakeholder names, roles and organisations read from documents, and those typed on **Plan > Stakeholders**, are encrypted with the same key. The key is the file `data\secret.key`, unless the environment variable `FORGE_SECRET_KEY` is set (see below).
 - **On Windows, file permissions do not protect `secret.key`:** the app asks for owner-only access when it creates the file, but Windows ignores that, so anyone who can read the `data` folder can read the key next to the database it unlocks. Keep the key outside the data folder by setting `FORGE_SECRET_KEY` to it (32 bytes as base64), or keep the data folder on an encrypted volume (BitLocker) under your own user profile. To move an existing key into the variable, run `[Convert]::ToBase64String([IO.File]::ReadAllBytes('data\secret.key'))`, set `FORGE_SECRET_KEY` to the result for the account that runs the server, start the server once to check it, then delete `data\secret.key` and keep the value in your password manager. If the variable is set and differs from an existing `secret.key`, the server refuses to start instead of making the stored secrets unreadable.
 - Keys are write-only: the browser can see whether a key is stored, never its value.
 - The server's request log records method, path, status, time and user only. It never logs request bodies, cookies, headers or query strings.
@@ -319,11 +327,11 @@ Every live result is recorded, so a project processed live can later be replayed
 
 ### What leaves the computer
 
-With replay, nothing. With a live provider, only the text of each step's prompt: the stage instructions, and the **scrubbed** source sentences and graph items the step needs. Sentences are scrubbed at intake: social security numbers, phone numbers, email addresses, dates of birth, member and subscriber ids, medical record numbers, NPIs, street addresses, labelled names, account numbers and IP addresses are masked. The original uploaded file is not kept: it is read, scrubbed and discarded, and only its size and SHA-256 fingerprint are stored. Nothing in the app re-reads or downloads it. (Folders under `data\uploads\` from earlier builds can be deleted.) The scrub report is shown on the Intake screen. Meeting transcripts are scrubbed the same way, and their speaker labels are replaced by role placeholders before anything is stored; the decision trail sends only those scrubbed sentences (see [Decisions from meetings](#decisions-from-meetings)). Text that people type into the app (answers to questions, edited or added requirements) is not scrubbed and can be included in later prompts as typed, so do not type personal data. Pattern-based masking can miss things: it catches identifiers, dates, phones, e-mails and labelled names ("Patient: ...", "Member Jane Doe", "Dr. ..."), but an unlabelled name in running text ("Call Maria Gonzalez") may remain. The Intake screen says so. Check before running a live model, which is why the data rule above still applies.
+With replay, nothing. With a live provider, only the text of each step's prompt: the stage instructions, and the **scrubbed** source sentences and graph items the step needs. Sentences are scrubbed at intake: social security numbers, phone numbers, email addresses, dates of birth, member and subscriber ids, medical record numbers, NPIs, street addresses, labelled names, account numbers and IP addresses are masked. The original uploaded file is not kept: it is read, scrubbed and discarded, and only its size and SHA-256 fingerprint are stored. Nothing in the app re-reads or downloads it. (Folders under `data\uploads\` from earlier builds can be deleted.) The one exception is a requirements register: it is kept as uploaded and not scrubbed, because its rows must reach Jira word for word, and no model ever reads it (see [The requirements register](#the-requirements-register-from-register-sheet-to-jira-file)). The scrub report is shown on the Intake screen. Meeting transcripts are scrubbed the same way, and their speaker labels are replaced by role placeholders before anything is stored; the decision trail sends only those scrubbed sentences (see [Decisions from meetings](#decisions-from-meetings)). Text that people type into the app (answers to questions, edited or added requirements) is not scrubbed and can be included in later prompts as typed, so do not type personal data. Pattern-based masking can miss things: it catches identifiers, dates, phones, e-mails and labelled names ("Patient: ...", "Member Jane Doe", "Dr. ..."), but an unlabelled name in running text ("Call Maria Gonzalez") may remain. The Intake screen says so. Check before running a live model, which is why the data rule above still applies.
 
 **Staff and stakeholder names (scrub profiles).** Each document version records the scrub profile it was scrubbed with. Profile 2, used for every upload since this was added, also removes the names of staff and business stakeholders: everyone the stakeholder reader finds in the file before scrubbing (authors, owners, approvers, attendees, sponsors, and names in sign-off and revision tables), plus everyone already found in the project's other documents, is replaced everywhere in the stored text by a role placeholder such as `[Staff: Enrollment Operations Manager]` (or `[Staff: Person 3]` when no role is stated), including variants such as "G. Whitlow", "Mr Whitlow" and the first name or surname on its own. Names after Owner, Author, Approver, Reviewer, Attendee, Prepared by and Sponsor labels are removed too. Names in running text are removed as well: a name followed by a role in brackets ("<first name> <surname> (QA lead)"), and a two or three word name after call, contact, ask, email, cc, per, with, from, by or to when a role, a comma or the end of the clause follows. Organisation, system and glossary names are left alone, including any name the document defines with a short form in brackets. Each version records how many staff names were replaced. If the stakeholder reader fails on a version, the version says that staff names were not removed and asks for the file to be uploaded again; a version with no scrub profile recorded is labelled "staff names not removed".
 
-The limits, stated plainly: a name in a pattern not listed above, such as "Escalate to <name> if", is not caught; a name found only in running text is not remembered for the project's other documents; and there is no action to remove staff names from an existing version other than uploading the file again. The real names stay only in the encrypted stakeholder table on this computer, shown on **Plan > Stakeholders** to signed-in users; they are never sent to a model or written to logs or the audit log. Documents uploaded before profile 2 keep their stored text (generated items cite it), so their staff names were sent to the model as written: the source panel and **Plan > Stakeholders** say so for each such document, and uploading the file again as a new version applies profile 2. **The shipped sample is pinned to profile 1** and is labelled "This is the shipped synthetic sample. It is pinned to the earlier scrub rules so its recorded model calls replay offline; its names are invented." It is synthetic, and its recorded model calls were made with profile 1 text and are replayed by exact match, so changing its text would stop offline replay.
+The limits, stated plainly: a name in a pattern not listed above, such as "Escalate to <name> if", is not caught; a name found only in running text is not remembered for the project's other documents; and there is no action to remove staff names from an existing version other than uploading the file again. The real names stay only in the encrypted stakeholder table on this computer, shown on **Plan > Stakeholders** to signed-in users; they are never sent to a model or written to logs or the audit log. Names typed on that tab for roles nobody is named for follow the same rules and are added to the names removed from later uploads, when they are written in plain letters as two or three capitalised words; see [Plan](#plan-sprints-dates-critical-path-and-stakeholders) for the limits. Documents uploaded before profile 2 keep their stored text (generated items cite it), so their staff names were sent to the model as written: the source panel and **Plan > Stakeholders** say so for each such document, and uploading the file again as a new version applies profile 2. **The shipped sample is pinned to profile 1** and is labelled "This is the shipped synthetic sample. It is pinned to the earlier scrub rules so its recorded model calls replay offline; its names are invented." It is synthetic, and its recorded model calls were made with profile 1 text and are replayed by exact match, so changing its text would stop offline replay.
 
 ## The eleven stages
 
@@ -344,6 +352,8 @@ The stages run in order. Each one is locked until the previous gate is approved.
 | 11 | Test progress | no | Results dashboard and the readiness verdict | none |
 
 Anything not supported by a source sentence is marked as an assumption and shown in amber until a person confirms it.
+
+A register project does not use the model stages: Understand, Quality gate, Design, Backlog, Test cases and Documents are switched off and say so, and its work happens on **Register** (see [The requirements register](#the-requirements-register-from-register-sheet-to-jira-file)).
 
 The Understand stage reads every uploaded document that states requirements. When an FRD is uploaded beside the BRD, each functional requirement is extracted as a requirement in its own right, with its own id (for example `FR-101`) and its own source sentence, even where it refines a business requirement; where the numbers or wording differ, the quality gate raises the difference.
 
@@ -408,6 +418,22 @@ node scripts/backfill-stakeholders.ts --base http://localhost:4850 --user admin 
 
 Use `--dir <folder of the original files>` instead of `--sample` for another project. Names are never printed.
 
+**Naming the roles nobody is named for.** A role that questions, risks or approvals are routed to, with no person named in any document, shows "No named person yet". **Roles with no named person** at the top of the tab lists them, the role with the most waiting first, and an author or admin fills them in there: type a name (and, if useful, an organisation or team) for as many roles as you know and choose **Save N changes** once. Nothing is saved before that. For each role you can instead:
+
+- **Use a suggested person.** When somebody already in the register holds a role of the same kind under another title (a Business Sponsor and an Executive Sponsor, a Project Manager and a Program Director), the row offers "Use <name>". It is only an offer: nothing is linked or counted until you save it. The row then shows the name with "Same person as <role>".
+- **Tick "Asked, no name yet".** The row stays amber and shows the date it was asked.
+- **Copy a request for the names.** Copies a short text with the roles and how much waits on each, and no names, to paste into your own email. The app sends nothing.
+
+Every row of the register has a **Change** button (author or admin). It changes or clears a name typed here, adds a second person for the same role, removes a link, corrects a name, role or organisation that was read from a document (the source document is not changed; the row shows "Corrected here" and what the document reads), or leaves an entry out of the register (a phrase read as a person, a role nobody holds). Entries left out are listed under **Left out** at the bottom with **Restore**. Clearing deletes the record.
+
+What a person typed is kept apart from what the documents say and is never overridden by them. When a later upload, a new version or reading names again makes a document name somebody for a role that has a typed name: the same name shows "Also typed here"; a different name shows both rows, a banner counts the conflict, and a person chooses **Both hold this role** or removes the typed name. Deleting a document does not delete anything typed here. A typed name for a role that nothing in the project names any more stays, marked as such, until somebody removes it. A linked row keeps its name if the person it was linked to is later named differently or their document is deleted, and says the link no longer holds. A correction or left-out entry about a person no document names now is listed under **Left out** so it can be removed.
+
+Rules for typed names: name and organisation only. Email addresses, web addresses, phone numbers and other numbers are refused. They are stored encrypted in their own table (`stakeholder_edits`) with the same key as the names read from documents, and are never written to the audit log (it records how many changes of which kind, and record ids), to server logs, or sent to a model. They appear where register names already appear: this tab, and the documents that list people (RACI, RAID log, Scrum events, release documents) and their exports. They do not appear in the Questions queue, Share packs, Role home, Review gates, Who waits on whom or the Quality gate. Two limits, stated plainly: a saved version of a document, and a **Refresh documents** run, keep the names the document showed at that moment in the database as ordinary text, like the rest of the document, until that version is deleted; and a typed name is removed from documents uploaded afterwards only when it is written in plain letters as two or three capitalised words ("Dana Whitfield"); a one-word name, a name with an accent, an apostrophe or a capital inside a word ("O'Dell", "McMarsh"), a name in another script and text already stored are not changed. The screen says so under such a name as it is typed, and such a name is also not masked on Who waits on whom if a document's text holds it.
+
+**Download the register (CSV)** (any signed-in role) gives the table as a file after a warning: the file holds real names and is outside the app's protection once downloaded. The audit log records the download with row counts only.
+
+API: `GET /api/projects/<KEY>/stakeholders` (the register, with `gaps`, `hidden` and what was recorded per row), `POST /api/projects/<KEY>/stakeholders/edits` (admin, author; up to 50 changes, saved all or none; contract in `shared/stakeholder-edit.ts`), `GET /api/projects/<KEY>/stakeholders/export.csv`.
+
 ## Documents produced
 
 Every document is a view of the project graph, so an edit to an item shows up in every document that uses it. Each document can be edited block by block (edits are kept and marked "edited"), saved as a version, compared with earlier versions and exported. There are 31:
@@ -466,7 +492,7 @@ Anything in the graph can be removed: a requirement, story, test, risk, question
 
 ## Jira
 
-Document Forge targets **Jira Cloud**. There are two routes: import a CSV file yourself, or push through the REST API.
+Document Forge targets **Jira Cloud**. There are two routes: import a CSV file yourself, or push through the REST API. While [shared Jira mode](#shared-jira-mode) is on (it is turned on at a register project's first import, and only an admin turns it off), the dry run, push and rollback of Route 2 are refused and you import a file yourself. A register project's file comes from **Register > Jira file**, not from this stage.
 
 ### Route 1: CSV import (no API token needed)
 
@@ -512,6 +538,382 @@ node --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts --proj
 Then, in **Settings > Jira**, use site `http://127.0.0.1:4899`, any email, and the API token `fake-token`. The fake keeps everything in memory: stop it and its issues are gone. Its own pages `http://127.0.0.1:4899/__state` (everything it holds) and `POST /__reset` help when checking a push.
 
 **Not verified against a real Jira site.** The REST push, re-push and rollback were built from Atlassian's published API specification and verified against the bundled fake Jira only (connection test, mapping, dry run, confirm, idempotent re-push and rollback). No real Jira credentials were available, so no dry run has been made against a real site. Xray and Zephyr Scale were tested against local fakes only. Data Center and Server editions are not supported.
+
+## The requirements register: from register sheet to Jira file
+
+A requirements register is a reviewed spreadsheet in which each row is one requirement that must reach Jira word for word. Beside the register sheet it usually has a capability map (a numbered tree such as 2, 2.1, 2.1.1, where struck-through capabilities are descoped) and a Flow Inventory sheet listing the process flows. The register lane turns such a workbook into a Jira import file (CSV or Excel) with the tree Initiative > Parent Epic > Epic > Story > Sub-task, and a Word feature form for each feature. Everything in it runs on rules: no model reads a register row, and no row is rewritten, split or merged. Nothing is written to Jira; you import the file yourself.
+
+### When to use this lane
+
+Use it when the requirements are already agreed in a register and must go to Jira as typed. Use the eleven stages when a BRD or FRD has to be read and turned into requirements.
+
+- **A project of its own.** A register is imported into a new, empty project. A project that already has source documents or generated items refuses it ("This project already has documents or generated items. A register needs a project of its own: make a new project and import it there."). On the first import the project becomes a **register project** and shared Jira mode goes on.
+- **A register project takes no other documents.** An ordinary upload on Intake is refused and nothing is stored: "This is a register project. It takes only the requirements register, which is kept word for word, so other documents are not read here. Use another project for them."
+- **A register project uses no model.** The model stages (Understand, Quality gate, Design, Backlog, Test cases and Documents) say "This is a register project. Its rows are kept word for word and no model is used in it, so this step is switched off." The server refuses them too, along with drafting suggested assumptions, change uploads and changes, reading meetings for decisions and proposing a flow change. Each refusal is in the audit log (`register.model-refused`). The Jira stage says "The Jira file of this project is made from the register." with a link to **Register > Jira file**.
+- **Register** appears in the left rail only for a register project; before the first import, the Intake tick box opens it. It has nine tabs in the order of the work, each with its own address (`#/p/<KEY>/register/<tab>`): **Set up**, **Rows**, **Check**, **Features**, **Flows**, **Plan**, **Jira file**, **Feature forms** and **Baseline**. The write-back to the register workbook, with recording Jira keys, sits at the end of **Set up** once a register is in use. On a narrow screen the tab strip wraps to a second line instead of scrolling sideways; Home, End and the arrow keys reach every tab.
+- **The workbook is kept as uploaded.** Unlike every other upload, the register workbook is not scrubbed and is kept on disk in `data\register\<project id>\` (a newer copy needs the original, and the rows must stay word for word). The flow files go in its `flows\` folder and the current-system document in its `baseline\` folder. Its cells are stored in the database as typed. The data rule at the top of this page applies in full: synthetic or scrubbed registers only.
+- **Removing a register** (admin only, **Remove the register** on Set up, after a confirmation) deletes the rows, features, flow files and their callouts, the plan settings and waves, the baseline and its tags, and the whole folder `data\register\<project id>\`. The project stops being a register project, shared Jira mode goes off and the team label is cleared. Nothing in Jira is touched.
+- **Deleting a project** (admin only) removes the same folder with it. When the folder cannot be removed, the answer and the audit entry say so.
+
+### The path, step by step
+
+1. **Intake tick box.** On **Intake**, tick **This workbook is a requirements register** and choose or drop one Excel workbook (.xlsx). While the box is ticked the file never goes to the ordinary upload. It opens on **Register > Set up**. **Choose the register workbook** on Set up does the same.
+2. **Set up and the column mapping.** Forge looks for the register sheet by its header names in the first 15 rows: Capability, Capability Blueprint, Source, Final Requirement, Solution, Future State Process Map, Technical Inventory Item, Feature, New for new system, Notes and Jira key, compared without case or punctuation. It also finds the capability map sheet and the Flow Inventory sheet. Set up shows every field with its column, its header and the first cell under it, the counts (rows read, blank rows skipped, header rows repeated further down and skipped, hidden rows, which are read like any other, capabilities, descoped and partly struck capabilities, flows) and any problem in plain words. Nothing is guessed from the data: a field with no matching header stays unmapped, and Final Requirement must be chosen. Change any sheet, the header row or a column, then press **Import N rows**. **Discard this upload** drops it. The mapping is saved with the register; **Change the mapping** opens the kept copy again and nothing changes until you import.
+   - Each row becomes one requirement with an id `R-0001`, `R-0002` and so on, cited by sheet and row. An id is never given twice in a project.
+   - A row's capability is the number at the start of Capability Blueprint, else of Capability, else the one capability whose title matches the cell exactly.
+   - On the capability map, each row with a number and a title to its right is a capability. A capability whose number or title is struck through as a whole is **descoped**, and so is everything under it. A title struck through only in part stays in scope and is flagged.
+   - A formula cell gives its last calculated value and is flagged; a merged cell is read from its first cell; a date is written as YYYY-MM-DD.
+3. **Rows and Solution.** The Rows tab shows the capability map as a tree with row counts and the rows as a table, with filters by Solution (Dev, Config, Business Process, blank, not one of the three), by state (under a descoped capability, waiting for a decision, trimmed, left out of Jira, no capability) and by words. Opening a row shows the Final Requirement as stored ("This is the text that reaches Jira and the feature form, exactly as kept"), the cell as read, what was trimmed, what the reader noticed and every other cell. **Solution** is one of exactly three values: Dev, Config or Business Process, compared without case and with spaces collapsed. Anything else (Development, BP, Dev/Config) is never mapped by Forge, and a blank stays blank. An author or admin selects rows and uses **Set Solution to**.
+4. **Decisions for rows under a descoped capability.** Every such row needs a decision: **Leave out of Jira** (with an optional reason) or **Move to another capability** that is in scope. **Put back into Jira** undoes it. Only a row under a descoped capability, or whose requirement is struck through in the register, can be left out of Jira; any other row must be fixed. A person's move wins over the sheet.
+5. **Check and the gate.** See [The check and its gate](#the-check-and-its-gate).
+6. **Features.** See [Features of a register](#features-of-a-register).
+7. **Flows.** Upload the team's flow files and link their tech-dev callouts to features. See [Flows and tech-dev callouts](#flows-and-tech-dev-callouts).
+8. **Plan.** Size the features, set capacity and waves, and see whether the Dev work fits by the target date. See [Plan: Dev capacity and priority waves](#plan-dev-capacity-and-priority-waves).
+9. **Jira file.** See [The Jira file](#the-jira-file).
+10. **Feature forms.** See [Feature forms](#feature-forms).
+11. **Write-back and Jira keys.** On Set up, download the register with Forge's changes, and after the Jira import record the keys. See [Write-back to the register workbook](#write-back-to-the-register-workbook) and [Recording Jira keys](#recording-jira-keys).
+12. **Baseline.** Compare the rows with the current system's Jira mapping document. See [Baseline: compare with the current system](#baseline-compare-with-the-current-system).
+
+### The check and its gate
+
+**Register > Check** is the Jira debt check: rules over the imported rows, every finding grouped by rule and naming its rows as links. Rows left out of Jira are skipped. Errors block the Jira file. Warnings need one acknowledgement. Some findings can be dismissed with a reason.
+
+| Rule (id) | Blocks the file | Can be dismissed | What it finds |
+|---|---|---|---|
+| Blank requirement (`requirement-blank`) | yes | no | Final Requirement is blank on a row that has other content |
+| Solution not one of the three (`solution-unknown`) | yes | no | Solution typed as something other than Dev, Config or Business Process |
+| No capability (`capability-missing`) | yes | no | No capability can be read for the row, or its number is not on the map |
+| Row on a top level capability (`capability-top-level`) | yes | no | The row sits on a level 1 capability, so it has no epic |
+| Under a descoped capability, not decided (`descoped-undecided`) | yes | no | The row is under a descoped capability and nobody has left it out or moved it |
+| Requirement struck through (`requirement-struck`) | yes | no | The whole requirement is struck through in the register |
+| Epic or level 1 capability not on the map (`capability-gap`) | yes | no | The row's capability is on the map but its epic (level 2) or level 1 capability is not |
+| Requirement too long for Jira (`requirement-too-long`) | yes | no | The requirement is longer than 30,000 characters |
+| Solution blank (`solution-blank`) | no | no | Solution is blank: no Solution label and no sub-tasks until a person sets it |
+| Solution spelling (`solution-spelling`) | no | no | One of the three values, spelled with other case or spacing |
+| Text in the wrong cell (`displaced-text`) | no | no | Text that looks typed into the wrong cell, with the reason |
+| Dev requirement without a feature (`dev-without-feature`) | no | no | A Dev row with no confirmed feature |
+| Feature on a Config or Business Process requirement (`feature-on-non-dev`) | no | no | A Config or Business Process row with a feature, or text in the Feature column |
+| Near-duplicates (`near-duplicate`) | no | yes | Two requirements at least 80% alike by their words, in the same or different capabilities |
+| Reads like another capability's requirement (`reads-like-other-capability`) | no | yes | No words shared with its own capability's titles and several with another epic's |
+| Flow not in the Flow Inventory (`flow-link-broken`) | no | no | Future State Process Map names a flow that is not in the Flow Inventory |
+| New for new system blank (`new-for-new-blank`) | no | no | New for new system is blank |
+| A person's name in a data column (`person-name`) | no | yes | A data column holds what reads as a person's name |
+| Starts like a formula (`formula-text`) | no | no | A cell is a formula, or starts with =, +, -, @, a tab or a carriage return |
+| Capability partly struck through (`capability-partly-struck`) | no | yes | Part of the row's capability title is struck through on the map |
+| Requirement partly struck through (`requirement-partly-struck`) | no | yes | Part of the requirement is struck through, but the whole text would reach Jira |
+| Capability number typed as a number (`capability-number-as-number`) | no | no | The capability cell is a number, so Excel may have turned 1.10 into 1.1 |
+| Feature anchored on a descoped capability (`feature-anchor-descoped`) | no | no | A feature's anchor is descoped or no longer on the map while rows are still linked to it |
+
+- **The gate** has four states, each in words as well as colour: **Blocked** (errors must be fixed before the Jira file can be made), **Passes with N warnings, not yet acknowledged**, **Passes with N warnings** (acknowledged, with the role and the date) and **Passes**.
+- **Acknowledge N warnings** (reviewer, author or admin) is possible once there are no errors. It covers exactly the open warnings on screen: when any of them changes, or any cell of their rows changes in a newer copy, the gate asks again.
+- **Fixes on the finding itself:** **Normalise N rows** for Solution spelling (one click, audited), **Set all N rows typed this way to** for a Solution that is not one of the three, and **Leave out of Jira** or **Move** for a row under a descoped capability or a struck-through requirement. Other findings are fixed in the register, then a newer copy is uploaded. **Dismiss** (author or admin, with a reason of up to 500 characters) and **Put back** apply to the five kinds marked above.
+- **Download the check as Excel** (any role) gives the sheets **Findings** (one line per finding and row, with what to do) and **How to read this**, for product owners to work through.
+- Each of the two pair rules (near-duplicates and reads like another capability) lists at most 2,000 findings and says so when it stops, and each row is compared with at most 400 candidates.
+
+### Features of a register
+
+A feature groups Dev requirements for sign-off and the developer handshake. It is linked to stories; it is not a level above them. Config and Business Process rows have no feature.
+
+- **Which rows.** Only Dev rows that are not left out of Jira, whose capability is on the map, in scope and at level 2 or deeper, can be in a feature, and a row is in one feature at most.
+- **Anchor and id.** A feature is anchored on an in-scope capability at level 2 or deeper, at or above every row's capability (by default the deepest one they share). Its id is `F-<anchor>-<nn>`, for example `F-2.1.1-01`, and is never used again, also after a delete or a merge.
+- **Proposed groupings.** Forge proposes groupings of the Dev rows in scope that have no feature, by these rules in order, each row taken by the first rule that groups it with another: 1 the same Feature column text in one epic; 2 the same Technical Inventory Item in one epic; 3 the same flow in one epic; 4 the same capability (a group of one is offered too). Inside a rule 4 group of more than 8 rows, rows whose words are at least half the same are offered as smaller groupings (at most 20 per capability). A proposal is never stored and never counted anywhere until a person presses **Confirm** (the name can be changed first) or **Confirm all shown**; **Not a feature** hides it until the page is reloaded; nothing is stored.
+- **Changing a feature** (author or admin): rename it, set a T-shirt size (XS, S, M, L, XL or blank), a priority wave (a whole number from 0 to 999) and an owner (a role or team; text that reads like a person's name is refused), **Add rows**, **Remove** a row, **Split selected rows into a new feature**, **Merge into...** another feature, or **Delete** it.
+- **Sign-off state.** A reviewer, author or admin records the state a person set on the form: Not sent, Sent for sign-off, Signed off or Changes asked. Sign-off happens on the form; Document Forge only records the state.
+
+### The Jira file
+
+**Register > Jira file** shows the tree with a count per level, the profile, the ready JQL and a paged preview of the file rows, and offers **Download CSV** and **Download Excel**. Any role can download. The buttons are off, with every reason listed beside them, while:
+
+- the check is blocked, or its warnings are not acknowledged;
+- a row would be left out of the file without anyone deciding so (no capability, a number not on the map, a level 1 capability, an epic not on the map, a row under a descoped capability with no decision, or a blank requirement);
+- a Description would be longer than 32,767 characters;
+- the hierarchy check finds an error;
+- nothing can be exported;
+- the file would create issues of a type marked as synced and **I know these N issues will sync** is not ticked;
+- for Excel only: the file has more than 20,000 issues (download the CSV instead).
+
+**The tree.** One Initiative (named after the project unless changed). One Parent Epic per in-scope level 1 capability with an epic under it. One Epic per in-scope level 2 capability, also when no row sits under it yet (unless switched off). One Story per row, word for word, under the epic of its capability. Sub-tasks under each story from the template of its Solution; a blank Solution, or one that is not one of the three, gets no sub-tasks. A confirmed feature gets one **feature anchor** issue under the epic of its anchor, but only when its anchor is in scope and at least one of its Dev rows is in the file. Descoped capabilities and everything under them produce nothing. Rows left out of Jira by a person are listed with their count. Every parent row comes before its children.
+
+**The profile** (author or admin saves it; **Go back to the default profile** removes it): the Jira project key; the Initiative name, its issue type and whether it is an issue or a label; the Parent Epic issue type and the same choice; the Epic, Story, Sub-task and feature anchor issue types (Story by default; Jira gets no Feature issue type); whether to write an epic for a capability with no rows; Solution as a label (the default, no Jira admin needed), a field column with a name you choose, or both; a capability label on every story; the sub-tasks per Solution (by default Dev: Development, QA, UAT; Config: Configuration, QA, UAT; Business Process: UAT; at most 8 names per list, 60 characters each, in the order shown); issue types synced to the roadmap tool (up to 20); and extra labels on every issue (up to 10). Each level needs its own issue type. Levels above Epic need Jira Premium or a hierarchy your Jira admin has set up; choose "As a label" when your site does not have them, and the level becomes a label on the issues below it.
+
+**Labels the file writes.**
+
+| Label | On |
+|---|---|
+| The team label, `team-<project key in lower case>` unless changed | every issue |
+| `solution-dev`, `solution-config`, `solution-business-process` | stories with that Solution, unless Solution is written as a field only |
+| `cap-<number>`, for example `cap-2.1.1` | parent epics, epics, feature anchors and stories, while the capability label is on |
+| `feature` | feature anchors |
+| `feature-<feature id>`, for example `feature-F-2.1.1-01` | the feature anchor and its Dev stories |
+| `initiative-<initiative name>`, in lower case | parent epics, epics, feature anchors and stories, when the Initiative is a label |
+| `parent-epic-<number>`, for example `parent-epic-2` | epics, feature anchors and stories, when the Parent Epic is a label |
+| Extra labels from the profile | every issue |
+
+Sub-tasks carry only the team label and the extra labels.
+
+**The columns** are Issue ID, Issue Type, Summary, Description, Parent, one Labels column per label, Register ID, the Solution field column (when Solution is a field), Epic Name, Epic Link and Parent (sub-tasks only). There are no Priority, Story Points, Sprint or date columns: the register has no such data and Forge does not invent it.
+
+**The Excel file** has five sheets: **Issues** (the same table as the CSV), **Import guide** (the steps for Jira Cloud and Data Center for this profile, the field mapping and the word for word notes), **Ready JQL**, **Hierarchy check** (counts per level, stories per Solution, rows left out and why, the stories written in a no-format block or that may not show word for word, then one line per issue with its parent) and **Register text** (each story's requirement exactly as stored).
+
+**Ready JQL**, on the tab and in the Excel file, starting `project = <Jira key> AND labels = <team label>`: all of the team's work; Dev only, Config only and Business Process only; Dev without a feature; one line per epic by capability (while capability labels are on); and one line per feature. With Solution as a field, the lines use the field and assume a select list with the three values.
+
+### Feature forms
+
+**Register > Feature forms** makes one Word form per feature, for business sign-off and the developer handshake.
+
+- **The outline.** Until the team's template is uploaded, every form uses the built-in outline (Feature summary, Requirements in this feature, Future-state process, What is new against the current system, Assumptions and open questions, Size, Jira, Sign-off) and says "Outline assumed until the team's template arrives." An author or admin can upload the team's template (.docx, up to 20 MB). Its Heading 1 to Heading 3 paragraphs become the outline (at most 200). Each heading is matched to a part of the form by its words; a heading that matches nothing is kept with "To be completed by the team", and parts no heading took go at the end under "Added by Document Forge". **Remove the template** returns to the built-in outline. The template is read for its headings only, never through Intake or the scrubber, and a file with a DOCTYPE or ENTITY declaration is refused.
+- **What a form holds.** A summary (id, name, project, anchor capability, owner, priority wave, sign-off state as recorded, counts); the requirements word for word, one paragraph per line, with Register ID, sheet and row, Source and capability; the flows the rows cite with their Flow Inventory entry, then one line `Flow file for <flow>: <file name>` per flow file uploaded on Flows, and under "Tech-dev callouts this feature covers" a table of the callouts a person linked to the feature (flow, reference or "No reference", the callout text as typed), or the sentence that none is linked yet (or that no flow file is uploaded for the flows the rows cite); what is new against the current system (New for new system as typed, or "not stated"), and `Existed in the current system as: <old feature> (<keys>)` once a person confirmed it on Baseline (the keys are those of that old feature's items that the feature's rows have a confirmed Carried or Changed tag for, else every item of it); assumptions and open questions, highlighted by rules only (Notes that mention an assumption, TBD, TBC, to be confirmed, an open question or a question mark, and every open finding of the check on the feature's rows); the T-shirt size; the Jira keys recorded on the rows, from the register's Jira key column or from **Record Jira keys** on Set up ("Not imported yet" until there is one) and the feature label; and a sign-off table (Name, Role, Decision, Date, Signature, three empty rows) with the state recorded in Document Forge.
+- **The flow picture is not drawn.** The form names the flow file and lists the linked callouts; it says so in the form ("The flow picture is not drawn in this form: it names the flow file of each cited flow.").
+- **Preview, Download Word, Download all.** The preview shows the same headings and parts as the Word file, made from the same data. **Download all** gives every form in one zip, up to 200 forms; above that, download them one by one.
+
+### Flows and tech-dev callouts
+
+**Register > Flows** reads the team's flow files for tech-dev callouts. A callout is a candidate feature: a person links it to a feature, or makes a feature from the Dev rows that cite its flow. No model reads these files, and nothing is linked or made by Document Forge on its own.
+
+- **A door of its own.** Flow files are uploaded on the Flows tab only (author or admin), never through Intake, and never become source documents. Each is kept in `data\register\<project id>\flows\` under its file id (`FF-001` and so on), not under the name it was uploaded with. A project with no register refuses the upload: flow files are matched to its Flow Inventory.
+- **Files and limits.** draw.io (`.drawio` or `.drawio.xml`) or Visio (`.vsdx`), up to 20 MB each. The compressed parts of one file (draw.io pages, or the page parts of a Visio file) may unpack to 16 MB together, whatever sizes the file declares. One file holds at most 20,000 shapes, and at most 2,000 callouts are kept from one file; a file with more is refused (split the diagram, or use a marker that only tech-dev shapes hold). A callout's text is cut at 2,000 characters and its reference at 40. A file that declares its own XML entities (a DOCTYPE) or a password-protected Visio file is refused; a draw.io page that cannot be unpacked is skipped with a warning.
+- **Matching a file to a Flow Inventory entry.** By the file name only, never the content, compared without folder, extension, case or punctuation, in this order: the entry's link (its file name), the entry's name, then the entry's reference at the start of the file name (`FL-01-enrollment-intake.drawio` is FL-01). The first test that finds exactly one entry wins. A test that finds several entries, or no test that finds one, leaves the file **Not matched to a flow** for a person to choose. A person can always choose the entry, or none, in the file's row, and that choice is kept when the file is uploaded again. After a newer copy of the register, each file's entry is looked up again by its reference and name.
+- **The callout rule, ASSUMED until the team's real flow files arrive** (the tab says so in amber). A callout is a shape whose text holds the marker: by default `tech-dev`, also matched as `tech dev` or `techdev`, in any case. Its reference is the first word after the marker that holds a digit, with a trailing `:`, `;`, `,`, `.` or `)` dropped: `TD-012`, `#14` or `15` (in "Tech-Dev ref 41:" the reference is `41`). A callout with no such word is kept and shown as **No reference**; a reference used more than once in one file is marked. The callout text is the shape's text with any markup removed, otherwise as typed, and is shown as text only. An author or admin can change the marker (2 to 40 letters, digits, spaces, hyphens or underscores, starting and ending with a letter or digit); every kept file is then read again with it and the links carried over. A blank marker goes back to `tech-dev`.
+- **Linking and making a feature.** For each callout the tab lists the Dev rows that cite its flow (the row's Future State Process Map names the flow, read as the check's flow rule reads it) and the features those rows are in. A person links the callout to an existing feature (a feature may have many callouts, a callout one feature) or uses **Make a feature** with the free Dev rows they tick. The feature is made by the ordinary feature rules (the anchor is by default the deepest capability the rows share; the name is the callout text cut at a word to 200 characters, and can be changed first), and the callout is linked to it. Deleting a feature unlinks its callouts; merging features moves their callouts to the feature that remains.
+- **Uploading again replaces by name.** A file with the same name as a kept one (apart from capitals and spaces at the ends) replaces it: the same file id, its callouts read again, and each link moved to the new callout with the same reference and the same occurrence of it (the second `TD-021` to the second `TD-021`; a callout with no reference by its shape). A link whose callout is gone is kept and listed under **Links whose callout is gone** until a person removes it, or comes back when an upload brings the callout back. **Remove** drops a file and its callouts; their links are kept and listed the same way.
+- **Coverage.** One sentence at the top gives the counts. **Coverage per flow** lists, for each Flow Inventory entry (and one line for the files not matched to a flow): its files, its callouts, how many are linked and how many have no feature, the features whose rows cite the flow but have no callout of it linked, and the Dev rows citing it with how many are in no feature. Flows with no file, files with no callout and files not matched are counted too. **Download the coverage (Excel)** (any role) gives the sheets **Coverage**, **Callouts**, **Gaps** and **How to read this**.
+- **In the feature form** the flow picture is not drawn: the form names the flow file and lists the callouts linked to the feature (see [Feature forms](#feature-forms)).
+
+### Plan: Dev capacity and priority waves
+
+**Register > Plan** is a forecast of the Dev work: how many story points the features need against how many the Dev team can take on before the target date. It is a forecast, not a commitment, and it is worked out by rules in the browser from one read. It is a tab of the register, not the **Plan** stage: the Plan stage places the stories that the Backlog stage makes, and the Backlog stage is switched off on a register project, so it has nothing to place; a register's features are not Backlog items either.
+
+- **Demand** is the Dev work the features need. Only features are planned, and a feature holds Dev rows only. Each feature's T-shirt size becomes a low and a high number of points, from the team's point range for that size. A feature with no size is listed under **Not sized: left out of the demand** and is not counted.
+- **The range** runs from the low numbers (every feature at the bottom of its size's range) to the high numbers (every feature at the top). Every figure is worked out on both.
+- **Capacity.** A sprint's capacity = developers x points per developer per sprint x (working days / full days), where full days are the sprint's weekdays and working days are those weekdays less the days off, rounded to one decimal place. Capacity by the target date is the sum over the sprints whose last weekday is on or before the target date; a sprint the target date falls inside does not count.
+- **The calendar** is the planner's own (`server\src\plan\holidays.ts`): US federal public holidays on their observed dates, plus the year-end break from 24 December to 1 January. Sprint n starts on the first sprint start plus (n - 1) sprint lengths and ends on the last weekday before the next one starts. The server sends every sprint up to the one the target date falls in, and 26 more, each with its dates, working days and named days off.
+- **Starting numbers, shown as not saved.** Until an author or admin saves them, the tab shows "Not saved yet: these are starting numbers, not the team's." and the sentence under the figures names every number still a starting number. First sprint start: the Monday on or after today. Sprint length: 2 weeks (1 to 6). Target date: the last weekday of the twelfth sprint (after the first sprint start, on or after the last weekday of the first sprint, and at most 5 years after the start). Developers: 3 (a whole number from 1 to 200). Points per developer per sprint: 8 (above 0, at most 1,000, one decimal place). Point ranges: XS 1 to 2, S 2 to 3, M 3 to 5, L 5 to 8, XL 8 to 13 (each above 0, at most 1,000, low not above high).
+- **Priority waves by capability.** A wave (a whole number from 0 to 999) per level 1 and level 2 capability in scope; descoped capabilities are not listed. The team decides the order. Until it saves one, each capability shows its starting wave, "default, not saved", by a rule on the title words: enrol, enroll, eligib, provider, referral or member give wave 1; claim or payment give wave 2; report, correspond, letter or portal give wave 3; anything else wave 2. A title with words of two waves takes the later one, so reporting and correspondence come last. A deeper capability takes the wave of the level 2 or level 1 capability above it, and a wave the team saved beats a starting wave, even a nearer one. A feature's own wave (the same field the Features tab edits) beats both; without it, the feature takes its anchor capability's wave. A feature with no wave at all is placed last.
+- **Day one.** Each feature is needed on day one **Yes**, **No** or **Not said**. Not said counts as day one, and the sentence says how many features are not said.
+- **Placement.** Features are placed in this order: wave, then day one (Yes or Not said) before No, then anchor in capability order and feature number. Each takes capacity from the earliest sprint with room and may run over several sprints. It is done once on the low numbers and once on the high numbers. The sprint table shows each sprint's dates, days off, capacity, what the features use of it on the high numbers and which features are worked in it.
+- **The gap sentence** says the demand, how many features are not sized, the capacity by the target date over how many sprints, and then one of: **Fits** ("It fits, even on the high numbers", with the finish sprint on each), **Fits only on the low numbers** (with the points short and the sprints late on the high numbers), or **Does not fit** ("by the target date it is N to M points short, X to Y sprints late"). When the work does not finish within the sprints sent, it says so instead of a number.
+- **Three what-ifs**, tried in the browser by any role: **Add a developer** (a stepper, up to 20 more and 200 in all), **Move the date** (the earliest sprint end at which the high numbers fit, or the low numbers), and **Defer features not needed on day one** (the features marked No leave the demand and are listed apart under **Deferred: not needed on day one**; once deferred, the button reads **Bring deferred features back**). Each shows the plan as it stands beside the plan with the change. **Nothing is saved until Confirm**, which an author or admin presses, and which writes only what that what-if changes: the number of developers, the target date, or the defer setting. Cancel, or leaving the tab, drops it.
+
+### Write-back to the register workbook
+
+At the end of **Register > Set up**, **Download the register with Document Forge's changes** (any role) gives the kept copy of the team's own workbook, loaded and written again with the same sheets and layout, and with only these cells written:
+
+| Cell | Written when | Where |
+|---|---|---|
+| Solution | the Solution standing in Forge is Dev, Config or Business Process and differs from the cell, so only where someone set or normalised it in Forge. A blank or unknown Solution stays as typed. | The mapped Solution column |
+| Feature | the row is in a feature and the cell differs; written as `<feature id> <name>` | The mapped Feature column; when none is mapped, a column **Forge feature** added once any feature has rows |
+| Jira key | the row has a Jira key recorded | The mapped Jira key column; else an existing column headed Jira key or Issue key whose every value is the key recorded on the row of its line; else an added column |
+| Register ID | every live row on the register sheet | A column headed Register ID whose every value is the Register ID of the row on its line; else an added column |
+
+- **Never written:** the **Final Requirement** cell, and every cell not in the table. A cell Forge would write is also left alone, and listed with the reason, when it holds a formula, an error value or a link, is part of merged cells, or is struck through.
+- **Added columns** go after the last used column of the register sheet, in the order Jira key, Register ID, Forge feature. A column headed **Forge Jira key** or **Forge Register ID** (written by an earlier download) is always used again. When the plain heading is already the team's own column with other values, that column is left as it is and Forge adds its own under the **Forge** heading instead. A second download after importing the write-back adds no column twice.
+- **No room:** when the sheet's last column (XFD) is used, the added columns go in the first wholly empty columns to the right of the register's mapped columns. When there are not enough, the download is refused (409) with a plain sentence: clear that many columns, upload the register again as a newer copy, then download.
+- **Fill and the changes sheet.** Every cell Forge wrote is filled light yellow (its font is kept). A sheet **Forge changes** lists each one: Sheet, Row, Column, Field, Register ID, Before, After and whether it went in a column Forge added, then each cell not written and why. Its first cell starts with the marker "Changes Document Forge wrote into this copy of the register"; that is how Forge knows the sheet is its own. A later download replaces a sheet carrying the marker; a sheet called Forge changes without it is kept, and the new one becomes **Forge changes (2)**, (3) and so on. The register, capability map and Flow Inventory sheets are never removed. Every value Forge writes goes through the formula guard (feature names are typed by people).
+- **What comes through** (the panel and the changes sheet say the same, from `server\src\reqregister\writeback.ts`):
+  - **Tested to survive:** cell values and text, including rich text runs with part of the text struck through; struck-through cells and fonts, fills, borders and number formats; merged cells, column widths, row heights, hidden rows and hidden columns; formulas with their last results, and shared formulas; data validation (drop-down lists), also on a whole column; conditional formatting, frozen panes, filters, named ranges and print areas; links in cells, pictures, Excel tables and hidden sheets; notes on cells that hold a value.
+  - **Tested and lost:** a note on an empty cell is dropped.
+  - **Not tested, so not promised:** charts, pivot tables, slicers, shapes and text boxes; threaded comments (the newer kind of comment) and macros; links to other workbooks and custom XML parts; anything only a workbook saved by Excel itself holds (only workbooks made by Document Forge's own test data were tried). When the kept workbook holds notes, threaded comments, charts, pivot tables, slicers, macros, links to other workbooks or custom XML parts, the panel names them.
+- **Tested round trip:** the download, imported back as a replacement, changes no requirement text, keeps the same row ids, the same struck and partly struck capabilities and the same cell flags, and the cells Forge did not write equal the original value for value.
+- **Importing the write-back copy as a replacement.** **Upload a newer copy** on Set up knows a write-back copy by its Register ID column or its changes sheet, and the replacement preview says what follows. The Feature and Solution cells Forge wrote become the sheet's own cells. Its Jira key column is read the way **Record Jira keys** reads it (joined by Register ID, checked against the sheet, the row number and the requirement text, nothing guessed): only new keys are recorded, on rows that have none and still sit at the same sheet and row; a key that differs from one already recorded, and any line refused, is left for Record Jira keys. **Dismissals lapse** on the rows whose Feature or Solution cell Forge wrote, because a dismissal holds only while every cell of its rows stays the same; the preview says how many, they must be dismissed again on Check, and the acknowledgement of the warnings is asked for again. Recording Jira keys on its own voids no dismissal and no acknowledgement: the Jira key is not part of what a finding is keyed by.
+
+### Recording Jira keys
+
+**Record Jira keys**, under the write-back on Set up (author or admin), records each story's Jira key after the Jira file is imported, so it shows on Rows, on the feature forms and in the next write-back.
+
+- **Accepted files** (up to 20 MB and 60,000 lines): the write-back workbook with the keys typed in its Jira key column, or a Jira export as CSV (comma, semicolon or tab) or Excel (.xlsx). Which one it is is told from the content, not the name: an Excel workbook whose register sheet has a Register ID (or Forge Register ID) heading in its header row is the write-back workbook; anything else is a Jira export. An older .xls file, or the web page some Jira sites give for "Export Excel", is refused with what to do instead.
+- **Preview, then Confirm.** **Choose a file to preview** reads the file and writes nothing. **Record N keys** sends the same file again with the revision and the preview's plan; it is refused (409) when the register or the file differs from what the preview showed. A blank key cell never removes a key.
+- **The join order:**
+  1. The write-back workbook: by its Register ID column, checked against the sheet, the row number and the Final Requirement text (its sha256 after the documented trimming).
+  2. A Jira export, first: a column headed Register ID (also "Custom field (Register ID)"). The key column is the one headed Issue key, else Key, in the first 15 lines.
+  3. Then: the line "Register ID: R-0007" that the Jira file writes in each story's Description (or "Feature ID: F-2.1.1-01" in a feature anchor's).
+  4. Then: a Summary exactly equal to the one the Jira file gives that story or feature anchor, when only one row or feature has it.
+  5. Sub-tasks, epics, parent epics and the initiative are counted apart and never joined.
+- **Agreement checks for a Jira export.** A line joined by a Register ID or Feature ID (2 or 3 above) must also agree with this register, because a shared Jira site holds other teams' issues and every register numbers its rows from R-0001. Every check the file allows must pass, and at least one must be possible: the Summary must be the one the Jira file gives that story or feature anchor; in shared Jira mode the Labels must hold the project's team label; the Description's requirement block must give back the row's text exactly (for a feature anchor, its name). A blank Summary or Description cell is not a check.
+- **The key pattern:** a project key of 2 to 20 capitals, digits or underscores starting with a capital, a hyphen and a number from 1 with at most 9 digits (`^[A-Z][A-Z0-9_]{1,19}-[1-9][0-9]{0,8}$`).
+- **Never guessed.** Every line that cannot be recorded is listed with its reason:
+
+| Reason | What it means |
+|---|---|
+| Not a Jira key, or a formula | The key cell does not match the pattern, or holds a formula (a formula is never read) |
+| No match, or several matches | No row or feature matches the line, or more than one has its exact Summary |
+| Not one of this register's ids | The Register ID or Feature ID is unknown here |
+| Row gone, or left out of Jira | A newer copy left the row out, or the row has no story |
+| Moved, or text changed (write-back only) | The sheet, row number or Final Requirement on the line is not the register's for that row: download the write-back again |
+| Two keys, one row; one key, two rows | The file gives a row two keys, or a key to two rows or features |
+| Key held elsewhere | The key is already recorded on another row or feature |
+| Not shown to be this register's | The ID matches, but the Summary, the team label or the Description does not, or the line has nothing to check it by |
+
+- **Replacing a key.** A key that would replace a different one already recorded is never taken on its own: tick each one, or **Replace all shown**. The preview lists up to 500 items of each kind; the counts are always whole.
+- **The file is not kept.** It is read in memory, and the audit entry holds counts, the file's size and the first 16 characters of its sha256, never its content.
+- **The Jira export layout is ASSUMED** from Jira's usual CSV export until the team's own site's export is tried (column names, custom field names and list formats differ by site); the panel says so.
+
+### Baseline: compare with the current system
+
+**Register > Baseline** compares the register with the current system's Jira mapping document, tags each row **Carried**, **Changed** or **New**, and suggests features that existed before, so their old forms can be reused. It runs on rules only: no model reads the register or the document, and the register's own cells, New for new system among them, are never written.
+
+- **A door of its own.** The document is uploaded on the Baseline tab (author or admin), never through Intake, never a source document. Excel (.xlsx) or CSV, up to 20 MB; an Excel file may unpack to 200 MB in all and hold at most 50 sheets; a sheet is read up to 256 columns and 20,100 rows with text, and at most 20,000 items. An item's text is cut at 30,000 characters. The file is kept as `data\register\<project id>\baseline\current-system.xlsx` (or `.csv`).
+- **Mapping.** Forge guesses the sheet, the header row and the columns from the header words in the first 20 rows (key or id, summary, description, and the old feature or epic name as the group); a person checks, changes and confirms them. Items are read from the rows below the header that have a key or a text, with ids `B-0001` and up in sheet order. The text a row is compared with is the item's Description, or its Summary where the Description is blank. Once a tag or a feature link is confirmed against the items, the columns can no longer change: delete the document and upload it again.
+- **The layout is ASSUMED** until the team's real document arrives: one sheet with a header row, then one item per row, with a key column, a summary and or a description, and the old feature or epic name. The tab says so in amber.
+- **The tags**, per live register row:
+  - **Carried:** the requirement equals an item's text once case, runs of white space, and punctuation and white space at the start and the end are ignored.
+  - **Changed:** not Carried, but the closest item is at least 50% alike by its words.
+  - **New:** neither, or a requirement with no words to compare.
+- **The measure** is the one the check uses for near-duplicates: the words the two texts share divided by all the different words of both, with case and punctuation ignored and small words such as "the", "of" and "and" left out. The check calls two rows near-duplicates at 80%; here 50% is enough for Changed, because a requirement carried over with a few words edited scores lower than a copy. Each row is compared with at most 500 items (an index, not every pair); the tab says how many rows hit that limit.
+- **Suggestions and confirmed tags.** Every tag is a **Suggestion** until a person confirms it. A person confirms one, **Confirm all N suggestions shown**, changes a tag or the matched item, or clears a tag back to the suggestion. Only what a person confirmed or changed is stored. A confirmed tag whose requirement text changed since, or whose matched item is gone, is shown as **Changed since it was confirmed** and the suggestion stands again until someone looks.
+- **Orphaned tags.** A replacement of the register that edits a requirement gives that row a new id, so a tag a person confirmed stays with the old id and the new row shows a suggestion. The tab lists these tags; **Clear them** removes them. While they are kept they count as decisions, so the columns of the document cannot change.
+- **"New for new system" disagreements.** Where the register's own New for new system cell says Yes against a confirmed Carried tag, or No against a confirmed New tag, the tab lists the row. Forge changes neither: fix the cell in the workbook or the tag here.
+- **Features that existed before.** For each feature, the rows tagged Carried or Changed (confirmed, or suggested when not confirmed) to an item with an old feature name are counted per old feature. When at least half of the feature's rows match items of one old feature, the tab suggests `existed before as <old feature>: the old form may be reused`. A person confirms it (or chooses another old feature, or clears it), and the feature form then prints `Existed in the current system as: <old feature> (<keys>)` under what is new against the current system. Dev rows in no feature whose matches share one old feature (two rows or more) are listed as "could be a feature that existed before", with a link to Features; nothing is created on its own.
+- **One baseline at a time.** While a document waits for its mapping, a new upload replaces it. Once its columns are confirmed, another upload is refused until **Delete the document** (author or admin, after a confirmation) removes it with its items, confirmed tags and feature links. The register is unchanged.
+- **Download the tags as Excel** (any role, once the columns are confirmed) gives the sheet **Baseline tags** (row id, sheet and row, requirement, tag, state, how alike, the matched item's key, id, old feature and text, and New for new system as typed) and **How to read this**.
+- **Time:** 5,000 register rows against 5,000 items with a shared vocabulary is tested to finish within 20 seconds on a loaded machine (about 1.2 seconds alone).
+
+### Rules that hold across the register tabs
+
+- **No model reads any of these files.** Flow files, the write-back workbook, Jira exports and the current-system document are read by rules only. The tests of the Flows, write-back and Baseline routes replace the model provider with a stub that records every request, and check that it recorded none; Plan has no upload and calls nothing.
+- **Roles.** Any signed-in role reads every tab, tries the Plan what-ifs and downloads; an author or admin makes every change, including the key preview, which writes nothing. Reviewers and viewers see every write control off, with the reason. See [What each role can do](#what-each-role-can-do).
+- **`rev` and 409.** Every write takes the register's revision the page was opened with and answers 409, changing nothing, when the register moved on in between. Two differ: a feature's wave and day one on Plan take the feature's own revision (the one Features uses), and confirming Jira keys takes the revision and the preview's plan together.
+- **Audit.** Every change leaves one audit entry with ids, counts, sizes and the numbers or dates saved, never a file name, a cell's or callout's text, the marker, a feature name or an old feature name.
+- **Downloads that add an audit entry:** the flow coverage Excel (`register.flows-coverage-export`), the write-back workbook (`register.writeback-export`) and the baseline tags Excel (`register.baseline-export`), as the check Excel, the Jira file and the feature forms already do. Every other GET writes nothing.
+- **Formula guard.** Every cell written to the coverage Excel, the write-back workbook (the cells Forge writes and the changes sheet) and the baseline Excel gets the guard described in [Formula guarding](#formula-guarding).
+- **Kept files go with the project.** Removing the register or deleting the project removes `data\register\<project id>\`, with the kept workbook, the flow files, the baseline document and the form template.
+
+### Word for word
+
+A register row reaches Jira and the form with the same words it has in the register. The one list of changes is in `server\src\reqregister\verbatim.ts`; nothing else touches the words.
+
+1. **Trimming at import**, in this order and nothing else: Windows line endings (and a lone carriage return) become a plain new line; control characters that a Word or Excel file cannot hold are removed (tab and new line are kept); white space at the start and end of the whole cell is removed. No Unicode normalisation, no change of quotes or dashes, no collapsing of inner spaces. The Rows tab says, per row, what was trimmed.
+2. **Jira Description.** Each story's Description is "h3. Requirement", the requirement, a blank line, then "h3. From the register" with a list: Sheet and row, Register ID, Capability, Source, Solution, Feature (when there is one), Flow, Technical inventory item and New for new system ("blank in the register" for an empty cell). The requirement is carried in one of three ways:
+   - **Escaped (the usual case).** A backslash goes before every character Jira could read as formatting: `* _ ? - + ^ ~ { } [ ] | ( ) # !`. That covers bold and italic, lists, tables, links, images, macros, emoticons such as (x) or :) and dashes made from --. Jira removes those backslashes when it shows the text. A bare web address stays as typed and Jira shows it as a link.
+   - **No-format block.** A requirement that holds a backslash (a path or a pattern), a line that starts like a heading (h1. to h6.) or a quote (bq.), the emoticon :P or :D in any case, or an HTML entity such as `&amp;`, goes raw inside `{noformat}` ... `{noformat}`, because Jira has no sure escape for those. Jira shows it word for word in a monospaced box. The test for :P and :D ignores case, so text such as "MM:DD" also goes in a block.
+   - **Known limits.** A requirement that needs a block but also holds `{noformat` cannot go in one: it is escaped, its backslashes are left as typed, and it may not show as typed. The same holds for a backslash, :P, :D or an entity in a "From the register" list line, which is a single line. The Jira file tab and the Hierarchy check sheet name those rows.
+3. **Summary.** The requirement on one line (every run of white space made one space), cut at the last word end at or before 240 characters with " ..." added. It is plain text, not formatting. A sub-task's Summary is its template name, a colon and the story's Summary cut at a word end at or before 80 characters.
+4. **Register text sheet.** The Excel file's Register text sheet holds every requirement exactly as stored, in a text cell, with no guard character.
+5. **Word form.** One paragraph per line of the requirement, nothing cut.
+
+The escape follows Atlassian's published text formatting notation as far as it could be read (the Confluence wiki markup page, the Javadoc of the renderer's backslash escape and the issue JRASERVER-27359 about :P and :D). Jira's own notation help page needs a sign-in and was not read. **It was not tried in a real Jira**: look at a few issues after the first import. A requirement longer than 30,000 characters is an error on the check, and the file is refused while any Description would pass 32,767 characters; Forge never cuts a requirement.
+
+### Formula guarding
+
+Register cells are untrusted spreadsheet text. Every cell the lane writes to a CSV or Excel file (the Jira file and the check workbook) is written as text, never as a formula, and gets an apostrophe in front when it starts with =, +, - or @ (after any spaces), a tab or a carriage return. Two cells are left as they are on purpose: the Description, which always starts with "h3.", and the requirement column of the Register text sheet, which is a text cell and is never run as a formula. A Summary that starts this way therefore shows the apostrophe in Jira; the `formula-text` warning on the check says so first. The check workbook cuts a cell longer than 32,767 characters and says so in the cell; the Jira file never cuts.
+
+The same guard is on every cell of the flow coverage Excel (callout text is typed by people in a flow file), the baseline tags Excel, the cells the write-back writes into the team's workbook (a feature name can start like a formula) and every cell of its Forge changes sheet. Flow files, the current-system document and Jira exports are read as text: a formula in them is never run, and a key cell that holds a formula is refused.
+
+### Shared Jira mode
+
+The team's Jira site may be shared and synced to a roadmap tool, so nothing may be pushed to it from Document Forge. **Shared Jira mode** is switched on at a register project's first import.
+
+- **What it switches off.** On the Jira stage, the dry run, the push, the rollback preview and the rollback are refused with "Shared Jira mode is on for this project: nothing is pushed to Jira from Document Forge. Download the CSV or Excel file instead." Each refusal is in the audit log (`register.jira-refused`).
+- **The team label.** Every issue of the register's Jira file carries the team label, `team-<project key in lower case>` unless changed on **Register > Jira file**, so the team's work can be filtered in or out of the roadmap sync. It is a Jira label (no spaces; letters, digits, dots, colons, underscores and hyphens; up to 255 characters).
+- **Synced types.** Issue types listed in the profile as synced to the roadmap tool raise a warning when the file would create issues of those types, and the download waits until **I know these N issues will sync** is ticked.
+- **Who may switch it.** An author or admin switches it on and changes the team label. Only an admin switches it off, after a confirmation, because it allows a push from the Jira stage again. Each change is audited.
+
+### Replacing the register with a newer copy
+
+**Upload a newer copy** on Set up reads the new workbook, reuses the saved mapping while its header row still says the same, and shows **What replacing the register would do** before anything changes: rows that stay, new rows, rows that go, features that lose rows, and Solutions set in Forge that the sheet overrides. **Replace the register** applies it, after a confirmation; **Discard this upload** drops the new copy and the register stays as it was.
+
+- **How rows are matched.** By the trimmed text of the Final Requirement: the first row with a text in the new copy matches the first stored row with the same text, and so on in sheet order.
+- **What a kept row keeps:** its id, its feature link, its decision (left out of Jira, or moved), a Solution a person set in Forge, and its Jira key when the new copy has none.
+- **What the sheet overrides:** every other cell comes from the new copy, its capability included. A Solution set in Forge gives way when the sheet's Solution cell differs from what it said before. The capability map and the Flow Inventory are replaced whole.
+- **A reworded requirement is a new row.** It gets a new id; the old row is kept as gone, loses its feature link, and is never counted or exported again.
+- A dismissal or acknowledgement no longer counts when any cell of its rows changed. The Jira key is the one cell that does not count, so recording keys voids nothing.
+- **Flows, Plan and Baseline after a replacement.** Each flow file's Flow Inventory entry is looked up again by its reference and name (the inventory is replaced whole); a file whose entry is gone says so. Waves stay on their capability numbers. A confirmed baseline tag stays with its row id: a reworded row gets a new id and a suggestion, and the old tag is listed as orphaned on Baseline.
+- **A write-back copy** is read as described in [Write-back to the register workbook](#write-back-to-the-register-workbook): its Jira keys are recorded through the same checks as Record Jira keys, and the dismissals on rows whose Feature or Solution cell Forge wrote lapse.
+
+### Limits of the register lane
+
+- Excel workbooks (.xlsx) only, up to 50 MB, unpacking to at most 400 MB. The header row must be in the first 15 rows of the sheet.
+- A requirement holds at most 30,000 characters (an error on the check), and a Description at most 32,767 (the file is refused).
+- The Excel Jira file is made for up to 20,000 issues; above that, download the CSV.
+- One zip of feature forms holds up to 200 forms.
+- A form template is at most 20 MB, with at most 200 headings.
+- A flow file is at most 20 MB (.drawio, .drawio.xml or .vsdx), unpacking to at most 16 MB, with at most 20,000 shapes and 2,000 callouts.
+- A key file (the write-back workbook or a Jira export) is at most 20 MB and 60,000 lines.
+- A current-system document is at most 20 MB (.xlsx or .csv), unpacking to at most 200 MB, with at most 50 sheets, 256 columns and 20,000 items; each row is compared with at most 500 items.
+- Plan: up to 200 developers, up to 1,000 points per developer or per size, sprints of 1 to 6 weeks, a target date at most 5 years after the first sprint starts.
+
+### Not verified
+
+- **No real flow file** of the team has been read: the callout rule and the marker are ASSUMED from the synthetic files in test pack 04.
+- **No real Jira export** has been read: the export layout is ASSUMED from Jira's usual CSV export.
+- **No real current-system document** has been read: its layout is ASSUMED.
+- **No workbook saved by Excel itself** went through the write-back: only workbooks made by Document Forge's own test data were tried, so the "not tested" list above stands.
+- **Visio only through the guards:** a Visio flow file is read by the intake's Visio reader after the guards above, tested with small Visio files made in the tests, never with a file saved by Visio.
+
+### Not built yet
+
+The flow picture is not drawn in the feature form: the form names the flow file and lists the callouts linked to the feature.
+
+Deliberately not built: a push to Jira from a register project (the register's Jira file is CSV or Excel only, and nothing in the lane calls Jira); any model drafting for register rows (stories, splits, acceptance criteria or choosing Solution); a sign-off workflow inside Document Forge; a Feature issue type in Jira; any Aha integration.
+
+### API
+
+Every route is under `/api/projects/<KEY>/register` and needs a signed-in session. Writes take the `rev` the page was opened with and answer 409 when the register changed in between; `PUT /plan/features/<id>` takes the feature's own `rev`, `POST /writeback/keys/preview` takes none (it writes nothing), and `POST /writeback/keys/confirm` takes `rev` and the preview's `planHash`. Uploads are multipart with the file in the form field `file` (and `rev` as a field where a revision is needed). "Any" means any signed-in role.
+
+| Method and path | Role | What it does |
+|---|---|---|
+| `GET /` | any | Summary: file, sheets, mapping, counts, mode, an upload waiting |
+| `GET /import/pending` | any | Preview of the upload waiting for its mapping |
+| `GET /capabilities` | any | The capability map with row counts |
+| `GET /rows` | any | A page of rows (`offset`, `limit` up to 500, `capability`, `solution`, `filter`, `q`) |
+| `GET /rows/<id>` | any | One row with its capability chain and feature |
+| `POST /import` | admin, author | Upload a workbook (form field `file`); writes no row |
+| `PUT /mapping` | admin, author | Save the mapping (opens the kept copy again when no upload waits) |
+| `POST /import/confirm` | admin, author | Import, or replace the register |
+| `DELETE /import/pending` | admin, author | Drop the upload waiting |
+| `POST /rows/solution` | admin, author | Set Solution on rows, or on every row typed the same way |
+| `POST /rows/normalise-solution` | admin, author | Normalise Solution spelling |
+| `POST /rows/decision` | admin, author | Leave rows out of Jira, put them back, or move them |
+| `DELETE /` | admin | Remove the register |
+| `GET /check` | any | The check: findings, gate, counts |
+| `POST /check/dismiss` | admin, author | Dismiss a finding with a reason |
+| `POST /check/restore` | admin, author | Put a dismissed finding back |
+| `POST /check/acknowledge` | admin, author, reviewer | Acknowledge the open warnings |
+| `GET /check/export.xlsx` | any | The check as Excel |
+| `GET /features` | any | Features, proposed groupings, rows and counts |
+| `POST /features` | admin, author | Make a feature from rows or a proposal |
+| `POST /features/confirm-all` | admin, author | Confirm the proposals shown |
+| `PATCH /features/<id>` | admin, author | Name, size, wave, owner |
+| `POST /features/merge` | admin, author | Merge features |
+| `POST /features/<id>/rows` | admin, author | Add or remove rows |
+| `POST /features/<id>/split` | admin, author | Split rows into a new feature |
+| `DELETE /features/<id>` | admin, author | Delete a feature |
+| `PUT /features/<id>/signoff` | admin, author, reviewer | Record the sign-off state |
+| `GET /jira` | any | Profile, mode, counts, refusals, ready JQL |
+| `GET /jira/rows` | any | A page of the file preview (up to 200 rows) |
+| `GET /jira/export?format=csv\|xlsx` | any | Download the file (`syncedOk=1` confirms synced types) |
+| `PUT /jira/profile` | admin, author | Save the profile |
+| `DELETE /jira/profile` | admin, author | Back to the default profile |
+| `PUT /jira/shared` | admin, author | Shared Jira mode and team label (switching off: admin only) |
+| `GET /forms` | any | Outline and the list of forms |
+| `POST /forms/template` | admin, author | Upload the form template |
+| `DELETE /forms/template` | admin, author | Remove the template |
+| `GET /forms/<feature id>`, `.docx`, `GET /forms/all.zip` | any | One form as data or Word, or every form in a zip |
+| `GET /flows` | any | Everything the Flows tab shows: files, callouts, links, coverage, the marker |
+| `GET /flows/coverage.xlsx` | any | The flow coverage as Excel (adds an audit entry) |
+| `POST /flows/files` | admin, author | Upload a flow file (a file with the same name replaces it) |
+| `PUT /flows/files/<id>/match` | admin, author | Match a file to a Flow Inventory entry, or to none (`{ flowOrd, rev }`) |
+| `DELETE /flows/files/<id>` | admin, author | Remove a flow file and its callouts (links are kept and listed) |
+| `PUT /flows/marker` | admin, author | Save the callout marker and read every file again |
+| `PUT /flows/callouts/<id>/feature` | admin, author | Link a callout to a feature, or remove the link (`{ featureId \| null, rev }`) |
+| `POST /flows/callouts/<id>/feature` | admin, author | Make a feature from chosen rows and link the callout to it |
+| `GET /plan` | any | Settings, point ranges, waves, features with their wave, and the sprints with their days off |
+| `PUT /plan/settings` | admin, author | Save capacity settings (also what a confirmed what-if writes) |
+| `PUT /plan/sizing` | admin, author | Save point ranges per T-shirt size |
+| `PUT /plan/waves` | admin, author | Save waves per level 1 and level 2 capability (null goes back to the starting wave) |
+| `PUT /plan/features/<id>` | admin, author | A feature's wave and day one (the feature's own `rev`) |
+| `GET /writeback` | any | What a write-back would write, the columns, what survives; writes nothing |
+| `GET /writeback.xlsx` | any | The register workbook with Forge's changes (adds an audit entry) |
+| `POST /writeback/keys/preview` | admin, author | Read a key file and show what would be recorded; writes nothing, keeps nothing |
+| `POST /writeback/keys/confirm` | admin, author | Record the keys (the same file, `rev`, `planHash`, and the ticked replacements or `replaceAll`) |
+| `GET /baseline` | any | The document, its mapping, counts per tag, disagreements, features that existed before |
+| `GET /baseline/rows` | any | A page of rows with their tags (`offset`, `limit` up to 200, `tag`, `state`) |
+| `POST /baseline/upload` | admin, author | Upload the current-system document for mapping |
+| `POST /baseline/confirm` | admin, author | Confirm the mapping and read the items |
+| `DELETE /baseline` | admin, author | Delete the document with its items, confirmed tags and feature links |
+| `PUT /baseline/tags` | admin, author | Confirm, change or clear tags on rows (`{ rowIds, tag?, itemId?, confirmed, rev }`) |
+| `DELETE /baseline/orphans` | admin, author | Clear the confirmed tags of rows no longer in the register |
+| `PUT /baseline/features/<id>` | admin, author | Confirm or clear the old feature a feature existed as (`{ group \| null, rev }`) |
+| `GET /baseline.xlsx` | any | The baseline tags as Excel (adds an audit entry) |
 
 ## The automation project
 
@@ -706,11 +1108,22 @@ API (under `/api/projects/<KEY>/wait-map`): `GET /`, `GET /alerts`, `GET /baseli
 
 ## Process flows, draw.io and Visio
 
-Future-state flows are exported as draw.io files: **Download draw.io** on the Design screen, the draw.io format of Process Flows, or the whole package zip.
+Future-state flows are exported as draw.io files: **Download > draw.io file** in the flow viewer on the Design screen, the draw.io format of Process Flows, or the whole package zip.
+
+**The flow viewer (Design > Flows).** The Flows tab shows one flow at a time, chosen from the list at the top. The tab and the flow are in the address (`?tab=flows&flow=FLW-01`), so a reload, a link or Back returns to the same place; the other Design tabs use `?tab=` too.
+
+- **Lanes.** Each party is a column and time runs down. Rounded ends start and finish, six-sided boxes are decisions with the answer written beside each line, dotted boxes that say "Error:" are errors, NEW steps have a thick border and CHANGED steps a dashed one. The drawing is laid out by the app itself and checked every time it is drawn: steps never overlap and two lines never share a stretch. If a flow fails that check, or is too large (more than 400 steps, 40 lanes or 1,200 links), it is shown in the earlier drawing (grouped boxes) with a note that says why. **Lanes / Earlier drawing** switches between the two by hand. A flow neither can draw says so; its steps are always listed in the table under the viewer.
+- **Fit, zoom and move.** A flow opens fitted to the width, never smaller than 75% and never larger than 100%. When it does not fit at 75% the toolbar says "Part of the diagram is shown" and a small map of the whole flow appears in the corner: click or drag in the map to move. **Fit** returns to the opening view, **Whole** shows everything, the percentage sets 100%. Drag the drawing to move it. Hold Ctrl and scroll (or pinch) to zoom; a plain scroll always scrolls the page. With the keyboard, Tab to the drawing: arrow keys move, plus and minus zoom, 0 fits, Shift+0 shows the whole flow, F is full screen.
+- **Full screen.** The drawing takes the window, with the change box and the pin trays in a panel on the right. Esc closes an open pin panel first, then leaves full screen, then clears the trace.
+- **Pins** stay on their steps and keep their size at every zoom. The first pin reads "Pin 0 · whole flow: N items not tied to one step".
+- **Change this flow** is a button in the viewer's toolbar; it opens the box right above the drawing.
+- **Download** offers an SVG picture, a PNG picture and the draw.io file, with or without pins. The pictures are made in the browser from what is on screen, in light colours on a white background with the font inside the file, and nothing is sent anywhere. Each carries a footer with the project, the flow, the date and the line "Internal delivery use only". Pins in a picture are numbers only. Each picture download is recorded in the audit log as `document.export` on `process-flows:<flow id>` (`POST /api/projects/<key>/flows/<flow id>/export-record`, any signed-in role, the same as draw.io); if it cannot be recorded, nothing is downloaded. A PNG is made at up to twice the size and never below natural size; a flow too long for that (a side over 16,384 pixels or more than 32 million pixels) is refused with a message: use the SVG. Flow text comes from uploaded documents, so it is written into the picture as plain text only: no scripts, links or embedded pages.
+
+What differs between the screen and the exports: the screen and the SVG and PNG pictures draw lanes as columns; the draw.io file draws lanes as rows from left to right and uses diamonds for decisions; Word and PDF keep their own staged drawings, sized for the page. The draw.io file has no marking line. Figures in the document reader (Documents > view) sit in a smaller version of the same viewer, with zoom, move and full screen but no download: use the document's own exports.
 
 **Impact pins.** On the Design screen each future-state flow carries numbered pins: the stories, components, interfaces, mappings, open questions and risks that come from the requirements behind the flow, sorted into four trays (Business, Technical, Config, IRAD). Steps have no links of their own (the design stage links requirements to the whole flow), so a pin on a step is only a suggestion: the item shares rare words with the step's label, sits in the step's lane (a component's system, an interface's source or target, a question's role), or is the same kind of work (receive, validate, transform, load, acknowledge, error handling). An item goes on a step only when one step clearly beats the others; otherwise it stays on pin 0, the whole flow. Each item says why it sits where it does. A pin is amber when an item on it has no source sentence behind it. A reviewer, author or admin can move an item to another step, to the whole flow, or set it aside as not about this flow, and reset it to the suggestion; each move is recorded in the audit log by item id. If the flow is redrawn and the chosen step is gone, the item goes back to its suggestion. To get the pins in draw.io, add `&pins=1` to the Process Flows draw.io export (`/api/projects/<key>/documents/process-flows/export?format=drawio&pins=1`): each pinned step gets a numbered circle with the items as its tooltip, pin 0 sits beside the flow's title, and the four trays are listed under the flow. Without `pins=1` the file is the same as before.
 
-**Change a flow by typing (talk to the diagram).** Under each future-state flow on Design > Flows, an author or admin types the change in plain words ("Add a check for duplicate files after the file is received, in the Gateway lane", "drop the manual review step") and presses **Propose**. The flow is redrawn as a proposal: added steps green, removed steps red and dashed, changed steps amber, with one line per change (untick any you do not want), anything not understood in amber, steps the change would cut off, the documents that would change and source sentences that use the new wording. Nothing changes until someone presses **Accept**; the flow is then saved as a human edit (audit action `flow.edit`) and the Process Flows and High-Level Design documents, the draw.io export and the impact pins show the new version. Only five kinds of change exist: add a step, move a step to another lane, send a step somewhere else, rename a step and remove a step (its predecessors are joined to its successors). With a model connected, the model reads the request (task `flowedit`, sent only the flow's steps and the request, never names of people); with the offline mock, or when no model answers, a plain-words reader handles "rename X to Y", "add X after Y in the Z lane", "add X between Y and Z", "move X to the Z lane", "send X to Y" / "X goes to Y instead of Z" and "remove X". The proposal says which one read it. A proposal made before the flow last changed cannot be accepted; make it again. The offline preview (`VITE_MOCK=1`) cannot make proposals.
+**Change a flow by typing (talk to the diagram).** On a future-state flow on Design > Flows, press **Change this flow** in the viewer's toolbar; an author or admin types the change in plain words ("Add a check for duplicate files after the file is received, in the Gateway lane", "drop the manual review step") and presses **Propose**. The flow is redrawn as a proposal: added steps green, removed steps red and dashed, changed steps amber, with one line per change (untick any you do not want), anything not understood in amber, steps the change would cut off, the documents that would change and source sentences that use the new wording. Nothing changes until someone presses **Accept**; the flow is then saved as a human edit (audit action `flow.edit`) and the Process Flows and High-Level Design documents, the draw.io export and the impact pins show the new version. Only five kinds of change exist: add a step, move a step to another lane, send a step somewhere else, rename a step and remove a step (its predecessors are joined to its successors). With a model connected, the model reads the request (task `flowedit`, sent only the flow's steps and the request, never names of people); with the offline mock, or when no model answers, a plain-words reader handles "rename X to Y", "add X after Y in the Z lane", "add X between Y and Z", "move X to the Z lane", "send X to Y" / "X goes to Y instead of Z" and "remove X". The proposal says which one read it. A proposal made before the flow last changed cannot be accepted; make it again. The offline preview (`VITE_MOCK=1`) cannot make proposals.
 
 To get a Visio file:
 
@@ -739,6 +1152,7 @@ Everything lives in the `data` folder in the project folder, unless you start th
 | `data\first-run-credentials.txt` | First-run passwords. Delete it once the passwords are changed. |
 | `data\uploads\` | Only in data folders from earlier builds, which kept original uploads here. Current builds do not keep uploaded files; the folder can be deleted once any old diagrams have had their lanes read again (see [Process flows](#process-flows-drawio-and-visio)). |
 | `data\inbox\` | The watched folders for test reports |
+| `data\register\` | One folder per register project: the register workbooks as uploaded (not scrubbed) and the feature form template. Removing the register deletes its folder. |
 
 **Backup:** stop the server, then copy the whole `data` folder. Always keep `forge.db` and `secret.key` together (or, with `FORGE_SECRET_KEY`, keep the variable's value safe): without the key, stored secrets cannot be decrypted and must be entered again.
 
@@ -746,7 +1160,7 @@ Everything lives in the `data` folder in the project folder, unless you start th
 
 ## Running the tests
 
-Unit tests (Vitest; no server, no model and no internet needed). 1,601 tests in 128 files pass; with no file filter this run also includes the 6 integration tests below:
+Unit tests (Vitest; no server, no model and no internet needed). 2,775 tests in 199 files pass; with no file filter this run also includes the 6 integration tests below:
 
 ```powershell
 npx vitest run
@@ -766,7 +1180,7 @@ Type check of the server code:
 npm run typecheck
 ```
 
-End-to-end browser tests (Playwright). Build the web app first; the tests start their own server on port 4878 with a temporary data folder. Set `FORGE_WEB_DIST` to another build folder to test a build without touching `web\dist`. 81 tests pass:
+End-to-end browser tests (Playwright). Build the web app first; the tests start their own server on port 4878 with a temporary data folder. Set `FORGE_WEB_DIST` to another build folder to test a build without touching `web\dist`. 185 tests pass:
 
 ```powershell
 npm run build
@@ -776,19 +1190,44 @@ npm run build
 npm run e2e -- --trace off
 ```
 
+**The requirements register lane** has its own tests (709 unit tests in 49 files and 59 Playwright tests in 9 specs, as listed on 2026-12-21), included in the runs above. Unit tests sit in `server\src\reqregister\` (the files ending `.test.ts`), `server\src\routes\req*.test.ts` and `tests\web\register-*.test.ts`. To run only those:
+
+```powershell
+npx vitest run server/src/reqregister server/src/routes/req tests/web/register
+```
+
+The Playwright specs are `32-register-import`, `33-register-check`, `34-register-features`, `35-register-jira`, `36-register-forms`, `37-register-flows`, `38-register-plan`, `39-register-writeback` and `40-register-baseline` in `tests\e2e\`. Each makes its own project and imports test pack 04 through the API (`tests\e2e\register-helpers.ts`), so none needs another spec before it. To run only those, after `npm run build`:
+
+```powershell
+npm run e2e -- register
+```
+
 The end-to-end run needs a Playwright Chromium. If it is missing, install it with `npx playwright install chromium`. The Playwright suites inside generated automation projects are skipped when `BASE_URL` is not set; they are not part of these runs.
 
 ## Test packs
 
-`test-docs\` holds three more synthetic VA community dental payer packs. The payer details, systems, file names and figures in them are invented. Each has a README and an answer key (`ANSWER-KEY.md`) that are never uploaded.
+`test-docs\` holds four more synthetic VA community dental payer packs: three for the eleven stages and one requirements register for the register lane. The payer details, systems, file names and figures in them are invented. Each has a README and an answer key (`ANSWER-KEY.md`) that are never uploaded.
 
 | Folder | Project on the build computer | Notes |
 |---|---|---|
 | `01-eligibility-enrollment-feed` | `VEEF`, VCDP Eligibility Enrollment Feed | Has a BRD version 2 for the change flow |
 | `02-claims-encounter-outbound-feed` | `VCEF`, VCDP Claims Encounter Outbound Feed | |
 | `03-provider-network-directory-feed` | `VPDF`, VCDP Provider Directory Feed | BRD as PDF, current-state flow as draw.io |
+| `04-requirements-register` | none (the register tests make their own projects) | A requirements register workbook (sheets Register, Blueprint and Flow Inventory: 62 rows, 30 capabilities, 8 flows, messy on purpose), a feature form template, four flow files and a current-system baseline workbook. Import the register through Intake with the register tick box in a new project; upload the flow files on Register > Flows and the baseline on Register > Baseline. |
 
-Each pack was processed end to end with live model calls through the Claude command-line tool, using `scripts\run-pack.ts`. That script uploads the files, then runs **and approves every gate automatically**. In those runs no person reviewed any gate: treat their output as an unreviewed draft. With the server running:
+Pack 04 is built by a script, not by hand, and the same build gives the same bytes. Its rows are defined in `server\src\reqregister\fixture.ts`, so the unit tests seed exactly what is in the workbook.
+
+- **`flows\`**: four draw.io files. Three are named after Flow Inventory entries (`FL-01-enrollment-intake.drawio`, `FL-04-credentialing.drawio`, `FL-06-referral.drawio`, the file names the inventory links to) and `whiteboard-sketch.drawio` matches no flow. They hold tech-dev callouts with references spelled several ways, one callout with no reference, one reference used twice, ordinary shapes, a shape with markup and one whose label starts like a formula; FL-04 has two pages, the second stored compressed as draw.io does.
+- **`current-system-baseline.xlsx`**: sheet Current system with a title on row 1, a synthetic line on row 2 and the header on row 3 (Key, Summary, Description, Feature), then 40 items under 6 old feature names: 15 whose Description is word for word a register row's requirement, 8 near copies and 17 unrelated, hostile cells among them. Map Key as the key, Description as the text and Feature as the group.
+- `ANSWER-KEY.md` lists every callout and every baseline item with what the tabs must say about it.
+
+Rebuild only the wave 2 files (the flow files and the baseline workbook) with the line below. The sha256 of `requirements-register.xlsx` and `feature-form-template.docx` is pinned in the script: no build writes either file if its bytes would change, and the other packs are not touched.
+
+```powershell
+node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --wave2
+```
+
+Packs 01 to 03 were each processed end to end with live model calls through the Claude command-line tool, using `scripts\run-pack.ts`. That script uploads the files, then runs **and approves every gate automatically**. In those runs no person reviewed any gate: treat their output as an unreviewed draft. With the server running:
 
 ```powershell
 node scripts/run-pack.ts --base http://localhost:4850 --user admin --password '<admin password>' --key VEEF --name "VCDP Eligibility Feed" --dir test-docs/01-eligibility-enrollment-feed --file BRD-eligibility-feed-modernization-v1.docx=brd --file FRD-eligibility-feed-v1.docx=frd --v2-file BRD-eligibility-feed-modernization-v2.docx
@@ -837,7 +1276,7 @@ npm run build
 | `server\src\app.ts`, `db\`, `auth\` | The web server, database, accounts, sessions and encryption |
 | `server\src\routes\` | The HTTP API, one file per area |
 | `server\src\intake\`, `scrub\` | Reading documents, swimlanes, and masking personal data (scrub profiles) |
-| `server\src\stakeholders\` | Reading people and roles from documents before scrubbing, the encrypted stakeholder table, reading names again |
+| `server\src\stakeholders\` | Reading people and roles from documents before scrubbing, the encrypted stakeholder table, reading names again, and what people record on the register (`edits-store.ts`, laid over the documents by `overlay.ts`) |
 | `server\src\providers\` | Claude, OpenAI-compatible and Azure, and recorded replay |
 | `server\src\pipeline\`, `evals\` | The stages, the built-in rules, change ripples, and the evaluation set |
 | `server\src\graph\` | Trace and coverage |
@@ -851,9 +1290,13 @@ npm run build
 | `server\src\automation\`, `results\` | The generated automation project, report ingestion and the dashboard |
 | `shared\types.ts` | Types shared by server and web |
 | `shared\depgraph.ts` | The dependency analysis (chains, slack, critical path) that both the server and the Dependencies view run |
+| `shared\reqregister.ts`, `reqregister-lint.ts`, `reqregister-group.ts`, `reqregister-plan.ts`, `reqregister-baseline.ts` | The requirements register lane's shared contract and trimming, the rules of the Jira debt check, the feature rules and proposed groupings, the plan (demand, capacity, waves, placement and the what-ifs) and the baseline compare (tags and the index), run alike by the server and the web app |
+| `server\src\reqregister\` | The register lane: the workbook reader and import, the store, the register mode and its refusals (`mode.ts`), the check store and its Excel file, features, the Jira profile, the Jira file and its CSV and Excel, the word for word rule (`verbatim.ts`), the feature forms and what the other tabs give them (`form-extras.ts`), flow files and callouts (`flow-read.ts`, `flow-store.ts`, `flow-coverage.ts`, `flow-xlsx.ts`), the plan's store and sprint calendar (`plan-store.ts`, `plan-calendar.ts`), the write-back (`writeback.ts`) and reading Jira keys (`keyload.ts`), and the baseline (`baseline-read.ts`, `baseline-store.ts`) |
+| `server\src\routes\req*.ts` | The register API: set up and rows, check, features, Jira file, feature forms, flows, plan, write-back and keys, baseline |
+| `web\src\screens\register\` | The nine Register tabs, the write-back panel on Set up and the Intake tick box |
 | `web\` | The browser app (React and Vite); see `web\README.md` |
 | `samples\` | The Harborview sample project; see `samples\README.md` |
-| `test-docs\` | Three more synthetic test packs with answer keys |
+| `test-docs\` | Four more synthetic test packs with answer keys (three for the stages, one requirements register) and the scripts that build them |
 | `scripts\` | `drive.ts` (drive a project through the pipeline), `run-pack.ts` (run a test pack, approving every gate), `backfill-stakeholders.ts`, `export-recordings.ts`, `check-package.ts` |
 | `tests\` | End-to-end, integration and web navigation tests (unit tests sit beside the code) |
 | `docs\` | Demo script, backlog of cuts, and the brief for contributors |
@@ -876,6 +1319,8 @@ npm run build
 | **Review gate** | A review by a team outside the sprint (compliance, privacy, security, legal, database, vendor) that must be asked for ahead of the sprint that needs it. |
 | **Lead time, placeholder** | How many working days a review team needs. Not in the source documents: the starting 10 days is a placeholder, marked as such until an author or admin saves a number. |
 | **Request by** | The latest date to ask for a review: the start of the sprint that builds the story, moved back by the lead time in working days. |
+| **No named person yet** | On Plan > Stakeholders: a role that questions, risks or approvals are routed to, or that a document lists, with nobody named for it. An author or admin can name the person there. |
+| **Typed here, Same person as, Corrected here** | The marks on a stakeholder row whose name did not come straight from a document: typed by a person, taken from the holder of another role a person chose, or a correction of what a document reads. |
 | **Objective** | A business objective stated in the BRD or FRD, kept in its own words with its source sentence. |
 | **Stated link, suggested link, confirmed link** | How a requirement is tied to an objective: named in the source itself; proposed by shared words and not counted; or confirmed by a person and counted. |
 | **Built, Tested, Accepted** | Built: every story's Jira issue was Done at the last read. Tested: every test passed in a real run and its expected value is agreed. Accepted: every acceptance (UAT) test passed in a real run. |
@@ -887,4 +1332,25 @@ npm run build
 | **Stated, drafted, suggested, added** | Where a link on Who waits on whom comes from: stated in a source sentence; drafted by the backlog stage with no sentence behind it; suggested by a rule and not counted until a person confirms it; or added by a person with a reason. |
 | **Party** | On Who waits on whom: an outside organisation, a system or a role that work waits on. Never a team and never a person: the documents name neither. |
 | **Critical path** | The heaviest chain of stories that wait on each other in which every story has zero slack and that ends in the last build sprint: a slip on any of them moves go-live. Only when no linked story has zero slack does the app show "the longest chain" instead. |
+| **Register (requirements register)** | A reviewed spreadsheet in which each row is one requirement that must reach Jira word for word. A project that imports one is a register project: it takes no other documents and uses no model. |
+| **Capability map** | The register's numbered tree of capabilities (2, 2.1, 2.1.1 ...), usually on a sheet named Blueprint. Level 1 capabilities become Parent Epics, level 2 capabilities become Epics, and each row sits under its capability. |
+| **Descoped** | A capability struck through as a whole on the capability map, and everything under it. It produces nothing in the Jira file; each row under it must be left out of Jira or moved by a person. |
+| **Solution** | How a register row is delivered: Dev, Config or Business Process, nothing else. Forge never guesses it; a blank stays blank and gets no Solution label and no sub-tasks. |
+| **Feature (in a register)** | A group of Dev rows for sign-off and the developer handshake, with an id such as F-2.1.1-01. It is linked to stories by the label feature-<id>; it is not a level above them. Not the same as a feature in the Backlog stage. |
+| **Feature anchor** | The capability a register feature is anchored on (level 2 or deeper, at or above all its rows), and the one issue the Jira file writes for the feature under that capability's epic. |
+| **Jira debt check** | Register > Check: rules over the imported rows that find what would make bad Jira issues. Errors block the Jira file; warnings need acknowledging once. |
+| **Shared Jira mode** | A project switch, turned on at a register project's first import, that refuses the dry run, push and rollback to Jira, so the Jira site is only reached through the files you import yourself. |
+| **Team label** | The label on every issue of a register's Jira file, team-<project key in lower case> by default, so the team's work can be filtered in or out of a roadmap sync. |
+| **Feature form** | The Word document made for each register feature, with its requirements word for word and a sign-off table. Sign-off happens on the form; Document Forge only records the state a person sets. |
+| **Callout (tech-dev callout)** | On Register > Flows: a shape in a flow file whose text holds the marker, with its reference (the first word after the marker that holds a digit, such as TD-012). A candidate feature, linked to one only by a person. The rule is assumed until the team's real flow files arrive. |
+| **Marker** | The words that make a shape a callout, `tech-dev` by default (also tech dev or techdev, any case). A saved setting of the project. |
+| **Wave** | On Register > Plan: the order in which features are planned, wave 1 first. Set per level 1 and level 2 capability (a starting wave by title words until the team saves one) or on a feature itself. |
+| **Day one** | Whether a register feature is needed when the new system first goes live: Yes, No or Not said (counted as Yes). Features marked No can be deferred by a what-if. |
+| **Demand** | The Dev work the register's features need, in story points, from each feature's T-shirt size and the team's point range for it, as a range from the low to the high numbers. Features with no size are not counted. |
+| **Capacity (register)** | How many points the Dev team can take on: developers x points per developer per sprint, scaled by the sprint's working days on the planner's holiday calendar, counted over the sprints that end by the target date. |
+| **Write-back** | The register workbook downloaded from Set up with only Forge's cells written (Solution, Feature, Jira key, Register ID), each filled light yellow and listed on the Forge changes sheet. The Final Requirement cell is never written. |
+| **Baseline (register)** | On Register > Baseline: the current system's Jira mapping document, loaded to tag each register row Carried, Changed or New. Not the same as the saved plan called the baseline on Who waits on whom. |
+| **Carried** | A register row whose requirement equals a current-system item's text once case, runs of white space and punctuation at the ends are ignored. |
+| **Changed** | A register row that is not Carried but whose closest current-system item is at least 50% alike by its words (the check's near-duplicate measure). |
+| **New** | A register row that no current-system item equals or comes 50% close to. A suggestion until a person confirms it, like Carried and Changed. |
 | **Rests on an assumption** | A requirement, or a story or test made from it, whose rule depends on a blocking question that is still open or was only accepted as an assumption, or on two requirements that conflict. Its tests can pass and it still shows "Not ready" until the question is answered. |

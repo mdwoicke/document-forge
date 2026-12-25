@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { MapItem } from '../../../shared/waitmap.ts';
+import { removedFromUploads } from '../../../shared/stakeholder-edit.ts';
 import type { GraphNode, RequirementData, RiskData } from '../../../shared/types.ts';
 import type { Graph } from '../docs/graph.ts';
 import { isPlaceholder, partyIndex, partyName } from '../docs/renderers/parties.ts';
@@ -83,12 +84,22 @@ export interface NameGuard {
 }
 
 /**
- * Names the project knows: the stakeholder register (people named in the documents) and the accounts of this app.
+ * Names the project knows: the stakeholder register (people named in the documents or typed there) and the accounts of this app.
  * A first name or surname alone counts too, unless the project uses the same word as an ordinary word or in a party's name.
  */
 export function nameGuard(g: Graph, db: DatabaseSync): NameGuard {
   const people: { name: string; role?: string }[] = [];
-  try { for (const s of g.stakeholders?.().stakeholders ?? []) if (s.name) people.push({ name: s.name.trim(), role: s.role }); } catch { /* no register */ }
+  try {
+    const register = g.stakeholders?.();
+    for (const s of register?.stakeholders ?? []) {
+      // a value somebody typed is hidden only when it reads as a person's name: "Core Systems" typed as a name is not one
+      const typed = !!s.nameSource || !!s.edit?.correction?.nameWas;
+      if (s.name && (!typed || removedFromUploads(s.name))) people.push({ name: s.name.trim(), role: s.role });
+    }
+    // the documents still hold the name a person corrected, and the name of somebody left out of the register
+    for (const s of register?.stakeholders ?? []) if (s.edit?.correction?.nameWas) people.push({ name: s.edit.correction.nameWas.trim(), role: s.role });
+    for (const x of register?.hidden ?? []) if (x.kind !== 'role') people.push({ name: x.label.trim() });
+  } catch { /* no register */ }
   const accounts = (db.prepare('select display_name from users').all() as { display_name: string }[]).map((u) => u.display_name.trim()).filter((n) => /\s/.test(n));
   const usual = new Set<string>();
   const learn = (t: string, lowerOnly: boolean) => { for (const w of t.match(/[A-Za-z][a-z]+/g) ?? []) if (!lowerOnly || w === w.toLowerCase()) usual.add(w.toLowerCase()); };

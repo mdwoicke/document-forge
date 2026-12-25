@@ -1,0 +1,91 @@
+/* The diagram viewer (components/viewer/DiagramViewer.tsx): a toolbar, a view that clips, and a stage that moves inside
+   it. Tokens only, so both themes follow. The names dv-bar, dv-body, dv-cols, dv-link, dv-n, dv-ref, dv-rows, dv-table,
+   dv-toc and dv-h belong to the Intake document preview (screens.css): do not use them here. */
+
+.dv { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); min-width: 0; font-family: var(--font-sans); font-size: var(--fs-sm); line-height: 1.5; color: var(--ink); }
+
+/* ---------- toolbar ---------- */
+.dv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); padding: var(--s1) var(--s2); border-bottom: 1px solid var(--line); background: var(--surface-2); border-radius: var(--radius) var(--radius) 0 0; min-width: 0; }
+.dv-zoom { display: inline-flex; align-items: center; gap: 2px; }
+.dv-pct { min-width: 46px; font-variant-numeric: tabular-nums; }
+.dv-words { flex: 1 1 0; min-width: max-content; text-align: right; font-size: var(--fs-xs); color: var(--muted); }
+.dv-words:empty { min-width: 0; }
+.dv-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; margin-right: var(--s2); }
+/* How to move, in words: always there for a screen reader, on screen when the view was reached by keyboard. It lies over
+   the bottom left of the view and lets clicks through. It must never take room of its own: pressing the mouse ends
+   :focus-visible, and anything that moved then would slip away from under the pointer. */
+.dv-hint { position: absolute; left: var(--s2); bottom: var(--s2); z-index: 3; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; pointer-events: none; }
+.dv-view:focus-visible > .dv-hint { width: auto; height: auto; max-width: calc(100% - 2 * var(--s2)); clip: auto; white-space: normal; padding: 2px var(--s2); border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); font-size: var(--fs-xs); color: var(--muted); }
+.dv-view:focus-visible:has(> .dv-minimap) > .dv-hint { max-width: calc(100% - 200px); }
+.dv[data-plain] > .dv-view > .dv-hint { display: none; }
+
+/* ---------- view and stage ---------- */
+.dv-view { --dv-x: 0px; --dv-y: 0px; --dv-scale: 1; position: relative; overflow: hidden; overscroll-behavior-x: contain; min-width: 0; background: var(--surface); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 0 0 var(--radius) var(--radius); }
+.dv-view.dv-dragging, .dv-view.dv-dragging * { cursor: grabbing; }
+.dv-view:focus-visible { box-shadow: none; outline: 2px solid var(--teal); outline-offset: -2px; border-radius: 0 0 var(--radius) var(--radius); }
+/* the same ring again, above the lane names and the map, which would cover the view's own outline */
+.dv:not([data-plain]) > .dv-view:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border: 2px solid var(--teal); border-radius: inherit; }
+.dv-full > .dv-view:focus-visible { border-radius: 0; }
+.dv-stage { width: max-content; transform: translate(var(--dv-x), var(--dv-y)) scale(var(--dv-scale)); transform-origin: 0 0; }
+.dv-moving > .dv-stage { will-change: transform; }
+/* the view is the frame: the drawing's own frame, scroll area and page colour step aside */
+.dv .dv-stage .mermaid-box { border: 0; border-radius: 0; background: none; overflow: visible; }
+.dv .dv-stage .mermaid-box svg { display: block; max-width: none; margin: 0; }
+/* words instead of a drawing (loading, or it could not be drawn): page text, not a picture to move */
+.dv[data-plain] > .dv-view { cursor: auto; user-select: text; -webkit-user-select: text; overflow: auto; }
+.dv[data-plain] > .dv-view > .dv-stage { width: auto; transform: none; padding: var(--s3); }
+.dv[data-plain] > .dv-toolbar > .dv-zoom { visibility: hidden; }
+
+.dv-dock { border-bottom: 1px solid var(--line); padding: var(--s3); }
+.dv-aside { border-top: 1px solid var(--line); padding: var(--s3); }
+.dv-dock:empty, .dv-aside:empty { display: none; }
+
+/* ---------- one step brought close ---------- */
+.dv-steps { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 3; display: flex; align-items: center; gap: var(--s1); padding: 3px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: auto; }
+.dv-step-n { min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+.dv-steps .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.dv-view:has(> .dv-steps) > .dv-hint { bottom: 60px; }
+.dv-stage g.node.dv-at > :first-child { stroke: var(--teal) !important; } /* Mermaid writes its colours into the element */
+.dv-zoom .btn[aria-pressed="true"] { color: var(--teal); }
+
+/* ---------- minimap ---------- */
+.dv-minimap { position: absolute; right: var(--s3); bottom: var(--s3); z-index: 2; padding: 3px; line-height: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line-strong); border-radius: 4px; cursor: pointer; touch-action: none; }
+.dv-minimap svg { display: block; overflow: hidden; }
+.dv-minimap rect { vector-effect: non-scaling-stroke; }
+.dv-mm-lane { fill: var(--surface-2); stroke: var(--line); stroke-width: 1px; }
+.dv-mm-node { fill: color-mix(in srgb, var(--muted) 55%, var(--surface)); }
+.dv-mm-view { fill: color-mix(in srgb, var(--teal) 14%, transparent); stroke: var(--teal); stroke-width: 1.5px; }
+
+/* ---------- compact: document figures and proposals ---------- */
+.dv-compact:not(.dv-full) > .dv-toolbar { padding: 2px var(--s1); background: none; }
+.dv-compact:not(.dv-full) .btn.sm { height: 24px; color: var(--muted); }
+.dv-compact:not(.dv-full) .btn.sm:hover { color: var(--ink); }
+
+/* ---------- full screen: above the page, under the full screen trace (44), drawers (45) and dialogs (50) ---------- */
+.dv.dv-full { position: fixed; inset: 0; z-index: 43; border: 0; border-radius: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+.dv-full > .dv-toolbar { grid-column: 1 / -1; grid-row: 1; padding: var(--s2) var(--s4); border-radius: 0; }
+.dv-full > .dv-view { grid-column: 1; grid-row: 2 / 4; touch-action: none; border-radius: 0; }
+.dv-full > .dv-dock, .dv-full > .dv-aside { display: none; grid-column: 2; border: 0; border-left: 1px solid var(--line); overflow: auto; padding: var(--s4); min-width: 0; }
+.dv-full.dv-panel { grid-template-columns: minmax(0, 1fr) min(400px, 50vw); }
+.dv-full.dv-panel > .dv-dock { display: block; grid-row: 2; max-height: 60vh; }
+.dv-full.dv-panel > .dv-aside { display: block; grid-row: 3; }
+.dv-full.dv-panel > .dv-dock + .dv-view + .dv-aside { border-top: 1px solid var(--line); }
+.dv-full.dv-panel > .dv-dock:empty { display: none; }
+/* without an aside the dock has the whole side, and the other way round */
+.dv-full.dv-panel:not(:has(> .dv-aside)) > .dv-dock { grid-row: 2 / 4; max-height: none; }
+.dv-full.dv-panel:not(:has(> .dv-dock:not(:empty))) > .dv-aside { grid-row: 2 / 4; }
+.dv-hold { pointer-events: none; }
+
+/* While a trace is open, items that are not on it are dimmed. An item that holds the full screen layer must not be:
+   the layer would be see-through, and under the rest of the page. */
+.app :has(.dv-full) { opacity: 1 !important; transition: none !important; }
+/* set by the viewer only when an ancestor really holds the fixed layer inside itself */
+.app :has(.dv-full[data-trapped]) { container-type: normal !important; contain: none !important; transform: none !important; filter: none !important; backdrop-filter: none !important; perspective: none !important; will-change: auto !important; animation: none !important; }
+
+@media (forced-colors: active) { .dv-mm-node { fill: CanvasText; } .dv-mm-view { stroke: Highlight; } }
+@media print {
+  .dv-toolbar, .dv-minimap, .dv-hint, .dv-steps { display: none; }
+  .dv-view { height: auto !important; overflow: visible; }
+  .dv-stage { width: auto; transform: none; }
+  .dv .dv-stage .mermaid-box svg { width: 100% !important; height: auto !important; }
+}

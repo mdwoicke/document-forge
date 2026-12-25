@@ -82,7 +82,7 @@ const ACTION_WORDS: Record<string, string> = {
   'jira.export': 'Downloaded the Jira import file', 'jira.mapping': 'Changed the Jira mapping', 'jira.site': 'Changed the Jira site', 'jira.dry-run': 'Ran a Jira dry run',
   'jira.push': 'Pushed to Jira', 'jira.push-refused': 'A Jira push was refused', 'jira.rollback': 'Rolled back a Jira push',
   'automation.download': 'Downloaded the automation pack',
-  'results.ingest': 'Loaded test results', 'results.manual': 'Recorded manual test results', 'results.token-rotate': 'Issued a new results upload token', 'results.token-issue': 'Issued the first results upload token', 'ingest.fail': 'A results upload was refused', 'stakeholders.view': 'Viewed the stakeholder register', 'user.require-password-change': 'Required a password change',
+  'results.ingest': 'Loaded test results', 'results.manual': 'Recorded manual test results', 'results.token-rotate': 'Issued a new results upload token', 'results.token-issue': 'Issued the first results upload token', 'ingest.fail': 'A results upload was refused', 'stakeholders.view': 'Viewed the stakeholder register', 'stakeholders.edit': 'Changed the stakeholder register', 'stakeholders.export': 'Downloaded the stakeholder register', 'user.require-password-change': 'Required a password change',
   'defect.raise': 'Raised a defect', 'defect.update': 'Updated a defect',
   'ripple.propose': 'Proposed a change ripple', 'ripple.approve': 'Approved a change ripple', 'ripple.dismiss': 'Dismissed a change ripple',
   'evals.run': 'Ran the evaluation set', 'settings.provider': 'Changed the model provider', 'secret.set': 'Stored a secret', 'secret.clear': 'Cleared a secret',

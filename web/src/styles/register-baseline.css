@@ -1,0 +1,53 @@
+/* Register > Baseline (screens/register/BaselineTab.tsx). Teal marks Carried, amber Changed (a person should look at the
+   matched text), green New; each tag is also written as a word, and a row's state (Suggestion, Confirmed, Changed since
+   it was confirmed) is written beside it, so colour is never the only signal. Tokens only, right in dark and light. */
+
+.baseline { gap: var(--s4); }
+.baseline-lede { margin: 0; max-width: 95ch; color: var(--ink); }
+.baseline-say { margin: 0; min-height: 1.4em; font-size: var(--fs-sm); }
+.baseline-say.ok { color: var(--green); }
+.baseline-say.bad { color: var(--red); font-weight: 600; }
+.baseline .card-head { flex-wrap: wrap; gap: var(--s2); }
+.baseline .card-head h3 { margin: 0; font-size: var(--fs-lg); margin-right: auto; }
+.baseline-h4 { margin: 0 0 var(--s2); font-size: var(--fs-md); }
+
+/* what the tags mean */
+.baseline-meaning { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; align-items: baseline; }
+.baseline-meaning > div { display: contents; }
+.baseline-meaning dd { margin: 0; color: var(--ink); }
+
+/* counts */
+.baseline-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); }
+.baseline-counts li { display: flex; align-items: center; gap: var(--s2); }
+.baseline-list { margin: var(--s2) 0 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.baseline-disagree summary { cursor: pointer; font-weight: 600; }
+.baseline-disagree summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+
+/* filters and the table */
+.baseline-filters { align-items: flex-end; gap: var(--s3); }
+.baseline-filter { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); min-width: 14ch; }
+.baseline-filter .select, .baseline-filter .input { font-weight: 400; }
+.baseline-table-wrap { overflow-x: auto; max-width: 100%; }
+.baseline-table td, .baseline-table th { vertical-align: top; }
+.baseline-table th[scope='row'] { text-align: left; min-width: 11ch; }
+.baseline-table td:nth-child(2), .baseline-table td:nth-child(4) { min-width: 28ch; }
+.baseline-sub { display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+.baseline-verbatim { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; font-family: var(--font-sans); }
+.baseline-item { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s2); border-left: 2px solid var(--line-strong); }
+.baseline-tagcell { min-width: 20ch; }
+.baseline-tagcell .pill { margin-bottom: 4px; }
+.baseline-state { display: block; font-size: var(--fs-sm); color: var(--ink); }
+.baseline-state.suggested { color: var(--muted); font-style: italic; }
+.baseline-state.stale { color: var(--amber); font-weight: 600; }
+.baseline-state.confirmed { color: var(--green); }
+.baseline-actions { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
+.baseline-group { width: auto; max-width: 28ch; }
+.baseline-pager { justify-content: flex-start; }
+
+/* the mapping step */
+.baseline-mapping { padding: var(--s3); border: 1px solid var(--amber-line); border-radius: var(--radius); background: var(--amber-tint); }
+.baseline-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s3); }
+.baseline-mapping .table { background: var(--surface); }
+.baseline-radios { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); }
+.baseline-radios legend { font-weight: 600; padding: 0 var(--s1); }
+.baseline-radios label { display: block; font-size: var(--fs-sm); }

@@ -1,0 +1,72 @@
+/* Plan > Stakeholders: the roles that still need a name, the tags under a name, and the dialogs (screens/plan/stakeholders).
+   Existing tokens only, light and dark. Amber marks what a person has to settle, always beside words or a shape. */
+
+.stk-banner { align-items: center; }
+.stk-banner > p { flex: 1; margin: 0; }
+.stk-banner > svg { margin-top: 0; }
+.stk-said { margin: 0; min-height: 1.5em; color: var(--ink); }
+.stk-said:focus { outline: none; }
+.stk-said:focus-visible { box-shadow: var(--focus-ring); border-radius: 3px; }
+.stk-privacy { margin: var(--s2) 0 0; max-width: 90ch; }
+
+/* ---- roles with no named person ---- */
+.stk-gaps { border-left: 3px solid var(--amber); }
+.stk-gaps-head { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s4); }
+.stk-gaps-head h3, .stk-gaps-head p { margin: 0; }
+.stk-gaps-head svg { vertical-align: -2px; }
+.stk-table td { padding: var(--s3) var(--s4); }
+.stk-table th { padding-left: var(--s4); padding-right: var(--s4); position: static; }
+.stk-table tbody tr:hover { background: none; }
+.stk-role { width: 24%; }
+.stk-role > * { display: block; }
+.stk-ties { width: 20%; }
+.stk-gaps-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--radius-lg) 0; position: sticky; bottom: 0; z-index: 1; }
+.stk-gaps :is(input, .stk-suggest button, .stk-picked button) { scroll-margin-bottom: 90px; }
+.stk-gaps-foot .stk-err { flex: 1 1 100%; }
+
+.stk-controls { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.stk-controls p { margin: 0; }
+.stk-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); }
+.stk-input { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stk-input .input { width: 100%; }
+.stk-asked { grid-column: 1 / -1; width: fit-content; }
+.stk-controls .check:has(input:disabled) { color: var(--muted); cursor: default; }
+.stk-suggest, .stk-picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.stk-suggest > span, .stk-picked > span { flex: 0 1 auto; min-width: 0; }
+.stk-picked { padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); }
+.stk-picked > svg { flex: none; color: var(--green); }
+.stk-err { margin: 0; font-size: var(--fs-sm); color: var(--red); }
+.stk-err:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+
+/* ---- under a name in the register ---- */
+.stk-tag.tag { display: block; font-family: var(--font-sans); padding: 2px 6px; width: fit-content; max-width: 30ch; height: auto; margin-top: var(--s1); white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.stk-conflict { display: block; margin-top: var(--s1); max-width: 32ch; font-size: var(--fs-xs); color: var(--amber); }
+.stk-conflict svg { vertical-align: -2px; }
+
+/* ---- left out ---- */
+.stk-left > summary { cursor: pointer; }
+.stk-left ul { display: grid; gap: var(--s2); margin-top: var(--s2); }
+.stk-left li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); }
+
+/* ---- dialogs ---- */
+.stk-form { display: flex; flex-direction: column; gap: var(--s4); }
+.stk-form p { margin: 0; }
+.stk-others { display: grid; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.stk-others li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); }
+.stk-conflict-acts { margin-top: var(--s2); }
+
+/* narrow: each role becomes a small card, the controls under its name */
+@container (max-width: 640px) {
+  .stk-table, .stk-table tbody, .stk-table tr, .stk-table td { display: block; width: auto; }
+  .stk-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stk-table tr { border-bottom: 1px solid var(--line); padding: var(--s3) 0; }
+  .stk-table tr:last-child { border-bottom: 0; }
+  .stk-table td { border: 0; padding: 2px var(--s4); }
+  .stk-table td.stk-who { padding-top: var(--s2); }
+}
+/* wide: the asked box sits beside the two fields, so a role takes one line */
+@container (min-width: 1000px) {
+  .stk-table .stk-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)) 152px; }
+  .stk-table .stk-asked { grid-column: auto; margin-top: 24px; }
+}
+@container (max-width: 480px) { .stk-inputs { grid-template-columns: minmax(0, 1fr); } }

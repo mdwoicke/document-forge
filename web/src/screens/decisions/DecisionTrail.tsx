@@ -51,7 +51,7 @@ export default function DecisionTrail() {
   };
 
   const head = (
-    <PageHead eyebrow="Meetings" title="Decision trail"
+    <PageHead eyebrow="Decisions" title="Decision trail"
       lede="What your meetings settled, proposed one at a time with the words that settled it. Nothing changes until you accept it."
       actions={<Button variant="primary" icon="refresh" onClick={() => void read()} disabled={reading || !trail?.meetings.length} disabledReason={editReason}>{reading ? 'Reading the meetings…' : 'Read meetings'}</Button>} />
   );

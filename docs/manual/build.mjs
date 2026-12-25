@@ -1,6 +1,7 @@
 // Builds the Document Forge manual: content.mjs + shots/shots.json + shots/FACTS.md -> manual.html -> Document-Forge-Manual.pdf
 //   node docs/manual/build.mjs            strict: fails on a missing screenshot, an unresolved fact, or any page that overflows
 //   node docs/manual/build.mjs --draft    allows placeholders for screenshots that are not captured yet (listed at the end)
+//   node docs/manual/build.mjs --edition scrum   the short guide: content-scrum.mjs -> Document-Forge-Scrum-Master-Guide.pdf
 // Other flags: --html-only (skip the PDF), --downscale (force downscaled image copies), --png <dpi> (also render pages to PNG with poppler)
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
@@ -11,12 +12,16 @@ import { chromium } from 'playwright';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHOTS = join(HERE, 'shots');
 const BUILD = join(HERE, 'build');
-const HTML_OUT = join(HERE, 'manual.html');
-const PDF_OUT = join(HERE, 'Document-Forge-Manual.pdf');
 const POPPLER = 'C:/poppler-24.08.0/Library/bin';
 const MAX_MB = 40;
 
 const argv = process.argv.slice(2);
+const edArg = argv.indexOf('--edition');
+const EDITION = edArg >= 0 ? argv[edArg + 1] : 'full';
+const ED = { full: { content: 'content.mjs', html: 'manual.html', pdf: 'Document-Forge-Manual.pdf', png: 'png' }, scrum: { content: 'content-scrum.mjs', html: 'scrum-guide.html', pdf: 'Document-Forge-Scrum-Master-Guide.pdf', png: 'png-scrum' } }[EDITION];
+if (!ED) { console.error(`Unknown edition "${EDITION}": use full or scrum`); process.exit(2); }
+const HTML_OUT = join(HERE, ED.html);
+const PDF_OUT = join(HERE, ED.pdf);
 const DRAFT = argv.includes('--draft');
 const HTML_ONLY = argv.includes('--html-only');
 const JPEG = argv.includes('--jpeg'); // smaller file for sharing: pictures as high-quality JPEG
@@ -65,7 +70,7 @@ function loadFacts() {
   return facts;
 }
 
-const content = await import(pathToFileURL(join(HERE, 'content.mjs')).href + `?t=${Date.now()}`);
+const content = await import(pathToFileURL(join(HERE, ED.content)).href + `?t=${Date.now()}`);
 const { CHAPTERS, PARTS, PAGES, STAGES } = content;
 const shotList = await loadShots();
 const shotMap = new Map(shotList.map((s) => [s.id, s]));
@@ -164,7 +169,7 @@ const chapterOf = (n) => CHAPTERS.find((c) => c.n === n);
 function eyebrowFor(ch) {
   const c = chapterOf(ch);
   if (!c) return '';
-  const parts = [`<span>Chapter ${c.n}</span>`];
+  const parts = [`<span>${esc(c.kicker ?? `Chapter ${c.n}`)}</span>`];
   if (c.stage) { const st = STAGES[c.stage - 1]; parts.push(`<span class="t">Stage ${st.n} · ${esc(st.label)}</span>`); }
   else parts.push(`<span class="t">${esc(c.title)}</span>`);
   return `<div class="eyebrow">${parts.join('<span class="sep">/</span>')}</div>`;
@@ -195,15 +200,15 @@ function railHtml(ch) {
   return `<div class="rail">${svg}${label}</div>`;
 }
 
-const folio = (ch, n) => `<footer class="folio"><span>Document Forge manual</span><span class="c">${esc(chapterOf(ch)?.title ?? '')}</span><span class="r">${n}</span></footer>`;
+const folio = (ch, n) => `<footer class="folio"><span>${esc(content.FOLIO ?? 'Document Forge manual')}</span><span class="c">${esc(chapterOf(ch)?.title ?? '')}</span><span class="r">${n}</span></footer>`;
 
 // ---------- page renderers ----------
 const R = {};
 
 R.cover = (p) => `<div class="inner">
   <div class="brand">${LOGO(30)}<b>Document Forge</b></div>
-  <div class="meta"><div class="eyebrow">User manual</div><div class="eyebrow">${esc(p.date)}</div><div class="eyebrow amber">Synthetic sample data throughout</div></div>
-  <h1>Document<br>Forge</h1>
+  <div class="meta"><div class="eyebrow">${esc(p.kind ?? 'User manual')}</div><div class="eyebrow">${esc(p.date)}</div><div class="eyebrow amber">Synthetic sample data throughout</div></div>
+  <h1>${p.h1 ?? 'Document<br>Forge'}</h1>
   <p class="promise">${fill(p.promise)}</p>
 </div>
 <div class="art">${content.coverArt()}</div>`;
@@ -306,7 +311,7 @@ function assemble() {
     const ch = p.chapter ?? p.railChapter;
     return `<section class="page ${p.type === 'spot' ? 'spot' : p.type} ${p.cls ?? ''}" data-n="${i + 1}" data-id="${esc(p.id ?? '')}">${covers ? '' : railHtml(ch)}${body}${covers ? '' : folio(ch, i + 1)}</section>`;
   });
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document Forge manual</title><link rel="stylesheet" href="manual.css"></head><body>\n${sections.join('\n')}\n</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(content.FOLIO ?? 'Document Forge manual')}</title><link rel="stylesheet" href="manual.css"></head><body>\n${sections.join('\n')}\n</body></html>`;
 }
 
 let html = assemble();
@@ -316,7 +321,7 @@ const text = html.replace(/<[^>]+>/g, ' ');
 if (/\u2014/.test(text)) problems.push('the manual text contains an em dash');
 
 // cross-check ids
-for (const s of shotList) if (!usedShots.has(s.id)) warnings.push(`shots.json id "${s.id}" is not placed in the manual`);
+if (EDITION === 'full') for (const s of shotList) if (!usedShots.has(s.id) && s.id !== '05-flow-marks') warnings.push(`shots.json id "${s.id}" is not placed in the manual`);
 for (const id of usedShots) if (!shotMap.has(id)) warnings.push(`"${id}" is used in the manual but not in shots.json`);
 
 // ---------- images: originals, or downscaled copies ----------
@@ -330,7 +335,7 @@ async function downscale(browser) {
   for (const id of usedShots) {
     const { file, info, s } = shotData(id);
     if (!info) continue;
-    const target = s?.kind === 'thumb' ? 1200 : JPEG ? 1760 : 1760;
+    const target = s?.kind === 'thumb' ? 1200 : JPEG ? 1440 : 1760;
     if (info.w <= target && !JPEG) { imgSrc.set(id, `shots/${file}`); continue; }
     const out = join(BUILD, 'img', JPEG ? file.replace(/\.png$/, '.jpg') : file);
     const src = join(SHOTS, file);
@@ -342,7 +347,7 @@ async function downscale(browser) {
         const im = new Image(); im.style.cssText = `display:block;width:${w}px;height:${h}px`;
         im.onload = () => res(); im.onerror = () => rej(new Error('image did not load')); im.src = url; document.body.appendChild(im);
       }), { url: pathToFileURL(src).href, w, h });
-      await page.locator('img').screenshot(JPEG ? { path: out, type: 'jpeg', quality: 67 } : { path: out, type: 'png' });
+      await page.locator('img').screenshot(JPEG ? { path: out, type: 'jpeg', quality: 60 } : { path: out, type: 'png' });
       made++;
     }
     imgSrc.set(id, relative(HERE, out).replace(/\\/g, '/'));
@@ -405,7 +410,7 @@ try {
     if (mb > MAX_MB) problems.push(`the PDF is ${mb.toFixed(1)} MB, over ${MAX_MB} MB`);
     console.log(`[manual] ${pages} pages, ${mb.toFixed(1)} MB -> ${PDF_OUT}`);
     if (PNG_DPI) {
-      const dir = join(BUILD, 'png'); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+      const dir = join(BUILD, ED.png); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
       execFileSync(join(POPPLER, 'pdftoppm.exe'), ['-r', String(PNG_DPI), '-png', PDF_OUT, join(dir, 'p')]);
       console.log(`[manual] page images in ${dir}`);
     }

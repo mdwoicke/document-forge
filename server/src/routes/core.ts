@@ -18,6 +18,7 @@ import { presentAudit, presentStages, withLastStatus } from './present.ts';
 import { withQualityDerived } from './quality-derived.ts';
 import { assumedValue, questionState } from '../docs/signals.ts';
 import { exitCriteriaChanges, exitCriteriaProblem } from '../results/exit-criteria.ts';
+import { removeRegisterFolder } from '../reqregister/importer.ts';
 import { clearRemovalRow, listRemoved, recordRemovalRow, RemovalError, removalImpact, removalSummary, removeItems, restoreItems, withRemoval } from '../graph/removal.ts';
 
 export const INTERNAL_USE_NOTICE = 'Internal delivery use only. Generated content must be reviewed by a person before it is used.';
@@ -284,8 +285,10 @@ export function register(app: Express, ctx: CoreCtx): void {
     const p = ctx.project(req, res);
     if (!p) return;
     repo.deleteProject(p.id);
-    audit(req, 'project.delete', { projectId: p.id, target: p.key, detail: p.name });
-    res.json({ ok: true });
+    // the register lane's files (kept workbook, flow files, baseline, template) are the client's own: they go too
+    const left = removeRegisterFolder(ctx.dataDir, p.id);
+    audit(req, 'project.delete', { projectId: p.id, target: p.key, detail: left ? `${p.name}. ${left}` : p.name });
+    res.json(left ? { ok: true, filesLeft: left } : { ok: true });
   }));
 
   app.get('/api/projects/:p/stages', any, (req, res) => {

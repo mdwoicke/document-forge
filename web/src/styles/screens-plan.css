@@ -231,14 +231,21 @@
 .sh-update { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line); }
 .sh-update h3 { margin: 0; }
 
-/* the register drops its least important columns when narrow (organisation moves under the role; places hides) */
+/* the register drops its least important columns when narrow (organisation moves under the role, then places hides), so
+   Change is always in view; it also stays at the right edge if a long word makes the table wider than its area */
 .sh-tab { container-type: inline-size; }
 .sh-org-inline { display: none; }
-@container (max-width: 760px) {
-  .sh-tab table tr > :nth-child(3), .sh-tab table tr > :nth-child(5) { display: none; }
+.sh-register table tr > :last-child:not(:first-child) { position: sticky; right: 0; background: var(--surface); }
+.sh-register table thead tr > :last-child:not(:first-child) { z-index: 2; background: var(--surface-2); }
+.sh-register table tbody tr.amber-row > :last-child:not(:first-child) { background: color-mix(in srgb, var(--amber) 5%, var(--surface)); }
+.sh-register table tbody tr:hover > :last-child:not(:first-child) { background: color-mix(in srgb, var(--ink) 3%, var(--surface)); }
+.sh-register table tbody tr:focus-visible > :last-child:not(:first-child) { box-shadow: inset -1px 0 0 var(--teal), inset 0 1px 0 var(--teal), inset 0 -1px 0 var(--teal); }
+@container (max-width: 1000px) {
+  .sh-register table tr > :nth-child(3) { display: none; }
   .sh-org-inline { display: block; margin-top: 2px; }
   .sh-where { min-width: 0; }
 }
+@container (max-width: 760px) { .sh-register table tr > :nth-child(5) { display: none; } }
 
 /* dates the sources commit to (planner targets) and the plan's gap against them */
 .plan-targets { margin-top: var(--s2); }

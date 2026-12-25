@@ -1,0 +1,54 @@
+/* Register > Flows (screens/register/FlowsTab.tsx). Amber marks what a person has to look at (a callout with no
+   feature, a flow with no file, a file not matched, the assumed rule); green a callout linked to a feature; red a link
+   to a feature that no longer exists. Each mark also has a word, so colour is never the only signal. Tokens only,
+   right in dark and light, usable at 1024 wide. */
+
+.flows { gap: var(--s4); min-width: 0; }
+.flows-lede { margin: 0; max-width: 90ch; color: var(--ink); }
+.flows-stats { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.flows-say { margin: 0; min-height: 1.4em; font-size: var(--fs-sm); }
+.flows-say.ok { color: var(--green); }
+.flows-say.bad { color: var(--red); font-weight: 600; }
+
+.flows .card-head { flex-wrap: wrap; gap: var(--s2); }
+.flows .card-head h3 { margin: 0; font-size: var(--fs-lg); flex: 1 1 auto; }
+.flows-h4 { margin: 0 0 var(--s1); font-size: var(--fs-md); }
+
+.flows-table-wrap { overflow-x: auto; max-width: 100%; }
+.flows .table td, .flows .table th { vertical-align: top; }
+.flows .table th[scope='row'] { text-align: left; font-weight: 400; }
+
+/* text from a flow file or typed by a person: kept as read, never cut in the middle of a word */
+.flows-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.flows-sub { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; }
+.flows-warn { color: var(--amber); font-weight: 600; }
+.flows-sub.flows-warn { color: var(--amber); }
+.flows-ok { color: var(--green); font-weight: 600; }
+
+.flows-files-table th[scope='row'] { min-width: 20ch; }
+.flows-match { max-width: 32ch; }
+.flows-callouts-table td:nth-child(2) { min-width: 30ch; }
+.flows-feature { min-width: 16ch; }
+.flows-feature:focus { outline: none; box-shadow: var(--focus-ring); }
+.flows-actions { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
+.flows-actions .select { max-width: 26ch; }
+.flows-pager { justify-content: flex-start; gap: var(--s2); }
+
+.flows-marker { gap: var(--s2); align-items: center; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.flows-marker label { font-weight: 600; }
+.flows-marker .input { width: 18ch; }
+.flows-marker > span { flex-basis: 100%; }
+
+.flows-gone-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s1); }
+.flows-gone-list li { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: space-between; padding: var(--s2) var(--s3);
+  border: 1px solid var(--amber-line); border-left: 3px solid var(--amber); border-radius: var(--radius); background: var(--amber-tint); }
+
+.flows-make { border-color: var(--teal-line); }
+.flows-quote { margin: 0; padding: var(--s2) var(--s3); border-left: 3px solid var(--teal); background: var(--surface-2); border-radius: var(--radius); }
+.flows-make-name { display: flex; flex-direction: column; gap: var(--s1); max-width: 80ch; }
+.flows-make-name label { font-weight: 600; }
+.flows-rows { margin: 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; gap: var(--s1); max-height: 26rem; overflow-y: auto; }
+.flows-rows legend { padding: 0 var(--s1); font-weight: 600; }
+.flows-row-pick { display: grid; grid-template-columns: auto auto auto 1fr; gap: var(--s1) var(--s2); align-items: baseline; padding: var(--s1); border-radius: var(--radius); cursor: pointer; }
+.flows-row-pick:hover { background: var(--hover); }
+.flows-row-text { grid-column: 2 / -1; font-size: var(--fs-sm); }

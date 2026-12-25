@@ -8,10 +8,10 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { StageId } from '@shared/types.ts';
 
-export type ProjectScreenId = StageId | 'change' | 'governance' | 'share' | 'home' | 'storyboard' | 'decisions' | 'traceability' | 'objectives' | 'questions';
+export type ProjectScreenId = StageId | 'change' | 'governance' | 'share' | 'home' | 'storyboard' | 'decisions' | 'traceability' | 'objectives' | 'questions' | 'register';
 /** Project screens that are not stages (each has its own route under #/p/KEY). */
-export const OTHER_SCREENS = ['change', 'governance', 'share', 'home', 'storyboard', 'decisions', 'traceability', 'objectives', 'questions'] as const;
-export const OTHER_SCREEN_TITLE: Record<(typeof OTHER_SCREENS)[number], string> = { change: 'Change', governance: 'Governance', share: 'Share', home: 'Home', storyboard: 'Storyboard', decisions: 'Decisions', traceability: 'Traceability', objectives: 'Objectives', questions: 'Questions' };
+export const OTHER_SCREENS = ['change', 'governance', 'share', 'home', 'storyboard', 'decisions', 'traceability', 'objectives', 'questions', 'register'] as const;
+export const OTHER_SCREEN_TITLE: Record<(typeof OTHER_SCREENS)[number], string> = { change: 'Change', governance: 'Governance', share: 'Share', home: 'Home', storyboard: 'Storyboard', decisions: 'Decisions', traceability: 'Traceability', objectives: 'Objectives', questions: 'Questions', register: 'Register' };
 
 export interface ScreenDef {
   load: () => Promise<{ default: ComponentType }>;
@@ -46,6 +46,8 @@ export const projectScreens: Partial<Record<ProjectScreenId, ScreenDef>> = {
   objectives: { load: () => import('./objectives/ObjectivesScreen.tsx'), allowWhenLocked: true },
   // every question the project is waiting on: which role is asked, since when, and what work waits for the answer
   questions:  { load: () => import('./questions/QuestionsScreen.tsx'), allowWhenLocked: true },
+  // the requirements register lane: register rows kept word for word, from the sheet to the Jira file and feature forms
+  register:   { load: () => import('./register/RegisterScreen.tsx'), allowWhenLocked: true },
 };
 
 export interface SettingsSection { id: string; label: string; adminOnly: boolean; load: () => Promise<{ default: ComponentType }> }

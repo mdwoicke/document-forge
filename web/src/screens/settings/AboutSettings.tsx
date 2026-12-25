@@ -16,6 +16,7 @@ export default function AboutSettings() {
   const copy = async () => { try { await navigator.clipboard.writeText(url); toast('The address is on the clipboard.', 'neutral'); } catch { toast('The clipboard is not available here. Select the address and copy it by hand.', 'neutral'); } };
   return (
     <div className="stack" style={{ gap: 32 }}>
+      <p className="muted">How teammates open this app from their own computers, and which version is running.</p>
       <Section title="Reach this computer from the network">
         <div className="card network-card">
           {s.qrSvg ? <div className="qr" role="img" aria-label={`QR code for ${url}`} dangerouslySetInnerHTML={{ __html: s.qrSvg }} /> : <div className="qr muted small">No QR code</div>}

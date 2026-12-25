@@ -1,0 +1,109 @@
+/* Register > Plan (PlanTab.tsx, plan-inputs.tsx, plan-tables.tsx). Existing tokens only, so dark and light both hold.
+   Every state is a word first: the outcome (Fits, Fits only on the low numbers, Does not fit), "Not saved yet" or
+   "Saved" on each number, and the notes on each sprint. Colour only repeats it: green fits, amber fits only on the low
+   numbers or a starting number, red does not fit. Bars in the sprint table sit beside the numbers and are hidden from
+   screen readers. */
+
+.plan { gap: var(--s4); min-width: 0; }
+.plan-top { display: flex; flex-direction: column; gap: var(--s2); }
+.plan-lede { margin: 0; max-width: 90ch; font-family: var(--font-serif); font-size: var(--fs-lg); line-height: 1.4; color: var(--ink); }
+.plan-help { max-width: 100ch; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--s2) var(--s3); }
+.plan-help summary { cursor: pointer; font-weight: 600; color: var(--teal); }
+.plan-help summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+.plan-help ul { margin: var(--s2) 0 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); }
+.plan-said:empty { display: none; }
+.plan-said { margin: 0; color: var(--ink); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.nowrap { white-space: nowrap; }
+
+/* ---- summary ---- */
+.plan-summary { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); border-left: 3px solid var(--line-strong); }
+.plan-summary.green { border-left-color: var(--green); }
+.plan-summary.amber { border-left-color: var(--amber); }
+.plan-summary.red { border-left-color: var(--red); }
+.plan-sum-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); justify-content: space-between; }
+.plan-sum-head h3 { margin: 0; font-size: var(--fs-lg); }
+.plan-outcome { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-weight: 600; font-size: var(--fs-sm); color: var(--ink); }
+.plan-outcome.green { color: var(--green); border-color: var(--green-line); background: var(--green-tint); }
+.plan-outcome.amber { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); }
+.plan-outcome.red { color: var(--red); border-color: var(--red-line); background: var(--red-tint); }
+.plan-stats { display: flex; flex-wrap: wrap; gap: 1px; max-width: 820px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--line); }
+.plan-gap { margin: 0; max-width: 110ch; line-height: 1.5; color: var(--ink); }
+.plan-summary p { margin: 0; }
+
+/* ---- sections ---- */
+.plan-section { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.plan-section h3 { margin: 0; font-size: var(--fs-lg); display: inline-flex; align-items: center; gap: var(--s2); }
+.plan-section h3:focus { outline: none; }
+.plan-section h3:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.plan-section > p { margin: 0; max-width: 110ch; }
+.plan-section .count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 7px; line-height: 18px; font-weight: 400; }
+.plan-note { margin: 0; padding: var(--s2) var(--s3); border: 1px dashed var(--amber-line); border-radius: var(--radius); background: var(--amber-tint); color: var(--ink); font-size: var(--fs-sm); }
+.plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.plan-warn { color: var(--amber); font-weight: 600; margin: 0; }
+.plan-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--s4); align-items: start; }
+.plan-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s3); align-items: start; }
+.plan-form .field label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.plan-form .input { width: 100%; }
+.plan-num { width: 5.5em; }
+.plan-badge { display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; font-size: var(--fs-xs); line-height: 18px; font-weight: 400; white-space: nowrap; border: 1px solid var(--line-strong); }
+.plan-badge.default { color: var(--amber); border-style: dashed; border-color: var(--amber-line); }
+.plan-badge.saved { color: var(--green); border-color: var(--green-line); }
+.plan-size-table { width: auto; }
+.plan-size-table th[scope='row'] { font-family: var(--font-mono); }
+
+/* ---- what-ifs ---- */
+.plan-whatifs { border-left: 3px solid var(--teal); }
+.plan-whatif-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.plan-whatif { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); border: 1px dashed var(--teal-line); border-radius: var(--radius-lg); background: var(--teal-tint); }
+.plan-whatif-note { margin: 0; max-width: 110ch; }
+.plan-stepper { display: inline-flex; align-items: center; gap: var(--s2); }
+.plan-choice { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); border: 0; padding: 0; margin: 0; }
+.plan-choice legend { font-weight: 600; margin-bottom: var(--s1); }
+.plan-choice label { display: inline-flex; align-items: center; gap: var(--s2); cursor: pointer; }
+.plan-choice input { accent-color: var(--teal); }
+.plan-compare { width: auto; min-width: min(100%, 560px); background: var(--surface); }
+
+/* ---- sprint table ---- */
+.plan-sprints-wrap { max-height: 70vh; }
+.plan-sprint-table th[scope='row'] { font-family: var(--font-mono); vertical-align: top; }
+.plan-notes { min-width: 120px; }
+.plan-sprint-table tr.plan-after td, .plan-sprint-table tr.plan-after th { background: var(--surface-2); }
+.plan-cell-num { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.plan-bar { display: inline-block; vertical-align: middle; width: 48px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.plan-bar > span { display: block; height: 100%; background: var(--teal-line); }
+.plan-bar.used > span { background: var(--teal); }
+.plan-off { min-width: 120px; }
+.plan-off-list { display: block; max-width: 26ch; }
+.plan-dates { min-width: 110px; }
+.plan-feats { font-family: var(--font-mono); font-size: var(--fs-xs); min-width: 180px; }
+.plan-feats .nowrap { display: inline-block; }
+.plan-mark { display: inline-block; margin: 0 4px 4px 0; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-xs); line-height: 18px; white-space: nowrap; }
+.plan-mark.target { border-color: var(--teal-line); color: var(--teal); font-weight: 600; }
+.plan-mark.finish { border-color: var(--green-line); color: var(--green); }
+.plan-mark.after { border-style: dashed; color: var(--muted); }
+.plan-pager { display: flex; align-items: center; gap: var(--s2); }
+
+/* ---- feature tables and waves ---- */
+.plan-feat { min-width: 200px; font-weight: 400; text-align: left; }
+.plan-feat-name { overflow-wrap: anywhere; }
+.plan-src { display: block; max-width: 30ch; }
+.plan-waves-wrap { max-height: 60vh; }
+.plan-cap { font-weight: 400; text-align: left; }
+.plan-l1 .plan-cap { font-weight: 600; }
+.plan-indent { display: inline-block; width: var(--s4); }
+
+/* row headers read like cells (the shared table style is for column headers) */
+.plan .table tbody th[scope='row'] {
+  position: static; height: auto; padding: var(--s2) var(--s3); background: transparent; color: var(--ink); font-size: var(--fs-sm);
+  font-weight: 400; white-space: normal; vertical-align: top; border-bottom: 1px solid var(--line);
+}
+.plan .table tbody tr:last-child th[scope='row'] { border-bottom: 0; }
+.plan .plan-sprint-table tbody th[scope='row'] { font-family: var(--font-mono); white-space: nowrap; }
+.plan .plan-l1 .plan-cap { font-weight: 600; }
+.plan .plan-feat { min-width: 180px; max-width: 30ch; overflow-wrap: anywhere; }
+.plan-feat-table td { vertical-align: top; }
+.plan-th-hint { display: block; font-weight: 400; }
+.plan-sprints-wrap:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.plan-feat-table .select { max-width: 12em; }
+.plan-compare tbody th[scope='row'] { color: var(--muted); }

@@ -4,6 +4,8 @@ import type { Ctx } from '../context.ts';
 import type { QuestionData, RequirementData, RiskData, StakeholderRegister } from '../../../shared/types.ts';
 import { staffNameStatus, type ScrubMemory } from '../scrub/scrub.ts';
 import { extractStakeholders, type ExtractDoc } from './extract.ts';
+import { editsStamp, loadEdits } from './edits-store.ts';
+import { applyEdits } from './overlay.ts';
 import { capturedDocs, ensureCaptureTable, loadCaptured } from './store.ts';
 
 function memoryFor(ctx: Pick<Ctx, 'db'>, docId: string): ScrubMemory | undefined {
@@ -16,7 +18,7 @@ function memoryFor(ctx: Pick<Ctx, 'db'>, docId: string): ScrubMemory | undefined
 }
 
 // Document builders load a graph per render and each asks for the register, so it is cached per database
-// connection and project until the documents, the project's nodes or the captured names change.
+// connection and project until the documents, the project's nodes, the captured names or what people recorded change.
 const cache = new WeakMap<object, Map<string, { changes: string; register: StakeholderRegister }>>();
 
 function fingerprint(ctx: Pick<Ctx, 'db'>, projectId: string): string {
@@ -26,6 +28,7 @@ function fingerprint(ctx: Pick<Ctx, 'db'>, projectId: string): string {
     one('select count(*) n, coalesce(sum(rev), 0) r, max(updated_at) u, sum(status = \'retired\') x from nodes where project_id = ?'),
     one('select count(*) n, max(v.id) m from source_doc_versions v join source_docs d on d.id = v.doc_id where d.project_id = ?'),
     one('select count(*) n, max(read_at) m from stakeholder_capture_read where project_id = ?'),
+    editsStamp(ctx.db, projectId),
   ].join('|');
 }
 
@@ -34,12 +37,13 @@ export function stakeholderRegister(ctx: Pick<Ctx, 'db' | 'repo' | 'dataDir'>, p
   const byProject = cache.get(ctx.db) ?? cache.set(ctx.db, new Map()).get(ctx.db)!;
   const hit = byProject.get(projectId);
   if (hit && hit.changes === changes) return structuredClone(hit.register);
-  const register = readRegister(ctx, projectId);
+  const register = applyEdits(documentRegister(ctx, projectId), loadEdits(ctx, projectId));
   byProject.set(projectId, { changes, register });
   return structuredClone(register);
 }
 
-function readRegister(ctx: Pick<Ctx, 'db' | 'repo' | 'dataDir'>, projectId: string): StakeholderRegister {
+/** The register as the documents and the project say it, without what people recorded on Plan > Stakeholders. */
+export function documentRegister(ctx: Pick<Ctx, 'db' | 'repo' | 'dataDir'>, projectId: string): StakeholderRegister {
   const docs: ExtractDoc[] = ctx.repo.listDocs(projectId).map((d) => ({
     id: d.id, name: d.name,
     versions: ctx.repo.listDocVersions(d.id).map((v) => ({ version: v.version, sentences: ctx.repo.sentences(v.id) })),

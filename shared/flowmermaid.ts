@@ -6,6 +6,14 @@ import type { FlowData, FlowStep } from './types.ts';
 /** The id a flow step gets in the Mermaid text and so in the drawn picture. */
 export const flowNodeId = (stepId: string) => `n_${stepId.replace(/[^A-Za-z0-9_]/g, '_')}`;
 
+/** Why a flow's steps cannot be told apart in a picture, or nothing when they can: two steps with one drawn id would be
+ *  drawn as one box in Mermaid, and would share their pins in any drawing. The words go after "because". */
+export function idClash(steps: readonly { id: string }[]): string | undefined {
+  const ids = new Set(steps.map((s) => s.id)), drawn = new Set(steps.map((s) => flowNodeId(s.id)));
+  if (ids.size < steps.length) return 'two of its steps have the same id';
+  return drawn.size < steps.length ? 'two of its steps have ids that cannot be told apart' : undefined;
+}
+
 const esc = (s: string) => s.replace(/"/g, '#quot;').replace(/[<>]/g, '');
 
 export type ProposalMark = 'added' | 'removed' | 'changed';

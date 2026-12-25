@@ -1,13 +1,13 @@
 // Stage 4, Design: the capability map, components by system, interfaces, the data dictionary,
-// source-to-target mappings, future-state flows (drawn with Mermaid, with a step table under each),
-// risks and the glossary. Everything is a TraceTarget; anything not supported by the source is amber.
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+// source-to-target mappings, the flows (Flows.tsx), risks and the glossary. Everything is a TraceTarget; anything not
+// supported by the source is amber. The open tab, and the flow on the Flows tab, are in the address.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import type {
   CapabilityData, ComponentData, ComponentType, DataElementData, FlowData, GraphEdge, GraphNode, InterfaceData,
   MappingData, RequirementData, RiskData, TermData,
 } from '@shared/types.ts';
-import { api, messageOf, MOCK } from '../../api/client.ts';
+import { api, messageOf } from '../../api/client.ts';
 import { useStage } from '../../store/project.ts';
 import { can, useRole, whyNot } from '../../store/session.ts';
 import { toast } from '../../store/ui.ts';
@@ -17,7 +17,6 @@ import { Table, type Column } from '../../components/Table.tsx';
 import { Drawer } from '../../components/Dialog.tsx';
 import { Empty, ErrorState, Loading } from '../../components/states.tsx';
 import { RunStage } from '../../components/RunPanel.tsx';
-import { Mermaid } from '../../components/Mermaid.tsx';
 import { TraceTarget } from '../../trace/TraceTarget.tsx';
 import { GateFooter } from '../../shell/Gate.tsx';
 import { isTyping, useScreenAction } from '../../shell/keyboard.ts';
@@ -25,12 +24,9 @@ import { NodeFlags, cap1, naturalCompare, useShortcutGroup, words } from './comm
 import { RemoveButton } from '../../components/RemoveDialog.tsx';
 import { useOnGraphChange } from '../../store/removal.ts';
 import '../../styles/screens-design.css';
-import '../../styles/pins.css';
-import { PinPanel, PinStage, PinTrays, WholeFlowPin, usePinState, usePinsOverview } from './Pins.tsx';
-import { emptyFlowPins, pinByStep } from './pins-logic.ts';
-import { flowMermaid } from '@shared/flowmermaid.ts';
-import { FlowTalk } from './FlowTalk.tsx';
-import type { FlowPins } from '@shared/pins.ts';
+import { ChangeMark, Flows, ReqIds, flowToMermaid } from './Flows.tsx';
+
+export { flowToMermaid };
 
 type TabId = 'capabilities' | 'components' | 'interfaces' | 'data' | 'mappings' | 'flows' | 'risks' | 'glossary';
 type N<D> = GraphNode<D>;
@@ -47,7 +43,37 @@ export default function DesignScreen() {
   const st = useStage('design');
   const [g, setG] = useState<DesignGraph>();
   const [err, setErr] = useState<string>();
-  const [tab, setTab] = useState<TabId>('capabilities');
+  // The open tab is in the address (?tab=flows&flow=FLW-01), so a reload, a copied link and Back all land on it. Each
+  // choice is one step in the browser's history; a run of arrow keys along the tabs is one step, not one per tab.
+  const [params, setParams] = useSearchParams();
+  const tab: TabId = TAB_KEYS.find((t) => t === params.get('tab')) ?? 'capabilities';
+  const cameBack = useNavigationType() === 'POP';
+  const arrow = useRef(false), inRun = useRef(false);
+  const setTab = (t: TabId) => {
+    const byArrow = arrow.current;
+    arrow.current = false;
+    if (t === tab) return;
+    const replace = byArrow && inRun.current && !cameBack;
+    inRun.current = byArrow;
+    setParams((p) => { if (t === 'capabilities') p.delete('tab'); else p.set('tab', t); p.delete('flow'); return p; }, { replace });
+  };
+  const setTabRef = useRef(setTab);
+  setTabRef.current = setTab;
+  const pickFlow = (id: string, replace = false) => setParams((p) => { p.set('tab', 'flows'); p.set('flow', id); return p; }, { replace });
+  // A trace that lands on a flow (from the palette, a card in the trace, another page) shows that flow. Only a new trace
+  // does: with one open, the person can still choose any tab and any flow.
+  const focusId = useTrace((s) => s.focusId);
+  const followed = useRef<string | null | undefined>(null);
+  useEffect(() => {
+    if (!g || followed.current === focusId) return;
+    const arriving = followed.current === null;
+    followed.current = focusId;
+    if (!focusId || !g.flows.some((f) => f.id === focusId)) return;
+    if (tab === 'flows') {
+      const named = g.flows.find((f) => f.id === params.get('flow'));
+      if ((named ?? g.flows[0]).id !== focusId && !(arriving && named)) pickFlow(focusId, arriving);
+    } else if (!params.get('tab')) pickFlow(focusId, true);
+  }, [focusId, g]); // eslint-disable-line react-hooks/exhaustive-deps
   const [editing, setEditing] = useState<N<ComponentData>>();
   const editReason = can.edit(role) ? undefined : whyNot.edit(role);
 
@@ -78,7 +104,7 @@ export default function DesignScreen() {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.drawer, .dialog')) return;
       const i = Number(e.key);
-      if (i >= 1 && i <= TAB_KEYS.length) { e.preventDefault(); setTab(TAB_KEYS[i - 1]); }
+      if (i >= 1 && i <= TAB_KEYS.length) { e.preventDefault(); setTabRef.current(TAB_KEYS[i - 1]); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -127,13 +153,16 @@ export default function DesignScreen() {
       </div>
       {stale.length > 0 && <p className="small amber-text" style={{ margin: 0 }}>{plural(stale.length, 'item')} marked “stale: source changed” since the design was drafted: {stale.map((s) => s.id).join(', ')}.</p>}
 
-      <Tabs idBase="dz" label="Design sections" tabs={tabs} value={tab} onChange={setTab} />
+      <div style={{ display: 'contents' }} onKeyDownCapture={(e) => { arrow.current = ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key); }}
+        onPointerDownCapture={() => { arrow.current = false; }} onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) inRun.current = false; }}>
+        <Tabs idBase="dz" label="Design sections" tabs={tabs} value={tab} onChange={setTab} />
+      </div>
       {tab === 'capabilities' && <TabPanel idBase="dz" id="capabilities"><CapabilityMap g={g} /></TabPanel>}
       {tab === 'components' && <TabPanel idBase="dz" id="components"><Components g={g} onEdit={setEditing} editReason={editReason} /></TabPanel>}
       {tab === 'interfaces' && <TabPanel idBase="dz" id="interfaces"><Interfaces g={g} /></TabPanel>}
       {tab === 'data' && <TabPanel idBase="dz" id="data"><DataDictionary g={g} /></TabPanel>}
       {tab === 'mappings' && <TabPanel idBase="dz" id="mappings"><Mappings g={g} /></TabPanel>}
-      {tab === 'flows' && <TabPanel idBase="dz" id="flows"><Flows g={g} projectKey={key} /></TabPanel>}
+      {tab === 'flows' && <TabPanel idBase="dz" id="flows"><Flows key={key} flows={g.flows} reqsOf={(id) => reqsOf(g, id)} projectKey={key} wanted={params.get('flow')} onPick={pickFlow} /></TabPanel>}
       {tab === 'risks' && <TabPanel idBase="dz" id="risks"><Risks g={g} /></TabPanel>}
       {tab === 'glossary' && <TabPanel idBase="dz" id="glossary"><Glossary g={g} /></TabPanel>}
 
@@ -150,14 +179,7 @@ export default function DesignScreen() {
 
 // ---------- shared bits ----------
 const reqsOf = (g: DesignGraph, id: string) => g.edges.filter((e) => e.to === id && (e.type === 'derives' || e.type === 'raises') && e.from.startsWith('REQ')).map((e) => e.from).sort(naturalCompare);
-function ReqIds({ ids }: { ids: string[] }) {
-  if (!ids.length) return <span className="xsmall amber-text">no requirement</span>;
-  return <span className="id">{ids.length > 3 ? `${ids.slice(0, 3).join(', ')} +${ids.length - 3}` : ids.join(', ')}</span>;
-}
 const CHANGE_WORDS: Record<ComponentData['changeType'], string> = { new: 'New', changed: 'Changed', reused: 'Reused', retired: 'Retired' };
-function ChangeMark({ c }: { c: string }) {
-  return <span className={`chg chg-${c}`}>{cap1(c)}</span>;
-}
 
 // ---------- capability map ----------
 function CapabilityMap({ g }: { g: DesignGraph }) {
@@ -388,105 +410,6 @@ function Mappings({ g }: { g: DesignGraph }) {
         rowClass={(m) => (m.assumption || m.status === 'stale' ? 'amber-row' : m.data.changeFromCurrent === 'dropped' ? 'row-dropped' : undefined)}
         empty={<Empty icon="search" title="No mapping of this kind" why="Choose All to see every mapping." />} />
     </div>
-  );
-}
-
-// ---------- flows ----------
-/** Mermaid flowchart text: one subgraph per lane (labelled with its type), NEW and CHANGED written into the label (shared/flowmermaid.ts). */
-export function flowToMermaid(f: FlowData): string {
-  return flowMermaid(f);
-}
-
-function Flows({ g, projectKey }: { g: DesignGraph; projectKey: string }) {
-  const pins = usePinsOverview(projectKey);
-  if (!g.flows.length) return <Empty icon="network" title="No flows yet" why="Flows are drawn for every process the requirements change. Re-run the stage to draw them." />;
-  const download = (withPins: boolean) => {
-    if (MOCK) { toast('The draw.io file is made by the server. This demo runs without one, so nothing was downloaded.', 'neutral'); return; }
-    const a = document.createElement('a');
-    const url = api.documents.exportUrl(projectKey, 'process-flows', 'drawio');
-    a.href = withPins ? `${url}${url.includes('?') ? '&' : '?'}pins=1` : url;
-    a.download = ''; document.body.appendChild(a); a.click(); a.remove();
-  };
-  return (
-    <div className="stack" style={{ gap: 28 }}>
-      <div className="row wrap flow-legend">
-        <span className="xsmall muted">Read the labels:</span>
-        <span className="flow-key new">[NEW] thick border</span>
-        <span className="flow-key changed">[CHANGED] dashed border</span>
-        <span className="flow-key">unchanged, thin border</span>
-        <span className="xsmall muted">Rounded ends start and finish; diamonds are decisions; slanted boxes are errors.</span>
-        <span className="spacer" />
-        <span className="row" style={{ gap: 8 }}>
-          <Button size="sm" icon="file" onClick={() => download(false)}>Download draw.io</Button>
-          <Button size="sm" icon="file" onClick={() => download(true)}>Download draw.io with pins</Button>
-        </span>
-      </div>
-      {g.flows.map((f) => (
-        <FlowCard key={f.id} f={f} g={g} projectKey={projectKey}
-          fp={pins.byFlow ? (pins.byFlow.get(f.id) ?? (f.data.state === 'future' ? emptyFlowPins(f.id, f.title) : undefined)) : undefined}
-          pinsErr={pins.err} pinsLoaded={!!pins.byFlow} onRetry={pins.reload} onPins={pins.update} />
-      ))}
-    </div>
-  );
-}
-
-function FlowCard({ f, g, projectKey, fp, pinsErr, pinsLoaded, onRetry, onPins }: {
-  f: N<FlowData>; g: DesignGraph; projectKey: string; fp?: FlowPins; pinsErr?: string; pinsLoaded: boolean; onRetry: () => void; onPins: (fp: FlowPins) => void;
-}) {
-  const code = useMemo(() => flowToMermaid(f.data), [f.data]);
-  const pst = usePinState();
-  const pinOf = pinByStep(fp);
-  // impact pins belong to future-state flows; a current-state flow the server has nothing for shows none
-  const showPins = f.data.state === 'future' || !!fp;
-  const byId = new Map(f.data.steps.map((s) => [s.id, s]));
-  const lanes = [...new Map(f.data.steps.map((s) => [s.lane, s.laneType] as const)).entries()];
-  const nNew = f.data.steps.filter((s) => s.change === 'new').length, nChg = f.data.steps.filter((s) => s.change === 'changed').length;
-  return (
-    <TraceTarget as="section" id={f.id} kind="flow" title={f.title} assumption={f.assumption} className={`flow-card ${f.assumption ? 'is-assumed' : ''}`} aria-labelledby={`fl-${f.id}`}>
-      <div className="flow-head">
-        <div>
-          <div className="row" style={{ gap: 8 }}><span className="id">{f.id}</span><span className="xsmall muted">{f.data.state === 'future' ? 'Future state' : 'Current state'}</span><NodeFlags n={f} compact /></div>
-          <h3 id={`fl-${f.id}`} style={{ margin: '4px 0' }}>{f.title}</h3>
-          <p className="small muted" style={{ margin: 0 }}>{f.data.description}</p>
-          {showPins && <div className="pin-head"><WholeFlowPin fp={fp} st={pst} /></div>}
-        </div>
-        <div className="flow-facts xsmall">
-          <span>{plural(f.data.steps.length, 'step')}</span><span>{nNew} new</span><span>{nChg} changed</span>
-          <span><ReqIds ids={reqsOf(g, f.id)} /></span>
-          <RemoveButton ids={f.id} />
-        </div>
-      </div>
-      <div className="lane-key">
-        {lanes.map(([l, t]) => <span key={l} className={`lane-chip lane-${t}`}><b>{l}</b> <span className="muted">{t}</span></span>)}
-      </div>
-      {showPins ? (
-        <PinStage fp={fp} st={pst} flowTitle={f.title}>
-          {(onRendered) => <Mermaid code={code} label={`${f.title}: flow diagram. The same steps are listed in the table below, with their pin numbers.`} onRendered={onRendered} />}
-        </PinStage>
-      ) : <Mermaid code={code} label={`${f.title}: flow diagram. The same steps are listed in the table below.`} />}
-      {showPins && <PinTrays fp={fp} st={pst} err={pinsLoaded ? undefined : pinsErr} onRetry={onRetry} />}
-      {showPins && <PinPanel fp={fp} st={pst} steps={f.data.steps} projectKey={projectKey} flowId={f.id} onChanged={onPins} />}
-      {f.data.state === 'future' && <FlowTalk projectKey={projectKey} flow={f} onAccepted={onRetry} />}
-      <details className="flow-steps" open>
-        <summary className="small">Steps as a table</summary>
-        <table className="table flow-table">
-          <caption className="sr-only">Steps of {f.title}</caption>
-          <thead><tr><th scope="col">Step</th>{showPins && <th scope="col">Pin</th>}<th scope="col">Lane</th><th scope="col">What happens</th><th scope="col">Change</th><th scope="col">Then</th></tr></thead>
-          <tbody>
-            {f.data.steps.map((s, i) => (
-              <tr key={s.id} className={s.kind === 'error' ? 'row-error' : undefined}>
-                <td className="num">{i + 1}</td>
-                {showPins && <td className="num">{pinOf.has(s.id) ? <span className={`pin-cell ${fp?.pins.find((p) => p.stepId === s.id)?.amber ? 'amber' : ''}`}>{pinOf.get(s.id)}</span> : <span className="sr-only">none</span>}</td>}
-                <td><span className="small">{s.lane}</span> <span className="xsmall muted">{s.laneType}</span></td>
-                <td><span className="small">{s.kind === 'decision' ? 'Decision: ' : s.kind === 'error' ? 'Error: ' : s.kind === 'start' ? 'Start: ' : s.kind === 'end' ? 'End: ' : ''}{s.label}</span></td>
-                <td><ChangeMark c={s.change} /></td>
-                <td className="small">{s.next.length ? s.next.map((n) => `${n.label ? `${n.label}: ` : ''}step ${f.data.steps.indexOf(byId.get(n.to)!) + 1}`).join('; ') : <span className="muted">ends</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-    </TraceTarget>
   );
 }
 

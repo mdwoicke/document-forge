@@ -1,7 +1,7 @@
-/* Talk to the diagram (screens/design/FlowTalk.tsx): the request box under a future-state flow and the proposal panel.
+/* Talk to the diagram (screens/design/FlowTalk.tsx): the request box above the drawing of a future-state flow and the proposal panel.
    Added green, removed red and struck through, changed amber. Tokens only, so both themes follow. */
 
-.ft { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.ft { display: flex; flex-direction: column; gap: var(--s2); }
 .ft-title { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
 .ft-lede { margin: 0; }
 .ft-ask { display: flex; gap: var(--s2); align-items: flex-start; }
@@ -50,7 +50,7 @@
 .ft-key.removed { text-decoration: line-through; }
 .ft-key.changed::before { border-color: var(--amber); background: var(--amber-tint); }
 
-.ft-diagram { overflow: auto; max-height: min(640px, 70vh); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: var(--s3); }
+.ft-diagram { min-width: 0; }
 /* the drawing library does not always carry a strike-through into the label: removed steps get it here */
 .ft-diagram .node.removed .nodeLabel, .ft-diagram .node.removed foreignObject div, .ft-diagram .node.removed text { text-decoration: line-through; }
 

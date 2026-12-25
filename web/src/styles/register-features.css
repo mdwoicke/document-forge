@@ -1,0 +1,85 @@
+/* Register > Features (FeaturesTab.tsx and the features-*.tsx parts). Existing tokens only, so dark and light both hold.
+   Teal marks a rule's grouping (with the rule's name in words), amber marks what a person has to look at (rows not in a
+   feature, a row in a feature that no longer fits, with the word "Check"). Sign-off states always show their word. */
+
+.feat { gap: var(--s4); min-width: 0; }
+.feat-top { display: flex; flex-direction: column; gap: var(--s2); }
+.feat-top p { margin: 0; max-width: 90ch; }
+.feat-lede { font-family: var(--font-serif); font-size: var(--fs-lg); line-height: 1.4; color: var(--ink); }
+.feat-stats { display: flex; flex-wrap: wrap; gap: 1px; max-width: 640px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--line); }
+.feat-said:empty { display: none; }
+.feat-said { color: var(--ink); }
+
+/* ---- sections ---- */
+.feat-section { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.feat-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); justify-content: space-between; }
+.feat-section h3 { margin: 0; font-size: var(--fs-lg); display: inline-flex; align-items: center; gap: var(--s2); }
+.feat-section h4 { margin: 0; font-size: var(--fs-md); display: inline-flex; align-items: center; gap: var(--s2); }
+.feat-section h3:focus, .feat-section h4:focus { outline: none; }
+.feat-section h3:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.feat-section .count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 7px; line-height: 18px; font-weight: 400; }
+.feat-explain { margin: 0; max-width: 100ch; }
+.feat-none { margin: 0; color: var(--muted); }
+.feat-link { border: 0; background: none; padding: 0; color: var(--teal); text-decoration: underline; font: inherit; cursor: pointer; }
+.feat-link:focus-visible, .feat-open:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+.feat-warn { color: var(--amber); font-weight: 600; }
+
+/* ---- proposal cards ---- */
+.feat-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--s3); }
+@media (min-width: 2200px) { .feat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.feat-card { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; padding: var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--teal-line); border-radius: var(--radius-lg); background: var(--surface-2); }
+.feat-card.sub { border-left-style: dashed; border-left-color: var(--line-strong); margin-left: var(--s4); }
+.feat-card:focus { outline: none; }
+.feat-card:focus-visible { box-shadow: var(--focus-ring); }
+.feat-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.feat-card-head h4 { margin: 0; font-size: var(--fs-md); }
+.feat-reason { margin: 0; color: var(--muted); }
+.feat-card-foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); margin-top: auto; }
+.feat-name { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.feat-name .input { width: 100%; }
+
+/* ---- rows (cards, panel, picker) ---- */
+.feat-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
+.feat-rows li { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
+.feat-rowid { font-family: var(--font-mono); font-size: var(--fs-xs); white-space: nowrap; flex: none; color: var(--teal); }
+.feat-rowtext { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; color: var(--ink); }
+.feat-rows-edit li { padding: 4px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.feat-rows-edit li:last-child { border-bottom: 0; }
+.feat-rows-edit .feat-rowtext { flex: 1 1 auto; }
+.feat-rows-edit input[type='checkbox'], .feat-picker input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--teal); margin: 0; flex: none; }
+.feat-picker li { align-items: flex-start; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.feat-picker label { cursor: pointer; min-width: 0; }
+.feat-picker-search { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--s3); }
+
+/* ---- pager and search ---- */
+.feat-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.feat-pager-btns { display: inline-flex; gap: var(--s2); }
+.feat-search .input { width: 240px; max-width: 100%; }
+
+/* ---- the features table ---- */
+.feat-table-wrap { max-height: 60vh; }
+.feat-table th { white-space: nowrap; }
+.feat-table tr.on td { background: var(--teal-tint); }
+.feat-open { border: 0; background: none; padding: 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--teal); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.feat-cell-name { min-width: 160px; overflow-wrap: anywhere; }
+.feat-signoff { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-xs); line-height: 20px; color: var(--muted); }
+.feat-signoff.sent { color: var(--ink); border-style: dashed; }
+.feat-signoff.signed-off { color: var(--green); border-color: var(--green-line); background: var(--green-tint); }
+.feat-signoff.changes-asked { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); }
+
+/* ---- the panel of one feature ---- */
+.feat-detail { border-left: 3px solid var(--teal); }
+.feat-detail-name { font-family: var(--font-sans); font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.feat-detail > p { margin: 0; }
+.feat-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s3); align-items: start; }
+.feat-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); grid-column: 1 / -1; }
+.feat-signoff-box, .feat-rows-box { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.feat-signoff-box p { margin: 0; }
+.feat-signoff-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); }
+.feat-signoff-row .select { min-width: 220px; }
+.feat-row-actions { display: inline-flex; flex-wrap: wrap; gap: var(--s2); }
+.feat-keep { display: flex; flex-direction: column; gap: var(--s2); border: 0; padding: 0; margin: 0 0 var(--s3); }
+.feat-keep legend { font-weight: 600; margin-bottom: var(--s1); }
+.feat-keep label { display: flex; align-items: center; gap: var(--s2); cursor: pointer; }
+.feat-keep input { accent-color: var(--teal); }
+.feat-table td:nth-child(4), .feat-table td:nth-child(5), .feat-table td:nth-child(6), .feat-table td:nth-child(8) { white-space: nowrap; }

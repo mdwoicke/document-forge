@@ -10,9 +10,10 @@ import { toast } from '../../store/ui.ts';
 import { useTrace } from '../../store/trace.ts';
 import { Button, plural } from '../../components/primitives.tsx';
 import { Drawer } from '../../components/Dialog.tsx';
+import { useViewer } from '../../components/viewer/DiagramViewer.tsx';
 import {
   PIN_TRAYS, PIN_TRAY_LABEL, SET_ASIDE, bodyFor, canReset, currentValue, highlight, itemsShowing, kindWord, moveOptions, pinAria,
-  pinByStep, placementTag, resetLabel, shapeMatches, toggleTray, trayEntries, visiblePins, wholeFlowLabel, type PinChoice, type StepRef,
+  pinByStep, placementTag, resetLabel, shapeMatches, toggleTray, trayEntries, visiblePins, WHOLE_FLOW_TITLE, wholeFlowLabel, type PinChoice, type StepRef,
 } from './pins-logic.ts';
 
 /** State for one flow card's pins: which trays show, what is chosen, which pin's panel is open. */
@@ -28,8 +29,9 @@ export type PinState = ReturnType<typeof usePinState>;
 interface Spot { n: number; left: number; top: number }
 
 /**
- * Wraps the drawn diagram and lays the step pins over it, at the top-right corner of each step's shape. Positions are
- * worked out again when the drawing lands (first draw, theme re-draw), when anything resizes, and when the figure scrolls.
+ * Wraps the drawn diagram and lays the step pins over it, at the top-right corner of each step's shape. It sits in the
+ * viewer's stage, so the pins move with the drawing. Positions are in the drawing's own px, so zoom and pan need no new
+ * measure: only a new drawing (first draw, theme re-draw) or a new size does.
  */
 export function PinStage({ fp, st, flowTitle, children }: { fp?: FlowPins; st: PinState; flowTitle: string; children: (onRendered: (el: HTMLElement) => void) => ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -43,16 +45,15 @@ export function PinStage({ fp, st, flowTitle, children }: { fp?: FlowPins; st: P
   const measure = useCallback(() => {
     const w = wrap.current;
     if (!w || !fig || !fig.isConnected) { setSpots([]); return; }
-    const wr = w.getBoundingClientRect(), fr = fig.getBoundingClientRect();
+    const wr = w.getBoundingClientRect();
+    const k = wr.width / (w.offsetWidth || 1) || 1; // how much the viewer has scaled the drawing right now
     const shapes = Array.from(fig.querySelectorAll<SVGGElement>('g.node'));
     const out: Spot[] = [];
     for (const p of pins) {
       const g = shapes.find((s) => shapeMatches(s.getAttribute('data-id'), s.id, p.stepId as string));
       if (!g) continue;
       const r = g.getBoundingClientRect();
-      // a shape scrolled out of the figure keeps its pin hidden
-      if (r.right < fr.left || r.left > fr.right || r.bottom < fr.top || r.top > fr.bottom) continue;
-      out.push({ n: p.n, left: Math.min(r.right, fr.right - 4) - wr.left, top: Math.max(r.top, fr.top + 4) - wr.top });
+      out.push({ n: p.n, left: (r.right - wr.left) / k, top: (r.top - wr.top) / k });
     }
     setSpots(out);
   }, [fig, pinKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -64,9 +65,7 @@ export function PinStage({ fp, st, flowTitle, children }: { fp?: FlowPins; st: P
     const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
     const ro = new ResizeObserver(later);
     ro.observe(wrap.current); ro.observe(fig);
-    fig.addEventListener('scroll', later, { passive: true });
-    window.addEventListener('resize', later);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); fig.removeEventListener('scroll', later); window.removeEventListener('resize', later); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [fig, measure]);
 
   const hl = highlight(fp, st.choice);
@@ -87,9 +86,9 @@ export function PinStage({ fp, st, flowTitle, children }: { fp?: FlowPins; st: P
   );
 }
 
-function PinButton({ pin, st, lit, style, children, className = '' }: { pin: FlowPin; st: PinState; lit: boolean; style?: CSSProperties; children?: ReactNode; className?: string }) {
+function PinButton({ pin, st, lit, style, children, className = '', title }: { pin: FlowPin; st: PinState; lit: boolean; style?: CSSProperties; children?: ReactNode; className?: string; title?: string }) {
   return (
-    <button type="button" className={`pin ${pin.amber ? 'amber' : ''} ${lit ? 'lit' : ''} ${className}`} style={style}
+    <button type="button" className={`pin ${pin.amber ? 'amber' : ''} ${lit ? 'lit' : ''} ${className}`} style={style} title={title}
       data-pin-n={pin.n} aria-label={pinAria(pin)} aria-pressed={lit} aria-haspopup="dialog"
       onClick={() => { st.setChoice({ pin: pin.n }); st.setPanel(pin.n); }}>
       {children ?? pin.n}
@@ -97,25 +96,29 @@ function PinButton({ pin, st, lit, style, children, className = '' }: { pin: Flo
   );
 }
 
-/** The whole-flow pin (0), shown in the flow's header: "0 · 7 on the whole flow". */
+/** The whole-flow pin (0), shown in the flow's header, and in the viewer's title in full screen. */
 export function WholeFlowPin({ fp, st }: { fp?: FlowPins; st: PinState }) {
   const p = fp?.pins.find((x) => x.stepId === null);
   if (!p || !itemsShowing(p, st.trays).length) return null;
   const lit = highlight(fp, st.choice).pins.has(p.n);
-  return <PinButton pin={p} st={st} lit={lit} className="pin-whole">{wholeFlowLabel(p)}</PinButton>;
+  return <PinButton pin={p} st={st} lit={lit} className="pin-whole" title={WHOLE_FLOW_TITLE}>{wholeFlowLabel(p)}</PinButton>;
 }
 
 // ---------- trays ----------
-/** Like a bookmark: bring the item's pin on the flow above into view and make it pulse once. Pin 0 is the
- *  whole-flow pin in the flow's header. Scrolls the page and the diagram's own scroll area. */
-function goToPin(from: HTMLElement, n: number) {
-  const card = from.closest('.flow-card');
-  const target = card?.querySelector<HTMLElement>(`.pin[data-pin-n="${n}"]`);
+/** A pin's button on a flow card. Pin 0 is there twice in full screen: the one that can be seen is in the viewer's title. */
+const pinOn = (card: Element | null | undefined, n: number | null) => (card?.querySelector('.dv-full') ?? card)?.querySelector<HTMLElement>(`.pin[data-pin-n="${n}"]`);
+
+/** Like a bookmark: bring the item's pin on the diagram into view and make it pulse once. The viewer pans to it, and
+ *  the page scrolls to the viewer. Pin 0 is the whole-flow pin in the flow's header. */
+function goToPin(from: HTMLElement, n: number, reveal?: (el: Element) => void) {
+  const target = pinOn(from.closest('.flow-card'), n);
   if (!target) return;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   // the pin is drawn after the choice re-renders; wait a frame so it sits where it will be lit
   requestAnimationFrame(() => {
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center', inline: 'center' });
+    const view = target.closest('.dv-view');
+    if (view) reveal?.(target);
+    if (!target.closest('.dv-full')) (view ?? target).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     target.classList.remove('ping');
     void target.offsetWidth;
     target.classList.add('ping');
@@ -124,6 +127,7 @@ function goToPin(from: HTMLElement, n: number) {
 }
 
 export function PinTrays({ fp, st, err, onRetry }: { fp?: FlowPins; st: PinState; err?: string; onRetry: () => void }) {
+  const viewer = useViewer();
   if (err) return (
     <div className="pin-note small" role="status">
       <span className="muted">Impact pins could not be loaded: {err}</span> <Button size="sm" variant="ghost" onClick={onRetry}>Try again</Button>
@@ -137,7 +141,7 @@ export function PinTrays({ fp, st, err, onRetry }: { fp?: FlowPins; st: PinState
   const pick = (id: string, n: number, from: HTMLElement) => {
     const off = !!st.choice && 'item' in st.choice && st.choice.item === id;
     st.setChoice(off ? null : { item: id });
-    if (!off) goToPin(from, n);
+    if (!off) goToPin(from, n, viewer?.reveal);
   };
   return (
     <div className="pin-trays-wrap">
@@ -208,7 +212,7 @@ export function PinPanel({ fp, st, steps, projectKey, flowId, onChanged }: {
       const a = document.activeElement;
       if (a && a !== document.body && a.isConnected) return;
       const card = document.getElementById(`fl-${flowId}`)?.closest('.flow-card');
-      const target = card?.querySelector<HTMLElement>(`[data-pin-n="${n}"]`) ?? card?.querySelector<HTMLElement>('.pin-whole') ?? document.getElementById(`fl-${flowId}`);
+      const target = pinOn(card, n) ?? pinOn(card, 0) ?? card?.querySelector<HTMLElement>('.dv-full > .dv-view') ?? document.getElementById(`fl-${flowId}`);
       if (target) { if (!target.hasAttribute('tabindex') && target.tagName === 'H3') target.tabIndex = -1; target.focus(); }
     });
     return () => cancelAnimationFrame(raf);

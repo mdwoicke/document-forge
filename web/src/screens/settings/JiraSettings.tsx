@@ -23,6 +23,7 @@ export default function JiraSettings() {
 
   return (
     <div className="stack" style={{ gap: 32 }}>
+      <p className="muted">The one Jira site and account this Document Forge uses, for pushing a backlog directly and for reading build status. Exporting a file for Jira works without it.</p>
       <p className="small muted jira-hint" style={{ margin: 0, lineHeight: 1.8 }}>
         <Icon name="info" size={14} /> No Jira site to try this with? Run <code>npm run fake-jira</code> in the project folder, then use the site <code>http://localhost:4899</code>, any email and the token <code>fake-token</code>.
       </p>

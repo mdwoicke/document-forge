@@ -2,7 +2,8 @@
    source sentence behind it; the chosen pin and its items are lit. Tokens only, so both themes follow. */
 
 .pin-stage { position: relative; }
-.pin-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* the viewer clips; a layer of its own keeps a lit pin under the lane names that stay at the top */
+.pin-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
 .pin {
   display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px;
@@ -11,13 +12,18 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
   transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-.pin-layer .pin { position: absolute; transform: translate(-60%, -40%); pointer-events: auto; }
+/* A pin keeps its size on screen at every zoom: it is scaled back around the point it marks. No transition on the
+   transform, or every zoom step would set one off. */
+.pin-layer .pin {
+  --pin-grow: 1; position: absolute; transform-origin: 60% 40%; transform: translate(-60%, -40%) scale(calc(var(--pin-grow) / var(--dv-scale, 1)));
+  pointer-events: auto; transition: box-shadow var(--t-fast) var(--ease);
+}
 .pin.amber { background: var(--amber); color: var(--on-amber); }
 .pin:hover { box-shadow: 0 0 0 3px var(--teal-line); }
 .pin.amber:hover { box-shadow: 0 0 0 3px var(--amber-line); }
 .pin:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .pin.lit { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
-.pin-layer .pin.lit { transform: translate(-60%, -40%) scale(1.15); z-index: 1; }
+.pin-layer .pin.lit { --pin-grow: 1.15; z-index: 1; }
 
 .pin-head { margin-top: var(--s2); }
 .pin.pin-whole { height: 26px; padding: 0 10px; font-family: var(--font-sans); font-weight: 500; }
@@ -35,6 +41,8 @@
 .pin-count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .pin-trays { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s3); }
+/* the side panel of the full screen viewer is too narrow for two trays side by side */
+.dv-full .pin-trays { grid-template-columns: minmax(0, 1fr); }
 .pin-tray { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: var(--s3); min-width: 0; }
 .pin-tray h4 { margin: 0 0 var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); display: flex; gap: 6px; align-items: baseline; }
 .pin-tray ul { max-height: 360px; overflow-y: auto; }
@@ -48,7 +56,7 @@
 .pin-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .pin-item.lit { background: var(--teal-tint); border-color: var(--teal-line); }
 .pin-item .id { flex: none; }
-.pin-item-title { flex: 1 1 0; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.pin-item-title { flex: 1 1 0; min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .pin-dot {
   flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
   background: var(--teal); color: var(--on-teal); font-family: var(--font-mono); font-size: 11px; font-weight: 600; line-height: 1;

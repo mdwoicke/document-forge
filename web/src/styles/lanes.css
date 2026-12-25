@@ -1,0 +1,20 @@
+/* Process flows drawn in lanes (components/flow/LaneDiagram.tsx). The drawing is laid out at its natural size: the
+   viewer around it zooms and pans, so nothing here may shrink, pad or scroll it. Tokens only, so both themes follow. */
+
+.lane-box.mermaid-box { position: relative; width: max-content; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; background: var(--paper); }
+.lane-box.mermaid-box svg { display: block; max-width: none; margin: 0; }
+
+/* Lane names that stay in sight. --dv-y and --dv-scale are set by the viewer; outside one the strip just sits on the header. */
+.lane-heads {
+  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; background: var(--paper);
+  transform: translateY(calc(max(0px, -1 * var(--dv-y, 0px)) / var(--dv-scale, 1)));
+}
+.lane-head {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px solid var(--line-strong); border-left-width: 0; background: var(--line); color: var(--ink); font-family: var(--font-sans); white-space: pre;
+}
+.lane-head:first-child { border-left-width: 1px; }
+.lane-head-name { font-size: 13px; font-weight: 600; line-height: 18px; }
+.lane-head-type { font-size: 11px; line-height: 14px; color: var(--muted); }
+
+.lane-note { margin: 0; padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); }

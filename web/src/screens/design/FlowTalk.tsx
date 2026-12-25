@@ -1,8 +1,9 @@
-// "Talk to the diagram" under a future-state flow on Design > Flows: type a change in plain words, see it drawn as a
+// "Talk to the diagram", above the drawing of a future-state flow on Design > Flows: type a change in plain words, see it drawn as a
 // proposal (added green, removed red and dashed, changed amber), tick the changes to keep, and accept or dismiss.
 // Nothing changes until a person accepts; accepting updates the flow everywhere it appears (shared/flowedit.ts).
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { FlowData, GraphNode } from '@shared/types.ts';
+import { idClash } from '@shared/flowmermaid.ts';
 import type { FlowProposal } from '@shared/flowedit.ts';
 import { api, messageOf, MOCK, FLOWTALK_OFFLINE } from '../../api/client.ts';
 import { can, useRole, whyNot } from '../../store/session.ts';
@@ -11,17 +12,31 @@ import { useTrace } from '../../store/trace.ts';
 import { useRemoval } from '../../store/removal.ts';
 import { Button } from '../../components/primitives.tsx';
 import { Mermaid } from '../../components/Mermaid.tsx';
+import { DiagramViewer, useViewer } from '../../components/viewer/DiagramViewer.tsx';
 import {
   MAX_REQUEST, PLACEHOLDER, STATUS, acceptBody, acceptProblem, acceptToast, allTicked, countsText, currentOpen, documentsText, earlier,
   proposeProblem, readByText, sentenceRef, subsetNote, unreachableText, whenText,
 } from './flowtalk-logic.ts';
 import '../../styles/flowtalk.css';
 
-export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string; flow: GraphNode<FlowData>; onAccepted?: () => void }) {
+export function FlowTalk({ projectKey, flow, onAccepted, id, open, onWaiting, ask, drafts, opener }: {
+  projectKey: string; flow: GraphNode<FlowData>; onAccepted?: () => void; id?: string;
+  /** folded away when false; in the viewer's full screen it is always open */
+  open: boolean;
+  /** the flow turned out to have a proposal that waits for a decision */
+  onWaiting?: () => void;
+  /** goes up each time the person asks for the box: it takes the focus */
+  ask: number;
+  /** text typed and not yet proposed, by flow, kept while another flow is on show */
+  drafts: Map<string, string>;
+  /** the button that opens the box: takes the focus when the box is folded away */
+  opener?: RefObject<HTMLButtonElement | null>;
+}) {
   const role = useRole();
   const canEdit = can.edit(role);
   const why = whyNot.edit(role);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => drafts.get(flow.id) ?? '');
+  useEffect(() => { drafts.set(flow.id, text); }, [drafts, flow.id, text]);
   const [busy, setBusy] = useState<'propose' | 'accept' | 'dismiss'>();
   const [list, setList] = useState<FlowProposal[]>([]);
   const [shown, setShown] = useState<FlowProposal>();
@@ -29,12 +44,18 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
   const [err, setErr] = useState<string>();
   const box = useRef<HTMLTextAreaElement>(null);
   const uid = useId();
+  const full = !!useViewer()?.full;
+  const isOpen = open || full;
+  const waiting = useRef(onWaiting);
+  waiting.current = onWaiting;
+  const told = useRef(false);
 
   const show = (p?: FlowProposal) => { setShown(p); setTicked(p ? allTicked(p) : new Set()); };
   const load = useCallback(async () => {
     try {
       const l = await api.flowTalk.list(projectKey, flow.id);
       setList(l);
+      if (!told.current && currentOpen(l)) { told.current = true; waiting.current?.(); }
       setShown((cur) => {
         const keep = cur ? l.find((p) => p.id === cur.id) : undefined;
         const next = keep ?? currentOpen(l);
@@ -47,7 +68,24 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
   useEffect(() => { void load(); }, [load, flow.updatedAt]);
 
   const grow = () => { const t = box.current; if (t) { t.style.height = 'auto'; t.style.height = `${Math.min(t.scrollHeight, 220)}px`; } };
-  useEffect(grow, [text]);
+  useEffect(grow, [text, isOpen]);
+  useEffect(() => {
+    if (!ask) return;
+    const raf = requestAnimationFrame(() => box.current?.focus());
+    return () => cancelAnimationFrame(raf);
+  }, [ask]);
+
+  // Accept, Dismiss and Close leave the page with the proposal, and what is off while it works (the box too) loses the focus:
+  // once the page has settled, focus goes to the box. Someone who has moved on in the meantime is left where they are.
+  const [settled, setSettled] = useState(0);
+  useEffect(() => {
+    if (!settled) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    const t = box.current;
+    if (t && !t.disabled && t.getClientRects().length) t.focus(); else opener?.current?.focus();
+  }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
+  const settle = () => setSettled((n) => n + 1);
 
   const problem = proposeProblem(text, canEdit, why);
   const propose = async () => {
@@ -58,7 +96,7 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
       setList((l) => [p, ...l.filter((x) => x.id !== p.id)]);
       show(p);
       setText('');
-    } catch (e) { setErr(messageOf(e)); } finally { setBusy(undefined); }
+    } catch (e) { setErr(messageOf(e)); } finally { setBusy(undefined); settle(); }
   };
 
   const acceptIt = async (p: FlowProposal) => {
@@ -76,7 +114,7 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
       const m = messageOf(e);
       setErr(m); toast(m, 'red');
       void load();
-    } finally { setBusy(undefined); }
+    } finally { setBusy(undefined); settle(); }
   };
 
   const dismissIt = async (p: FlowProposal) => {
@@ -86,12 +124,13 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
       setList((l) => l.map((x) => (x.id === p.id ? { ...x, status: 'dismissed' } : x)));
       show(undefined);
       toast('The proposal is dismissed. The flow is unchanged.', 'neutral');
-    } catch (e) { setErr(messageOf(e)); } finally { setBusy(undefined); }
+    } catch (e) { setErr(messageOf(e)); } finally { setBusy(undefined); settle(); }
   };
 
+  if (!isOpen) return null;
   const others = earlier(list, shown?.id);
   return (
-    <section className="ft" aria-labelledby={`${uid}-h`}>
+    <section id={id} className="ft" aria-labelledby={`${uid}-h`}>
       <h4 id={`${uid}-h`} className="ft-title">Change this flow</h4>
       <p className="xsmall muted ft-lede">Say what should change in plain words. You see the change drawn first; nothing is saved until you accept it.</p>
       <div className="ft-ask">
@@ -106,7 +145,7 @@ export function FlowTalk({ projectKey, flow, onAccepted }: { projectKey: string;
       {MOCK && <p className="xsmall muted">{FLOWTALK_OFFLINE}</p>}
       {err && <p className="small ft-err" role="alert">{err}</p>}
       {shown && <ProposalPanel p={shown} ticked={ticked} setTicked={setTicked} busy={busy} canEdit={canEdit} why={why}
-        onAccept={() => void acceptIt(shown)} onDismiss={() => void dismissIt(shown)} onClose={() => show(undefined)} />}
+        onAccept={() => void acceptIt(shown)} onDismiss={() => void dismissIt(shown)} onClose={() => { show(undefined); settle(); }} />}
       {others.length > 0 && (
         <details className="ft-earlier">
           <summary className="small">Earlier proposals ({others.length})</summary>
@@ -135,6 +174,8 @@ function ProposalPanel({ p, ticked, setTicked, busy, canEdit, why, onAccept, onD
   const blocked = acceptProblem(p, ticked, canEdit, why);
   const note = subsetNote(p, ticked);
   const cut = unreachableText(p);
+  // the proposal's picture draws the steps of both versions; steps that share a drawn id would be one box
+  const clash = idClash([...new Set([...p.before.steps, ...p.after.steps].map((s) => s.id))].map((id) => ({ id }))) ?? idClash(p.before.steps);
   const toggle = (i: number) => { const s = new Set(ticked); if (s.has(i)) s.delete(i); else s.add(i); setTicked(s); };
   return (
     <div className="ft-panel" role="region" aria-labelledby={`${uid}-h`} data-testid="ft-proposal">
@@ -175,7 +216,11 @@ function ProposalPanel({ p, ticked, setTicked, busy, canEdit, why, onAccept, onD
           </div>
           {note && <p className="xsmall muted" style={{ margin: 0 }}>{note}</p>}
           <div className="ft-diagram">
-            <Mermaid code={p.mermaid} label={`${p.flowTitle} with the proposed change: ${countsText(p.counts)}. The changes are listed above.`} />
+            {clash ? <p className="small" style={{ margin: 0 }}>The change cannot be drawn, because {clash}. The changes are listed above.</p> : (
+              <DiagramViewer variant="compact" label={`${p.flowTitle} with the proposed change`} contentKey={p.id} title={`${p.flowTitle}: proposed change`}>
+                <Mermaid code={p.mermaid} label={`${p.flowTitle} with the proposed change: ${countsText(p.counts)}. The changes are listed above.`} />
+              </DiagramViewer>
+            )}
           </div>
           {cut && <p className="small ft-warn" role="alert">{cut}</p>}
           <p className="small" style={{ margin: 0 }}>{documentsText(p.documents)}</p>

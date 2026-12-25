@@ -27,6 +27,8 @@ const PARTS = [
   "select count(*), max(rowid) from audit where project_id = ? and action = 'edge.add'",
   // names that are kept out: people in the documents
   'select count(*), max(read_at) from stakeholder_capture_read where project_id = ?',
+  // and names people typed for a role, or left out (the seal's tag is new each time a record is saved)
+  "select count(*), max(updated_at), group_concat(tag, '|') from stakeholder_edits where project_id = ?",
   'select count(*), sum(length(m.entries)) from intake_scrub_memory m join source_docs d on d.id = m.doc_id where d.project_id = ?',
   // this area's own tables
   'select count(*), max(decided_at), max(date_at), sum(rowid) from waitmap_links where project_id = ?',

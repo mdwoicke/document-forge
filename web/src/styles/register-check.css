@@ -1,0 +1,70 @@
+/* Register > Check and the gate banner (screens/register/CheckTab.tsx, GateBanner.tsx). Red: an error blocks the Jira
+   file. Amber: a warning a person must look at. Green: passes. Every colour has a word and an icon beside it. Tokens only. */
+
+/* ---- the gate banner ---- */
+.reg-gate { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-left-width: 4px; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); }
+.reg-gate p { margin: 0; max-width: 90ch; }
+.reg-gate.red { border-color: var(--red-line); border-left-color: var(--red); background: var(--red-tint); }
+.reg-gate.amber { border-color: var(--amber-line); border-left-color: var(--amber); background: var(--amber-tint); }
+.reg-gate.green { border-color: var(--green-line); border-left-color: var(--green); background: var(--green-tint); }
+.reg-gate-icon { flex: none; display: inline-flex; margin-top: 2px; }
+.reg-gate.red .reg-gate-icon { color: var(--red); }
+.reg-gate.amber .reg-gate-icon { color: var(--amber); }
+.reg-gate.green .reg-gate-icon { color: var(--green); }
+.reg-gate-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.reg-gate-title { font-size: var(--fs-md); }
+.reg-gate-detail { font-size: var(--fs-sm); color: var(--ink); }
+.reg-gate-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.reg-gate-link { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.reg-gate-link:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+@media (max-width: 1100px) { .reg-gate { flex-wrap: wrap; } .reg-gate-actions { width: 100%; padding-left: calc(20px + var(--s3)); } }
+
+/* ---- the Check tab ---- */
+.reg-check { display: flex; flex-direction: column; gap: var(--s4); max-width: 1600px; }
+.reg-check-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); }
+.reg-check-top > div:first-child { flex: 1 1 420px; min-width: 0; }
+.reg-check-top p { margin: 0; max-width: 90ch; }
+.reg-check-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.reg-check-counts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: var(--fs-sm); color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.reg-check-counts strong { color: var(--ink); }
+.reg-check-actions a.btn { text-decoration: none; }
+.reg-live { font-size: var(--fs-sm); color: var(--ink); }
+.reg-check-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--fs-sm); color: var(--muted); }
+
+.reg-check-sections { display: flex; flex-direction: column; gap: var(--s3); }
+.reg-sec { border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-lg); background: var(--surface); padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.reg-sec.error { border-left-color: var(--red); }
+.reg-sec.warning { border-left-color: var(--amber); }
+.reg-sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.reg-sec-head h3 { margin: 0; font-size: var(--fs-lg); flex: 1 1 auto; min-width: 0; }
+.reg-sec p { margin: 0; max-width: 90ch; }
+.reg-sec-meaning { color: var(--ink); }
+.reg-sec-todo { color: var(--muted); font-size: var(--fs-sm); }
+.reg-sev { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-xs); line-height: 20px; font-weight: 600; white-space: nowrap; }
+.reg-sev.error { color: var(--red); border-color: var(--red-line); background: var(--red-tint); }
+.reg-sev.warning { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); }
+.reg-fix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.reg-fix .select { width: auto; }
+
+.reg-findings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.reg-finding { border-top: 1px solid var(--line); padding: var(--s2) 0; display: flex; flex-direction: column; gap: var(--s1); }
+.reg-finding-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
+.reg-finding-msg { flex: 1 1 360px; min-width: 0; overflow-wrap: anywhere; }
+.reg-finding-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--fs-sm); }
+.reg-row-link { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.reg-row-link:focus-visible, .reg-fold:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.reg-row-ref { color: var(--muted); }
+.reg-row-text { color: var(--muted); overflow-wrap: anywhere; }
+.reg-finding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.reg-dismiss-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); padding: var(--s2); border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-2); }
+.reg-dismiss-form textarea { min-width: 280px; flex: 1 1 360px; min-height: 60px; }
+.reg-more { align-self: flex-start; }
+
+.reg-fold { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.reg-dismissed { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s3) var(--s4); background: var(--surface); display: flex; flex-direction: column; gap: var(--s2); }
+.reg-dismissed-why { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+
+.reg-nothing { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s4); border: 1px solid var(--green-line); border-radius: var(--radius-lg); background: var(--green-tint); }
+.reg-nothing p { margin: 0; }
+.reg-nothing .reg-gate-icon { color: var(--green); }
+.reg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

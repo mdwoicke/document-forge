@@ -10,6 +10,7 @@ import { Button } from '../components/primitives.tsx';
 import { SlipBadge } from '../screens/plan/waitmap/SlipBadge.tsx';
 import { useOpenSlipCount } from '../screens/plan/waitmap/waitmap-api.ts';
 import { badgeLabel } from '../screens/plan/waitmap/waitmap-logic.ts';
+import { useRegisterMode } from '../screens/register/register-mode.ts';
 
 /** Stages with no approval gate: once unlocked they are simply open. */
 export const UNGATED = new Set<StageId>(['plan', 'jira', 'automation', 'progress']);
@@ -62,9 +63,12 @@ export function Rail() {
   const toggle = useUi((s) => s.toggleRail);
   // the open slip alerts, said in the Plan link's own label (the link's aria-label hides the badge's text)
   const slips = useOpenSlipCount(key ?? '');
+  // the Register entry is shown only for a project that has a requirements register
+  const reg = useRegisterMode(key ?? '');
+  const register = reg.mode.register || reg.summary.exists;
   return (
     <nav className="rail" aria-label="Pipeline stages">
-      <NavLink to={`/p/${key}/home`} className="rail-item rail-home" aria-label="Home: what waits on you, by role"><Icon className="ic" name="users" /><span className="lbl">Home</span><span /></NavLink>
+      <NavLink to={`/p/${key}/home`} className="rail-item rail-home" aria-label="Home: what waits on you, by role" title="Home: what waits on you, by role"><Icon className="ic" name="users" /><span className="lbl">Home</span><span /></NavLink>
       <span className="eyebrow rail-label">Pipeline</span>
       {STAGES.map((m) => {
         const st = stages.find((s) => s.stage === m.id);
@@ -74,7 +78,7 @@ export function Rail() {
         const count = c ? `${c.n} ${c.unit}` : '';
         const aria = `${m.n}. ${m.label}. ${word}${count ? `, ${count}` : ''}.${m.id === 'plan' && slips ? ` ${badgeLabel(slips)}.` : ''} Shortcut ${m.key}.`;
         return (
-          <NavLink key={m.id} to={`/p/${key}/${m.id}`} className={`rail-item ${state}`} aria-label={aria} title={`${m.n}. ${m.label}: ${MARK_MEANING[state]}${count ? `. ${count}` : ''}. Shortcut ${m.key}.`}>
+          <NavLink key={m.id} to={`/p/${key}/${m.id}`} className={`rail-item ${state}`} aria-label={aria} title={`${m.n}. ${m.label}. ${m.purpose} ${MARK_MEANING[state]}${count ? `. ${count}` : ''}. Shortcut ${m.key}.`}>
             <span className="n">{m.n}</span>
             <span className="lbl">{m.label}</span>
             <span className="st">
@@ -97,14 +101,16 @@ export function Rail() {
         <p>The number is the main count of that screen; hover a stage for its unit.</p>
       </details>
       <div className="rail-sep" />
-      <NavLink to={`/p/${key}/questions`} className="rail-item" aria-label="Questions: what the project is waiting on, by role, and for how long"><Icon className="ic" name="question" /><span className="lbl">Questions</span><span /></NavLink>
-      <NavLink to={`/p/${key}/share`} className="rail-item" aria-label="Share: packs for the people who must answer, and their replies"><Icon className="ic" name="users" /><span className="lbl">Share</span><span /></NavLink>
-      <NavLink to={`/p/${key}/change`} className="rail-item" aria-label="Change: new versions of the source and what they affect"><Icon className="ic" name="change" /><span className="lbl">Change</span><span /></NavLink>
-      <NavLink to={`/p/${key}/decisions`} className="rail-item" aria-label="Decisions: what meetings settled, to accept or dismiss"><Icon className="ic" name="thread" /><span className="lbl">Decisions</span><span /></NavLink>
-      <NavLink to={`/p/${key}/traceability`} className="rail-item" aria-label="Traceability: every requirement, its stories and tests, and what is missing"><Icon className="ic" name="network" /><span className="lbl">Traceability</span><span /></NavLink>
-      <NavLink to={`/p/${key}/objectives`} className="rail-item" aria-label="Objectives: how far each business objective has got"><Icon className="ic" name="growUp" /><span className="lbl">Objectives</span><span /></NavLink>
-      <NavLink to={`/p/${key}/governance`} className="rail-item" aria-label="Governance: audit log, agent cards and evaluations"><Icon className="ic" name="governance" /><span className="lbl">Governance</span><span /></NavLink>
-      <NavLink to="/settings" className="rail-item" aria-label="Settings"><Icon className="ic" name="gear" /><span className="lbl">Settings</span><span /></NavLink>
+      <span className="eyebrow rail-label">Across the project</span>
+      {register && <NavLink to={`/p/${key}/register`} className="rail-item" aria-label="Register: the requirements register, kept word for word, to the Jira file and feature forms" title="Register: the requirements register, kept word for word, to the Jira file and feature forms"><Icon className="ic" name="rules" /><span className="lbl">Register</span><span /></NavLink>}
+      <NavLink to={`/p/${key}/questions`} className="rail-item" aria-label="Questions: what the project is waiting on, by role, and for how long" title="Questions: what the project is waiting on, by role, and for how long"><Icon className="ic" name="question" /><span className="lbl">Questions</span><span /></NavLink>
+      <NavLink to={`/p/${key}/share`} className="rail-item" aria-label="Share: packs for the people who must answer, and their replies" title="Share: packs for the people who must answer, and their replies"><Icon className="ic" name="users" /><span className="lbl">Share</span><span /></NavLink>
+      <NavLink to={`/p/${key}/change`} className="rail-item" aria-label="Change: new versions of the source and what they affect" title="Change: new versions of the source and what they affect"><Icon className="ic" name="change" /><span className="lbl">Change</span><span /></NavLink>
+      <NavLink to={`/p/${key}/decisions`} className="rail-item" aria-label="Decisions: what meetings settled, to accept or dismiss" title="Decisions: what meetings settled, to accept or dismiss"><Icon className="ic" name="thread" /><span className="lbl">Decisions</span><span /></NavLink>
+      <NavLink to={`/p/${key}/traceability`} className="rail-item" aria-label="Traceability: every requirement, its stories and tests, and what is missing" title="Traceability: every requirement, its stories and tests, and what is missing"><Icon className="ic" name="network" /><span className="lbl">Traceability</span><span /></NavLink>
+      <NavLink to={`/p/${key}/objectives`} className="rail-item" aria-label="Objectives: how far each business objective has got" title="Objectives: how far each business objective has got"><Icon className="ic" name="growUp" /><span className="lbl">Objectives</span><span /></NavLink>
+      <NavLink to={`/p/${key}/governance`} className="rail-item" aria-label="Governance: audit log, agent cards and evaluations" title="Governance: audit log, agent cards and evaluations"><Icon className="ic" name="governance" /><span className="lbl">Governance</span><span /></NavLink>
+      <NavLink to="/settings" className="rail-item" aria-label="Settings" title="Settings: the model provider, users and roles, the Jira connection and how teammates reach this computer"><Icon className="ic" name="gear" /><span className="lbl">Settings</span><span /></NavLink>
       <div className="rail-foot">
         <Button variant="ghost" size="sm" icon={collapsed ? 'chevronRight' : 'chevronLeft'} iconOnly={collapsed} onClick={() => toggle()} aria-label={collapsed ? 'Expand the stage list' : 'Collapse the stage list'} kbd="[">
           Collapse

@@ -1,0 +1,21 @@
+/* Register screen frame: the page, the six step tabs and the tab panel. Each tab's own layout lives in its own
+   stylesheet (register-rows.css, register-check.css and the others). Existing tokens only, so dark and light both hold. */
+.register-screen { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.register-tabs { margin-top: calc(var(--s2) * -1); }
+.register-tabs .tabs [role='tab'] { text-decoration: none; }
+.register-tabs .tabs [role='tab']:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.register-panel { min-width: 0; padding-top: var(--s2); }
+.register-panel:focus { outline: none; }
+.register-panel:focus-visible { outline: 2px solid var(--teal-line); outline-offset: 4px; border-radius: var(--radius); }
+.register-stub {
+  padding: var(--s4); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
+  background: var(--surface-2); color: var(--muted);
+}
+.register-stub p { margin: 0; }
+
+/* Intake: the tick box that sends a workbook to the register lane */
+.register-intake-tick { display: flex; flex-direction: column; gap: var(--s1); margin: var(--s3) 0 var(--s4); }
+.register-intake-tick label { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 500; color: var(--ink); cursor: pointer; }
+.register-intake-tick label.off { color: var(--muted); cursor: not-allowed; }
+.register-intake-tick input { width: 16px; height: 16px; accent-color: var(--teal); margin: 0; }
+.register-intake-tick .help { margin: 0 0 0 calc(16px + var(--s2)); color: var(--muted); font-size: var(--fs-sm); }

@@ -7,6 +7,7 @@ import { Fragment, type ReactNode } from 'react';
 import type { DocBlock } from '@shared/types.ts';
 import type { ServedBlock } from '../../api/client.ts';
 import { Mermaid } from '../../components/Mermaid.tsx';
+import { DiagramViewer } from '../../components/viewer/DiagramViewer.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { Tag } from '../../components/primitives.tsx';
 import { TraceTarget } from '../../trace/TraceTarget.tsx';
@@ -154,7 +155,9 @@ function renderBlock(b: ServedBlock, o: { heads: Map<string, HeadingEntry>; chan
     );
     case 'mermaid': return (
       <figure className="doc-figure">
-        <Mermaid code={b.code} label={`Figure ${o.figure}: ${o.caption}`} />
+        <DiagramViewer variant="compact" label={`Figure ${o.figure}: ${o.caption}`} title={`Figure ${o.figure}. ${o.caption}`} contentKey={b.code} anchor="g.node">
+          <Mermaid code={b.code} label={`Figure ${o.figure}: ${o.caption}`} />
+        </DiagramViewer>
         <figcaption>Figure {o.figure}. {o.caption}</figcaption>
       </figure>
     );

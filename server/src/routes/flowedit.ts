@@ -8,6 +8,7 @@ import type { Ctx, Register } from '../context.ts';
 import { WRITE } from '../context.ts';
 import type { CoreCtx } from '../app.ts';
 import { FlowEditError, accept, dismiss, listProposals, propose } from '../flows/proposals.ts';
+import { refuseModel } from '../reqregister/mode.ts';
 
 const ProposeBody = z.object({ text: z.string().trim().min(1).max(2000) }).strict();
 const AcceptBody = z.object({ only: z.array(z.number().int().min(0).max(100)).max(100).optional() }).strict();
@@ -33,6 +34,7 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post(base, write, json, ctx.h(async (req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    if (refuseModel(ctx, req, res, p.id, 'flow proposal')) return;
     const body = ProposeBody.safeParse(req.body ?? {});
     if (!body.success) return ctx.fail(res, 'invalid', 'Type the change you want, in up to 2,000 characters: { "text": "..." }.');
     try { res.status(201).json(await propose(ctx, providers(), p.id, String(req.params.flowId), body.data.text, ctx.user(req))); } catch (err) { fail(res, err); }

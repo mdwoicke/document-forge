@@ -27,6 +27,7 @@ import type { LongPoles as LongPolesData } from '@shared/longpole.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { analyseDependencies, type DepAnalysis, type DepEdge, type DepNode } from '@shared/depgraph.ts';
 import { StakeholdersRegister } from './StakeholdersTab.tsx';
+import type { Drafts, SetDrafts } from './stakeholders/GapsPanel.tsx';
 import { RemoveButton } from '../../components/RemoveDialog.tsx';
 import { useOnGraphChange } from '../../store/removal.ts';
 import '../../styles/screens-plan.css';
@@ -63,6 +64,9 @@ export default function PlanScreen() {
   const [poles, setPoles] = useState<LongPolesData>();
   const [polesErr, setPolesErr] = useState<string>();
   const raidLabel = project?.settings.raidLabel || 'RAID';
+  // names typed on Stakeholders and not saved yet: kept while this screen is open, for one project, in memory only
+  const [typed, setTyped] = useState<{ project: string; drafts: Drafts }>({ project: key, drafts: {} });
+  const setDrafts: SetDrafts = useCallback((next) => setTyped((t) => ({ project: key, drafts: next(t.project === key ? t.drafts : {}) })), [key]);
 
   const load = useCallback(async () => {
     setErr(undefined);
@@ -95,8 +99,8 @@ export default function PlanScreen() {
 
   return (
     <div className="plan-screen">
-      <PageHead eyebrow="Stage 8" title="Plan"
-        lede={<>The approved backlog in {plural(plan.sprints.length, 'sprint')} of {plan.settings.sprintLengthDays} working days at {Math.min(plan.settings.velocityAssumption, plan.settings.teamCapacityPerSprint)} story points each (capacity {plan.settings.teamCapacityPerSprint}), in dependency and priority order, cutover last. This is a forecast, not a commitment: change the settings and the plan is redrawn.</>}
+      <PageHead eyebrow="Stage 8 · Plan" title="Plan"
+        lede={<>When the work can be delivered, and what could move the date. The approved backlog in {plural(plan.sprints.length, 'sprint')} of {plan.settings.sprintLengthDays} working days at {Math.min(plan.settings.velocityAssumption, plan.settings.teamCapacityPerSprint)} story points each (capacity {plan.settings.teamCapacityPerSprint}), in dependency and priority order, cutover last. This is a forecast, not a commitment: change the settings and the plan is redrawn.</>}
         actions={<Button icon="gear" onClick={openSettings} disabledReason={editReason}>Sprint settings</Button>} />
       <div className="stats">
         <Stat value={plan.totals.placed} label={`of ${plan.totals.stories} stories in sprints${plan.afterGoLive?.length ? `, ${plan.afterGoLive.length} after go-live` : ''}`} tone={plan.unplaceable.length ? 'amber' : undefined} />
@@ -123,7 +127,7 @@ export default function PlanScreen() {
         {tab === 'status' && <DocTab projectKey={key} type="status-report" copy lead="The weekly status report, built live from the graph: stages, counts, blocking questions, risks and next steps. Copy it into an email or export it." />}
         {tab === 'update' && (
           <div className="stack">
-            <StakeholdersRegister projectKey={key} />
+            <StakeholdersRegister projectKey={key} drafts={typed.project === key ? typed.drafts : {}} setDrafts={setDrafts} />
             <section className="stack sh-update" aria-labelledby="sh-update-h">
               <h3 id="sh-update-h">Update for sponsors</h3>
               <DocTab projectKey={key} type="stakeholder-update" copy lead="A short, plain update for sponsors and business stakeholders, without delivery jargon." />

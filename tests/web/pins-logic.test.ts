@@ -87,7 +87,8 @@ describe('words', () => {
     expect(pinAria(f.pins[1])).toBe('Pin 1: Receive file. 2 items, 1 with no source sentence');
     expect(pinAria(f.pins[2])).toBe('Pin 2: Send report. 1 item');
     expect(pinAria(f.pins[0])).toBe('Pin 0: the whole flow. 2 items');
-    expect(wholeFlowLabel(f.pins[0])).toBe('0 · 2 on the whole flow');
+    expect(wholeFlowLabel(f.pins[0])).toBe('Pin 0 · whole flow: 2 items not tied to one step');
+    expect(wholeFlowLabel({ ...f.pins[0], items: f.pins[0].items.slice(0, 1) })).toBe('Pin 0 · whole flow: 1 item not tied to one step');
   });
   it('says how an item came to sit where it does', () => {
     expect(placementTag(item('A', 'business')).label).toBe('Suggested');

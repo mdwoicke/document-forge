@@ -1,0 +1,14 @@
+// What reads as a person's name. One test for the reader of documents (server/src/stakeholders/extract.ts), the scrubber's
+// list of typed names and the screen that says whether a typed name will be removed from later uploads.
+
+/** Title Case words that are never part of a person's name in these documents. */
+const NOT_NAME = new Set(['business', 'operations', 'operation', 'enrollment', 'enrolment', 'data', 'systems', 'system', 'services', 'service', 'member', 'program', 'programme', 'project', 'platform', 'information', 'security', 'quality', 'assurance', 'integration', 'claims', 'finance', 'core', 'network', 'provider', 'support', 'identity', 'management', 'government', 'programs', 'technical', 'senior', 'junior', 'executive', 'vice', 'president', 'director', 'manager', 'lead', 'officer', 'owner', 'analyst', 'architect', 'sponsor', 'team', 'group', 'department', 'office', 'health', 'plan', 'file', 'files', 'feed', 'version', 'document', 'control', 'revision', 'history', 'approvals', 'approval', 'approved', 'pending', 'reviewed', 'summary', 'changes', 'date', 'role', 'name', 'decision', 'interest', 'responsibility', 'stakeholders', 'attendees', 'apologies', 'purpose', 'discussion', 'actions', 'action', 'items', 'due', 'eastern', 'time', 'conference', 'room', 'video', 'call', 'notes', 'meeting', 'kickoff', 'delivery', 'requirements', 'requirement', 'functional', 'specification', 'the', 'and', 'of', 'for', 'to', 'in', 'on', 'with', 'by', 'at', 'is', 'not', 'no', 'yes', 'test', 'testing', 'user', 'acceptance', 'release', 'design', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'first', 'draft', 'baseline', 'issued', 'added', 'internal', 'classification', 'confidential', 'appendix', 'section', 'table', 'figure', 'open', 'questions', 'question', 'risk', 'risks', 'assumptions', 'scope', 'background', 'glossary', 'error', 'code', 'codes', 'layout', 'field', 'fields', 'record', 'records', 'portal', 'report', 'reports', 'daily', 'weekly', 'monthly', 'nightly', 'federal', 'agency', 'county', 'state', 'national', 'veterans', 'care', 'dental', 'community', 'administrators', 'directory', 'relations', 'credentialing', 'encounter', 'extract', 'outbound', 'inbound', 'modernization', 'modernisation', 'intake', 'eligibility', 'exchange', 'hub', 'account', 'accounts', 'controller', 'compliance', 'privacy', 'legal', 'human', 'resources', 'it', 'qa', 'uat', 'sit']);
+export const NAME_WORD = String.raw`[A-Z][a-z]+(?:['’-][A-Z]?[a-z]+)?`;
+const NAME_RE = new RegExp(String.raw`^(?:${NAME_WORD}|[A-Z]\.)(?:\s+[A-Z]\.)?(?:\s+${NAME_WORD}){1,2}$`);
+
+export function isPersonName(s: string): boolean {
+  const v = s.trim();
+  if (!NAME_RE.test(v)) return false;
+  const words = v.split(/\s+/);
+  return !words.some((w) => NOT_NAME.has(w.toLowerCase().replace(/[.'’]/g, '')));
+}

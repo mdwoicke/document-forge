@@ -15,8 +15,10 @@ import type { Detection } from '../intake/detect.ts';
 import { scrubSentences, CURRENT_SCRUB_PROFILE } from '../scrub/scrub.ts';
 import type { ScrubProfile, StaffName } from '../scrub/scrub.ts';
 import { captureNames, loadCaptured, saveCaptured } from '../stakeholders/store.ts';
+import { typedStaff } from '../stakeholders/edits-store.ts';
 import { keptDiagramFiles, lanePairs, readLanesAgain, saveLanes } from '../intake/lanes.ts';
 import { deleteDoc, docInUse } from '../intake/delete-doc.ts';
+import { refuseRegisterDocs } from '../reqregister/mode.ts';
 import type { ScrubMemory } from '../scrub/scrub.ts';
 import { staffPlaceholderFor, staffRoleLabel } from '../scrub/scrub.ts';
 import { asTranscript, isSpeakerPlaceholder, knownSpeaker, numberSpeakers, saveTurns, speakerKey, speakerMemoryId, type TurnRow } from '../intake/transcript.ts';
@@ -189,9 +191,13 @@ export async function ingestDocument(ctx: Ctx, project: Project, input: IngestIn
   if (profile >= 2) {
     let earlier: ReturnType<typeof loadCaptured> = [];
     try { earlier = loadCaptured(ctx, project.id); } catch { earlier = []; captureFailed = true; }
+    const read = earlier;
+    // names people typed on Plan > Stakeholders are removed as well; they belong to no document, so they have no sentence
+    try { earlier = [...earlier, ...typedStaff(ctx, project.id).map((t) => ({ docId: '', version: 0, sentenceId: '', idx: 0, name: t.name, role: t.role, source: 'Typed here' }))]; } catch { captureFailed = true; }
     if (turns.length) {
       const known = [...captured, ...earlier];
-      const said = speakerCaptures(docId, version, seg.sentences, turns, known);
+      // what is stored as read from this document takes its role from documents only, never from a name somebody typed
+      const said = speakerCaptures(docId, version, seg.sentences, turns, [...captured, ...read]);
       captured = [...captured, ...said];
       const roleOf = (name: string) => known.find((c) => speakerKey(c.name) === speakerKey(name) && staffRoleLabel(c.role))?.role;
       const labels = [...new Set(turns.map((t) => t.speaker).filter((s): s is string => !!s))];
@@ -298,6 +304,8 @@ export function register(app: Express, ctx: Ctx): void {
   app.post('/api/projects/:p/docs', write, ctx.h(async (req, res) => {
     const project = ctx.project(req, res);
     if (!project) return;
+    // a register project takes only the register (word for word, no model): refused before anything is read or stored
+    if (refuseRegisterDocs(ctx, req, res, project.id)) return;
     const multerError = await runMulter(req, res);
     if (multerError) return ctx.fail(res, 'invalid', multerError);
     const file = req.file;

@@ -15,6 +15,7 @@ import { GateFooter } from '../../shell/Gate.tsx';
 import { DeleteDialog } from '../../components/DeleteDialog.tsx';
 import { useTrace } from '../../store/trace.ts';
 import { DocViewer } from './DocViewer.tsx';
+import { RegisterTick, useRegisterIntake } from '../register/RegisterTick.tsx';
 
 export const DOC_TYPE_LABEL: Record<SourceDocType, string> = {
   brd: 'Business requirements (BRD)', frd: 'Functional requirements (FRD)', 'requirements-sheet': 'Requirements spreadsheet', 'spec-template': 'Specification template',
@@ -42,6 +43,7 @@ export default function IntakeScreen() {
   const input = useRef<HTMLInputElement>(null);
   const versionInput = useRef<HTMLInputElement>(null);
   const editReason = can.edit(role) ? undefined : whyNot.edit(role);
+  const reg = useRegisterIntake(key, editReason);
 
   const refresh = async () => {
     try { setLoadErr(undefined); await useProject.getState().refreshDocs(); setLoaded(true); }
@@ -58,6 +60,7 @@ export default function IntakeScreen() {
 
   const upload = async (files: File[], docId?: string) => {
     if (!files.length) return;
+    if (reg.on && !docId) { void reg.send(files); return; } // ticked: the requirements register lane, never the ordinary upload
     if (editReason) { toast(editReason); return; }
     setUploading(files.map((f) => f.name));
     try {
@@ -105,6 +108,7 @@ export default function IntakeScreen() {
         <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" id="intake-files" onChange={(e) => { void upload(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
         <Button variant={docs.length ? 'default' : 'primary'} icon="upload" onClick={() => input.current?.click()} disabledReason={editReason} disabled={!!uploading.length}>Choose files</Button>
       </div>
+      <RegisterTick on={reg.on} onChange={reg.setOn} editReason={editReason} busy={reg.busy} />
 
       {loadErr && <ErrorState title="The documents could not be loaded" message={loadErr} onRetry={refresh} />}
       {!loadErr && !loaded && !docs.length && <Loading variant="cards" lines={2} label="Loading documents" />}

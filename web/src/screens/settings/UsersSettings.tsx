@@ -71,6 +71,7 @@ export default function UsersSettings() {
   ];
   return (
     <div className="stack" style={{ gap: 32 }}>
+      <p className="muted">Who can sign in to this Document Forge, and what each person may do. A role applies to every project.</p>
       {firstRun.length > 0 && (
         <div className="callout amber" role="region" aria-label="Accounts on first-run passwords"><div className="stack" style={{ flex: 1, minWidth: 0 }}>
           <p><b>These accounts still use their first-run passwords: {firstRun.map((a) => a.username).join(', ')}.</b> Anyone who has read the first-run passwords file can sign in as them. Ask each person to choose a new password, or require it below.</p>

@@ -9,6 +9,7 @@ import type {
 } from '@shared/types.ts';
 import { ApiError, type MockRequest } from './client.ts';
 import type { RunEvent, ProviderSettings, ProviderConfig, ProviderSettingsPatch, SystemInfo, Proposal, SourceDocWithSignals, RunBody, ApproveBody, AnswerBody } from './contract.ts';
+import { previewRegister, previewSave } from './stakeholders-preview.ts';
 import { PROJECT_DEFS, buildProject, USERS, STAGE_LABELS, NOW, type BuiltProject } from './fixtures.ts';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -1058,6 +1059,14 @@ dfOn('POST', '/projects/:p/plan/replan', (m) => {
   for (const n of dfStories(b)) { const p = placed.get(n.id); const d = n.data as { sprint?: number; rank?: number }; if (p) { d.sprint = p.sprint; d.rank = p.rank; } else { delete d.sprint; delete d.rank; } }
   dfLog(u, b, 'plan.replan', b.project.key, `${plan.totals.placed} of ${plan.totals.stories} stories placed in ${plan.sprints.length} sprints`);
   return plan;
+});
+// Plan > Stakeholders: an invented register, kept in ./stakeholders-preview.ts. The audit line holds counts, never a name.
+dfOn('GET', '/projects/:p/stakeholders', (m) => { need(); proj(m[1]); return previewRegister(); });
+dfOn('POST', '/projects/:p/stakeholders/edits', (m, r) => {
+  const u = need(EDIT); const b = proj(m[1]); const { changes } = r.body as { changes: import('@shared/stakeholder-edit.ts').StakeholderChange[] };
+  const reg = previewSave(changes, nowIso(), (message) => new ApiError('invalid', message, 400));
+  dfLog(u, b, 'stakeholders.edit', b.project.key, `Stakeholder register: ${changes.length} change${changes.length === 1 ? '' : 's'}`);
+  return reg;
 });
 dfOn('GET', '/audit', (_m, r) => {
   need(); const pq = r.query.get('project'); const action = r.query.get('action');

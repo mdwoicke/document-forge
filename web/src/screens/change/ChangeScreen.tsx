@@ -102,7 +102,7 @@ export default function ChangeScreen() {
   if (!ripples) return <Loading variant="page" label="Loading changes" />;
   return (
     <div className="change-screen">
-      <PageHead eyebrow="Change" title="The ripple"
+      <PageHead eyebrow="Change" title="The ripple: what a change touches"
         lede="When the source document changes, see exactly which requirements that touches and what goes stale downstream, before anything is regenerated. Human edits are never overwritten."
         actions={<>
           {open && <Button icon="upload" onClick={startNew} disabledReason={can.edit(role) ? undefined : whyNot.edit(role)}>Compare a new version</Button>}

@@ -8,6 +8,9 @@
 import { createHmac } from 'node:crypto';
 import type { Sentence, Stakeholder, StakeholderMention, StakeholderRegister, StakeholderTie } from '../../../shared/types.ts';
 import { normaliseValue, type ScrubMemory } from '../scrub/scrub.ts';
+import { isPersonName, NAME_WORD } from '../../../shared/person-name.ts';
+
+export { isPersonName };
 
 export interface ExtractDoc { id: string; name: string; versions: { version: number; sentences: Sentence[] }[] }
 /** A name read from a document before it was scrubbed (see capture.ts), as stored in the local capture table. */
@@ -28,8 +31,6 @@ export interface ExtractInput {
 // ---------------------------------------------------------------- words
 
 const ROLE_WORDS = /\b(?:manager|lead|leader|director|officer|owner|sponsor|analyst|architect|developer|engineer|administrator|admin|coordinator|specialist|controller|president|vp|head|chief|representative|consultant|tester|auditor|steward|supervisor|clerk|advisor|adviser|counsel|executive|accountant|scientist|designer|facilitator|secretary|chair|champion|liaison|planner|programmer|dba|reviewer|approver|author|scrum master|product owner|business analyst)\b/i;
-/** Title Case words that are never part of a person's name in these documents. */
-const NOT_NAME = new Set(['business', 'operations', 'operation', 'enrollment', 'enrolment', 'data', 'systems', 'system', 'services', 'service', 'member', 'program', 'programme', 'project', 'platform', 'information', 'security', 'quality', 'assurance', 'integration', 'claims', 'finance', 'core', 'network', 'provider', 'support', 'identity', 'management', 'government', 'programs', 'technical', 'senior', 'junior', 'executive', 'vice', 'president', 'director', 'manager', 'lead', 'officer', 'owner', 'analyst', 'architect', 'sponsor', 'team', 'group', 'department', 'office', 'health', 'plan', 'file', 'files', 'feed', 'version', 'document', 'control', 'revision', 'history', 'approvals', 'approval', 'approved', 'pending', 'reviewed', 'summary', 'changes', 'date', 'role', 'name', 'decision', 'interest', 'responsibility', 'stakeholders', 'attendees', 'apologies', 'purpose', 'discussion', 'actions', 'action', 'items', 'due', 'eastern', 'time', 'conference', 'room', 'video', 'call', 'notes', 'meeting', 'kickoff', 'delivery', 'requirements', 'requirement', 'functional', 'specification', 'the', 'and', 'of', 'for', 'to', 'in', 'on', 'with', 'by', 'at', 'is', 'not', 'no', 'yes', 'test', 'testing', 'user', 'acceptance', 'release', 'design', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'first', 'draft', 'baseline', 'issued', 'added', 'internal', 'classification', 'confidential', 'appendix', 'section', 'table', 'figure', 'open', 'questions', 'question', 'risk', 'risks', 'assumptions', 'scope', 'background', 'glossary', 'error', 'code', 'codes', 'layout', 'field', 'fields', 'record', 'records', 'portal', 'report', 'reports', 'daily', 'weekly', 'monthly', 'nightly', 'federal', 'agency', 'county', 'state', 'national', 'veterans', 'care', 'dental', 'community', 'administrators', 'directory', 'relations', 'credentialing', 'encounter', 'extract', 'outbound', 'inbound', 'modernization', 'modernisation', 'intake', 'eligibility', 'exchange', 'hub', 'account', 'accounts', 'controller', 'compliance', 'privacy', 'legal', 'human', 'resources', 'it', 'qa', 'uat', 'sit']);
 const PERSON_LABELS = /^(?:facilitator|chair|chaired by|note ?taker|notes? taken by|minutes by|prepared by|written by|author|authors|reviewed by|reviewer|approved by|approver|signed(?: off)? by|owner|business owner|product owner|sponsor|executive sponsor|apologies|absent|attendees|present|participants|distribution|cc|contact|requested by|raised by|assigned to|accountable|responsible)\b/i;
 const PERSON_LABEL_ANY = /(?<![A-Za-z])((?:Facilitator|Chair|Chaired by|Note ?taker|Notes? taken by|Minutes by|Prepared by|Written by|Authors?|Reviewed by|Reviewer|Approved by|Approver|Signed(?: off)? by|(?:Business |Product |Executive )?(?:Owner|Sponsor)|Apologies|Absent|Attendees|Present|Participants|Distribution|Requested by|Raised by|Assigned to)(?:,\s*[A-Z][A-Za-z&' -]{0,40}?)?):\s/g;
 const LABEL_SOURCE: [RegExp, string][] = [
@@ -48,15 +49,6 @@ const DATE_HEADER = /^(?:date|signed|date signed|approved on)$/i;
 const ACTION_HEADER = /^(?:action|actions|action item|task|item|description)$/i;
 const NOTE_HEADER = /^(?:interest|interests|interest and responsibility|responsibility|responsibilities|summary of changes|notes?|comments?|involvement|raci)$/i;
 
-const NAME_WORD = String.raw`[A-Z][a-z]+(?:['’-][A-Z]?[a-z]+)?`;
-const NAME_RE = new RegExp(String.raw`^(?:${NAME_WORD}|[A-Z]\.)(?:\s+[A-Z]\.)?(?:\s+${NAME_WORD}){1,2}$`);
-
-export function isPersonName(s: string): boolean {
-  const v = s.trim();
-  if (!NAME_RE.test(v)) return false;
-  const words = v.split(/\s+/);
-  return !words.some((w) => NOT_NAME.has(w.toLowerCase().replace(/[.'’]/g, '')));
-}
 export function isRole(s: string): boolean { return ROLE_WORDS.test(s) && s.split(/\s+/).length <= 9; }
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').replace(/^[\s,;:.-]+|[\s,;:.-]+$/g, '').trim();
@@ -258,7 +250,8 @@ function restorer(docs: ExtractDoc[], memory: ExtractInput['memory'], extra: str
 
 // ---------------------------------------------------------------- merging
 
-interface Entry { name?: string; status: Stakeholder['nameStatus']; roles: Map<string, string>; orgs: Map<string, string>; mentions: Finding['mention'][]; ties: StakeholderTie[] }
+/** `asked`: role titles questions, risks and requirements were routed to this entry under. Kept apart from `roles`, which decide the role shown. */
+interface Entry { name?: string; status: Stakeholder['nameStatus']; roles: Map<string, string>; asked: Map<string, string>; orgs: Map<string, string>; mentions: Finding['mention'][]; ties: StakeholderTie[]; namedIn: Set<string> }
 
 const surname = (n: string) => keyOf(n).split(' ').pop()!;
 const initial = (n: string) => keyOf(n)[0];
@@ -312,7 +305,7 @@ export function extractStakeholders(input: ExtractInput): StakeholderRegister {
     e.mentions.push(f.mention);
     e.ties.push(...f.ties);
   };
-  const fresh = (status: Entry['status'], name?: string): Entry => { const e: Entry = { name, status, roles: new Map(), orgs: new Map(), mentions: [], ties: [] }; entries.push(e); return e; };
+  const fresh = (status: Entry['status'], name?: string): Entry => { const e: Entry = { name, status, roles: new Map(), asked: new Map(), orgs: new Map(), mentions: [], ties: [], namedIn: new Set() }; entries.push(e); return e; };
 
   // 1. named people, full names first so "D. Whitfield" can join "Dana Whitfield"
   const named = findings.filter((f) => f.name).sort((a, b) => Number(isInitialForm(a.name!)) - Number(isInitialForm(b.name!)));
@@ -325,6 +318,7 @@ export function extractStakeholders(input: ExtractInput): StakeholderRegister {
     }
     if (!e) { e = fresh('named', f.name); byName.set(k, e); }
     add(e, f);
+    e.namedIn.add(f.mention.docName);
   }
   const personWithRole = (role: string, org?: string) => entries.find((x) => x.status === 'named' && x.roles.has(keyOf(role)) && (!org || !x.orgs.size || x.orgs.has(keyOf(org))));
 
@@ -354,6 +348,7 @@ export function extractStakeholders(input: ExtractInput): StakeholderRegister {
     if (!r || !isRole(r)) return;
     const e = roleEntry(r);
     if (e.status === 'none' && !e.roles.size) e.roles.set(keyOf(r), r);
+    if (!e.asked.has(keyOf(r))) e.asked.set(keyOf(r), r);
     if (!e.ties.some((x) => x.kind === t.kind && x.id === t.id)) e.ties.push(t);
   };
   for (const q of input.questions ?? []) if (q.addressedTo) tie(q.addressedTo, { kind: 'question', id: q.id, text: q.question });
@@ -371,11 +366,13 @@ export function extractStakeholders(input: ExtractInput): StakeholderRegister {
     const mentions = [...latest.values()].sort((a, b) => a.docName.localeCompare(b.docName) || a.idx - b.idx);
     const ties: StakeholderTie[] = [];
     for (const t of e.ties) if (!ties.some((x) => x.kind === t.kind && x.text === t.text && x.id === t.id)) ties.push(t);
-    const roles = [...e.roles.values()];
+    const roles = [...e.roles.values()].sort((a, b) => b.length - a.length);
+    const titles = [...roles, ...[...e.asked].filter(([k]) => !e.roles.has(k)).map(([, t]) => t)];
     return {
       key: `SH-${i + 1}`, name: e.name, nameStatus: e.status,
-      role: roles.sort((a, b) => b.length - a.length)[0], organisation: [...e.orgs.values()][0],
-      mentions, places: mentions.length, documents: [...new Set(mentions.map((m) => m.docName))], ties,
+      role: roles[0], organisation: [...e.orgs.values()][0],
+      mentions, places: mentions.length, documents: [...new Set(mentions.map((m) => m.docName))], ties, roles: titles,
+      ...(e.status === 'named' ? { namedIn: [...e.namedIn].sort((a, b) => a.localeCompare(b)) } : {}),
     };
   });
   const rank = { named: 0, withheld: 1, none: 2 };

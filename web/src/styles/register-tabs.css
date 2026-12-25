@@ -1,0 +1,4 @@
+/* Register screen: the nine step tabs (design 13.0 item 3). The shared .tabs strip hides what does not fit, which would
+   leave tabs out of reach on a narrow window; here the strip wraps onto a second line instead, so every tab stays
+   visible and reachable by mouse and keyboard, and the page never scrolls sideways. Existing tokens only. */
+.register-tabs .tabs { flex-wrap: wrap; column-gap: var(--s5); row-gap: var(--s1); overflow: visible; }

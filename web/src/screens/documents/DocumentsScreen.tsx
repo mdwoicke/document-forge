@@ -126,8 +126,8 @@ function Library({ projectKey }: { projectKey: string }) {
 
   // the heading shows at once; only the list waits for its data, as skeleton rows
   const head = (
-    <PageHead eyebrow="Stage 7" title="Documents"
-      lede="Thirty-one delivery documents rendered from the approved graph. Every paragraph traces to a requirement or a design item; anything not stated in the source is marked as an assumption."
+    <PageHead eyebrow="Stage 7 · Documents" title="Documents"
+      lede="Thirty-one delivery documents written from the approved requirements, design, backlog and test cases. Every paragraph traces to a requirement or a design item; anything not stated in the source is marked as an assumption. Open a document to read it, edit it or export it."
       actions={<>
         <Button icon="refresh" disabled={!list?.length} onClick={() => nav(`/p/${projectKey}/documents/refresh`)}>Refresh documents</Button>
         <Button icon="file" disabled={!list?.length} onClick={() => download(api.documents.packageUrl(projectKey), 'The whole package')}>Download the whole package (.zip)</Button>

@@ -13,7 +13,8 @@ import { extractStakeholders, type CapturedName } from './extract.ts';
 
 const TABLE = 'stakeholder_capture';
 const keys = new Map<string, Buffer>();
-const keyFor = (dataDir: string) => keys.get(dataDir) ?? keys.set(dataDir, loadSecretKey(dataDir)).get(dataDir)!;
+/** The data key, also used for what people type on Plan > Stakeholders (edits-store.ts). */
+export const keyFor = (dataDir: string) => keys.get(dataDir) ?? keys.set(dataDir, loadSecretKey(dataDir)).get(dataDir)!;
 const aad = (projectId: string, docId: string) => `stakeholder-name:${projectId}:${docId}`;
 const fieldAad = (field: 'role' | 'organisation', projectId: string, docId: string) => `stakeholder-${field}:${projectId}:${docId}`;
 const ENC = 'enc1:';

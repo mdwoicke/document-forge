@@ -77,6 +77,7 @@ export function ReplyReview({ projectKey, pack, canRecord, recordReason, onChang
     <Dialog open onClose={onClose} wide title={`Import a reply to ${pack.id}`} description={`${pack.title}. Nothing is recorded until you review the rows and press Record.`}>
       {!imp && (
         <div className="stack">
+          <p className="muted">Bring a reply back: upload the returned file or paste the email text. Each answer is shown beside what is on record now, and only the rows you tick are recorded.</p>
           <Segmented label="How the reply came back" value={how} onChange={setHow} options={[{ value: 'file', label: 'The returned file' }, { value: 'text', label: 'Pasted email text' }]} />
           {how === 'file' ? (
             <Field label="The Word, Excel or filled-in PDF file that came back" hint="Up to 10 MB. It is read for its answers only; nothing in it is run or sent anywhere.">

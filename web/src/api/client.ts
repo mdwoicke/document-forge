@@ -331,6 +331,14 @@ export const plan = {
   longPoles: (p: string) => (MOCK ? mockLongPoles(p) : request<LongPoles>('GET', `/projects/${enc(p)}/plan/long-poles`)),
   /** People and roles read from every uploaded document version. */
   stakeholders: (p: string) => request<import('@shared/types.ts').StakeholderRegister>('GET', `/projects/${enc(p)}/stakeholders`),
+  /** Names typed for roles, links, corrections and entries left out: all saved or none. Answers with the new register. */
+  editStakeholders: (p: string, changes: import('@shared/stakeholder-edit.ts').StakeholderChange[]) => request<import('@shared/types.ts').StakeholderRegister>('POST', `/projects/${enc(p)}/stakeholders/edits`, { changes }),
+  /** The file itself, so a failure can be shown. It holds real names: the screen warns before asking for it. */
+  stakeholdersCsv: async (p: string): Promise<{ fileName: string; blob: Blob }> => {
+    if (MOCK) throw new ApiError('invalid', 'Exports are built by the server. This preview runs without one.', 400);
+    const res = await request<Response>('GET', `/projects/${enc(p)}/stakeholders/export.csv`, undefined, { raw: true });
+    return { fileName: /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? `${p}-stakeholders.csv`, blob: await res.blob() };
+  },
   rereadStakeholders: (p: string, files: File[]) => {
     const fd = new FormData();
     for (const f of files) fd.append('files', f, f.name);
@@ -794,6 +802,19 @@ export const flowTalk = {
   dismiss: (p: string, flowId: string, id: string) => (MOCK ? offline() : request<{ ok: true }>('POST', flowTalkPath(p, flowId, `/${enc(id)}/dismiss`), {})),
 };
 
+// ---------- The record of a flow picture download (routes/flow-export.ts) ----------
+// The browser makes the picture, so it asks the server to record the download first and makes the file only when that
+// succeeds. The answer holds what the footer of the picture says. The offline preview answers here and records nothing.
+export interface FlowExportBody { format: 'svg' | 'png'; pins: boolean }
+export interface FlowExportRecord { ok: true; marking: string; projectKey: string; projectName: string; at: string }
+/** The same words as INTERNAL_LINE in server/src/export/common.ts (flow-export.test.ts checks that they match). */
+const OFFLINE_MARKING = 'Internal delivery use only. Generated with Document Forge; review before use.';
+export const flows = {
+  exportRecord: (p: string, flowId: string, body: FlowExportBody): Promise<FlowExportRecord> => (MOCK
+    ? projects.get(p).then((x) => ({ ok: true as const, marking: OFFLINE_MARKING, projectKey: x.key, projectName: x.name, at: new Date().toISOString() }))
+    : request<FlowExportRecord>('POST', `/projects/${enc(p)}/flows/${enc(flowId)}/export-record`, body)),
+};
+
 // ---------- Storyboard playback and role home (routes/storyboard.ts; contract in shared/storyboard.ts) ----------
 export const storyboard = {
   get: (p: string) => (MOCK ? mockStoryboard(p) : request<Storyboard>('GET', `/projects/${enc(p)}/storyboard`)),
@@ -847,7 +868,7 @@ async function mockRoleHome(p: string, role: string): Promise<RoleHome> {
   return { role, coworkers, waiting, headline: n ? `${n} ${n === 1 ? 'thing waits' : 'things wait'} on you${urgent ? `; ${urgent} ${urgent === 1 ? 'is' : 'are'} urgent` : ''}.` : 'Nothing waits on you right now.', recent: [] };
 }
 
-export const api = { auth, users, system, projects, intake, pipeline, graph, documents, plan, change, jira, automation, results, governance, drafts, share, pins, generations, wall, split, flowTalk, storyboard, home };
+export const api = { auth, users, system, projects, intake, pipeline, graph, documents, plan, change, jira, automation, results, governance, drafts, share, pins, generations, wall, split, flowTalk, flows, storyboard, home };
 export default api;
 
 /** Plain-English message for any thrown value. */

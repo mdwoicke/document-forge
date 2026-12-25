@@ -10,6 +10,7 @@ import { DecisionError, readTrail, trailOf } from '../decisions/trail.ts';
 import { acceptProposal, dismissProposal } from '../decisions/apply.ts';
 import { ensureDecisionTables } from '../decisions/store.ts';
 import { ensureTurnTable } from '../intake/transcript.ts';
+import { refuseModel } from '../reqregister/mode.ts';
 
 const ReadBody = z.object({ docId: z.string().trim().min(1).max(80).optional() }).strict();
 const AcceptBody = z.object({ edit: z.string().max(4000).optional() }).strict();
@@ -38,6 +39,7 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post(`${base}/read`, write, json, ctx.h(async (req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    if (refuseModel(ctx, req, res, p.id, 'decisions read')) return;
     const body = ReadBody.safeParse(req.body ?? {});
     if (!body.success) return ctx.fail(res, 'invalid', 'Send { } to read every meeting, or { "docId": "<document id>" } to read one.');
     try {

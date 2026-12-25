@@ -7,6 +7,7 @@ import { z } from 'zod';
 import type { Ctx, Register } from '../context.ts';
 import { WRITE } from '../context.ts';
 import { IntakeError, decodeName, ingestDocument, runMulter } from './intake.ts';
+import { refuseModel } from '../reqregister/mode.ts';
 import { auditDetail, createChange } from '../changes/create.ts';
 import { presentChange, presentSummaries } from '../changes/plan.ts';
 import { closeChange, ensureChangeTable, getChange, listChanges } from '../changes/store.ts';
@@ -25,6 +26,8 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post(`${base}/upload`, write, ctx.h(async (req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    // a change may read a meeting with the model: a register project has no model step
+    if (refuseModel(ctx, req, res, p.id, 'change upload')) return;
     const multerError = await runMulter(req, res);
     if (multerError) return ctx.fail(res, 'invalid', multerError);
     const file = req.file;
@@ -47,6 +50,7 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post(base, write, json, ctx.h(async (req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    if (refuseModel(ctx, req, res, p.id, 'change')) return;
     const body = CreateBody.safeParse(req.body ?? {});
     if (!body.success) return ctx.fail(res, 'invalid', 'Send { "docId": "<document id>" }, with "version" to pick an earlier version.');
     const doc = ctx.repo.getDoc(p.id, body.data.docId);

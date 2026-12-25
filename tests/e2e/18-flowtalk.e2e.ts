@@ -1,4 +1,4 @@
-// Design > Flows > Change this flow: an author types a rename under a future-state flow, proposes it, sees the
+// Design > Flows > Change this flow: an author types a rename above a future-state flow's drawing, proposes it, sees the
 // proposal (the quoted request, the edit line, who read it, the drawing), accepts it and sees the new label in the
 // flow's step table; then the flow is put back exactly as it was so later specs are unaffected. Relies on the sample
 // project built by the earlier e2e files, so it only runs in the full suite.
@@ -20,8 +20,9 @@ test('rename a step by typing, see the proposal, accept it, then put the flow ba
   try {
     await openScreen(page, 'design');
     await page.getByRole('tab', { name: /Flows/ }).click();
+    await page.getByRole('navigation', { name: 'Flows' }).getByRole('button', { name: new RegExp(f.id) }).click();
     const card = page.locator('section.flow-card').filter({ has: page.locator(`#fl-${f.id}`) });
-    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('button', { name: 'Change this flow' }).click();
 
     const box = card.getByLabel('The change, in plain words');
     await box.fill(`Rename "${step.label}" to "${renamed}"`);
@@ -34,7 +35,7 @@ test('rename a step by typing, see the proposal, accept it, then put the flow ba
     await expect(panel.locator('.ft-edit')).toContainText(`Rename '${step.label}' to '${renamed}'.`);
     await expect(panel).toContainText(/Read by the (model|plain-words reader)/);
     await expect(panel).toContainText('1 changed');
-    await expect(panel.locator('.ft-diagram svg')).toBeVisible();
+    await expect(panel.locator('.ft-diagram .mermaid-box svg')).toBeVisible();
     await expect(panel).toContainText('Process Flows');
 
     await panel.getByRole('button', { name: 'Accept', exact: true }).click();

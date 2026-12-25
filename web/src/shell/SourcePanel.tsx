@@ -13,6 +13,8 @@ import { Button } from '../components/primitives.tsx';
 import { Loading } from '../components/states.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { sentenceLabel } from '../lib/stages.ts';
+import { useRegisterMode } from '../screens/register/register-mode.ts';
+import { registerSourceLines } from '../screens/register/register-shell-logic.ts';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -53,6 +55,9 @@ export function SourcePanel() {
   const traceFocus = useTrace((s) => s.focusId);
   const body = useRef<HTMLDivElement>(null);
   const citedSet = useMemo(() => new Set((cited ?? []).map((s) => s.id)), [cited]);
+  // a register project has no primary document: the pane names the register workbook and where rows are cited
+  const registerSummary = useRegisterMode(key ?? '').summary;
+  const reg = primary ? undefined : registerSourceLines(registerSummary);
 
   useEffect(() => { if (!traceFocus) setOther(undefined); }, [traceFocus]);
   useEffect(() => {
@@ -133,10 +138,10 @@ export function SourcePanel() {
         <Icon name="doc" />
         <div className="t">
           {/* the file of the version shown: version 2 shows version 2's file name, not the first upload's */}
-          <b title={shownName}>{shownName ?? 'No primary document yet'}</b>
+          <b title={shownName ?? reg?.title}>{shownName ?? reg?.title ?? 'No primary document yet'}</b>
           <span>{other
             ? <>Version {other.version} · cited by the trace · <button type="button" className="linkish" style={{ padding: 0, border: 0, background: 'none', color: 'inherit', font: 'inherit', textDecoration: 'underline', cursor: 'pointer' }} onClick={() => setOther(undefined)}>Back to {other.docId === primary?.id ? `version ${primary?.currentVersion}` : 'the primary document'}</button></>
-            : primaryVersion ? <>Version {primaryVersion.version} · <span className="num">{primaryVersion.sentenceCount}</span> sentences · {staffStatus(primaryVersion.scrub) === 'removed' ? staffLabel(primaryVersion.scrub) : 'scrubbed text'}</> : 'Upload a BRD or FRD in Intake'}</span>
+            : primaryVersion ? <>Version {primaryVersion.version} · <span className="num">{primaryVersion.sentenceCount}</span> sentences · {staffStatus(primaryVersion.scrub) === 'removed' ? staffLabel(primaryVersion.scrub) : 'scrubbed text'}</> : reg ? reg.line : 'Upload a BRD or FRD in Intake'}</span>
           {/* one quiet line that opens to the reason, instead of a paragraph on every page */}
           {shownScrub && staffStatus(shownScrub) !== 'removed' && (
             <details className="source-staff xsmall">
@@ -147,6 +152,8 @@ export function SourcePanel() {
         </div>
         <Button variant="ghost" iconOnly icon="chevronRight" aria-label="Fold the source panel (])" onClick={() => toggle(false)} />
       </div>
+      {/* with no sentences the body below says what the panel is for */}
+      {!folded && sentences.length > 0 && <p className="source-caption" data-testid="source-caption">The source document, sentence by sentence. Select an item in the work area to see the sentences it came from.</p>}
       {picked && (
         <div className="source-act" role="region" aria-label="Picked sentence">
           <span className="grow ellipsis"><b className="num">{sentenceLabel(picked.id)}</b> picked</span>
@@ -156,7 +163,7 @@ export function SourcePanel() {
       )}
       <div className="source-body" ref={body}>
         {sentencesLoading && <Loading lines={8} label="Loading the source document" />}
-        {!sentencesLoading && !sentences.length && <p className="muted" style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-sm)' }}>When a primary BRD or FRD is uploaded in Intake, its text appears here with every sentence numbered, so any item can point back to the words that justify it.</p>}
+        {!sentencesLoading && !sentences.length && <p className="muted" style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-sm)' }} data-testid={reg ? 'source-register' : undefined}>{reg ? `This is a register project. ${reg.line} Each row is kept word for word as one requirement.` : 'When a primary BRD or FRD is uploaded in Intake, its text appears here with every sentence numbered, so any item can point back to the words that justify it.'}</p>}
         {sections.map((sec) => (
           <Fragment key={sec.title}>
             {sec.items.map((s, i) => {

@@ -1,0 +1,49 @@
+/* Register > Set up > write-back (screens/register/WritebackPanel.tsx). Tokens only, right in dark and light, usable
+   at 1024 wide. Amber marks what a person has to read (the assumed Jira layout, what may not come through); red marks
+   refused lines, each with its reason in words, so colour is never the only signal. */
+
+.wb { margin-top: var(--s5); }
+.wb .card-head h3 { margin: 0; font-size: var(--fs-lg); }
+.wb-body { display: flex; flex-direction: column; gap: var(--s5); }
+.wb-part { display: flex; flex-direction: column; gap: var(--s3); }
+.wb-part + .wb-part { padding-top: var(--s5); border-top: 1px solid var(--line); }
+.wb-part h4 { margin: 0; font-size: var(--fs-md); color: var(--ink); }
+.wb-part h5 { margin: 0 0 var(--s2); font-size: var(--fs-sm); color: var(--ink); }
+.wb-lede, .wb-note, .wb-status, .wb-meta { margin: 0; max-width: 95ch; }
+.wb-lede { color: var(--ink); }
+.wb-lede b { overflow-wrap: anywhere; }
+.wb-note, .wb-meta { font-size: var(--fs-sm); color: var(--muted); }
+.wb-status { font-size: var(--fs-sm); color: var(--ink); }
+.wb-writes { margin: 0; padding-left: var(--s5); display: flex; flex-direction: column; gap: 2px; }
+.wb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.wb-file { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; }
+.wb-say { margin: 0; font-size: var(--fs-sm); max-width: 95ch; }
+.wb-say.ok { color: var(--green); }
+.wb-say.bad { color: var(--red); font-weight: 600; }
+
+.wb-details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.wb-details > summary { cursor: pointer; padding: var(--s2) var(--s3); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.wb-details > summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.wb-details > ul, .wb-details > ol { margin: 0; padding: 0 var(--s4) var(--s3) calc(var(--s4) + var(--s3)); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
+.wb-fidelity { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4); padding: 0 var(--s3) var(--s3); }
+.wb-fidelity ul { margin: 0; padding-left: var(--s4); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
+
+.wb-result { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s4); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
+.wb-result:focus { outline: none; box-shadow: var(--focus-ring); }
+.wb-block { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.wb-table-wrap { max-height: 320px; }
+.wb-table th { text-align: left; }
+.wb-key { font-family: var(--font-mono); font-size: var(--fs-sm); white-space: nowrap; }
+
+.wb-replace { margin: 0; padding: var(--s3); border: 1px solid var(--amber-line); border-radius: var(--radius); background: var(--amber-tint); }
+.wb-replace legend { padding: 0 var(--s2); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.wb-replace-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; }
+.wb-tick { display: inline-flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-sm); color: var(--ink); cursor: pointer; }
+.wb-tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--teal); flex: none; align-self: center; }
+.wb-tick-all { font-weight: 600; }
+
+.wb-refused { padding: var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: var(--radius); }
+.wb-refusal + .wb-refusal { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.wb-reason { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.wb-refusal ul { margin: var(--s1) 0 0; padding-left: var(--s5); font-size: var(--fs-sm); max-height: 200px; overflow: auto; }
+.wb a.btn { text-decoration: none; }

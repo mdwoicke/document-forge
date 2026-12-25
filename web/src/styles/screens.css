@@ -23,6 +23,14 @@
 .project-row h2 { font-size: var(--fs-lg); }
 .pr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
 .pr-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); flex: none; }
+/* how it works: three quiet steps above the list; stacked when the page is narrow */
+.how-strip { container-type: inline-size; margin-bottom: var(--s6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
+.how-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); padding: var(--s4) var(--s5); }
+.how-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); align-items: baseline; align-content: start; }
+.how-steps .how-n { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--muted); }
+.how-steps h2 { font-size: var(--fs-md); }
+.how-steps p { grid-column: 2; margin-top: var(--s1); }
+@container (max-width: 720px) { .how-steps { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } }
 
 /* ---------- Intake ---------- */
 .doc-card { overflow: hidden; }

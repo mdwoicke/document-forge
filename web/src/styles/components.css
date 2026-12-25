@@ -143,6 +143,8 @@ kbd, .kbd {
 .tabs-menu [role='menuitem'] { text-align: left; border: 0; background: transparent; color: var(--ink); padding: 8px 10px; border-radius: 6px; font-size: var(--fs-sm); display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .tabs-menu [role='menuitem']:hover, .tabs-menu [role='menuitem']:focus-visible { background: var(--surface-2); }
 .tabpanel { padding-top: var(--s5); }
+/* the one-line introduction at the top of a tab (lib/pageGuide.ts) */
+.tab-intro { margin: 0 0 var(--s4); max-width: 76ch; color: var(--muted); font-size: var(--fs-md); }
 
 /* ---------- Meter ---------- */
 .meter { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }

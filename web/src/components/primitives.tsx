@@ -5,6 +5,7 @@
 //   tone="green" passed or approved
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type KeyboardEvent } from 'react';
 import { Icon, type IconName } from './Icon.tsx';
+import { tabIntro } from '../lib/pageGuide.ts';
 
 export type Tone = 'teal' | 'amber' | 'red' | 'green' | 'quiet' | 'neutral';
 
@@ -185,7 +186,13 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }:
   );
 }
 export function TabPanel({ idBase, id, children }: { idBase: string; id: string; children: ReactNode }) {
-  return <div className="tabpanel" role="tabpanel" id={`${idBase}-panel-${id}`} aria-labelledby={`${idBase}-tab-${id}`} tabIndex={-1}>{children}</div>;
+  const intro = tabIntro(idBase, id);
+  return (
+    <div className="tabpanel" role="tabpanel" id={`${idBase}-panel-${id}`} aria-labelledby={`${idBase}-tab-${id}`} tabIndex={-1}>
+      {intro && <p className="tab-intro" data-testid="tab-intro">{intro}</p>}
+      {children}
+    </div>
+  );
 }
 
 // ---------- Callout ----------

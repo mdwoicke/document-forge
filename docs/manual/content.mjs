@@ -33,9 +33,10 @@ export const CHAPTERS = [
   { n: 11, title: 'Automation', stage: 10 },
   { n: 12, title: 'Test progress', stage: 11 },
   { n: 13, title: 'The thread', allStages: true, rail: 'The thread' },
-  { n: 14, title: 'When things change', rail: 'Change' },
-  { n: 15, title: 'Governance and settings', rail: 'Governance' },
-  { n: 16, title: 'Reference', rail: 'Reference' },
+  { n: 14, title: 'Requirements register', rail: 'Register' },
+  { n: 15, title: 'When things change', rail: 'Change' },
+  { n: 16, title: 'Governance and settings', rail: 'Governance' },
+  { n: 17, title: 'Reference', rail: 'Reference' },
 ];
 
 export const PARTS = [
@@ -44,7 +45,8 @@ export const PARTS = [
   { k: 'Part 3', title: 'Shape the work', chapters: [5, 6, 7, 8] },
   { k: 'Part 4', title: 'Deliver and measure', chapters: [9, 10, 11, 12] },
   { k: 'Part 5', title: 'Follow the thread', chapters: [13] },
-  { k: 'Part 6', title: 'Change and control', chapters: [14, 15, 16] },
+  { k: 'Part 6', title: 'Bring a register', chapters: [14] },
+  { k: 'Part 7', title: 'Change and control', chapters: [15, 16, 17] },
 ];
 
 // ---------------------------------------------------------------- art (inline SVG)
@@ -159,19 +161,26 @@ const marks = [
 ];
 
 export const PAGES = [
-  { type: 'cover', date: 'Updated 19 December 2026', promise: 'Drop in a requirements document. Get the whole delivery package, traceable to the sentence.' },
-  { type: 'contents', railChapter: 0, chapter: undefined, id: 'contents' },
+  { type: 'cover', date: 'Updated 21 December 2026', promise: 'Drop in a requirements document. Get the whole delivery package, traceable to the sentence.' },
+  { type: 'contents', railChapter: 0, chapter: undefined, id: 'contents', split: 3 },
 
-  { type: 'html', chapter: 0, id: 'whats-new', title: 'What is new in this edition', lede: 'The first edition was dated 14 December 2026. Since then the app has gained the features below. Every screenshot was taken again, so the pictures match the app as it is now.',
+  { type: 'html', chapter: 0, id: 'whats-new', title: 'What is new in this edition', lede: 'The first edition was dated 14 December 2026. Since then the app has gained the features below. The screenshots of the app were taken again on 21 December. The number beside each feature is its page.',
     html: ({ pageOf }) => {
       const groups = [
+        ['Added 21 December', [
+          ['p-reg-tabs', 'Requirements register', 'A workbook, word for word, to a Jira file.'],
+          ['p-flows', 'Flow viewer', 'Full screen, Whole and Fit.'],
+          ['p-flow-download', 'Flow pictures', 'SVG or PNG, with the marking.'],
+          ['p-trace-popped', 'Pop out the chart', 'The chain behind a question.'],
+          ['p-stakeholders', 'Name the stakeholders', 'Roles with no named person.'],
+        ]],
         ['Added 19 December', [
           ['p-questions', 'Questions', 'Each open question, its age and what waits.'],
           ['p-waits', 'Slip alerts and dependencies', 'What waits on what, and what moved.'],
-          ['p-gates', 'Review gates', 'Which outside reviews the work needs, why, and the latest date to ask.'],
-          ['p-matrix', 'Traceability', 'Every requirement with its source, stories, tests and status, and what is missing.'],
+          ['p-gates', 'Review gates', 'Outside reviews the work needs, and when to ask.'],
+          ['p-matrix', 'Traceability', 'Each requirement, source to status, and what is missing.'],
           ['p-package', 'Review package', 'A dated zip of that evidence for an auditor.'],
-          ['p-objectives', 'Objectives', 'How much of each business objective is built, tested and accepted.'],
+          ['p-objectives', 'Objectives', 'How much of each objective is built, tested and accepted.'],
         ]],
         ['See the impact', [
           ['p-pins', 'Impact pins on the flows', 'Numbered pins show the work, questions and risks that touch each step.'],
@@ -192,8 +201,8 @@ export const PAGES = [
           ['p-flowtalk', 'Change a flow by typing', 'Say the change; see it drawn before you accept it.'],
         ]],
       ];
-      return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7mm;margin-top:8mm">${groups.map(([g, items]) => `<div><div class="eyebrow" style="margin-bottom:2.5mm"><span class="t">${g}</span></div><table class="t" style="table-layout:fixed"><colgroup><col><col style="width:11mm"></colgroup><tbody>${items.map(([id, t, d]) => `<tr><td><b>${t}</b><br>${d}</td><td class="c teal" style="font-family:var(--mono)">${pageOf(id)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
-      <p class="muted" style="font-size:8.4pt;margin-top:6mm">The number beside each feature is its page.</p>`;
+      return `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5mm;margin-top:6mm">${groups.map(([g, items]) => `<div><div class="eyebrow" style="margin-bottom:2.5mm"><span class="t">${g}</span></div><table class="t" style="table-layout:fixed"><colgroup><col><col style="width:11mm"></colgroup><tbody>${items.map(([id, t, d]) => `<tr><td><b>${t}</b><br>${d}</td><td class="c teal" style="font-family:var(--mono)">${pageOf(id)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
+      `;
     } },
 
   // ---------------- 0 Welcome
@@ -204,7 +213,7 @@ export const PAGES = [
         <div class="card"><div class="eyebrow"><span class="t">Business analysts</span></div><h3>Requirements you can defend</h3><p>Each requirement cites its sentence. Gaps become questions addressed to the role that can answer them.</p></div>
         <div class="card"><div class="eyebrow"><span class="t">Testers</span></div><h3>Cases, scripts and results</h3><p>Test cases, a runnable automation project and a dashboard that answers "Can we ship?" with its evidence.</p></div>
         <div class="card"><div class="eyebrow"><span class="t">Sponsors</span></div><h3>See why, not just what</h3><p>From any result, story or document line, follow the thread back to the sentence someone wrote.</p></div>
-        <div class="card" style="grid-column:1 / -1;border-left:3px solid var(--amber)"><div class="eyebrow amber" style="color:var(--amber)">Internal delivery use only</div><p>Use synthetic or scrubbed documents. Personal details are masked at intake, but that is a safety net, not permission. Every picture in this manual shows the synthetic sample project <b>Harborview Eligibility File Intake</b> (key <code>HEFI</code>).</p></div>
+        <div class="card" style="grid-column:1 / -1;border-left:3px solid var(--amber)"><div class="eyebrow amber" style="color:var(--amber)">Internal delivery use only</div><p>Use synthetic or scrubbed documents. Personal details are masked at intake, but that is a safety net, not permission. The pictures show the synthetic sample project <b>Harborview Eligibility File Intake</b> (key <code>HEFI</code>); chapter 14 shows the synthetic VCDP register.</p></div>
       </div>
       <div>
         <div class="eyebrow" style="margin-bottom:3mm"><span class="t">How to read the marks</span></div>
@@ -237,7 +246,7 @@ export const PAGES = [
   { type: 'opener', part: 'Part 2', big: '02', lit: [0, 1], why: 'The rest of the package is only as good as what was read. Here Document Forge reads your documents, turns sentences into requirements, and questions them before anyone designs or builds anything.' },
   { type: 'screen', chapter: 2, id: 'p-intake', shot: '02-intake', compact: true, title: 'Drop in your documents', lede: 'Intake reads each file, detects its type, splits it into numbered sentences and masks personal data. A person confirms what was read before anything is drafted.',
     tryit: ['Choose <b>1 Intake</b> in the stage list.', 'Drop a BRD or FRD on the drop zone, or choose a file.', 'Check each detected type, then choose <b>Confirm what I read</b>.'],
-    inset: { shot: '02-intake-read', title: 'What was read', caption: 'detected type, sentences and outline', maxH: 32 } },
+    inset: { shot: '02-intake-read', title: 'What was read', caption: 'detected type, sentences and outline', maxH: 26 } },
   { type: 'screen', chapter: 3, id: 'p-understand', shot: '03-understand', title: 'Requirements drawn from sentences', lede: 'Understand turns the source into atomic requirements, each with a type, a priority, a capability and the sentences it cites. The sample has {{requirements}} of them.',
     tryit: ['Choose <b>2 Understand</b>.', 'Type an id, a word or a type in the filter box.', 'Select a requirement to see its sentence on the right.'] },
   { type: 'screen', chapter: 3, id: 'p-understand-src', shot: '03-understand-source', title: 'Click a requirement, see its sentence', lede: 'Select a requirement and the sentence it came from is underlined in the source panel, while the trace strip opens beneath. Anything no sentence supports is marked as an assumption in amber.',
@@ -266,16 +275,24 @@ export const PAGES = [
   { type: 'screen', chapter: 5, id: 'p-design', shot: '05-design-components', compact: true, title: 'The design, item by item', lede: 'Design drafts the capability map, components, interfaces, data dictionary, source-to-target mappings, flows, risks and glossary. Every item lists the requirements it serves.',
     tryit: ['Choose <b>4 Design</b>.', 'Open the <b>Components</b> tab and select one.', 'Press <kbd>T</kbd> to see what depends on it.'],
     inset: { shot: '05-design-interfaces', title: 'Interfaces', caption: 'every exchange of data with another party', maxH: 40 } },
-  { type: 'pair', chapter: 5, id: 'p-flows', title: 'Future-state flows', lede: 'Each process the requirements change is drawn as a swimlane flowchart, with new and changed steps marked and the same steps listed in a table underneath.',
-    tryit: ['On <b>4 Design</b>, open the <b>Flows</b> tab.', 'Read the legend: a thick border is <b>[NEW]</b>, dashed is <b>[CHANGED]</b>.', 'Choose <b>Download draw.io</b> to edit a flow elsewhere.'],
-    cols: [{ kicker: 'Flows tab', title: 'Every flow, one card each', shot: '05-design-flow' }, { kicker: 'Close up', title: 'One flowchart, full size', shot: '05-design-flow-popup', crop: 0.62, text: 'Flow FLW-01 as the app draws it. Each lane is one person, team or system. Rounded ends start and finish the flow, diamonds are decisions and slanted boxes are errors. The table under each chart lists the same steps in words. The picture shows the top of the chart.' }] },
+  { type: 'screen', chapter: 5, id: 'p-flows', shot: '05-design-flow', compact: true, title: 'Future-state flows', lede: 'Each process the requirements change is drawn as a swimlane flow in the diagram viewer, one flow at a time. Pick a flow from the list. The address keeps the tab and the flow, so a link such as <code>#/p/HEFI/design?tab=flows&amp;flow=FLW-01</code> opens the same flow.',
+    tryit: ['On <b>4 Design</b>, open the <b>Flows</b> tab.', 'Choose a flow in the list.', 'Drag to move; hold <kbd>Ctrl</kbd> and scroll to zoom.'] },
+  { type: 'screen', chapter: 5, id: 'p-flow-full', shot: '05-flow-full', compact: true, title: 'Full screen, Whole and Fit', lede: 'Choose <b>Full screen</b>, or press <kbd>F</kbd>, and the flow fills the window. <b>Whole</b> fits all of it on the screen; <b>Fit</b> goes back to the opening view. The side panel holds the box to change the flow and the trays of items. <kbd>Esc</kbd> leaves.',
+    tryit: ['Choose <b>Full screen</b> above the flow.', 'Choose <b>Whole</b>, then zoom in on a step.', 'Press <kbd>Esc</kbd> to go back.'] },
+  { type: 'stack', chapter: 5, id: 'p-flow-download', title: 'Take a picture of a flow', lede: 'Download one flow as an SVG or PNG picture, with the pin numbers or without. The marking footer sits under the drawing. Every download is recorded in the audit log.',
+    tryit: ['Choose <b>Download</b> above the flow.', 'Tick <b>Include pins in the picture</b> if you want them.', 'Choose <b>SVG picture</b> or <b>PNG picture</b>.'],
+    items: [
+      { kicker: 'Download menu', title: 'This flow as a picture, or every flow as draw.io', shot: '05-flow-download', maxH: 25 },
+      { kicker: 'The PNG', title: 'The foot of the picture, shown here in navy (the file itself is on white)', shot: '05-flow-png', maxH: 34 },
+      { kicker: 'Governance', title: 'The download in the audit log', shot: '15-audit-download', maxH: 15 },
+    ] },
   { type: 'screen', chapter: 5, id: 'p-pins', shot: '05-pins', title: 'Impact pins: what touches each step', lede: 'Each future-state flow carries numbered pins. A pin marks a step, and opens the stories, components, interfaces, mappings, questions and risks that may touch it. Teal means every item has a source sentence; amber means at least one does not.',
     tryit: ['On <b>4 Design</b>, open the <b>Flows</b> tab.', 'Click a numbered pin on the flow.', 'Click an item in the trays below to jump to its pin.'] },
   { type: 'pair', chapter: 5, id: 'p-pins-2', title: 'Read a pin, then follow it back', lede: 'The app suggests where each item belongs from shared words, the lane and the kind of work. If no step clearly wins, the item stays on pin 0, the whole flow. A suggestion stays a suggestion until a person places it.',
     tryit: ['Open a pin and read <b>Why here</b> on an item.', 'If it is wrong, choose another step in <b>Move to</b>.', 'Hide the trays you do not need with the buttons above them.'],
     cols: [{ kicker: 'The pin panel', title: 'What may touch this step', shot: '05-pins-panel', maxH: 92 }, { kicker: 'The trays', title: 'Every item under the flow', shot: '05-pins-trays' }] },
-  { type: 'spot', chapter: 5, id: 'p-flowtalk', shot: '05-flow-talk', width: 150, title: 'Change a flow by typing', lede: 'Type the change in plain words under a flow. It comes back as a drawing with every edit marked, and the documents it would alter. The saved flow does not change until you accept.',
-    tryit: ['Under a flow, type a change such as "Rename X to Y" or "Add X after Y in the Z lane".', 'Choose <b>Propose</b>.', 'Untick anything you do not want, then <b>Accept</b>.'] },
+  { type: 'spot', chapter: 5, id: 'p-flowtalk', shot: '05-flow-talk', width: 150, title: 'Change a flow by typing', lede: 'Choose <b>Change this flow</b> and type the change in plain words. It comes back as a drawing with every edit marked, and the documents it would alter. The saved flow does not change until you accept.',
+    tryit: ['Choose <b>Change this flow</b> above the drawing.', 'Type a change such as "Rename X to Y", then choose <b>Propose</b>.', 'Untick anything you do not want, then <b>Accept</b>.'] },
   { type: 'screen', chapter: 6, id: 'p-backlog', shot: '06-backlog-detail', title: 'A backlog you can trace', lede: 'Backlog splits each requirement into the real units of work behind it: epics, features, stories and sub-tasks with acceptance criteria and points. Every story is checked against INVEST.',
     tryit: ['Choose <b>5 Backlog</b>.', 'Expand an epic, then a feature.', 'Select a story; press <kbd>J</kbd> and <kbd>K</kbd> to move through them.'],
     inset: { shot: '06-backlog', title: 'The tree', caption: 'epics, features, stories and sub-tasks', maxH: 40 } },
@@ -321,7 +338,7 @@ export const PAGES = [
   // ---------------- Part 4
   { type: 'opener', part: 'Part 4', big: '04', lit: [2, 3, 4], why: 'Now the package goes to work. The plan sequences the stories, Jira receives them, the automation project runs the tests, and the dashboard tells you whether you can ship, with the evidence beside each answer.' },
   { type: 'screen', chapter: 9, id: 'p-plan', shot: '09-plan-sprints', compact: true, title: 'A plan that follows the backlog', lede: 'Plan places the approved stories in sprints, in dependency order, ready work first, with holidays taken off capacity. The sample needs {{sprints}} sprints at {{sprint_velocity}} story points each. It is a forecast, not a commitment.',
-    tryit: ['Choose <b>8 Plan</b>.', 'Choose <b>Sprint settings</b> and change the velocity.', 'Open the <b>RAID</b> tab.'],
+    tryit: ['Choose <b>8 Plan</b>.', 'Choose <b>Sprint settings</b> and change the velocity.', 'Open <b>More</b>, then <b>RAID</b>.'],
     inset: { shot: '09-plan-raid', title: 'RAID', caption: 'risks, assumptions, issues, dependencies', maxH: 40 } },
   { type: 'screen', chapter: 9, id: 'p-critical', shot: '09-plan-critical-path', title: 'What sets go-live', lede: 'The Dependencies tab draws the chain of stories that sets the go-live date and shows each story\'s slack. Slip a story in a what-if and see what moves; a what-if is never saved.',
     tryit: ['On <b>8 Plan</b>, open the <b>Dependencies</b> tab.', 'Choose <b>Play the path</b>.', 'Slip a story and watch go-live.'] },
@@ -354,7 +371,10 @@ export const PAGES = [
       <div class="card"><div class="eyebrow"><span class="t">What the plan reads</span></div><p>Sprints and go-live follow the backlog only. <b>Add to the backlog</b> makes a link between two stories count in the plan.</p></div>
     </div>`,
     tryit: ['Read <b>In short</b> at the top of the page first.', 'Switch between <b>By epic</b> and <b>By system</b>.', 'Choose <b>List</b> for a table, or <b>Export CSV</b>.'] },
-  { type: 'pair', chapter: 10, id: 'p-jira', title: 'Send the backlog to Jira', lede: 'Push through the Jira API after a dry run that lists every create, update and skip, or download a CSV for Jira\'s own importer. Nothing is written to Jira until you confirm.',
+  { type: 'pair', chapter: 9, id: 'p-stakeholders', maxH: 78, title: 'Name the people behind each role', lede: 'The Stakeholders tab lists everyone the documents name. Roles with no named person come first, the one with the most work waiting at the top. Type the names you know and save once; change or clear a typed name later.',
+    tryit: ['On <b>8 Plan</b>, open the <b>Stakeholders</b> tab.', 'Type a name, or tick <b>Asked, no name yet</b>.', 'Choose <b>Save</b>; choose <b>Change</b> on a row to edit it.'],
+    cols: [{ kicker: 'Roles with no named person', title: 'Fill in the gaps', shot: '09-stakeholders' }, { kicker: 'After saving', title: 'Typed here, and the Change dialog', shot: '09-stakeholders-edit' }] },
+  { type: 'pair', chapter: 10, id: 'p-jira', title: 'Send the backlog to Jira', lede: 'Push through the Jira API after a dry run that lists every create, update and skip, or download a CSV for Jira\'s own importer. Nothing is written to Jira until you confirm. A register project never pushes: it makes a file (chapter 14).',
     tryit: ['Choose <b>9 Jira</b>, then <b>Test the connection</b>.', 'Choose <b>Run a dry run</b> and read the list.', 'Push and confirm, or choose <b>Download CSV</b>.'],
     cols: [{ kicker: 'Push to Jira', title: 'See every change first', shot: '10-jira-dry-run' }, { kicker: 'Export file', title: 'Or import a CSV yourself', shot: '10-jira-csv' }] },
   { type: 'screen', chapter: 11, id: 'p-auto', shot: '11-automation', title: 'A test project you can run', lede: 'Automation generates a Playwright and Cucumber project from the test cases. A test counts as complete only when it really checks the rule its title names; in the sample {{automated_complete}} run as they are.',
@@ -383,6 +403,8 @@ export const PAGES = [
   { type: 'spot', chapter: 13, id: 'p-trace-answer', shot: '13-trace-answer', width: 160, title: 'Answer a question where you find it', lede: 'When the thread runs through an open question, answer it right there in the trace. The answer is saved to the quality gate, and the items that depend on it update.',
     tryit: ['Open the trace of an item that rests on a question.', 'Choose the question card.', 'Type the answer and choose <span class="btn primary">Save answer</span>.'] },
 
+  { type: 'screen', chapter: 13, id: 'p-trace-popped', shot: '13-trace-popped', compact: true, title: 'Pop the chart out', lede: 'While you answer a question in the trace, choose <b>Pop out flow chart</b>. The chain of cards behind the question fills the window, so you can read every sentence and requirement. <b>Back to the question</b>, or <kbd>Esc</kbd>, returns you, and the answer you typed is still there.',
+    tryit: ['Open a question in the trace and start your answer.', 'Choose <b>Pop out flow chart</b>.', 'Press <kbd>Esc</kbd> to go back to the question.'] },
   { type: 'screen', chapter: 13, id: 'p-matrix', shot: '13-matrix', compact: true, title: 'Traceability: the whole thread at once', lede: 'The trace shows one item. Traceability shows every requirement together: where it came from, what builds it, what proves it, and what is missing. It is worked out from the project each time you open it, so nobody keeps it up by hand.',
     tryit: ['Open <b>Traceability</b> in the left menu.', 'Choose a tile under <b>What is missing</b>.', 'Select a row and press <kbd>T</kbd> for its full thread.'] },
   { type: 'pair', chapter: 13, id: 'p-package', maxH: 76, title: 'Evidence an auditor can file', lede: 'The matrix has one row per requirement. <b>Build review package</b> freezes it: a dated zip with the figures, the holes, the approvals and a fingerprint of every file, so a later change can be spotted.',
@@ -402,50 +424,100 @@ export const PAGES = [
       <div class="card"><div class="eyebrow"><span class="t">Strong and weak matches</span></div><p>Suggestions come from shared words. Strong ones can be confirmed together, weak ones one at a time. None counts until a person confirms it.</p></div>
       <div class="card"><div class="eyebrow"><span class="t">No objectives found?</span></div><p>The app looks for a section headed Objectives, Goals or similar. If your BRD has none, an author or admin can add them by hand.</p></div>
     </div>` },
-  // ---------------- Part 6
-  { type: 'opener', part: 'Part 6', big: '06', lit: [0], why: 'Documents change. Upload the next version and Document Forge shows the ripple: what changed, what goes stale, and why. You approve before anything moves, and a person\'s edits are never overwritten.' },
-  { type: 'screen', chapter: 14, id: 'p-change', shot: '14-change-ripples', title: 'Upload version 2, see the ripple', lede: 'The new version is compared sentence by sentence. The ripple lists every requirement added, changed or removed, and every item downstream that goes stale, with the path that made it stale.',
+  // ---------------- Part 6: the requirements register
+  { type: 'opener', part: 'Part 6', big: '06', lit: [1, 2], why: 'Some teams already keep their requirements in a workbook, one row each. A register project takes that workbook as it is. No model reads a row, nothing is rewritten, and each row reaches Jira word for word. People decide; rules only suggest.' },
+  { type: 'html', chapter: 14, id: 'p-reg-tabs', title: 'A register project, tab by tab', lede: 'A register needs its own project. Create one, tick <b>This workbook is a requirements register</b> on Intake, and upload the workbook. The project then works through nine tabs under <b>Register</b> in the left menu.',
+    html: ({ pageOf }) => {
+      const tabs = [
+        ['Set up', 'Check the sheets and the column of each field, then import. Later: replace the register, and write Forge\'s changes back into a copy of the workbook.', 'p-reg'],
+        ['Rows', 'Every row word for word, by capability. Set Solution on rows; decide rows under a descoped capability.', 'p-reg-rows'],
+        ['Check', 'Rules find what would leave debt in Jira. Errors block the Jira file; warnings need one acknowledgement.', 'p-reg-check'],
+        ['Features', 'Groupings proposed by rules, confirmed by a person. Name, size, wave and owner.', 'p-reg-features'],
+        ['Flows', 'Upload draw.io or Visio files; link each tech-dev callout to a feature.', 'p-reg-flows'],
+        ['Plan', 'Demand in points against Dev capacity, waves and day one, with what-ifs.', 'p-reg-plan'],
+        ['Jira file', 'A CSV or Excel file that people import into Jira themselves. Forge never pushes.', 'p-reg-jira'],
+        ['Feature forms', 'One Word form per feature for sign-off and the developer handshake.', 'p-reg-forms'],
+        ['Baseline', 'Compare the rows with the current system: Carried, Changed or New, confirmed by a person.', 'p-reg-baseline'],
+      ];
+      return `<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:9mm;margin-top:6mm">
+        <table class="t" style="table-layout:fixed"><colgroup><col style="width:30mm"><col><col style="width:12mm"></colgroup><thead><tr><th>Tab</th><th>What you do there</th><th class="c">Page</th></tr></thead><tbody>${tabs.map(([t, d, id]) => `<tr><td><b>${t}</b></td><td>${d}</td><td class="c teal" style="font-family:var(--mono)">${pageOf(id)}</td></tr>`).join('')}</tbody></table>
+        <div class="cards" style="grid-template-columns:1fr;align-content:start">
+          <div class="card"><div class="eyebrow"><span class="t">Word for word</span></div><p>No model reads a row. Each row is kept as typed and becomes one story with the same words.</p></div>
+          <div class="card"><div class="eyebrow"><span class="t">People decide</span></div><p>A person chooses each Solution: Dev, Config or Business Process. Rules propose features; a person confirms them.</p></div>
+          <div class="card"><div class="eyebrow"><span class="t">Not scrubbed</span></div><p>The workbook is kept as uploaded, so use synthetic or scrubbed registers only. These pages show the synthetic VCDP register from the test pack.</p></div>
+        </div></div>`;
+    } },
+  { type: 'screen', chapter: 14, id: 'p-reg', shot: '14-reg-setup', compact: true, title: 'Set up: check, then import', lede: 'After the upload, Set up shows what Forge found: the register sheet, the capability map, the flow inventory and the column of each field. Each field is found by its header name. Nothing is imported until you choose <b>Import</b>.',
+    tryit: ['On <b>1 Intake</b>, tick <b>This workbook is a requirements register</b> and upload.', 'Open <b>Register</b>, then <b>Set up</b>.', 'Check the sheets and columns, then choose <b>Import</b>.'] },
+  { type: 'screen', chapter: 14, id: 'p-reg-rows', shot: '14-reg-rows', compact: true, title: 'Rows, word for word', lede: 'The test pack imports as 62 rows under 30 capabilities. Solution is counted as typed: 42 Dev, 9 Config, 7 Business Process, 1 blank and 3 that are none of the three. Rows under a struck-through capability wait for a decision.',
+    tryit: ['Pick a capability on the left.', 'Tick rows and set their Solution together.', 'For a descoped row, choose <b>Leave out of Jira</b> or <b>Move</b>.'] },
+  { type: 'pair', chapter: 14, id: 'p-reg-check', title: 'The check: errors block, warnings are acknowledged', lede: 'The check reads every row that goes to Jira, by rules only. An error, such as a blank requirement, blocks the Jira file until it is fixed. Warnings need a look, then one acknowledgement by a reviewer, author or admin; a change to the warnings asks again.',
+    tryit: ['Open <b>Check</b> and fix each error.', 'Read the warnings; dismiss one with a reason if it is wrong.', 'Choose <b>Acknowledge</b>.'],
+    cols: [{ kicker: 'First import', title: 'Blocked: 9 errors, 61 warnings', shot: '14-reg-check-blocked' }, { kicker: 'Errors fixed', title: '16 warnings wait for one acknowledgement', shot: '14-reg-check' }] },
+  { type: 'screen', chapter: 14, id: 'p-reg-features', shot: '14-reg-features', compact: true, maxH: 116, title: 'Features: proposed by rules, confirmed by a person', lede: 'A feature groups Dev rows for sign-off and the developer handshake. Rules propose groupings from the register\'s own columns; none counts until a person confirms it.',
+    tryit: ['Open <b>Features</b>.', 'Read each proposal and its rows.', 'Choose <b>Confirm</b>, or <b>Confirm all shown</b>.'] },
+  { type: 'spot', chapter: 14, id: 'p-reg-flows', shot: '14-reg-flows', width: 118, title: 'Flows: link callouts to features', lede: 'Upload the team\'s draw.io or Visio files. Forge reads the tech-dev callouts in them and matches each file to the Flow Inventory by its name. The four test files hold 11 callouts. A person links each callout to a feature.',
+    tryit: ['Open <b>Flows</b> and choose <b>Upload flow files</b>.', 'Choose the flow for a file that is not matched.', 'Pick a feature for a callout and choose <b>Link</b>.'],
+    after: `<p class="muted" style="font-size:8.2pt;margin-top:3mm">The callout rule is assumed until the team's real files arrive: a shape whose text holds the marker, tech-dev by default.</p>` },
+  { type: 'screen', chapter: 14, id: 'p-reg-plan', shot: '14-reg-plan', compact: true, title: 'Plan: demand against capacity', lede: 'Plan adds up the story points of the sized features and sets them against what the Dev team can take on before the target date. Here 86 to 140 points of demand fit in 264. A what-if saves nothing until <b>Confirm</b>.',
+    tryit: ['Open <b>Plan</b> and save the team\'s capacity numbers.', 'Set a wave per capability and day one per feature.', 'Try <b>Add a developer</b>, then <b>Cancel</b> or <b>Confirm</b>.'] },
+  { type: 'screen', chapter: 14, id: 'p-reg-jira', shot: '14-reg-jira', compact: true, maxH: 118, title: 'The Jira file', lede: 'Once the check passes, Forge makes the Jira file: an Initiative, parent epics and epics, one story per row word for word, and sub-tasks per Solution. Here, 257 issues. People import the file into Jira themselves.',
+    tryit: ['Open <b>Jira file</b>.', 'Check the profile and the preview.', 'Choose <b>Download CSV</b> or <b>Download Excel</b>.'],
+    after: `<p class="muted" style="font-size:8.2pt;margin-top:3mm"><b>Shared Jira mode</b> is on by default: nothing is pushed, and each row carries the team label. Only an admin can switch it off.</p>` },
+  { type: 'screen', chapter: 14, id: 'p-reg-forms', shot: '14-reg-forms', compact: true, title: 'Feature forms in Word', lede: 'Each feature gets a Word form for business sign-off and the developer handshake: its requirements word for word, flow, callouts, size and Jira keys. Until a template is uploaded, a built-in outline is used and each form says so.',
+    tryit: ['Open <b>Feature forms</b>.', 'Choose <b>Preview</b> on a feature.', 'Choose <b>Download all</b> for every form in a zip.'] },
+  { type: 'pair', chapter: 14, id: 'p-reg-writeback', title: 'Write back, and record Jira keys', lede: 'At the end of Set up, download the team\'s workbook with Forge\'s changes. Only four fields are written: Solution, Feature, Jira key and Forge Register ID. Each changed cell is yellow, and a sheet called "Forge changes" lists them. After the Jira import, upload a Jira export to record the keys.',
+    tryit: ['On <b>Set up</b>, choose <b>Download the workbook</b>.', 'Upload a Jira export under <b>Record Jira keys</b>.', 'Read the preview, then confirm.'],
+    cols: [{ kicker: 'Write-back', title: 'What a write-back writes', shot: '14-reg-writeback' }, { kicker: 'Jira keys', title: 'Preview first: 4 keys, 1 refused', shot: '14-reg-keys' }] },
+  { type: 'spot', chapter: 14, id: 'p-reg-baseline', shot: '14-reg-baseline', width: 112, title: 'Baseline: what is new?', lede: 'Upload the current system\'s Jira mapping document. Each row gets a tag by its words: Carried, Changed or New. In the test pack that is 15 Carried, 11 Changed and 36 New. A tag is a suggestion until a person confirms it.',
+    tryit: ['Open <b>Baseline</b> and upload the document.', 'Check the Key, Description and Feature columns.', 'Confirm the tags, or change one.'],
+    after: `<p class="muted" style="font-size:8.2pt;margin-top:3mm">Changed means at least 50% alike by its words. The document is kept with the register only; it is never a source document.</p>` },
+
+  // ---------------- Part 7
+  { type: 'opener', part: 'Part 7', big: '07', lit: [0], why: 'Documents change. Upload the next version and Document Forge shows the ripple: what changed, what goes stale, and why. You approve before anything moves, and a person\'s edits are never overwritten.' },
+  { type: 'screen', chapter: 15, id: 'p-change', shot: '14-change-ripples', title: 'Upload version 2, see the ripple', lede: 'The new version is compared sentence by sentence. The ripple lists every requirement added, changed or removed, and every item downstream that goes stale, with the path that made it stale.',
     tryit: ['Open <b>Change</b> in the stage list.', 'On the sample, choose <b>Use the sample\'s version 2</b>.', 'Read the ripple, then choose <b>Approve the ripple</b>.'],
     inset: { shot: '14-change-upload', title: 'Upload', caption: 'a new version of the primary document', maxH: 40 } },
-  { type: 'screen', chapter: 14, id: 'p-stale', shot: '14-change-stale', title: 'Regenerate only what is stale', lede: 'Stale items keep their text and say why they are stale. <b>Regenerate only what is stale</b> re-runs the affected stages for those items alone, one approved stage at a time.',
+  { type: 'screen', chapter: 15, id: 'p-stale', shot: '14-change-stale', title: 'Regenerate only what is stale', lede: 'Stale items keep their text and say why they are stale. <b>Regenerate only what is stale</b> re-runs the affected stages for those items alone, one approved stage at a time.',
     tryit: ['After approving the ripple, choose <b>Regenerate only what is stale</b>.', 'Approve each stage as it finishes.', 'If the ripple shows a <b>Check by hand</b> list, confirm each item.'] },
-  { type: 'pair', chapter: 14, id: 'p-bring', title: 'Bring in meeting notes or another document', lede: 'The BRD is not the only thing that changes a project. Bring in meeting notes, an FRD, a companion guide, a file layout, a flow or a template, and the app works out what it affects and lists the steps through to new document versions.',
+  { type: 'pair', chapter: 15, id: 'p-bring', title: 'Bring in meeting notes or another document', lede: 'The BRD is not the only thing that changes a project. Bring in meeting notes, an FRD, a companion guide, a file layout, a flow or a template, and the app works out what it affects and lists the steps through to new document versions.',
     tryit: ['On <b>Change</b>, choose <b>Bring in another document</b>.', 'Choose the file, check the type, then <b>Bring it in</b>.', 'Work down the steps; the last one refreshes the documents.'],
     cols: [{ kicker: 'Bring it in', title: 'The app suggests what it is', shot: '14-bring-in' }, { kicker: 'The change', title: 'What to do, in order', shot: '14-doc-change' }] },
-  { type: 'screen', chapter: 14, id: 'p-decisions', shot: '14-decisions', title: 'The decision trail', lede: 'Decisions gathers what your meetings settled: answers to open questions, changes of wording and new questions. Each cites the words, the speaker\'s role or number and the time. Nothing changes until you accept it.',
+  { type: 'screen', chapter: 15, id: 'p-decisions', shot: '14-decisions', title: 'The decision trail', lede: 'Decisions gathers what your meetings settled: answers to open questions, changes of wording and new questions. Each cites the words, the speaker\'s role or number and the time. Nothing changes until you accept it.',
     tryit: ['Open <b>Decisions</b> in the stage list.', 'Compare the proposed answer with the words quoted under it.', 'Choose <b>Accept the answer</b> or <b>Dismiss</b>.'] },
-  { type: 'pair', chapter: 14, id: 'p-remove', title: 'Remove, undo, restore', lede: 'Remove is soft: before anything goes, you see the items linked below it and choose what goes with it. Removed items keep their ids and come back with Restore.',
+  { type: 'pair', chapter: 15, id: 'p-remove', title: 'Remove, undo, restore', lede: 'Remove is soft: before anything goes, you see the items linked below it and choose what goes with it. Removed items keep their ids and come back with Restore.',
     tryit: ['Select a requirement and choose <b>Remove</b>.', 'Untick anything you want to keep, then confirm.', 'Choose <b>Undo</b>, or later <b>Restore</b> it from Removed items.'],
     cols: [{ kicker: 'Remove', title: 'See what else goes', shot: '14-remove-dialog' }, { kicker: 'Governance', title: 'Removed items', shot: '14-removed-items' }] },
-  { type: 'screen', chapter: 15, id: 'p-gov', shot: '15-governance-audit', title: 'Governance', lede: 'The audit log records every action by a person or an agent. Agent cards show what each model step reads and produces, and which person approves its work.',
+  { type: 'screen', chapter: 16, id: 'p-gov', shot: '15-governance-audit', title: 'Governance', lede: 'The audit log records every action by a person or an agent. Agent cards show what each model step reads and produces, and which person approves its work.',
     tryit: ['Open <b>Governance</b> in the stage list.', 'Filter the audit log by person, action or stage.', 'Open the <b>Agent cards</b> tab.'],
     inset: { shot: '15-governance-agents', title: 'Agent cards', caption: 'inputs, outputs, human gate', maxH: 40 } },
-  { type: 'pair', chapter: 15, id: 'p-settings', title: 'Settings for admins', lede: 'Admins manage accounts and roles, and choose which model drafts the stages. Keys are write-only: the browser can see that one is stored, never its value.',
+  { type: 'pair', chapter: 16, id: 'p-settings', title: 'Settings for admins', lede: 'Admins manage accounts and roles, and choose which model drafts the stages. Keys are write-only: the browser can see that one is stored, never its value.',
     tryit: ['Open <b>Settings</b> in the stage list.', 'Choose <b>Users and roles</b> to add a person.', 'Choose <b>Model provider</b> to switch between replay and a live model.'],
     cols: [{ kicker: 'Users and roles', title: 'People and what they can do', shot: '15-settings-users' }, { kicker: 'Model provider', title: 'Which model drafts', shot: '15-settings-provider' }] },
 
-  // ---------------- 16 Reference
-  { type: 'html', chapter: 16, id: 'ref-roles', title: 'Roles and what each can do', lede: 'Four roles. Everyone can read everything; what you can change depends on your role.',
+  // ---------------- 17 Reference
+  { type: 'html', chapter: 17, id: 'ref-roles', title: 'Roles and what each can do', lede: 'Four roles. Everyone can read everything; what you can change depends on your role.',
     html: () => {
       const rows = [
         ['Read every project, item, document, trace and dashboard', 1, 1, 1, 1],
         ['Create projects, load the sample, upload, run stages, edit, remove and restore items, edit documents, approve a change ripple', 1, 1, 0, 0],
         ['Accept a typed flow change or a decision, bring in another document, create new document versions, split, merge and move stories', 1, 1, 0, 0],
         ['Move impact pins, save packs, import replies', 1, 1, 1, 0],
-        ['Confirm or dismiss a review gate or dependency link, acknowledge a slip alert, tie requirements to an objective, read Jira status', 1, 1, 1, 0],
+        ['Name stakeholders; import a register, set Solution, confirm features', 1, 1, 0, 0],
+        ['Confirm or dismiss a review gate or dependency link, acknowledge a slip alert or register warnings, tie requirements to an objective, read Jira status', 1, 1, 1, 0],
         ['Set review lead times and the question follow-up time, save a plan baseline, confirm an objective, build a review package', 1, 1, 0, 0],
         ['Approve or send back a stage, answer questions, test the Jira connection and dry run, upload or enter results, raise defects', 1, 1, 1, 0],
         ['Push to Jira, save the Jira field mapping', 1, 1, 0, 0],
         ['Confirm a Jira rollback', 1, 0, 1, 0],
         ['See the results upload token', 1, 1, 0, 0],
-        ['Rotate the upload token, delete a project', 1, 0, 0, 0],
+        ['Rotate the upload token, delete a project, switch shared Jira mode off, remove a register', 1, 0, 0, 0],
         ['Users, model provider and keys, Jira site and token, run the evaluation set', 1, 0, 0, 0],
       ];
       const yn = (v) => v ? '<td class="c yes">yes</td>' : '<td class="c no">no</td>';
       return `<div style="margin-top:6mm"><table class="t"><thead><tr><th>Action</th><th class="c" style="width:22mm">admin</th><th class="c" style="width:22mm">author</th><th class="c" style="width:22mm">reviewer</th><th class="c" style="width:22mm">viewer</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map(yn).join('')}</tr>`).join('')}</tbody></table>
-      <p class="muted" style="font-size:8.4pt;margin-top:3.6mm">A rollback needs a reviewer or an admin, so the author who pushed is not the only one deciding. The last active admin cannot be disabled or demoted. Accounts are disabled, never deleted, so the audit log keeps who did what.</p></div>`;
+      <p class="muted" style="font-size:8.4pt;margin-top:3.6mm">A rollback needs a reviewer or an admin, so the author who pushed is not the only one deciding. The last admin cannot be demoted. Accounts are disabled, never deleted.</p></div>`;
     } },
-  { type: 'html', chapter: 16, id: 'ref-keys', title: 'Keyboard shortcuts and words', lede: 'Everything you can do with the mouse you can do from the keyboard. Single-key shortcuts do nothing while you type in a field.',
+  { type: 'html', chapter: 17, id: 'ref-keys', title: 'Keyboard shortcuts and words', lede: 'Everything you can do with the mouse you can do from the keyboard. Single-key shortcuts do nothing while you type in a field.',
     html: () => {
       const k = (...ks) => ks.map((x) => `<kbd>${x}</kbd>`).join(' ');
       const groups = [
@@ -454,7 +526,7 @@ export const PAGES = [
         ['Lists and the trace', [[k('J') + ' ' + k('K'), 'Next and previous item'], [k('Enter'), 'Select the item and open its trace'], [k('T'), 'Open the trace of the focused item'], [k('X'), 'Taller trace, or back to a strip'], [k('Shift', 'X'), 'Trace full screen, or back'], [k('E'), 'Edit the focused item']]],
       ];
       const words = [
-        ['Ripple', 'What a new version of the source changes, followed down every link, shown before anything changes.'],
+        ['Ripple', 'What a new version changes, followed down every link, before anything moves.'],
         ['Stale', 'Built from a requirement that has since changed. Kept as it was until regenerated or confirmed.'],
         ['Assumption', 'Not supported by a source sentence. Amber until a person confirms it.'],
         ['Replay', 'A model step served from a recorded output: no model called, nothing leaves the computer.'],
@@ -470,6 +542,7 @@ export const PAGES = [
         ['Review package', 'A dated zip of the traceability evidence, for an auditor.'],
         ['No data', 'Nothing real has been recorded yet. Never shown as zero.'],
         ['Pack', 'One document for one role or party with only what you need from them.'],
+        ['Shared Jira mode', 'A register makes a Jira file and never pushes.'],
         ['INVEST', 'The check on every story: independent, negotiable, valuable, estimable, small, testable.'],
       ];
       return `<div class="twocol" style="display:grid;grid-template-columns:1fr 1.25fr;gap:9mm;margin-top:5mm">
@@ -477,7 +550,7 @@ export const PAGES = [
         <div class="ref"><div class="grp"><div class="eyebrow">Words the app uses</div><dl class="k" style="grid-template-columns:25mm 1fr;gap:1.5mm 3mm">${words.map(([a, b]) => `<dt><b>${a}</b></dt><dd>${b}</dd>`).join('')}</dl></div></div>
       </div>`;
     } },
-  { type: 'html', chapter: 16, id: 'ref-run', title: 'Start, find your data, fix problems', lede: 'Document Forge runs on one Windows computer and serves everyone on the same network. No database server and no Docker are needed.',
+  { type: 'html', chapter: 17, id: 'ref-run', title: 'Start, find your data, fix problems', lede: 'Document Forge runs on one Windows computer and serves everyone on the same network. No database server and no Docker are needed.',
     html: () => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm;margin-top:6mm;flex:1;min-height:0">
       <div class="ref"><div class="grp"><div class="eyebrow">Start it</div>
         <p style="font-size:8.6pt;margin-bottom:2mm">Needs Node.js 24 or later. In PowerShell, in the project folder:</p>
@@ -491,6 +564,7 @@ export const PAGES = [
           <tr><td><code>data\\forge.db</code></td><td>The database: projects, the graph, documents, results, audit log</td></tr>
           <tr><td><code>data\\secret.key</code></td><td>Encrypts stored keys and names. Keep it with the database.</td></tr>
           <tr><td><code>data\\inbox\\HEFI\\</code></td><td>Drop test reports here; checked every 5 seconds</td></tr>
+          <tr><td><code>data\\register\\</code></td><td>Register workbooks, flow files and baselines, kept as uploaded (not scrubbed)</td></tr>
           <tr><td><code>samples\\</code></td><td>The Harborview sample project</td></tr>
         </tbody></table>
         <p style="font-size:8.6pt;margin-top:2.4mm"><b>Backup:</b> stop the server, copy the whole <code>data</code> folder.</p></div>

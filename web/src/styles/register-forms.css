@@ -1,0 +1,84 @@
+/* Register > Feature forms (screens/register/FormsTab.tsx and forms-preview.tsx). Amber marks what a person has to look
+   at: the assumed outline, a heading for the team to complete, an assumption or open question, a cited flow missing
+   from the Flow Inventory. Each amber mark also has a word ("Open", "For the team", "Not in the Flow Inventory"), so
+   colour is never the only signal. Tokens only, right in dark and light. */
+
+.forms { gap: var(--s4); }
+.forms-lede { margin: 0; max-width: 90ch; color: var(--ink); }
+.forms-say { margin: 0; min-height: 1.4em; font-size: var(--fs-sm); }
+.forms-say.ok { color: var(--green); }
+.forms-say.bad { color: var(--red); font-weight: 600; }
+
+.forms .card-head { flex-wrap: wrap; }
+.forms .card-head h3 { margin: 0; font-size: var(--fs-lg); }
+
+/* ---- the outline ---- */
+.forms-outline-list { margin: 0; padding: 0; list-style: none; counter-reset: forms-h; display: flex; flex-direction: column; gap: 2px; }
+.forms-outline-list li { display: grid; grid-template-columns: minmax(180px, 32ch) 1fr; gap: var(--s1) var(--s4); align-items: baseline; padding: var(--s2) var(--s3); border-radius: var(--radius); border: 1px solid transparent; }
+.forms-outline-list li:nth-child(odd) { background: var(--surface-2); }
+.forms-outline-list li.level-2 .forms-outline-head { padding-left: var(--s4); }
+.forms-outline-list li.level-3 .forms-outline-head { padding-left: calc(var(--s4) * 2); }
+.forms-outline-head { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.forms-outline-list li.level-1 .forms-outline-head::before { counter-increment: forms-h; content: counter(forms-h) ". "; color: var(--muted); font-weight: 400; }
+.forms-outline-list li.added { background: transparent; border-top: 1px dashed var(--line-strong); border-radius: 0; margin-top: var(--s2); }
+.forms-outline-what { font-size: var(--fs-sm); color: var(--muted); }
+.forms-outline-list li.unmatched { border-color: var(--amber-line); background: var(--amber-tint); }
+.forms-outline-what.unmatched { color: var(--ink); }
+.forms-flag { display: inline-block; margin-right: var(--s2); padding: 0 8px; border: 1px solid var(--amber-line); border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; line-height: 20px; color: var(--amber); background: var(--surface); }
+.forms-flag.added { color: var(--teal); border-color: var(--teal-line); }
+
+/* ---- the features ---- */
+.forms-table-wrap { overflow-x: auto; max-width: 100%; }
+.forms-features th[scope='row'] { text-align: left; min-width: 16ch; }
+.forms-features .forms-name { display: block; font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
+.forms-features td, .forms-features th { vertical-align: top; }
+.forms-signoff-cell { display: flex; flex-direction: column; gap: 4px; min-width: 22ch; }
+.forms-so-select { width: auto; max-width: 20ch; }
+.forms-open-count { color: var(--amber); font-weight: 600; }
+.forms-pager { justify-content: flex-start; }
+
+/* ---- the preview (the same model as the Word file) ---- */
+.forms-preview:focus { outline: none; box-shadow: var(--focus-ring); }
+.forms-paper { display: flex; flex-direction: column; gap: var(--s3); max-width: 120ch; padding: var(--s5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); }
+.forms-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); overflow-wrap: anywhere; }
+.forms-paper p { margin: 0; }
+.forms-note { padding: var(--s2) var(--s3); border: 1px solid var(--amber-line); border-left: 3px solid var(--amber); border-radius: var(--radius); background: var(--amber-tint); }
+.forms-section { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.forms-section.level-2 { margin-left: var(--s4); }
+.forms-section.level-3 { margin-left: calc(var(--s4) * 2); }
+.forms-heading { margin: 0; font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.forms-section.level-2 .forms-heading, .forms-section.level-3 .forms-heading { font-size: var(--fs-md); }
+.forms-team { padding: var(--s1) var(--s3); border: 1px dashed var(--amber-line); border-radius: var(--radius); background: var(--amber-tint); font-style: italic; }
+
+/* text from the register: kept exactly, line breaks, tabs and runs of spaces included */
+.forms-verbatim, .forms-text { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.forms-verbatim { font-family: var(--font-sans); }
+.forms-sub { display: block; font-family: var(--font-sans); font-size: var(--fs-xs); color: var(--muted); font-weight: 400; }
+.forms-req-table td:last-child { min-width: 36ch; }
+
+.forms-facts { display: grid; grid-template-columns: minmax(160px, 26ch) 1fr; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+.forms-facts > div { display: contents; }
+.forms-facts dt, .forms-facts dd { margin: 0; padding: var(--s1) var(--s3); border-bottom: 1px solid var(--line); }
+.forms-facts dt { font-weight: 600; background: var(--surface-2); }
+
+.forms-missing td { background: var(--amber-tint); }
+.forms-open-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s2); }
+.forms-open { padding: var(--s2) var(--s3); border: 1px solid var(--amber-line); border-left: 3px solid var(--amber); border-radius: var(--radius); background: var(--amber-tint); }
+.forms-open-head { font-size: var(--fs-sm); }
+.forms-open-word { display: inline-block; margin-right: var(--s1); padding: 0 6px; border-radius: var(--radius); background: var(--amber); color: var(--on-amber); }
+.forms-signoff td { height: 40px; }
+.forms-footer { margin-top: var(--s2); }
+.forms-more { gap: var(--s3); }
+
+@media (max-width: 1100px) {
+  .forms-outline-list li { grid-template-columns: 1fr; }
+  .forms-paper { padding: var(--s3); }
+}
+
+/* row headers (the feature, the register ID) read as body cells, not as the sticky column header */
+.forms .table tbody th[scope='row'] {
+  position: static; height: auto; padding: var(--s2) var(--s3); background: transparent; color: var(--ink);
+  font-size: var(--fs-sm); font-weight: 600; white-space: normal; vertical-align: top; border-bottom: 1px solid var(--line);
+}
+.forms .table tbody tr:last-child th[scope='row'] { border-bottom: 0; }
+.forms-features td:nth-child(3) { white-space: nowrap; }

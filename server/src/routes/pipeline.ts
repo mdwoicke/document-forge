@@ -7,7 +7,8 @@ import type { QuestionData, Run, StageId } from '../../../shared/types.ts';
 import { assumedValue, questionState } from '../docs/signals.ts';
 import type { ProviderHub } from '../providers/types.ts';
 import { canRun, PipelineError, STAGE_ORDER, stateOf } from '../pipeline/common.ts';
-import { approveStage, reopenStage, runStage } from '../pipeline/engine.ts';
+import { approveStage, reopenStage, runStage, STAGE_DEFS } from '../pipeline/engine.ts';
+import { refuseModel } from '../reqregister/mode.ts';
 import { decideProposal, ensureProposalTable, listProposals, type Proposal } from '../pipeline/proposals.ts';
 import { approveRipple, dismissRipple, ensureRippleTable, getRipple, listRipples, proposeRipple } from '../pipeline/ripple.ts';
 import { presentStages } from './present.ts';
@@ -70,6 +71,8 @@ export const register: Register = async (app, ctx) => {
     const project = ctx.project(req, res); if (!project) return;
     const stage = stageParam(req);
     if (!stage) return ctx.fail(res, 'invalid', `"${req.params.stage}" is not a pipeline stage.`);
+    // a register project has no model step (and no rule-based draft either): its rows stay word for word
+    if (STAGE_DEFS[stage] && refuseModel(ctx, req, res, project.id, `stage ${stage}`)) return;
     const body = (req.body ?? {}) as { onlyStale?: unknown; allowHeuristic?: unknown };
     const allowHeuristic = typeof body.allowHeuristic === 'boolean' ? body.allowHeuristic : undefined;
     const gate = canRun(ctx, project.id, stage);

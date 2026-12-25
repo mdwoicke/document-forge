@@ -2,6 +2,8 @@
 // history, attendee lists, named owners) and what the project ties to them. Read on the server without a model.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Sentence, StaffNameStatus, Stakeholder, StakeholderMention, StakeholderRegister, StakeholderTie } from '@shared/types.ts';
+import type { StakeholderChange } from '@shared/stakeholder-edit.ts';
+import { queueDate } from '@shared/questionqueue.ts';
 import { api, messageOf } from '../../api/client.ts';
 import { Button, Tag, plural } from '../../components/primitives.tsx';
 import { can, useRole, whyNot } from '../../store/session.ts';
@@ -12,10 +14,15 @@ import { useTrace } from '../../store/trace.ts';
 import { useUi } from '../../store/ui.ts';
 import { sentenceLabel } from '../../lib/stages.ts';
 import { Icon } from '../../components/Icon.tsx';
+import { useProject } from '../../store/project.ts';
+import { GapsPanel, type Drafts, type SetDrafts } from './stakeholders/GapsPanel.tsx';
+import { EditDialog } from './stakeholders/EditDialog.tsx';
+import { DownloadDialog } from './stakeholders/DownloadDialog.tsx';
+import { NAMES_LIST, PRIVATE_INPUT } from './stakeholders/RowControls.tsx';
+import { conflictSentence, conflictText, gapRows, gapsOf, knownNames, masksIn, noRoleText, rowKeys, summarySentence, tagsOf, tiesText } from './stakeholders/logic.ts';
+import '../../styles/stakeholders.css';
 
-const TIE_WORD: Record<StakeholderTie['kind'], [string, string]> = {
-  approval: ['approval', 'approvals'], question: ['question', 'questions'], action: ['action', 'actions'], risk: ['risk', 'risks'], requirement: ['owned item', 'owned items'],
-};
+const WHY_ID = 'sh-why';
 
 /** Open the source panel at one sentence, in whichever document holds it. */
 export function openSentence(s: Sentence, title: string) {
@@ -26,7 +33,8 @@ export function openSentence(s: Sentence, title: string) {
   useUi.getState().toggleSource(true);
 }
 
-export function StakeholdersRegister({ projectKey }: { projectKey: string }) {
+/** `drafts` are the names typed in the top panel and not saved yet. The Plan screen holds them, so another tab does not lose them. */
+export function StakeholdersRegister({ projectKey, drafts, setDrafts }: { projectKey: string; drafts: Drafts; setDrafts: SetDrafts }) {
   const [reg, setReg] = useState<StakeholderRegister>();
   const [err, setErr] = useState<string>();
   const [q, setQ] = useState('');
@@ -46,25 +54,62 @@ export function StakeholdersRegister({ projectKey }: { projectKey: string }) {
   };
   const load = useCallback(() => { setErr(undefined); api.plan.stakeholders(projectKey).then(setReg).catch((e) => setErr(messageOf(e))); }, [projectKey]);
   useEffect(() => { load(); }, [load]);
+
+  const projectName = useProject((s) => s.project?.name) ?? projectKey;
+  const [editing, setEditing] = useState<Stakeholder>();
+  const [downloading, setDownloading] = useState(false);
+  const [said, setSaid] = useState('');
+  const saidRef = useRef<HTMLParagraphElement>(null);
+  const tabRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const editedRecord = useRef<string>();
+  const keys = useMemo(() => rowKeys(reg?.stakeholders ?? []), [reg]);
+  const names = useMemo(() => (reg ? knownNames(reg) : []), [reg]);
+  /** Every change goes through here: one call, then the register from the answer. A refusal is thrown to whoever asked. */
+  const save = useCallback(async (changes: StakeholderChange[], words: string) => {
+    setSaid('');
+    try { setReg(await api.plan.editStakeholders(projectKey, changes)); }
+    catch (e) { if ((e as { code?: string }).code === 'not-found') load(); throw e; }
+    setSaid(words); refocus.current = true;
+  }, [projectKey, load]);
+  // The control that saved may be gone or disabled now. A dialog gives the keyboard back to its button; otherwise it goes to the result line.
+  useEffect(() => {
+    if (!refocus.current || editing) return;
+    refocus.current = false;
+    // a second person for the role can take the place of the row that was open: stay with the record
+    const same = editedRecord.current && tabRef.current?.querySelector<HTMLElement>(`[data-record="${editedRecord.current}"]`);
+    editedRecord.current = undefined;
+    if (same) { same.focus(); return; }
+    const at = document.activeElement as HTMLButtonElement | null;
+    if (!at || at === document.body || at.disabled) saidRef.current?.focus();
+  }, [reg, editing, said]);
   const rows = useMemo(() => {
     if (!reg) return [];
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return reg.stakeholders.filter((s) => (doc === 'all' || s.mentions.some((m) => m.docId === doc))
-      && words.every((w) => [s.name, s.role, s.organisation].some((x) => x?.toLowerCase().includes(w))));
+      && words.every((w) => [s.name, s.role, s.organisation, ...(s.roles ?? [])].some((x) => x?.toLowerCase().includes(w))));
   }, [reg, q, doc]);
   if (err) return <ErrorState compact title="The stakeholders could not be read" message={err} onRetry={load} />;
   if (!reg) return <Loading lines={5} label="Reading the documents for stakeholders" />;
-  if (!reg.stakeholders.length) return <Empty icon="users" title="No stakeholders found" why="No stakeholders were found in the uploaded documents. Sign-off tables, attendee lists and named owners are read automatically." />;
+  if (!reg.stakeholders.length && !reg.hidden?.length) return <Empty icon="users" title="No stakeholders found" why="No stakeholders were found in the uploaded documents. Sign-off tables, attendee lists and named owners are read automatically." />;
 
-  const named = reg.stakeholders.filter((s) => s.nameStatus === 'named').length;
-  const withheld = reg.stakeholders.filter((s) => s.nameStatus === 'withheld').length;
-  const none = reg.stakeholders.filter((s) => s.nameStatus === 'none').length;
+  const canEdit = can.edit(role);
+  const gaps = gapsOf(reg);
+  const hasGaps = gapRows(reg).length > 0;
+  const edit = (r: Stakeholder) => { editedRecord.current = r.edit?.recordId; setEditing(r); };
+  const goToConflict = () => {
+    setQ(''); setDoc('all');
+    requestAnimationFrame(() => tabRef.current?.querySelector<HTMLElement>('[data-conflict]')?.focus());
+  };
   const docsWith = reg.documents.filter((d) => reg.stakeholders.some((s) => s.mentions.some((m) => m.docId === d.id)));
   const cols: Column<Stakeholder>[] = [
-    { key: 'name', header: 'Name', sort: (r) => `${r.nameStatus === 'named' ? 0 : r.nameStatus === 'withheld' ? 1 : 2}${r.name ?? r.role ?? ''}`, render: (r) => (
-      r.nameStatus === 'named' ? <b>{r.name}</b>
+    { key: 'name', header: 'Name', width: 150, sort: (r) => `${r.nameStatus === 'named' ? 0 : r.nameStatus === 'withheld' ? 1 : 2}${r.name ?? r.role ?? ''}`, render: (r) => <>
+      {r.nameStatus === 'named' ? <b>{r.name}</b>
         : r.nameStatus === 'withheld' ? <span className="muted">Name withheld by scrubbing{r.mentions.some((m) => !reg.readDocs?.includes(m.docId)) && <><br /><span className="xsmall">Upload the document again to read names</span></>}</span>
-          : <span className="amber-text">No named person yet</span>) },
+          : <span className="amber-text">No named person yet</span>}
+      {tagsOf(r).map((t) => <span key={t.id} className={`tag stk-tag ${t.tone ?? ''}`} data-testid="sh-tag">{t.text}</span>)}
+      {r.edit?.conflict && <span className="stk-conflict" data-testid="sh-conflict-line"><Icon name="alert" size={13} /> {conflictText(r)}</span>}
+    </> },
     { key: 'role', header: 'Role or title', sort: (r) => r.role ?? '', render: (r) => <>{r.role ?? <span className="muted">Not stated</span>}{r.organisation && <span className="sh-org-inline xsmall muted">{r.organisation}</span>}</> },
     { key: 'org', header: 'Organisation or team', sort: (r) => r.organisation ?? '', render: (r) => r.organisation ?? '' },
     { key: 'where', header: 'Where found', render: (r) => r.mentions.length ? (
@@ -81,21 +126,43 @@ export function StakeholdersRegister({ projectKey }: { projectKey: string }) {
         ))}
         {r.mentions.length > 3 && <li className="xsmall muted">and {r.mentions.length - 3} more</li>}
       </ul>
-    ) : <span className="small muted">Only as the role questions or risks are routed to</span> },
+    ) : <span className="small muted">{r.ties.length ? 'Only as the role questions or risks are routed to' : 'Not named in a document'}</span> },
     { key: 'places', header: 'Places', tight: true, num: true, sort: (r) => r.places, render: (r) => r.places },
     { key: 'ties', header: 'Tied to in the project', sort: (r) => r.ties.length, render: (r) => <Ties ties={r.ties} /> },
+    { key: 'change', header: 'Change', tight: true, render: (r) => {
+      const blocked = !canEdit ? whyNot.edit(role) : r.nameStatus !== 'named' && !r.role ? 'The document states no role here, so nothing can be recorded against it.' : undefined;
+      return (
+        <Button size="sm" icon="edit" data-testid="sh-edit" data-conflict={r.edit?.conflict ? '' : undefined} aria-label={`Change ${r.name ?? r.role ?? 'this entry'}`} disabled={!!blocked} title={blocked}
+          aria-describedby={canEdit ? undefined : WHY_ID} data-record={r.edit?.recordId} onClick={() => edit(r)}>Change</Button>
+      );
+    } },
   ];
   return (
-    <div className="stack sh-tab">
-      <p className="small">
-        {summarySentence(reg, docsWith.length, named, withheld, none)}
+    <div className="stack sh-tab" ref={tabRef}>
+      <p className="small" data-testid="sh-summary">
+        {summarySentence(reg, docsWith.length)}
         {' '}Read on this computer from sign-off tables, revision history, attendee lists and named owners; building this list sends nothing to a model.
       </p>
       <StaffNameNotes documents={reg.documents} />
-      {none > 0 && <p className="small amber-text">{plural(none, 'role')} {none === 1 ? 'is' : 'are'} named with no person against {none === 1 ? 'it' : 'them'}. Someone has to answer for each.</p>}
+      {gaps.conflicts > 0 && (
+        <div className="callout amber stk-banner" data-testid="sh-conflicts">
+          <Icon name="alert" />
+          <p>{conflictSentence(gaps.conflicts, canEdit)}</p>
+          {canEdit && <Button size="sm" onClick={goToConflict}>{gaps.conflicts === 1 ? 'Go to the row' : 'Go to the first row'}</Button>}
+        </div>
+      )}
+      {hasGaps && <GapsPanel key={projectKey} reg={reg} keys={keys} projectName={projectName} canEdit={canEdit} whyId={WHY_ID} why={whyNot.edit(role)} drafts={drafts} setDrafts={setDrafts} save={save} say={setSaid} />}
+      {!hasGaps && noRoleText(reg) && <p className="small muted" data-testid="sh-no-role">{noRoleText(reg)}</p>}
+      {!hasGaps && !canEdit && <p id={WHY_ID} className="small muted" data-testid="sh-why"><Icon name="lock" size={13} /> {whyNot.edit(role)}</p>}
+      <p ref={saidRef} className="small stk-said" role="status" aria-live="polite" tabIndex={-1} data-testid="sh-said">{said}</p>
+      <datalist id={NAMES_LIST}>{names.map((n) => <option key={n} value={n} />)}</datalist>
+      <details className="sh-staff" data-testid="sh-privacy">
+        <summary className="small"><Icon name="lock" size={13} /> Names typed here are stored encrypted on this computer. <span className="linklike">Where they appear</span></summary>
+        <p className="small muted stk-privacy">They are never sent to a model and never written to the audit log. A typed name written in plain letters as two or three capitalised words, such as Dana Whitfield, is also removed from documents uploaded from now on. A name of another form (one word, an accent, an apostrophe or a capital inside a word, another script) is not, and the screen says so under the name when you type it. Text already stored is not changed. A saved version of a document keeps the names it showed, until that version is deleted. Typed names appear where register names already appear: the RACI, the RAID log and the other documents that list people. Those documents and the download below can leave this computer.</p>
+      </details>
       <div className="row wrap sh-filters">
         <label className="sr-only" htmlFor="sh-q">Search stakeholders</label>
-        <input id="sh-q" className="input sm" placeholder="Search names, roles and teams" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input id="sh-q" className="input sm" placeholder="Search names, roles and teams" {...PRIVATE_INPUT} value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="sr-only" htmlFor="sh-doc">Show stakeholders found in</label>
         <select id="sh-doc" className="select sm" value={doc} onChange={(e) => setDoc(e.target.value)}>
           <option value="all">All documents</option>
@@ -106,10 +173,46 @@ export function StakeholdersRegister({ projectKey }: { projectKey: string }) {
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => reread([...(e.target.files ?? [])])} aria-hidden="true" tabIndex={-1} />
         <Button size="sm" icon="upload" disabled={!can.edit(role) || reading} title={can.edit(role) ? 'Choose the original files to read names from them again. Only names are kept, encrypted, on this computer.' : whyNot.edit(role)}
           onClick={() => fileRef.current?.click()}>{reading ? 'Reading names' : 'Read names again from a file'}</Button>
+        <Button size="sm" icon="doc" data-testid="sh-csv" onClick={() => setDownloading(true)}>Download the register (CSV)</Button>
       </div>
-      <Table rows={rows} columns={cols} rowKey={(r) => r.key} label="Stakeholders" rowClass={(r) => (r.nameStatus === 'none' ? 'amber-row' : undefined)}
-        empty={<Empty icon="users" title="No stakeholders match" why="Clear the search or choose all documents." />} />
+      <div className="sh-register" data-testid="sh-register">
+        <Table rows={rows} columns={cols} rowKey={(r) => keys.get(r) ?? r.key} label="Stakeholders" rowClass={(r) => (r.nameStatus === 'none' || r.edit?.conflict ? 'amber-row' : undefined)}
+          onEdit={canEdit ? (r) => { if (r.nameStatus === 'named' || r.role) edit(r); } : undefined}
+          empty={<Empty icon="users" title="No stakeholders match" why="Clear the search or choose all documents." />} />
+      </div>
+      <LeftOut hidden={reg.hidden ?? []} canEdit={canEdit} save={save} say={setSaid} />
+      {editing && <EditDialog row={editing} reg={reg} save={save} onClose={() => setEditing(undefined)} />}
+      {downloading && <DownloadDialog projectKey={projectKey} onClose={() => setDownloading(false)} onDone={() => setSaid('The register was downloaded. The file holds real names.')} />}
     </div>
+  );
+}
+
+/** Entries a person left out, each with a way back, and records about somebody no document names now, which can be removed. */
+function LeftOut({ hidden, canEdit, save, say }: { hidden: NonNullable<StakeholderRegister['hidden']>; canEdit: boolean; save: (c: StakeholderChange[], said: string) => Promise<void>; say: (t: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  if (!hidden.length) return null;
+  const clear = async (recordId: string, words: string) => {
+    setBusy(true);
+    try { await save([{ op: 'remove', recordId }], words); }
+    catch (e) { say(`Nothing was saved. ${messageOf(e)}`); } finally { setBusy(false); }
+  };
+  return (
+    <details className="stk-left" data-testid="sh-left-out">
+      <summary className="small">Left out ({hidden.length})</summary>
+      <ul className="list-plain small">
+        {hidden.map((h) => h.kind === 'unmatched' ? (
+          <li key={h.recordId} data-testid="sh-unmatched">
+            <span>A correction or left-out entry about <b>{h.label}</b>. <span className="muted">No document names this person now.</span></span>
+            <Button size="sm" icon="trash" aria-label={`Remove the entry about ${h.label}`} title={canEdit ? undefined : 'Only an author or an admin can remove this entry.'} aria-describedby={canEdit ? undefined : WHY_ID} disabled={!canEdit || busy} onClick={() => clear(h.recordId, 'Saved: 1 record cleared.')}>Remove</Button>
+          </li>
+        ) : (
+          <li key={h.recordId}>
+            <span><b>{h.label}</b> <span className="muted">{h.kind === 'role' ? 'Role' : 'Person read from a document'}, left out on {queueDate(h.at)}</span></span>
+            <Button size="sm" icon="restore" aria-label={`Restore ${h.label}`} title={canEdit ? undefined : 'Only an author or an admin can put an entry back.'} aria-describedby={canEdit ? undefined : WHY_ID} disabled={!canEdit || busy} onClick={() => clear(h.recordId, 'Saved: 1 entry put back in the register.')}>Restore</Button>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -142,28 +245,13 @@ function StaffNameNotes({ documents }: { documents: StakeholderRegister['documen
   );
 }
 
-/** Name placeholders the scrubber left in a mention's sentence, such as [NAME-8]. */
-const MASK = /\[NAME-\d+\]/g;
-function masks(m: StakeholderMention): string[] { return [...new Set(m.sentence.text.match(MASK) ?? [])]; }
-
-/** One sentence: people named, roles with no named person, and places a name is masked in the source text. */
-function summarySentence(reg: StakeholderRegister, docs: number, named: number, withheld: number, none: number): string {
-  const masked = new Set(reg.stakeholders.flatMap((s) => s.mentions.filter((m) => masks(m).length > 0).map((m) => `${m.docId}:${m.sentenceId}`))).size;
-  const people = named + withheld;
-  const parts = [
-    `${plural(people, 'person is', 'people are')} named${withheld ? ` (${withheld} of them only as a masked placeholder this computer cannot read)` : ''}`,
-    `${plural(none, 'role has', 'roles have')} no named person`,
-    masked ? `the source text shows a placeholder such as [NAME-1] instead of a name in ${plural(masked, 'place')}` : 'no name is replaced by a placeholder in the source text',
-  ];
-  return `In the ${plural(docs, 'document')} that name someone: ${parts[0]}, ${parts[1]}, and ${parts[2]}.`;
-}
+const masks = (m: StakeholderMention): string[] => masksIn(m.sentence.text);
 
 function Ties({ ties }: { ties: StakeholderTie[] }) {
   if (!ties.length) return <span className="small muted">Nothing yet</span>;
-  const counts = (Object.keys(TIE_WORD) as StakeholderTie['kind'][]).map((k) => [k, ties.filter((t) => t.kind === k).length] as const).filter(([, n]) => n);
   return (
     <details className="sh-ties">
-      <summary className="small">{counts.map(([k, n]) => `${n} ${TIE_WORD[k][n === 1 ? 0 : 1]}`).join(', ')}</summary>
+      <summary className="small">{tiesText(ties)}</summary>
       <ul className="list-plain">
         {ties.slice(0, 20).map((t, i) => <li key={i} className="small">{t.id && <span className="id">{t.id}</span>} {t.kind === 'approval' ? <Tag>{t.text.split(':')[0]}</Tag> : null} {t.kind === 'approval' ? t.text.split(':').slice(1).join(':') : t.text}</li>)}
         {ties.length > 20 && <li className="xsmall muted">and {ties.length - 20} more</li>}

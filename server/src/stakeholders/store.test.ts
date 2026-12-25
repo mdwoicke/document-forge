@@ -77,9 +77,11 @@ describe('names captured before scrubbing', async () => {
 describe('model requests never read stakeholder names', () => {
   const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') ? [p] : []; });
   it('no pipeline stage, payload builder or provider refers to the name table or its readers', () => {
-    const src = [...files(join(root, 'server/src/pipeline')), ...files(join(root, 'server/src/providers'))].filter((p) => !p.endsWith('.test.ts'));
+    const src = [...files(join(root, 'server/src/pipeline')), ...files(join(root, 'server/src/providers')),
+      // the other places that call a model
+      ...['decisions/model.ts', 'decisions/trail.ts', 'flows/flowedit-model.ts', 'graph/assume.ts'].map((f) => join(root, 'server/src', f))].filter((p) => !p.endsWith('.test.ts'));
     expect(src.length).toBeGreaterThan(5);
-    const bad = src.filter((p) => /stakeholder_capture|stakeholders\/(?:store|load|reread|extract)|listStakeholders|loadCaptured|stakeholderRegister/.test(readFileSync(p, 'utf8')));
+    const bad = src.filter((p) => /stakeholder_capture|stakeholders\/(?:store|load|reread|extract)|listStakeholders|loadCaptured|stakeholderRegister|documentRegister|stakeholder_edits|edits-store|overlay|typedStaff|loadEdits/.test(readFileSync(p, 'utf8')));
     expect(bad).toEqual([]);
   });
 });

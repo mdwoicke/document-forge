@@ -112,7 +112,7 @@
 
 /* ---------- Work area ---------- */
 .work { grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--grid), var(--paper); }
-.work-scroll { flex: 1; min-height: 0; overflow: auto; scroll-padding-top: 48px; }
+.work-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; scroll-padding-top: 48px; }
 .work-inner { padding: var(--s8) var(--s10) var(--s12); max-width: 1280px; }
 .page-head { display: flex; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s6); flex-wrap: wrap; }
 .page-head .titles { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: var(--s1); }
@@ -140,6 +140,7 @@
 .source-head .t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .source-head .t b { font-size: var(--fs-sm); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .source-head .t span { font-size: var(--fs-xs); color: var(--muted); }
+.source-caption { flex: none; margin: 0; padding: var(--s1) var(--s4); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); line-height: 1.4; color: var(--muted); }
 .source-act { flex: none; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: var(--fs-xs); }
 .source-act .grow { flex: 1; min-width: 0; color: var(--muted); }
 .source-body { flex: 1; min-height: 0; overflow: auto; padding: var(--s4) var(--s5) var(--s10); font-family: var(--font-serif); font-size: 0.9rem; line-height: 1.7; scroll-behavior: smooth; }
@@ -195,11 +196,25 @@
 .chip.amber .cid, .chip.amber .ct { color: var(--amber); }
 .chip.red .cid { color: var(--red); }
 .chip.green .cid { color: var(--green); }
-.lineage-answer { display: flex; flex-direction: column; gap: var(--s2); margin: var(--s2) var(--s6) 0; padding: var(--s3) var(--s4); border: 1px solid var(--teal); border-radius: var(--radius); background: var(--surface-2); max-height: 46vh; overflow: auto; flex: none; }
+.lineage-answer { position: relative; display: flex; flex-direction: column; gap: var(--s2); margin: var(--s2) var(--s6) 0; padding: var(--s3) var(--s4); border: 1px solid var(--teal); border-radius: var(--radius); background: var(--surface-2); max-height: 46vh; overflow: auto; flex: none; }
 .lineage-answer .la-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .lineage-answer .la-head .spacer { flex: 1; }
 .lineage-answer .la-q { margin: 0; font-weight: 500; }
 .lineage-answer .q-answered { background: var(--surface); }
+/* A question's answer form and its flow chart: side by side where there is room, so the chart has the panel's full
+   height as it does for every other item; one above the other in a narrow window. */
+.lineage-ask, .lineage-body { display: contents; }
+.lineage.asking .lineage-ask { display: flex; flex-direction: column; container-type: inline-size; min-height: 0; }
+.lineage.asking.expanded .lineage-ask { flex: 1; }
+.lineage.asking .lineage-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.lineage-form { flex: none; min-width: 0; }
+@container (min-width: 1300px) {
+  .lineage.asking:not(.popped) .lineage-body { display: grid; grid-template-columns: minmax(440px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); }
+  .lineage.asking:not(.popped) .lineage-form { min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--s3); }
+  .lineage.asking:not(.popped) .lineage-answer { margin-right: 0; flex: 0 1 auto; min-height: 0; }
+  .lineage.asking.expanded:not(.popped) .lineage-answer { max-height: none; }
+  .lineage.asking:not(.expanded) .lineage-cols { max-height: 46vh; }
+}
 .lineage-svg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: visible; }
 /* expanded sizes: taller panel and full screen show every card with its full text */
 .lineage-resize { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: row-resize; z-index: 3; }

@@ -13,6 +13,7 @@ import { ensureTables, setParentChoice } from '../jira/store.ts';
 import type { Role } from '../../../shared/types.ts';
 import type { PlanNotice } from '../jira/plan.ts';
 import { displayNames, nameOf } from './present.ts';
+import { refuseSharedJira } from '../reqregister/mode.ts';
 
 const IssueTypesSchema = z.object({ l0: z.string(), l1: z.string(), l2: z.string(), l3: z.string(), l4: z.string(), test: z.string() }).partial();
 const FieldId = z.string().regex(/^(customfield_\d+)?$/, 'Custom field ids look like customfield_10016.').optional();
@@ -151,6 +152,7 @@ export function register(app: Express, ctx: Ctx): void {
   app.post('/api/projects/:p/jira/test-connection', any, ctx.h(async (req, res) => {
     const p = ctx.project(req, res); if (!p) return;
     if (refuseRole(req, res, p.id, 'jira.test-connection', 'test the Jira connection')) return;
+    if (refuseSharedJira(ctx, req, res, p.id, 'test-connection')) return;
     try {
       const out = await testConnection(ctx, p.id, jiraDeps);
       audit(req, p.id, 'jira.test-connection', out.project?.key ?? getMapping(p).projectKey, out.ok ? `Connected to ${out.site} as ${out.user ?? 'an unnamed user'}.` : `Signed in to ${out.site}, with problems: ${out.message}`);
@@ -238,6 +240,7 @@ export function register(app: Express, ctx: Ctx): void {
   app.post('/api/projects/:p/jira/dry-run', any, ctx.h(async (req, res) => {
     const p = ctx.project(req, res); if (!p) return;
     if (refuseRole(req, res, p.id, 'jira.dry-run-refused', 'run a Jira dry run')) return;
+    if (refuseSharedJira(ctx, req, res, p.id, 'dry-run')) return;
     try {
       const u = ctx.user(req);
       const out = await dryRun(ctx, p.id, u.id, jiraDeps);
@@ -251,6 +254,7 @@ export function register(app: Express, ctx: Ctx): void {
 
   app.post('/api/projects/:p/jira/push', ctx.requireRole(...WRITE), ctx.h(async (req, res) => {
     const p = ctx.project(req, res); if (!p) return;
+    if (refuseSharedJira(ctx, req, res, p.id, 'push')) return;
     try {
       const u = ctx.user(req);
       const out = await push(ctx, p.id, { dryRunId: req.body?.dryRunId, confirmToken: req.body?.confirmToken }, u.id, jiraDeps);
@@ -266,6 +270,7 @@ export function register(app: Express, ctx: Ctx): void {
   // Rollback, step 1: what would be deleted and restored, read from Jira now. Writes nothing.
   app.post('/api/projects/:p/jira/rollback/preview', ctx.requireRole(...REVIEW), ctx.h(async (req, res) => {
     const p = ctx.project(req, res); if (!p) return;
+    if (refuseSharedJira(ctx, req, res, p.id, 'rollback-preview')) return;
     try {
       const u = ctx.user(req);
       const pushId = typeof req.body?.pushId === 'string' && req.body.pushId ? req.body.pushId : undefined;
@@ -278,6 +283,7 @@ export function register(app: Express, ctx: Ctx): void {
   // Rollback, step 2: needs the preview's token. A reviewer or an admin confirms it, not the author who pushed.
   app.post('/api/projects/:p/jira/rollback', ctx.requireRole('admin', 'reviewer'), ctx.h(async (req, res) => {
     const p = ctx.project(req, res); if (!p) return;
+    if (refuseSharedJira(ctx, req, res, p.id, 'rollback')) return;
     try {
       const u = ctx.user(req);
       const out = await rollback(ctx, p.id, { rollbackId: req.body?.rollbackId, confirmToken: req.body?.confirmToken, force: req.body?.force === true }, u.id, jiraDeps);

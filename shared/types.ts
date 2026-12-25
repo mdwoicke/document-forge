@@ -518,6 +518,14 @@ export interface Stakeholder {
   places: number;
   documents: string[];
   ties: StakeholderTie[];
+  /** Every role title this entry holds or is asked as, the display role first. */
+  roles?: string[];
+  /** For a person read from documents: the documents that give the name itself. `documents` also lists those that only name the role. */
+  namedIn?: string[];
+  /** Where the name comes from; absent means the documents (shared/stakeholder-edit.ts). */
+  nameSource?: import('./stakeholder-edit.ts').StakeholderNameSource;
+  /** What people recorded on Plan > Stakeholders about this row. */
+  edit?: import('./stakeholder-edit.ts').StakeholderEditState;
 }
 export interface StakeholderRegister {
   stakeholders: Stakeholder[];
@@ -526,4 +534,8 @@ export interface StakeholderRegister {
   restored: number;
   /** Documents whose names were read before scrubbing (at upload, or read again from the file). */
   readDocs?: string[];
+  /** Totals of what still needs a name. Absent from a register built without the edits table (unit fixtures). */
+  gaps?: import('./stakeholder-edit.ts').StakeholderGaps;
+  /** Entries people left out of the register. */
+  hidden?: import('./stakeholder-edit.ts').StakeholderHidden[];
 }

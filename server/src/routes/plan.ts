@@ -8,7 +8,10 @@ import { backlogSignals } from '../plan/signals.ts';
 import { dependencyView } from '../plan/dependencies.ts';
 import type { SprintPlan } from '../plan/planner.ts';
 import type { Graph } from '../docs/graph.ts';
-import { stakeholderRegister } from '../stakeholders/load.ts';
+import { documentRegister, stakeholderRegister } from '../stakeholders/load.ts';
+import { applyChanges, ensureEditsTable } from '../stakeholders/edits-store.ts';
+import { countsText, parseChanges, stakeholdersCsv } from '../stakeholders/edits-api.ts';
+import { forScreen } from '../stakeholders/overlay.ts';
 import { rereadStakeholders } from '../stakeholders/reread.ts';
 import { encryptStoredFields } from '../stakeholders/store.ts';
 import multer from 'multer';
@@ -26,6 +29,7 @@ function sharedChain(g: Graph, plan: SprintPlan): SprintPlan {
 export const register: Register = (app: Express, ctx: Ctx) => {
   const any = ctx.requireRole();
   const write = ctx.requireRole(...WRITE);
+  ensureEditsTable(ctx.db);
   // roles and organisations in the stakeholder table were stored in plain text before they were encrypted
   try { encryptStoredFields(ctx); } catch (e) { console.error(`Stakeholder table: roles could not be encrypted yet: ${(e as Error).message}`); }
 
@@ -58,13 +62,45 @@ export const register: Register = (app: Express, ctx: Ctx) => {
   app.get('/api/projects/:p/stakeholders', any, ctx.h((req, res) => {
     const project = ctx.project(req, res);
     if (!project) return;
-    const register = stakeholderRegister(ctx, project.id);
+    const register = forScreen(stakeholderRegister(ctx, project.id));
     // who looked at the register, with counts only: names, roles and organisations are never written to the audit log
     const u = ctx.user(req);
     const named = register.stakeholders.filter((s) => s.nameStatus === 'named').length;
     ctx.repo.audit({ userId: u.id, userName: u.displayName, projectId: project.id, action: 'stakeholders.view', target: project.key,
       detail: `Viewed the stakeholder register: ${register.stakeholders.length} entries, ${named} with a name shown` });
+    res.setHeader('Cache-Control', 'no-store');
     res.json(register);
+  }));
+
+  // Names typed for a role, links, asked marks, corrections and entries left out (shared/stakeholder-edit.ts). All the
+  // changes of one call are saved or none. The audit line holds ids, kinds and counts: never a name, role or organisation.
+  app.post('/api/projects/:p/stakeholders/edits', write, ctx.h((req, res) => {
+    const project = ctx.project(req, res);
+    if (!project) return;
+    const parsed = parseChanges(req.body);
+    if ('refused' in parsed) return ctx.fail(res, 'invalid', parsed.refused, parsed.change ? { change: parsed.change } : undefined);
+    const u = ctx.user(req);
+    ctx.repo.transaction(() => {
+      const r = applyChanges(ctx, project.id, u.id, parsed.changes, documentRegister(ctx, project.id));
+      ctx.repo.audit({ userId: u.id, userName: u.displayName, projectId: project.id, action: 'stakeholders.edit', target: project.key, detail: countsText(r) });
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(forScreen(stakeholderRegister(ctx, project.id)));
+  }));
+
+  // The register as a file. It holds real names and leaves the computer, so the screen warns first; audited with counts only.
+  app.get('/api/projects/:p/stakeholders/export.csv', any, ctx.h((req, res) => {
+    const project = ctx.project(req, res);
+    if (!project) return;
+    const register = forScreen(stakeholderRegister(ctx, project.id));
+    const u = ctx.user(req);
+    const named = register.stakeholders.filter((s) => s.nameStatus === 'named').length;
+    ctx.repo.audit({ userId: u.id, userName: u.displayName, projectId: project.id, action: 'stakeholders.export', target: 'csv',
+      detail: `Downloaded the stakeholder register: ${register.stakeholders.length} rows, ${named} with a name` });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${project.key.replace(/[^\w-]/g, '')}-stakeholders.csv"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(stakeholdersCsv(register));
   }));
 
   // Read names again from the original files of documents uploaded before names were captured at intake. Admin or

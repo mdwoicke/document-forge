@@ -1,13 +1,14 @@
 // The app frame. ProjectShell: top bar, rail, work area (scrolling content, lineage strip, gate) and
 // the source panel. PlainShell: top bar and work area only (projects list, settings).
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import type { StageId } from '@shared/types.ts';
 import { TopBar } from './TopBar.tsx';
 import { Rail } from './Rail.tsx';
 import { SourcePanel } from './SourcePanel.tsx';
 import { LineageStrip } from './LineageStrip.tsx';
 import { Palette } from './Palette.tsx';
+import { AskForge } from '../ask/AskForge.tsx';
 import { KeyHelp } from './KeyHelp.tsx';
 import { GateSlot, NextStageBar } from './Gate.tsx';
 import { FirstRunBanner } from './FirstRunBanner.tsx';
@@ -22,6 +23,9 @@ import { Toasts } from '../components/Toasts.tsx';
 import { RemoveDialogHost } from '../components/RemoveDialog.tsx';
 import { STAGES, stageMeta } from '../lib/stages.ts';
 import { api } from '../api/client.ts';
+import { Callout } from '../components/primitives.tsx';
+import { MODEL_BLOCK_MESSAGE, REGISTER_JIRA_NOTE, useRegisterMode } from '../screens/register/register-mode.ts';
+import { isModelStage } from '../screens/register/register-shell-logic.ts';
 
 function useSystem() {
   // /system leaves out provider status for a signed-out caller, so fetch again once signed in.
@@ -29,7 +33,7 @@ function useSystem() {
 }
 
 function Overlays() {
-  return <><Palette /><KeyHelp /><RemoveDialogHost /><Toasts /></>;
+  return <><Palette /><KeyHelp /><RemoveDialogHost /><AskForge /><Toasts /></>;
 }
 
 export function PlainShell({ section, children }: { section?: string; children: ReactNode }) {
@@ -55,6 +59,9 @@ export function ProjectShell() {
   const { project, error, stages } = useProject();
   const tracing = useTrace((s) => !!s.focusId);
   const [gateEl, setGateEl] = useState<HTMLDivElement | null>(null);
+  // a register project has no model step: say so on the model stages before anyone presses Run (the server refuses too)
+  const isRegister = useRegisterMode(key).mode.register;
+  const modelOff = isRegister && isModelStage(screen);
 
   useEffect(() => { void useProject.getState().open(key); }, [key]);
   // a new screen starts without a trace or a picked sentence
@@ -64,6 +71,8 @@ export function ProjectShell() {
   const def = projectScreens[screen as ProjectScreenId];
   const meta = stageMeta(screen);
   const st = stages.find((s) => s.stage === screen);
+  // its Jira stage stays locked (no stage is approved), so the way to its Jira file is said here
+  const jiraFromRegister = isRegister && screen === 'jira' && st?.state === 'locked';
   let content: ReactNode;
   if (error) content = <ErrorState title="This project could not be opened" message={error} onRetry={() => { useProject.getState().close(); void useProject.getState().open(key); }} />;
   else if (!project || !stages.length) content = <Loading variant="page" label="Opening the project" />;
@@ -83,6 +92,8 @@ export function ProjectShell() {
         <GateSlot.Provider value={gateEl}>
           <div className="work-scroll" data-tracing={tracing ? '1' : '0'} key={loc.pathname}>
             <div className="work-inner">
+              {modelOff && <div data-testid="register-model-off" style={{ marginBottom: 'var(--s4)' }}><Callout tone="amber" icon="lock">{MODEL_BLOCK_MESSAGE}</Callout></div>}
+              {jiraFromRegister && <div data-testid="jira-register-notice" style={{ marginBottom: 'var(--s4)' }}><Callout icon="info">{REGISTER_JIRA_NOTE} <Link to={`/p/${encodeURIComponent(key)}/register/jira`}>Open Register, Jira file</Link></Callout></div>}
               <Suspense fallback={<Loading variant="page" label="Loading the screen" />}>{content}</Suspense>
             </div>
           </div>

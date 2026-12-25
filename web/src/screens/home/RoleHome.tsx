@@ -58,6 +58,7 @@ export default function RoleHome() {
       ) : (
         <section className="rh-chooser" aria-labelledby="rh-roles">
           <h2 id="rh-roles" className="eyebrow">Roles named in this project</h2>
+          {list.some((r) => r.waiting > 0) && <p className="small muted" style={{ marginBottom: 'var(--s2)' }}>The number beside a role is how many items wait on it.</p>}
           {!roles ? <Loading lines={2} label="Loading the roles" /> : (
             <div className="rh-chips" role="group" aria-label="Choose your role">
               {list.map((r) => (

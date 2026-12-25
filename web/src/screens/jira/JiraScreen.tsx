@@ -18,6 +18,7 @@ import { lastTest, rememberTest, testedWhen } from './lastConnection.ts';
 import { TraceTarget } from '../../trace/TraceTarget.tsx';
 import { addShortcutGroup } from '../automation/CommandBlock.tsx';
 import '../../styles/screens-jira.css';
+import { REGISTER_JIRA_NOTE, SHARED_JIRA_MESSAGE, useRegisterMode } from '../register/register-mode.ts';
 
 addShortcutGroup(SHORTCUTS, 'Jira', [
   { keys: ['Ctrl', 'K'], does: 'Then "dry run", "download CSV" or "test the Jira connection"' },
@@ -36,10 +37,18 @@ export default function JiraScreen() {
   useEffect(loadPushes, [loadPushes]);
   const toPush = useCallback(() => setTab('push'), []);
   useScreenAction('jira.open-push', 'Push to Jira: connection, mapping and dry run', toPush);
+  // shared Jira mode: the server refuses every push, dry run, connection test and rollback, so the controls are not offered
+  const { mode: regMode } = useRegisterMode(key);
   return (
     <div className="jira-screen">
       <PageHead eyebrow="Stage 9 · Jira" title="Jira"
         lede="Two ways to get the backlog into Jira. Download a file and import it yourself, which always works, or push directly after a dry run that shows every change first." />
+      {(regMode.sharedJira || regMode.register) && (
+        <div data-testid="jira-register-notice" style={{ display: 'grid', gap: 'var(--s2)', marginBottom: 'var(--s4)' }}>
+          {regMode.sharedJira && <Callout tone="amber" icon="lock">{SHARED_JIRA_MESSAGE}</Callout>}
+          {regMode.register && <Callout icon="info">{REGISTER_JIRA_NOTE} <Link to={`/p/${encodeURIComponent(key)}/register/jira`}>Open Register, Jira file</Link></Callout>}
+        </div>
+      )}
       <Tabs idBase="jira" label="Jira" value={tab} onChange={setTab} tabs={[
         { id: 'export', label: 'Export file' },
         { id: 'push', label: 'Push to Jira' },
@@ -47,8 +56,11 @@ export default function JiraScreen() {
       ]} />
       <TabPanel idBase="jira" id={tab}>
         {tab === 'export' && <ExportPath projectKey={key} />}
-        {tab === 'push' && <PushPath projectKey={key} onPushed={loadPushes} goHistory={() => setTab('history')} />}
-        {tab === 'history' && <History projectKey={key} pushes={pushes} onChange={loadPushes} />}
+        {tab === 'push' && (regMode.sharedJira ? <Callout tone="amber" icon="lock">The connection test, the dry run and the push are switched off while shared Jira mode is on. Use the Export file tab.</Callout> : <PushPath projectKey={key} onPushed={loadPushes} goHistory={() => setTab('history')} />)}
+        {tab === 'history' && (regMode.sharedJira
+          ? <><Callout tone="amber" icon="lock">Rollback is switched off while shared Jira mode is on. Past pushes are listed for the record.</Callout>
+            <fieldset disabled aria-label="Push history, rollback switched off" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><History projectKey={key} pushes={pushes} onChange={loadPushes} /></fieldset></>
+          : <History projectKey={key} pushes={pushes} onChange={loadPushes} />)}
       </TabPanel>
     </div>
   );

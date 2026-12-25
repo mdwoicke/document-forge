@@ -67,8 +67,9 @@ export function pinAria(pin: FlowPin): string {
   return `Pin ${pin.n}: ${where}. ${plural(pin.items.length, 'item')}${amber ? `, ${amber} with no source sentence` : ''}`;
 }
 
-/** The whole-flow pin's visible label: "0 · 7 on the whole flow". */
-export const wholeFlowLabel = (pin: FlowPin) => `${pin.n} · ${pin.items.length} on the whole flow`;
+/** The whole-flow pin's visible label: "Pin 0 · whole flow: 7 items not tied to one step". */
+export const wholeFlowLabel = (pin: FlowPin) => `Pin ${pin.n} · whole flow: ${plural(pin.items.length, 'item')} not tied to one step`;
+export const WHOLE_FLOW_TITLE = 'These items concern this flow, but no one step was a clear match. Open to see them or to place them on a step.';
 
 /** Pin number for each step that has one (the "Pin" column of the steps table). */
 export const pinByStep = (fp: FlowPins | undefined) => new Map((fp?.pins ?? []).filter((p) => p.stepId !== null).map((p) => [p.stepId as string, p.n]));

@@ -51,11 +51,14 @@ export function LineageStrip() {
   const box = useRef<HTMLElement>(null);
   const [paths, setPaths] = useState<{ thread: string; branches: string[]; h: number; w: number }>({ thread: '', branches: [], h: 0, w: 0 });
   const [size, setSizeState] = useState(readSize);
-  const mode = size.mode;
+  // While a question is answered, its flow chart can be popped out: the chart alone, full screen, with the answer form
+  // kept (and anything typed in it) behind. It is not a saved size: going back returns to the size the panel had.
+  const [popped, setPopped] = useState(false);
+  const mode: TraceSize = popped ? 'full' : size.mode;
   // The question being answered in the panel: a question card the person clicked, or the focused item when it is
   // a question (null = the person hid the form).
   const [answering, setAnswering] = useState<string | null | undefined>(undefined);
-  useEffect(() => { setAnswering(undefined); }, [focusId]);
+  useEffect(() => { setAnswering(undefined); setPopped(false); }, [focusId, stripOpen]);
   const workH = () => (box.current?.parentElement?.clientHeight ?? window.innerHeight);
   const setSize = useCallback((next: { mode: TraceSize; h?: number }) => {
     setSizeState((cur) => { const v = { mode: next.mode, h: next.h ?? cur.h }; try { sessionStorage.setItem(SIZE_KEY, JSON.stringify(v)); } catch { /* private mode */ } return v; });
@@ -92,11 +95,18 @@ export function LineageStrip() {
     const ro = new ResizeObserver(draw); ro.observe(host);
     host.querySelectorAll('.lineage-col').forEach((c) => ro.observe(c));
     return () => ro.disconnect();
-  }, [trace, focusId, loading, stripOpen, mode, tallH]);
+  }, [trace, focusId, loading, stripOpen, mode, tallH, answering]);
 
   const open = !!focusId && stripOpen;
-  const toggleTall = useCallback(() => setSize({ mode: mode === 'strip' ? 'tall' : 'strip' }), [mode, setSize]);
-  const toggleFull = useCallback(() => setSize({ mode: mode === 'full' ? 'tall' : 'full' }), [mode, setSize]);
+  const toggleTall = useCallback(() => { if (popped) setPopped(false); else setSize({ mode: mode === 'strip' ? 'tall' : 'strip' }); }, [mode, popped, setSize]);
+  const toggleFull = useCallback(() => { if (popped) setPopped(false); else setSize({ mode: mode === 'full' ? 'tall' : 'full' }); }, [mode, popped, setSize]);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLButtonElement>(null);
+  const wasPopped = useRef(false);
+  useEffect(() => {
+    if (popped) backRef.current?.focus(); else if (wasPopped.current) popRef.current?.focus();
+    wasPopped.current = popped;
+  }, [popped]);
   useEffect(() => {
     if (!open) return;
     const ui = useUi.getState();
@@ -114,11 +124,11 @@ export function LineageStrip() {
     if (mode !== 'full' || !focusId) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || useUi.getState().paletteOpen || document.querySelector('[role="dialog"]')) return;
-      e.stopImmediatePropagation(); e.preventDefault(); setSize({ mode: 'tall' });
+      e.stopImmediatePropagation(); e.preventDefault(); if (popped) setPopped(false); else setSize({ mode: 'tall' });
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [mode, focusId, setSize]);
+  }, [mode, popped, focusId, setSize]);
   useEffect(() => {
     const wantRoom = open && mode !== 'strip' && window.innerWidth < NARROW;
     const ui = useUi.getState();
@@ -154,11 +164,12 @@ export function LineageStrip() {
 
   const go = (i: TraceItem, opts: { leave?: boolean } = {}) => {
     // A question is answered here, in the trace; its form has a button that opens the Quality gate instead.
-    if (i.kind === 'question' && !opts.leave) { setAnswering(i.id); return; }
+    if (i.kind === 'question' && !opts.leave) { setPopped(false); setAnswering(i.id); return; }
     // Back from the page this card opens returns to this diagram, as it is now
     const dest = i.kind === 'sentence' ? undefined : i.href ? (i.href.startsWith('#/') ? i.href.slice(1).split('?')[0] : undefined) : `/p/${key}/${stageOfKind(i.kind)}`;
-    if (dest && focusId && dest !== window.location.hash.slice(1).split('?')[0]) rememberTrace({ id: focusId, seed, size: { mode, h: size.h } });
-    if (mode === 'full') setSize({ mode: 'tall' }); // the page it opens should not stay hidden behind the trace
+    if (dest && focusId && dest !== window.location.hash.slice(1).split('?')[0]) rememberTrace({ id: focusId, seed, size: { mode: size.mode, h: size.h } });
+    if (popped) setPopped(false);
+    if (size.mode === 'full') setSize({ mode: 'tall' }); // the page it opens should not stay hidden behind the trace
     if (i.kind === 'sentence') { useTrace.getState().focusCitation(i.id); useUi.getState().toggleSource(true); return; }
     if (i.href) { if (i.href.startsWith('#/')) nav(i.href.slice(1)); else if (i.href.startsWith('#')) location.hash = i.href; else window.open(i.href, '_blank', 'noopener'); return; }
     const stage = stageOfKind(i.kind);
@@ -173,7 +184,7 @@ export function LineageStrip() {
   const pathLen = paths.thread ? 3000 : 0;
 
   return (
-    <section ref={box} className={`lineage size-${mode}${mode !== 'strip' ? ' expanded' : ''}`} aria-label="Lineage of the focused item"
+    <section ref={box} className={`lineage size-${mode}${mode !== 'strip' ? ' expanded' : ''}${answerItem ? ' asking' : ''}${popped ? ' popped' : ''}`} aria-label="Lineage of the focused item"
       style={mode === 'tall' ? { height: tallH } : undefined}>
       {mode !== 'full' && (
         <div className="lineage-resize" role="separator" aria-orientation="horizontal" tabIndex={0}
@@ -189,16 +200,24 @@ export function LineageStrip() {
         <span className="id" style={{ color: 'var(--teal)' }}>{focusId}</span>
         <span className="focus-t" title={focusItem?.title ?? seed?.title}>{focusItem?.title ?? seed?.title}</span>
         {error && <span className="small" style={{ color: 'var(--red)' }}>{error}</span>}
-        <Button size="sm" variant="ghost" icon={mode === 'strip' ? 'growUp' : 'shrinkDown'} kbd="X" onClick={toggleTall} aria-pressed={mode !== 'strip'}
-          aria-label={mode === 'strip' ? 'Expand the trace to show every card' : 'Collapse the trace to a strip'}>{mode === 'strip' ? 'Expand' : 'Collapse'}</Button>
-        <Button size="sm" variant="ghost" icon={mode === 'full' ? 'minimize' : 'maximize'} onClick={toggleFull} aria-pressed={mode === 'full'}
-          aria-label={mode === 'full' ? 'Exit full screen' : 'Full screen trace'} title={mode === 'full' ? 'Leave full screen (Esc or Shift X)' : 'Full screen (Shift X)'}>{mode === 'full' ? 'Exit full screen' : 'Full screen'}</Button>
+        {popped ? (
+          <Button ref={backRef} size="sm" icon="minimize" kbd="Esc" onClick={() => setPopped(false)}>Back to the question</Button>
+        ) : (
+          <>
+            {answerItem && <Button ref={popRef} size="sm" icon="maximize" onClick={() => setPopped(true)} title="Show the flow chart on its own, full screen. What you typed is kept.">Pop out flow chart</Button>}
+            <Button size="sm" variant="ghost" icon={mode === 'strip' ? 'growUp' : 'shrinkDown'} kbd="X" onClick={toggleTall} aria-pressed={mode !== 'strip'}
+              aria-label={mode === 'strip' ? 'Expand the trace to show every card' : 'Collapse the trace to a strip'}>{mode === 'strip' ? 'Expand' : 'Collapse'}</Button>
+            <Button size="sm" variant="ghost" icon={mode === 'full' ? 'minimize' : 'maximize'} onClick={toggleFull} aria-pressed={mode === 'full'}
+              aria-label={mode === 'full' ? 'Exit full screen' : 'Full screen trace'} title={mode === 'full' ? 'Leave full screen (Esc or Shift X)' : 'Full screen (Shift X)'}>{mode === 'full' ? 'Exit full screen' : 'Full screen'}</Button>
+          </>
+        )}
         {REMOVABLE.has(focusItem?.kind ?? seed?.kind ?? '') && (
           <RemoveButton ids={focusId} iconOnly={false} label="Remove" aria-label={`Remove ${focusId}`} title={`Remove ${focusId}, with a preview of what depends on it`} />
         )}
         <Button size="sm" variant="ghost" icon="close" kbd={mode === 'full' ? undefined : 'Esc'} onClick={() => useTrace.getState().clear()} aria-label="Close the trace">Close</Button>
       </div>
-      {answerItem && key && <TraceAnswer projectKey={key} id={answerItem.id} onOpenInStage={() => go(answerItem, { leave: true })} onClose={() => setAnswering(null)} />}
+      <div className="lineage-ask"><div className="lineage-body">
+      {answerItem && key && <div className="lineage-form" hidden={popped}><TraceAnswer projectKey={key} id={answerItem.id} onOpenInStage={() => go(answerItem, { leave: true })} onClose={() => setAnswering(null)} /></div>}
       <div className="lineage-cols" ref={cols} aria-busy={loading}
         style={{ gridTemplateColumns: LINEAGE_COLUMNS.map((c) => (buckets[c.key].length || (c.key === 'source' && noSource) || loading ? 'minmax(128px, 1.5fr)' : 'minmax(88px, 0.8fr)')).join(' ') }}>
         <svg className="lineage-svg" width={paths.w || '100%'} height={paths.h || '100%'} aria-hidden="true">
@@ -239,6 +258,7 @@ export function LineageStrip() {
           );
         })}
       </div>
+      </div></div>
     </section>
   );
 }

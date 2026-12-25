@@ -55,6 +55,7 @@ export default function ProviderSettings() {
 
   return (
     <div className="stack" style={{ gap: 32 }}>
+      <p className="muted">Choose which model writes the first drafts. Text from uploaded files is sent to it only with personal details already masked, and replay mode sends nothing at all.</p>
       <Section title="Which model drafts the stages">
         <div className="provider-list" role="radiogroup" aria-label="Active provider">
           {s.statuses.map((p) => (

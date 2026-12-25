@@ -186,26 +186,33 @@
    {
     "n": 2,
     "x": 51.4,
-    "y": 47.9,
+    "y": 54.2,
     "label": "Reading summary",
     "note": "How many documents and sentences were read, how many personal details were masked, and any reading warnings."
    },
    {
     "n": 3,
     "x": 32.1,
-    "y": 67.8,
+    "y": 74.1,
     "label": "A source document",
     "note": "Each file shows its format, its version and whether it is the primary document the requirements come from."
    },
    {
     "n": 4,
+    "x": 68.3,
+    "y": 41.8,
+    "label": "A register?",
+    "note": "Tick for a workbook of requirements, one per row (chapter 14)."
+   },
+   {
+    "n": 5,
     "x": 62.9,
-    "y": 67.8,
+    "y": 74.1,
     "label": "New version",
     "note": "Upload a changed copy of the same document; the Change screen then shows what it affects."
    },
    {
-    "n": 5,
+    "n": 6,
     "x": 25,
     "y": 95.4,
     "label": "Stage gate",
@@ -226,7 +233,7 @@
    {
     "n": 1,
     "x": 29,
-    "y": 12.9,
+    "y": 12.8,
     "label": "Detected type",
     "note": "What kind of document this was read as, with a confidence score; change it if it is wrong."
    },
@@ -240,14 +247,14 @@
    {
     "n": 3,
     "x": 26.2,
-    "y": 72.4,
+    "y": 72.3,
     "label": "How it was read",
     "note": "Anything worth knowing about how a file was read, such as which sheets of a workbook were used."
    },
    {
     "n": 4,
     "x": 25.9,
-    "y": 28.9,
+    "y": 28.8,
     "label": "Outline",
     "note": "Open it to see the headings rebuilt from the file, each with its range of sentences."
    },
@@ -327,7 +334,7 @@
    {
     "n": 2,
     "x": 86.7,
-    "y": 56,
+    "y": 56.1,
     "label": "Cited sentence",
     "note": "The sentence the requirement was drawn from is underlined and scrolled into view."
    },
@@ -566,38 +573,45 @@
   "file": "05-design-flow.png",
   "chapter": 5,
   "title": "Flows",
-  "what": "A future-state process flow drawn as a swimlane flowchart, with new and changed steps marked.",
+  "what": "Design, Flows: the list of flows, the legend and one flow in the diagram viewer, drawn in lanes.",
   "w": 2880,
   "h": 1800,
   "kind": "screen",
   "callouts": [
    {
     "n": 1,
-    "x": 49.1,
-    "y": 12.9,
-    "label": "A flow",
-    "note": "One card per process the requirements change, current or future state."
+    "x": 33.2,
+    "y": 10.5,
+    "label": "Pick a flow",
+    "note": "One flow at a time. The address keeps the tab and the flow, so a link opens this flow."
    },
    {
     "n": 2,
-    "x": 86,
-    "y": 15.3,
-    "label": "Step counts",
-    "note": "How many steps the flow has and how many are new or changed."
+    "x": 30.8,
+    "y": 24.2,
+    "label": "Read the diagram",
+    "note": "NEW steps have a thick border, CHANGED a dashed one. Each column is one party and time runs down."
    },
    {
     "n": 3,
-    "x": 56.9,
-    "y": 25.4,
-    "label": "Lanes",
-    "note": "Each swimlane is a party: people, a system or an external organisation."
+    "x": 32.7,
+    "y": 49.7,
+    "label": "Zoom, Fit, Whole",
+    "note": "Drag to move, Ctrl and scroll to zoom. Fit goes back to the opening view; Whole shows all of it."
    },
    {
     "n": 4,
-    "x": 56.9,
-    "y": 54.4,
-    "label": "Flowchart",
-    "note": "New steps have a thick border and changed steps a dashed one; the same steps are listed in a table below."
+    "x": 55.8,
+    "y": 49.7,
+    "label": "Lanes",
+    "note": "The lanes drawing. Earlier drawing shows the first style of chart."
+   },
+   {
+    "n": 5,
+    "x": 89.1,
+    "y": 49.7,
+    "label": "Full screen",
+    "note": "The flow fills the window. Esc leaves."
    }
   ]
  },
@@ -607,8 +621,8 @@
   "chapter": 5,
   "title": "The flowchart close up",
   "what": "The future-state eligibility file intake flowchart (FLW-01) at full size.",
-  "w": 2124,
-  "h": 5940,
+  "w": 2192,
+  "h": 3284,
   "kind": "spotlight",
   "callouts": []
  },
@@ -2557,22 +2571,29 @@
   "callouts": [
    {
     "n": 1,
-    "x": 73.4,
-    "y": 51.4,
+    "x": 39.4,
+    "y": 8.7,
+    "label": "Pin 0",
+    "note": "The whole flow: items that concern it but no single step."
+   },
+   {
+    "n": 2,
+    "x": 44.5,
+    "y": 48.9,
     "label": "A pin",
     "note": "The small number on the corner of a step. Click it to list what touches the step."
    },
    {
-    "n": 2,
-    "x": 81.4,
-    "y": 79.6,
+    "n": 3,
+    "x": 56.2,
+    "y": 59.2,
     "label": "An amber pin",
     "note": "At least one item on it has no source sentence behind it yet."
    },
    {
-    "n": 3,
-    "x": 53,
-    "y": 64.9,
+    "n": 4,
+    "x": 27,
+    "y": 37.6,
     "label": "A step with no pin",
     "note": "No item clearly belongs to this step, so none is claimed."
    }
@@ -2617,28 +2638,28 @@
   "chapter": 5,
   "title": "The four trays",
   "what": "Under the flow, every item in four trays: Business, Technical, Config and IRAD, each with its pin number.",
-  "w": 2132,
+  "w": 2080,
   "h": 938,
   "kind": "spotlight",
   "callouts": [
    {
     "n": 1,
-    "x": 23.2,
-    "y": 4.9,
+    "x": 23.7,
+    "y": 5,
     "label": "Show or hide a tray",
     "note": "Business, Technical, Config, and IRAD (risks, assumptions and open questions)."
    },
    {
     "n": 2,
     "x": 22.3,
-    "y": 77.8,
+    "y": 77.9,
     "label": "Click an item",
-    "note": "Works like a bookmark: the page scrolls up to its pin on the flow, and the pin pulses."
+    "note": "Works like a bookmark: the view moves to its pin on the flow, and the pin pulses."
    },
    {
     "n": 3,
     "x": 27.3,
-    "y": 21.5,
+    "y": 21.6,
     "label": "Pin 0",
     "note": "The whole flow: the item concerns it, but no single step is a clear match."
    }
@@ -2730,7 +2751,7 @@
    {
     "n": 3,
     "x": 54.9,
-    "y": 23.8,
+    "y": 26.7,
     "label": "Why",
     "note": "The item that caused it. Choose it to open the item."
    }
@@ -2815,35 +2836,35 @@
   "chapter": 5,
   "title": "Change a flow by typing",
   "what": "A typed change shown as a proposal: the request, one line per edit and the flow redrawn.",
-  "w": 2140,
-  "h": 2210,
+  "w": 2088,
+  "h": 2030,
   "kind": "screen",
   "callouts": [
    {
     "n": 1,
-    "x": 78.4,
-    "y": 7.6,
+    "x": 78.3,
+    "y": 8.2,
     "label": "Said in plain words",
-    "note": "Type it under the flow: add, move, rename, remove or re-route a step."
+    "note": "Choose Change this flow and type: add, move, rename, remove or re-route a step."
    },
    {
     "n": 2,
-    "x": 59.5,
-    "y": 13.2,
+    "x": 59.4,
+    "y": 14.3,
     "label": "One line per change",
     "note": "Untick any line you do not want."
    },
    {
     "n": 3,
     "x": 31.1,
-    "y": 16.1,
+    "y": 17.4,
     "label": "Drawn first",
     "note": "Added steps are green, removed red, changed amber."
    },
    {
     "n": 4,
-    "x": 7,
-    "y": 96,
+    "x": 7.1,
+    "y": 95.5,
     "label": "Accept",
     "note": "Only now is the flow saved, as an edit by a person. Documents and pins follow."
    }
@@ -3291,6 +3312,680 @@
     "y": 92.3,
     "label": "Suggestions",
     "note": "Links the app found but is not sure of. They never count until a person confirms them."
+   }
+  ]
+ },
+ {
+  "id": "05-flow-full",
+  "file": "05-flow-full.png",
+  "chapter": 5,
+  "title": "A flow full screen",
+  "what": "FLW-01 full screen, the whole flow shown, with the side panel for changes and pins.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 30.4,
+    "y": 2.3,
+    "label": "The flow",
+    "note": "Its id and title, and pin 0 for the whole flow."
+   },
+   {
+    "n": 2,
+    "x": 12.6,
+    "y": 5.8,
+    "label": "Whole",
+    "note": "The whole flow on one screen. Zoom in to read a step."
+   },
+   {
+    "n": 3,
+    "x": 86.3,
+    "y": 5.8,
+    "label": "Side panel",
+    "note": "The box to change the flow, and the trays of items with their pins."
+   },
+   {
+    "n": 4,
+    "x": 94.6,
+    "y": 5.8,
+    "label": "Leave",
+    "note": "Or press Esc. A first Esc closes an open pin or menu."
+   }
+  ]
+ },
+ {
+  "id": "05-flow-download",
+  "file": "05-flow-download.png",
+  "chapter": 5,
+  "title": "Download a flow",
+  "what": "The Download menu of a flow: SVG or PNG of this flow, pins or not, and draw.io files of all flows.",
+  "w": 2120,
+  "h": 686,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 57.6,
+    "y": 22.2,
+    "label": "A picture of this flow",
+    "note": "SVG stays sharp at any size; PNG opens anywhere. Both carry the marking footer."
+   },
+   {
+    "n": 2,
+    "x": 57.6,
+    "y": 53.9,
+    "label": "Pins in the picture",
+    "note": "Pin numbers only, never what is on them."
+   },
+   {
+    "n": 3,
+    "x": 57.6,
+    "y": 72.4,
+    "label": "draw.io",
+    "note": "Every flow as an editable diagram, with or without the pins."
+   }
+  ]
+ },
+ {
+  "id": "05-flow-png",
+  "file": "05-flow-png.png",
+  "chapter": 5,
+  "title": "The PNG picture",
+  "what": "The foot of a downloaded PNG of FLW-01, with the marking footer under the drawing.",
+  "w": 2400,
+  "h": 1040,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 18.9,
+    "y": 86,
+    "label": "Pins, if ticked",
+    "note": "Pin 0 and the numbers on the steps. What is on a pin never goes in the picture."
+   },
+   {
+    "n": 2,
+    "x": 42,
+    "y": 94.2,
+    "label": "The marking footer",
+    "note": "Project, flow, state and date, the marking, and what pins mean."
+   }
+  ]
+ },
+ {
+  "id": "15-audit-download",
+  "file": "15-audit-download.png",
+  "chapter": 15,
+  "title": "Downloads in the audit log",
+  "what": "The audit log filtered to flow picture downloads.",
+  "w": 2212,
+  "h": 430,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 90,
+    "y": 49.9,
+    "label": "Recorded",
+    "note": "Who downloaded which flow, when, and whether pins were in it."
+   }
+  ]
+ },
+ {
+  "id": "13-trace-popped",
+  "file": "13-trace-popped.png",
+  "chapter": 13,
+  "title": "The chart popped out",
+  "what": "The trace chart of an open question popped out over the whole window, with the typed answer kept behind it.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 79.3,
+    "y": 2.8,
+    "label": "Back to the question",
+    "note": "Or press Esc. The answer you typed is still there."
+   },
+   {
+    "n": 2,
+    "x": 31.7,
+    "y": 15.7,
+    "label": "The whole chain",
+    "note": "Every card the question touches, with room to read them."
+   },
+   {
+    "n": 3,
+    "x": 11.3,
+    "y": 15.7,
+    "label": "Where it starts",
+    "note": "The source sentences behind the requirements."
+   }
+  ]
+ },
+ {
+  "id": "09-stakeholders-edit",
+  "file": "09-stakeholders-edit.png",
+  "chapter": 9,
+  "title": "Change a stakeholder",
+  "what": "After saving: the invented name in the register marked Typed here, and the Change dialog open on it.",
+  "w": 2880,
+  "h": 2000,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 64.4,
+    "y": 42.8,
+    "label": "Edit or correct",
+    "note": "Change the name or team. Enter saves, Esc closes."
+   },
+   {
+    "n": 2,
+    "x": 35.5,
+    "y": 69.5,
+    "label": "Clear the name",
+    "note": "The typed name is deleted and the role goes back to what the documents say."
+   },
+   {
+    "n": 3,
+    "x": 66.1,
+    "y": 79,
+    "label": "Save",
+    "note": "Only an author or an admin can change names. The audit log records that a change was made, never the name."
+   }
+  ]
+ },
+ {
+  "id": "09-stakeholders",
+  "file": "09-stakeholders.png",
+  "chapter": 9,
+  "title": "Roles with no named person",
+  "what": "Plan, Stakeholders: the roles nobody is named for, with an invented name typed in and one role marked as asked (not saved yet).",
+  "w": 2216,
+  "h": 1836,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 34.4,
+    "y": 17.2,
+    "label": "What waits on the role",
+    "note": "Questions, risks and actions routed to it. The role with the most comes first."
+   },
+   {
+    "n": 2,
+    "x": 61.9,
+    "y": 18.2,
+    "label": "Fill in a name",
+    "note": "Type the person who holds the role, and their team if you like. An email address is refused."
+   },
+   {
+    "n": 3,
+    "x": 84.5,
+    "y": 26.2,
+    "label": "Asked, no name yet",
+    "note": "Marks that you asked; the date is kept."
+   },
+   {
+    "n": 4,
+    "x": 7.9,
+    "y": 95.8,
+    "label": "Save once",
+    "note": "Every change on the page is saved together. Until then nothing is stored."
+   },
+   {
+    "n": 5,
+    "x": 24.4,
+    "y": 95.8,
+    "label": "Ask for the names",
+    "note": "Copies the roles and how much waits on each. It holds no names."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-setup",
+  "file": "14-reg-setup.png",
+  "chapter": 14,
+  "title": "Set up: the upload waiting",
+  "what": "Register, Set up: the synthetic register uploaded, the sheets and the column of each field found by name, nothing imported yet.",
+  "w": 2216,
+  "h": 2016,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 87.8,
+    "y": 4.1,
+    "label": "Nothing imported yet",
+    "note": "Forge shows what it found. Rows are written only when you import."
+   },
+   {
+    "n": 2,
+    "x": 14.2,
+    "y": 26.9,
+    "label": "The sheets",
+    "note": "The register sheet, the capability map and the flow inventory."
+   },
+   {
+    "n": 3,
+    "x": 78.7,
+    "y": 25,
+    "label": "Header row",
+    "note": "Row 3 here. Change it and press Read this row."
+   },
+   {
+    "n": 4,
+    "x": 38,
+    "y": 42.1,
+    "label": "Found by its name",
+    "note": "Never guessed from the data. Final Requirement must have a column."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-features",
+  "file": "14-reg-features.png",
+  "chapter": 14,
+  "title": "Features: proposed groupings",
+  "what": "Register, Features: groupings proposed by rules from the register's own columns, waiting for a person.",
+  "w": 2216,
+  "h": 2040,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 18.1,
+    "y": 17.2,
+    "label": "Proposed by rules",
+    "note": "Same Feature text, inventory item, flow, then capability. Not a feature until confirmed."
+   },
+   {
+    "n": 2,
+    "x": 90.4,
+    "y": 17.2,
+    "label": "A person confirms",
+    "note": "One at a time, or all shown. Then name, size, wave and owner."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-check",
+  "file": "14-reg-check.png",
+  "chapter": 14,
+  "title": "Warnings to acknowledge",
+  "what": "Register, Check with every error fixed: the open warnings wait for one acknowledgement.",
+  "w": 2216,
+  "h": 882,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 89.3,
+    "y": 22.6,
+    "label": "Acknowledge once",
+    "note": "A reviewer, author or admin. A change to the warnings asks again."
+   },
+   {
+    "n": 2,
+    "x": 89.1,
+    "y": 6.5,
+    "label": "The check as Excel",
+    "note": "Every finding and its rows, to share."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-plan",
+  "file": "14-reg-plan.png",
+  "chapter": 14,
+  "title": "Plan and a what-if",
+  "what": "Register, Plan: demand in points against Dev capacity, with a what-if tried and not saved.",
+  "w": 2216,
+  "h": 1714,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 95.6,
+    "y": 4.2,
+    "label": "Fits or not",
+    "note": "Demand from the sized features against capacity by the target date."
+   },
+   {
+    "n": 2,
+    "x": 88.1,
+    "y": 74.2,
+    "label": "A what-if",
+    "note": "Add a developer, move the date or defer what can wait. Nothing is saved until Confirm."
+   },
+   {
+    "n": 3,
+    "x": 87.1,
+    "y": 75.9,
+    "label": "Before and after",
+    "note": "Side by side, so the team sees what the change buys."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-forms",
+  "file": "14-reg-forms.png",
+  "chapter": 14,
+  "title": "Feature forms",
+  "what": "Register, Feature forms: the built-in outline used until the team uploads its template.",
+  "w": 2216,
+  "h": 1212,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 69.5,
+    "y": 19,
+    "label": "Built-in outline",
+    "note": "Until a template arrives, every form says so under its title."
+   },
+   {
+    "n": 2,
+    "x": 87.5,
+    "y": 7.2,
+    "label": "The team's template",
+    "note": "A Word file. Each heading gets the part of the form its words name."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-writeback",
+  "file": "14-reg-writeback.png",
+  "chapter": 14,
+  "title": "Write back to the register",
+  "what": "Register, Set up: what a write-back writes into a copy of the team's workbook.",
+  "w": 2216,
+  "h": 1676,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 87.8,
+    "y": 25.4,
+    "label": "Four fields only",
+    "note": "Solution, Feature, Jira key and Forge Register ID. Requirements are never touched."
+   },
+   {
+    "n": 2,
+    "x": 87.8,
+    "y": 32,
+    "label": "Changed cells in yellow",
+    "note": "And a sheet called \"Forge changes\" lists each one."
+   },
+   {
+    "n": 3,
+    "x": 87.8,
+    "y": 98.1,
+    "label": "Record Jira keys",
+    "note": "Upload the workbook or a Jira export with the keys. Preview first."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-keys",
+  "file": "14-reg-keys.png",
+  "chapter": 14,
+  "title": "Jira keys: the preview",
+  "what": "The preview of a key file: the keys that would be recorded and the line refused, before anything is written.",
+  "w": 2132,
+  "h": 996,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 88,
+    "y": 39.1,
+    "label": "Would be recorded",
+    "note": "Each key joined to its row by the Register ID."
+   },
+   {
+    "n": 2,
+    "x": 87,
+    "y": 78.1,
+    "label": "Refused",
+    "note": "Not a Jira key. Nothing is recorded for this line."
+   },
+   {
+    "n": 3,
+    "x": 8.9,
+    "y": 91.5,
+    "label": "Confirm",
+    "note": "Only now are the keys recorded. The file is not kept."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-check-blocked",
+  "file": "14-reg-check-blocked.png",
+  "chapter": 14,
+  "title": "The check, blocked",
+  "what": "Register, Check after the first import: errors block the Jira file until they are fixed.",
+  "w": 2216,
+  "h": 722,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 40.7,
+    "y": 9.3,
+    "label": "Blocked",
+    "note": "While an error is open, the Jira file cannot be made."
+   },
+   {
+    "n": 2,
+    "x": 69.1,
+    "y": 88.3,
+    "label": "One rule, its rows",
+    "note": "Each finding says what is wrong, what to do and which rows. Rules only; no model reads a row."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-jira",
+  "file": "14-reg-jira.png",
+  "chapter": 14,
+  "title": "The Jira file",
+  "what": "Register, Jira file after the warnings were acknowledged: shared Jira mode on, what the file holds and the download.",
+  "w": 2216,
+  "h": 1830,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 18.4,
+    "y": 16.8,
+    "label": "Shared Jira mode",
+    "note": "On by default. Nothing is pushed. Only an admin can switch it off."
+   },
+   {
+    "n": 2,
+    "x": 53.1,
+    "y": 68.4,
+    "label": "What the file holds",
+    "note": "Initiative, parent epics, epics, a story per row word for word, and sub-tasks per Solution."
+   },
+   {
+    "n": 3,
+    "x": 68.5,
+    "y": 53.7,
+    "label": "Download and import",
+    "note": "CSV or Excel. People import it into Jira themselves."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-baseline",
+  "file": "14-reg-baseline.png",
+  "chapter": 14,
+  "title": "Baseline",
+  "what": "Register, Baseline: the current-system document read, each row tagged Carried, Changed or New, some confirmed by a person.",
+  "w": 2216,
+  "h": 2078,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 21.3,
+    "y": 8.8,
+    "label": "Carried",
+    "note": "The same as a current-system item."
+   },
+   {
+    "n": 2,
+    "x": 54.4,
+    "y": 8.8,
+    "label": "Changed",
+    "note": "Not the same, but at least 50% alike by its words."
+   },
+   {
+    "n": 3,
+    "x": 84.6,
+    "y": 8.8,
+    "label": "New",
+    "note": "Nothing in the current system is close."
+   },
+   {
+    "n": 4,
+    "x": 59.4,
+    "y": 43.6,
+    "label": "A suggestion until confirmed",
+    "note": "The matched text is beside the row. A person confirms or changes the tag."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-flows",
+  "file": "14-reg-flows.png",
+  "chapter": 14,
+  "title": "Flows",
+  "what": "Register, Flows: the four flow files of the test pack read, their tech-dev callouts listed, one linked to a feature.",
+  "w": 2224,
+  "h": 2724,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 89.1,
+    "y": 3.6,
+    "label": "Coverage",
+    "note": "Callouts, how many are linked, and flows with no file yet."
+   },
+   {
+    "n": 2,
+    "x": 89.1,
+    "y": 9.1,
+    "label": "In one sentence",
+    "note": "What the files hold, read by rules. No model reads them."
+   },
+   {
+    "n": 3,
+    "x": 62.4,
+    "y": 94.9,
+    "label": "Linked by a person",
+    "note": "Link a callout to a feature, or make a feature from its rows. Nothing is linked on its own."
+   },
+   {
+    "n": 4,
+    "x": 67.7,
+    "y": 45.9,
+    "label": "Not matched",
+    "note": "No Flow Inventory entry has this name. Choose the flow it belongs to."
+   }
+  ]
+ },
+ {
+  "id": "14-reg-rows",
+  "file": "14-reg-rows.png",
+  "chapter": 14,
+  "title": "Rows",
+  "what": "Register, Rows: the capability map, Solution as typed across the register, and the rows word for word.",
+  "w": 2272,
+  "h": 2128,
+  "kind": "spotlight",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 30.5,
+    "y": 16.8,
+    "label": "Descoped",
+    "note": "Struck through in the sheet, so its rows wait for a decision."
+   },
+   {
+    "n": 2,
+    "x": 93.8,
+    "y": 2.2,
+    "label": "Solution as typed",
+    "note": "Dev, Config or Business Process. Anything else is counted here for a person to set."
+   },
+   {
+    "n": 3,
+    "x": 70.9,
+    "y": 77.7,
+    "label": "Word for word",
+    "note": "Each row is one requirement, kept as typed, with its sheet and row."
+   },
+   {
+    "n": 4,
+    "x": 52.2,
+    "y": 6.8,
+    "label": "A decision per row",
+    "note": "Leave it out of Jira, or move it to a capability in scope."
+   }
+  ]
+ },
+ {
+  "id": "05-flow-marks",
+  "file": "05-flow-marks.png",
+  "chapter": 5,
+  "title": "New and changed steps",
+  "what": "FLW-01 full screen in swimlanes, zoomed so the NEW and CHANGED marks can be read.",
+  "w": 2880,
+  "h": 1800,
+  "kind": "screen",
+  "callouts": [
+   {
+    "n": 1,
+    "x": 54.2,
+    "y": 14.7,
+    "label": "A lane",
+    "note": "One column per person, team or system. Time runs down."
+   },
+   {
+    "n": 2,
+    "x": 23.7,
+    "y": 40.6,
+    "label": "Changed",
+    "note": "Dashed border: the step exists today and will work differently."
+   },
+   {
+    "n": 3,
+    "x": 36.1,
+    "y": 83.9,
+    "label": "New",
+    "note": "Thick border: the step does not exist today."
+   },
+   {
+    "n": 4,
+    "x": 11.9,
+    "y": 31.9,
+    "label": "Unchanged",
+    "note": "Thin border and no label: the step stays as it is."
+   },
+   {
+    "n": 5,
+    "x": 63.4,
+    "y": 83.9,
+    "label": "Error path",
+    "note": "Dotted border: what happens when a check fails."
    }
   ]
  }

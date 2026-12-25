@@ -9,6 +9,7 @@ import {
   pendingIds, pruneDrafts, startJob, wantsAssumption,
 } from '../graph/assume.ts';
 import type { QuestionData } from '../../../shared/types.ts';
+import { refuseModel } from '../reqregister/mode.ts';
 
 export const register: Register = (app, ctx: Ctx) => {
   ensureDraftTable(ctx);
@@ -41,6 +42,7 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post('/api/projects/:p/questions/:id/draft', review, ctx.h(async (req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    if (refuseModel(ctx, req, res, p.id, 'question draft')) return;
     const id = String(req.params.id);
     try {
       const d = await draftAssumption(ctx, providers(), p, id, ctx.user(req).displayName);
@@ -62,6 +64,7 @@ export const register: Register = (app, ctx: Ctx) => {
   app.post('/api/projects/:p/question-drafts/run', review, ctx.h((req, res) => {
     const p = ctx.project(req, res);
     if (!p) return;
+    if (refuseModel(ctx, req, res, p.id, 'question drafts run')) return;
     const body = (req.body ?? {}) as { ids?: unknown };
     const asked = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === 'string') : undefined;
     const ids = asked

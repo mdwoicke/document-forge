@@ -184,6 +184,7 @@ S({ id: '02-intake', batch: 'A', chapter: 2, kind: 'screen', title: 'Intake', wh
     { at: role('button', 'Choose files'), label: 'Add documents', note: 'Drop files on this box or choose them: Word, PDF, Excel, Markdown, text, CSV, draw.io and Visio are read.' },
     { at: txt('personal details masked'), label: 'Reading summary', note: 'How many documents and sentences were read, how many personal details were masked, and any reading warnings.' },
     { at: (p) => p.locator('main').getByText('BRD-Eligibility-File-Intake-v1.docx').first(), label: 'A source document', note: 'Each file shows its format, its version and whether it is the primary document the requirements come from.' },
+    { at: (p) => p.getByText('This workbook is a requirements register').first(), label: 'A register?', note: 'Tick for a workbook of requirements, one per row (chapter 14).', fx: 0.95 },
     { at: (p) => p.locator('main button', { hasText: 'New version' }).first(), label: 'New version', note: 'Upload a changed copy of the same document; the Change screen then shows what it affects.' },
     { at: loc('.gate'), label: 'Stage gate', note: 'A person approves what was read before anything is generated; Reopen sends the stage back.', fx: 0.15 },
   ] });
@@ -285,17 +286,81 @@ S({ id: '05-design-interfaces', batch: 'A', chapter: 5, kind: 'screen', title: '
     { at: (p) => p.locator('main').getByText('IF-01').filter({ visible: true }).first(), label: 'An interface', note: 'Each interface has an id, a direction and the parties at both ends.' },
     { at: (p) => p.locator('main').getByText(/SFTP/).filter({ visible: true }).first(), label: 'How it travels', note: 'Protocol, format and schedule, as stated in the sources or marked as an assumption.' },
   ] });
-S({ id: '05-design-flow', batch: 'A', chapter: 5, kind: 'screen', title: 'Flows', what: 'A future-state process flow drawn as a swimlane flowchart, with new and changed steps marked.',
-  async setup() { await design(/^Flows/); await top(page.locator('.flow-card').first(), 12); },
+// Design > Flows: one flow at a time in the diagram viewer (batch F, reads only; a picture download adds an audit row).
+const FLOW_URL = `p/${KEY}/design?tab=flows&flow=FLW-01`;
+const dv = () => page.locator('section.flow-card > .dv');
+async function openFlow() {
+  await go(FLOW_URL, 1000); await source(false); await css('.gate-slot{display:none !important}');
+  await dv().locator('.lane-box').first().waitFor({ timeout: 20000 }); await settle(page, 900);
+}
+const tb = (name, exact = true) => (p) => p.locator('section.flow-card .dv-toolbar').getByRole('button', { name, exact }).first();
+S({ id: '05-design-flow', batch: 'F', chapter: 5, kind: 'screen', title: 'Flows', what: 'Design, Flows: the list of flows, the legend and one flow in the diagram viewer, drawn in lanes.',
+  async setup() { await openFlow(); await top(page.locator('nav.flow-list'), 14); },
   callouts: [
-    { at: (p) => p.locator('.flow-card h3').first(), label: 'A flow', note: 'One card per process the requirements change, current or future state.' },
-    { at: (p) => p.locator('.flow-facts').first(), label: 'Step counts', note: 'How many steps the flow has and how many are new or changed.' },
-    { at: (p) => p.locator('.lane-key').first(), label: 'Lanes', note: 'Each swimlane is a party: people, a system or an external organisation.' },
-    { at: (p) => p.locator('.flow-card .mermaid-box').first(), label: 'Flowchart', note: 'New steps have a thick border and changed steps a dashed one; the same steps are listed in a table below.', fy: 0.08 },
+    { at: (p) => p.locator('nav.flow-list .flow-pick[aria-current]'), label: 'Pick a flow', note: 'One flow at a time. The address keeps the tab and the flow, so a link opens this flow.', fx: 0.9 },
+    { at: (p) => p.locator('.flow-legend .flow-key').first(), label: 'Read the diagram', note: 'NEW steps have a thick border, CHANGED a dashed one. Each column is one party and time runs down.', fx: 0.5 },
+    { at: tb('Whole'), label: 'Zoom, Fit, Whole', note: 'Drag to move, scroll to zoom. Fit goes back to the opening view; Whole shows all of it.' },
+    { at: (p) => p.locator('section.flow-card .dv-toolbar').getByRole('radio', { name: 'Lanes' }), label: 'Lanes', note: 'The lanes drawing. Earlier drawing shows the first style of chart.' },
+    { at: tb('Full screen'), label: 'Full screen', note: 'The flow fills the window. Esc leaves.' },
   ] });
-S({ id: '05-design-flow-popup', batch: 'A', vh: 3800, chapter: 5, kind: 'spotlight', title: 'The flowchart close up', what: 'The future-state eligibility file intake flowchart (FLW-01) at full size.',
-  async setup() { await design(/^Flows/); await css('.gate-slot{display:none !important}'); await top(page.locator('.flow-card .mermaid-box').first(), 12); },
-  clip: async (p) => boxOf(p.locator('.flow-card .mermaid-box').first(), 8) });
+S({ id: '05-flow-full', batch: 'F', chapter: 5, kind: 'screen', title: 'A flow full screen', what: 'FLW-01 full screen, the whole flow shown, with the side panel for changes and pins.',
+  async setup() { await openFlow(); await tb('Full screen')(page).click(); await page.waitForTimeout(900); await tb('Whole')(page).click(); await page.waitForTimeout(900); await page.evaluate(() => document.activeElement?.blur()); },
+  callouts: [
+    { at: (p) => p.locator('.dv-title'), label: 'The flow', note: 'Its id and title, and pin 0 for the whole flow.', fx: 0.3 },
+    { at: (p) => p.locator('.dv-full .dv-toolbar').getByRole('button', { name: 'Whole', exact: true }), label: 'Whole', note: 'The whole flow on one screen. Zoom in to read a step.' },
+    { at: (p) => p.locator('.dv-full .dv-toolbar').getByRole('button', { name: /Hide panel/ }), label: 'Side panel', note: 'The box to change the flow, and the trays of items with their pins.' },
+    { at: (p) => p.locator('.dv-full .dv-toolbar').getByRole('button', { name: 'Exit full screen' }), label: 'Leave', note: 'Or press Esc. A first Esc closes an open pin or menu.' },
+  ] });
+// For the scrum master guide: close enough to read NEW, CHANGED, a decision and an error side by side in their lanes.
+S({ id: '05-flow-marks', batch: 'F', chapter: 5, kind: 'screen', title: 'New and changed steps', what: 'FLW-01 full screen in swimlanes, zoomed so the NEW and CHANGED marks can be read.',
+  async setup() {
+    await openFlow(); await tb('Full screen')(page).click(); await page.waitForTimeout(900);
+    const bar = page.locator('.dv-full .dv-toolbar'); await bar.getByRole('button', { name: /Hide panel/ }).click(); await page.waitForTimeout(500);
+    await bar.getByRole('button', { name: 'Fit', exact: true }).click(); await page.waitForTimeout(700);
+    await bar.getByRole('button', { name: /zoom out/i }).click(); await page.waitForTimeout(700);
+    await page.evaluate(() => document.activeElement?.blur());
+  },
+  callouts: [
+    { at: (p) => p.locator('.dv-full').locator('.dv-stage svg text').filter({ hasText: 'Meridian Enrollment Hub' }).first(), label: 'A lane', note: 'One column per person, team or system. Time runs down.', fx: 1 },
+    { at: (p) => p.locator('.dv-full .dv-stage svg text, .dv-full .dv-stage svg tspan').filter({ hasText: 'Convert to 300-byte' }).first(), label: 'Changed', note: 'Dashed border: the step exists today and will work differently.', fx: -0.32 },
+    { at: (p) => p.locator('.dv-full .dv-stage svg text, .dv-full .dv-stage svg tspan').filter({ hasText: 'Register file with' }).first(), label: 'New', note: 'Thick border: the step does not exist today.', fx: -0.14 },
+    { at: (p) => p.locator('.dv-full .dv-stage svg text, .dv-full .dv-stage svg tspan').filter({ hasText: 'Upload extract to' }).first(), label: 'Unchanged', note: 'Thin border and no label: the step stays as it is.', fx: -0.2 },
+    { at: (p) => p.locator('.dv-full .dv-stage svg text, .dv-full .dv-stage svg tspan').filter({ hasText: 'unrecognised-files' }).first(), label: 'Error path', note: 'Dotted border: what happens when a check fails.', fx: 1.1 },
+  ] });
+S({ id: '05-flow-download', batch: 'F', chapter: 5, kind: 'spotlight', title: 'Download a flow', what: 'The Download menu of a flow: SVG or PNG of this flow, pins or not, and draw.io files of all flows.',
+  async setup() { await openFlow(); await top(page.locator('section.flow-card .dv-toolbar'), 60); await tb('Download', false)(page).click(); await page.waitForTimeout(500); },
+  clip: async (p) => { const t = await p.locator('section.flow-card .dv-toolbar').boundingBox(); const m = await p.getByRole('menu', { name: 'Download' }).boundingBox(); return { x: t.x, y: t.y, width: t.width, height: m.y + m.height - t.y, pad: 8 }; },
+  callouts: [
+    { at: (p) => p.getByRole('menu', { name: 'Download' }).getByRole('menuitem').first(), label: 'A picture of this flow', note: 'SVG stays sharp at any size; PNG opens anywhere. Both carry the marking footer.', fx: 0.95 },
+    { at: (p) => p.getByRole('menu', { name: 'Download' }).getByRole('menuitemcheckbox'), label: 'Pins in the picture', note: 'Pin numbers only, never what is on them.', fx: 0.95 },
+    { at: (p) => p.getByRole('menu', { name: 'Download' }).getByRole('menuitem').nth(2), label: 'draw.io', note: 'Every flow as an editable diagram, with or without the pins.', fx: 0.95 },
+  ] });
+S({ id: '05-flow-png', batch: 'F', chapter: 5, kind: 'spotlight', title: 'The PNG picture', what: 'The foot of a downloaded PNG of FLW-01, with the marking footer under the drawing.',
+  async setup() {
+    await openFlow(); await tb('Download', false)(page).click(); await page.waitForTimeout(400);
+    const dl = page.waitForEvent('download', { timeout: 30000 });
+    await page.getByRole('menu', { name: 'Download' }).getByRole('menuitem', { name: /SVG picture/ }).click();
+    // The app always draws this file on white paper. The manual shows the same file in the app's navy, colour for colour.
+    const NAVY = { '#FFFFFF': '#141F2E', '#F3F6F7': '#0B1119', '#E9EFF2': '#0F1622', '#D4DEE3': '#22314A', '#C3D0D7': '#2B3B50', '#4D6170': '#A3B1BF', '#102230': '#EEF2F5', '#0B7472': '#56C5BD', '#8F5404': '#E8AD4E', '#A8322A': '#F28B82' };
+    const svg = readFileSync(await (await dl).path(), 'utf8').replace(/#[0-9a-f]{6}\b/gi, (c) => NAVY[c.toUpperCase()] ?? c);
+    const b64 = Buffer.from(svg, 'utf8').toString('base64');
+    const size = await page.evaluate(async (b64) => { const i = new Image(); i.src = 'data:image/svg+xml;base64,' + b64; await i.decode(); return { w: i.naturalWidth, h: i.naturalHeight }; }, b64);
+    const w = 1200, h = Math.round(size.h * w / size.w);
+    await page.setViewportSize({ width: VW, height: Math.min(h + 40, 6000) });
+    await page.setContent(`<body style="margin:0;background:#888"><div style="position:relative;margin:20px;width:${w}px"><img id="png" style="display:block;width:${w}px;height:${h}px" src="data:image/svg+xml;base64,${b64}"><div id="foot" style="position:absolute;left:0;bottom:4px;width:${Math.round(w * 0.4)}px;height:52px"></div><div id="pin0" style="position:absolute;left:0;bottom:62px;width:${Math.round(w * 0.18)}px;height:22px"></div></div></body>`);
+    await page.waitForTimeout(500); this.h = h;
+  },
+  clip: async (p) => { const b = await p.locator('#png').boundingBox(); const hh = Math.min(520, b.height); return { x: b.x, y: b.y + b.height - hh, width: b.width, height: hh, pad: 0 }; },
+  callouts: [
+    { at: (p) => p.locator('#pin0'), label: 'Pins, if ticked', note: 'Pin 0 and the numbers on the steps. What is on a pin never goes in the picture.', fx: 1.05 },
+    { at: (p) => p.locator('#foot'), label: 'The marking footer', note: 'Project, flow, state and date, the marking, and what pins mean.', fx: 1.05 },
+  ] });
+S({ id: '15-audit-download', batch: 'F', chapter: 15, kind: 'spotlight', title: 'Downloads in the audit log', what: 'The audit log filtered to flow picture downloads.',
+  async setup() { await go(`p/${KEY}/governance`); await source(false); const sel = page.getByLabel('Action', { exact: true }); const opts = await sel.locator('option').allTextContents(); const o = opts.find((t) => /flow/i.test(t) && /(picture|download|export)/i.test(t)); if (o) await sel.selectOption({ label: o }); await settle(page, 600); },
+  clip: async (p) => { const t = await p.locator('table').first().boundingBox(); const f = await p.getByLabel('Action', { exact: true }).boundingBox(); const r = await p.locator('table tbody tr').nth(1).boundingBox().catch(() => null) ?? await p.locator('table tbody tr').first().boundingBox(); return { x: t.x, y: f.y, width: t.width, height: r.y + r.height - f.y, pad: 10 }; },
+  callouts: [
+    { at: (p) => p.locator('table tbody tr').first().getByText('Exported a document'), label: 'Recorded', note: 'Who downloaded which flow, when, and whether pins were in it.', fx: 1.05 },
+  ] });
 
 // ======== Chapter 6: backlog
 S({ id: '06-backlog', batch: 'A', chapter: 6, kind: 'screen', title: 'The backlog tree', what: 'Epics, features, stories and sub-tasks in one tree beside the selected story, with filters for problems.',
@@ -349,6 +414,13 @@ S({ id: '07-test-detail', batch: 'A', chapter: 7, kind: 'screen', title: 'A test
 
 // ======== Chapter 8: documents
 const DOCSEL = (block) => `[data-block-id="${block}"]`;
+/** Diagrams in documents open in the diagram viewer, part shown: press Whole in each viewer inside `scope` so the whole drawing is in the picture. */
+async function whole(scope) {
+  const bs = scope.locator('.dv-toolbar').getByRole('button', { name: 'Whole', exact: true });
+  for (let i = 0; i < await bs.count(); i++) await bs.nth(i).click().catch(() => {});
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.waitForTimeout(700);
+}
 async function openDoc(type) { await go(`p/${KEY}/documents/${type}`, 1200); await source(false); }
 S({ id: '08-documents-library', batch: 'A', chapter: 8, kind: 'screen', title: 'The document library', what: 'The 31 generated documents in six groups, led by the technical specification.',
   async setup() { await go(`p/${KEY}/documents`); await source(false); },
@@ -359,7 +431,7 @@ S({ id: '08-documents-library', batch: 'A', chapter: 8, kind: 'screen', title: '
     { at: role('button', 'Download the whole package (.zip)'), label: 'Whole package', note: 'Downloads every document in one zip file.' },
   ] });
 S({ id: '08-document-open', batch: 'A', chapter: 8, kind: 'screen', title: 'An open document', what: 'The Interface Control Document open in the reader, with its contents, versions and export controls.',
-  async setup() { await openDoc('icd'); },
+  async setup() { await openDoc('icd'); await whole(page.locator('.paper')); await page.evaluate(() => document.activeElement?.blur()); },
   callouts: [
     { at: loc('nav.contents'), label: 'Contents', note: 'Click a heading to jump to it; the current section is highlighted.', fy: 0.15 },
     { at: (p) => p.locator('.paper-meta'), label: 'Version and marks', note: 'Version, date, cited blocks and assumptions for this document.' },
@@ -405,7 +477,7 @@ const DIAGRAMS = {
 };
 for (const [id, [type, block, title, what]] of Object.entries(DIAGRAMS)) {
   S({ id, batch: 'A', vh: 2000, chapter: 8, kind: 'spotlight', title, what,
-    async setup() { await openDoc(type); await css('.gate-slot{display:none !important}'); await page.locator(`${DOCSEL(block)} svg`).first().waitFor(); await top(page.locator(DOCSEL(block)), 10); await settle(page, 400); },
+    async setup() { await openDoc(type); await css('.gate-slot{display:none !important}'); await page.locator(`${DOCSEL(block)} svg`).first().waitFor(); await top(page.locator(DOCSEL(block)), 10); await whole(page.locator(DOCSEL(block))); await settle(page, 400); },
     clip: async (p) => boxOf(p.locator(DOCSEL(block)), 6) });
 }
 const THUMBS = {
@@ -426,7 +498,7 @@ for (const [type, [block, title]] of Object.entries(THUMBS)) {
       const target = block ? page.locator(DOCSEL(block)) : page.locator('[data-thumb-pick]');
       if (block) await page.locator(`${DOCSEL(block)} svg`).first().waitFor();
       await target.evaluate((el) => el.setAttribute('data-thumb-top', '1'));
-      await top(page.locator('[data-thumb-top]'), 40); await settle(page, 400);
+      await top(page.locator('[data-thumb-top]'), 40); if (block) await whole(page.locator(DOCSEL(block))); await settle(page, 400);
     },
     clip: async (p) => { const t = await p.locator('[data-thumb-top]').boundingBox(); const x = t.x - 24, w = t.width + 48; const y = t.y - 6; return { x, y, width: w, height: Math.min(p.viewportSize().height - y, Math.round(w * 0.71)), pad: 0 }; } });
 }
@@ -610,6 +682,20 @@ S({ id: '13-trace-answer', provider: 'claude', vh: 1120, batch: 'B', chapter: 13
     { at: (p) => trace(p).getByRole('button', { name: 'Save answer' }), label: 'Save answer', note: 'Saves it; the requirements and items that depend on it update.' },
     { at: (p) => trace(p).getByRole('list', { name: 'Requirement' }), label: 'What it affects', note: 'The requirements this question blocks.', fy: 0.06 },
   ] });
+S({ id: '13-trace-popped', provider: 'claude', batch: 'F', chapter: 13, kind: 'screen', title: 'The chart popped out', what: 'The trace chart of an open question popped out over the whole window, with the typed answer kept behind it.',
+  async setup() {
+    const id = await openQuestionId(); if (!id) throw new Error('no open question');
+    await go(`p/${KEY}/quality`); await source(true); await tab(/Open questions/);
+    await page.locator('li.question').filter({ has: page.locator('.q-head > .id', { hasText: new RegExp(`^${id}$`) }) }).locator('.q-text').click(); await settle(page, 800);
+    await trace(page).getByRole('button', { name: /Expand the trace/ }).click(); await settle(page, 600);
+    await trace(page).getByLabel(`Answer to ${id}`).fill('The Enrollment Operations Manager approves them within 5 business days.');
+    await trace(page).getByRole('button', { name: 'Pop out flow chart' }).click(); await settle(page, 900); await css(HIDE_TOASTS);
+  },
+  callouts: [
+    { at: (p) => trace(p).getByRole('button', { name: 'Back to the question' }), label: 'Back to the question', note: 'Or press Esc. The answer you typed is still there.' },
+    { at: (p) => trace(p).getByRole('list', { name: 'Requirement' }), label: 'The whole chain', note: 'Every card the question touches, with room to read them.', fy: 0.1 },
+    { at: (p) => trace(p).locator('.lineage-col').first(), label: 'Where it starts', note: 'The source sentences behind the requirements.', fy: 0.1 },
+  ] });
 
 // ======== Chapter 14: change, remove, restore
 async function removableReq() {
@@ -772,39 +858,41 @@ S({ id: '04-share-review', batch: 'N', chapter: 4, kind: 'screen', title: 'Revie
     { at: (p) => p.getByRole('button', { name: /Save and download Word|Save pack/ }).first(), label: 'Save and download', note: 'Nothing is saved or sent until you choose to. The app never sends email.' },
   ] });
 
-S({ id: '05-pins', batch: 'N', chapter: 5, kind: 'screen', title: 'Impact pins on a flow', what: 'A future-state flow with numbered pins on its steps, teal where every item has a source sentence and amber where one does not.',
-  async setup() { await flows(); await flowCard().locator('.pin-layer .pin[data-pin-n="1"]').scrollIntoViewIfNeeded(); await top(flowCard().locator('.pin-layer .pin[data-pin-n="1"]'), 300); },
+S({ id: '05-pins', batch: 'F', chapter: 5, kind: 'screen', title: 'Impact pins on a flow', what: 'A future-state flow with numbered pins on its steps, teal where every item has a source sentence and amber where one does not.',
+  async setup() { await openFlow(); await page.locator('.pin-layer .pin[data-pin-n="1"]').first().waitFor(); await top(page.locator('section.flow-card .pin-head'), 14); },
   callouts: [
-    { at: (p) => p.locator('section.flow-card').first().locator('.pin-layer .pin[data-pin-n="2"]'), label: 'A pin', note: 'The small number on the corner of a step. Click it to list what touches the step.', fx: 2.0 },
-    { at: (p) => p.locator('.pin-layer .pin.amber').first(), label: 'An amber pin', note: 'At least one item on it has no source sentence behind it yet.', fx: 2.0 },
-    { at: txt('[NEW] Receive'), label: 'A step with no pin', note: 'No item clearly belongs to this step, so none is claimed.', fx: 0.5, fy: 1.6 },
+    { at: (p) => p.locator('section.flow-card').getByText(/^Pin 0/).first(), label: 'Pin 0', note: 'The whole flow: items that concern it but no single step.', fx: 0.95 },
+    { at: (p) => p.locator('section.flow-card .pin-layer .pin[data-pin-n="2"]'), label: 'A pin', note: 'The small number on the corner of a step. Click it to list what touches the step.', fx: 1.1 },
+    { at: (p) => p.locator('.pin-layer .pin.amber').first(), label: 'An amber pin', note: 'At least one item on it has no source sentence behind it yet.', fx: 1.1 },
+    { at: (p) => p.locator('section.flow-card .dv-stage').getByText('Upload extract to clearinghouse portal').first(), label: 'A step with no pin', note: 'No item clearly belongs to this step, so none is claimed.', fx: 0.5, fy: 1.6 },
   ] });
-S({ id: '05-pins-panel', batch: 'N', chapter: 5, kind: 'spotlight', title: 'What is on a pin', what: 'The panel of pin 2: the components, interfaces and stories that may touch the step, each with why it sits there.',
-  async setup() { await flows(); await flowCard().locator('.pin-layer .pin[data-pin-n="2"]').click(); await settle(page, 700); },
+S({ id: '05-pins-panel', batch: 'F', chapter: 5, kind: 'spotlight', title: 'What is on a pin', what: 'The panel of pin 2: the components, interfaces and stories that may touch the step, each with why it sits there.',
+  async setup() { await openFlow(); await page.locator('section.flow-card .pin-layer .pin[data-pin-n="2"]').click(); await settle(page, 700); },
   clip: async (p) => { const b = await p.getByRole('dialog').first().boundingBox(); const c = await p.getByRole('dialog').locator('.pin-card').first().boundingBox(); return { x: b.x, y: b.y, width: b.width, height: c.y + c.height + 10 - b.y }; },
   callouts: [
     { at: (p) => p.getByRole('dialog').locator('.pin-tag').first(), label: 'Suggested', note: 'The app placed it. It reads "Placed by" once a person has.', fx: 1.25 },
     { at: (p) => p.getByRole('dialog').locator('.pin-why-label').first(), label: 'Why here', note: 'Shared words, the same lane or the same kind of work.', fx: -0.1 },
     { at: (p) => p.getByRole('dialog').locator('.pin-select').first(), label: 'Move to', note: 'Put it on another step or the whole flow, or set it aside. You can go back to the suggestion.', fx: 0.85 },
   ] });
-S({ id: '05-pins-trays', batch: 'N', chapter: 5, kind: 'spotlight', title: 'The four trays', what: 'Under the flow, every item in four trays: Business, Technical, Config and IRAD, each with its pin number.',
-  async setup() { await flows(); await top(page.locator('.pin-trays-wrap').first(), 30); },
+S({ id: '05-pins-trays', batch: 'F', chapter: 5, kind: 'spotlight', title: 'The four trays', what: 'Under the flow, every item in four trays: Business, Technical, Config and IRAD, each with its pin number.',
+  async setup() { await openFlow(); await top(page.locator('.pin-trays-wrap').first(), 30); },
   clip: async (p) => boxOf(p.locator('.pin-trays-wrap').first(), 10),
   callouts: [
     { at: (p) => p.locator('.pin-chip').nth(1), label: 'Show or hide a tray', note: 'Business, Technical, Config, and IRAD (risks, assumptions and open questions).', fx: 0.95 },
-    { at: (p) => p.locator('.pin-tray').first().locator('.pin-item').nth(5), label: 'Click an item', note: 'Works like a bookmark: the page scrolls up to its pin on the flow, and the pin pulses.', fx: 0.95 },
+    { at: (p) => p.locator('.pin-tray').first().locator('.pin-item').nth(5), label: 'Click an item', note: 'Works like a bookmark: the view moves to its pin on the flow, and the pin pulses.', fx: 0.95 },
     { at: (p) => p.locator('.pin-tray').nth(1).locator('.pin-dot').first(), label: 'Pin 0', note: 'The whole flow: the item concerns it, but no single step is a clear match.', fx: -0.2 },
   ] });
-S({ id: '05-flow-talk', vh: 2200, batch: 'N', chapter: 5, kind: 'screen', title: 'Change a flow by typing', what: 'A typed change shown as a proposal: the request, one line per edit and the flow redrawn.',
+S({ id: '05-flow-talk', vh: 2200, batch: 'F', chapter: 5, kind: 'screen', title: 'Change a flow by typing', what: 'A typed change shown as a proposal: the request, one line per edit and the flow redrawn.',
   async setup() {
-    await flows(); const card = flowCard();
+    await openFlow(); const card = page.locator('section.flow-card');
+    await tb('Change this flow')(page).click(); await page.waitForTimeout(500);
     await card.getByLabel('The change, in plain words').fill('Rename "Pick up completed files every 15 minutes" to "Pick up completed files every 10 minutes"');
-    await card.getByRole('button', { name: 'Propose', exact: true }).click(); await card.getByTestId('ft-proposal').waitFor(); await settle(page, 1500); await css(HIDE_TOASTS);
-    await top(card.locator('.ft-panel'), 16);
+    await card.getByRole('button', { name: 'Propose', exact: true }).click(); await card.getByTestId('ft-proposal').waitFor({ timeout: 30000 }); await settle(page, 1500); await css(HIDE_TOASTS);
+    await top(card.getByTestId('ft-proposal'), 16);
   },
   clip: async (p) => boxOf(p.getByTestId('ft-proposal'), 12),
   callouts: [
-    { at: (p) => p.locator('.ft-quote').first(), label: 'Said in plain words', note: 'Type it under the flow: add, move, rename, remove or re-route a step.', fx: 0.8 },
+    { at: (p) => p.locator('.ft-quote').first(), label: 'Said in plain words', note: 'Choose Change this flow and type: add, move, rename, remove or re-route a step.', fx: 0.8 },
     { at: (p) => p.locator('.ft-edit').first(), label: 'One line per change', note: 'Untick any line you do not want.', fx: 0.6 },
     { at: (p) => p.locator('.ft-legend').first(), label: 'Drawn first', note: 'Added steps are green, removed red, changed amber.', fx: 0.3 },
     { at: (p) => p.getByTestId('ft-proposal').getByRole('button', { name: 'Accept', exact: true }), label: 'Accept', note: 'Only now is the flow saved, as an edit by a person. Documents and pins follow.' },
@@ -1039,6 +1127,191 @@ S({ id: '09-waits-work', batch: 'T3', chapter: 9, kind: 'spotlight', vh: 1500, t
   callouts: [
     { at: (p) => p.locator('[data-work]').first().locator('[data-line]').first(), label: 'One line, one wait', note: 'The bar is the share of the epic\'s stories that wait on it.', fx: 0.6, fy: 0.5 },
     { at: (p) => p.locator('[data-work]').first().getByText(/suggestions?, not counted/).first(), label: 'Suggestions', note: 'Links the app found but is not sure of. They never count until a person confirms them.', fx: 0.6, fy: 0.5 },
+  ] });
+
+// ---- batch S: Plan > Stakeholders. Run it on its own copy of the data: the second shot saves an invented name.
+const STK_NAME = 'Perrin Vosslake', STK_ORG = 'Lockerline Couriers';
+async function openStake() { await go(`p/${KEY}/plan?tab=update`); await source(false); await page.getByTestId('sh-register').waitFor({ timeout: 20000 }); await settle(page, 800); }
+S({ id: '09-stakeholders', batch: 'S', chapter: 9, kind: 'spotlight', vh: 1800, title: 'Roles with no named person', what: 'Plan, Stakeholders: the roles nobody is named for, with an invented name typed in and one role marked as asked (not saved yet).',
+  async setup() {
+    await openStake(); const rows = page.getByTestId('sh-gap-row');
+    await rows.nth(0).getByLabel(/^Name for /).fill(STK_NAME); await rows.nth(0).getByLabel(/^Organisation or team/).fill(STK_ORG);
+    await rows.nth(1).getByLabel(/^Asked, no name yet/).check(); await page.waitForTimeout(400);
+    await top(page.getByTestId('sh-gaps'), 20);
+  },
+  clip: async (p) => boxOf(p.getByTestId('sh-gaps'), 10),
+  callouts: [
+    { at: (p) => p.getByTestId('sh-gap-row').nth(0).locator('td').nth(1), label: 'What waits on the role', note: 'Questions, risks and actions routed to it. The role with the most comes first.', fx: 0.5 },
+    { at: (p) => p.getByTestId('sh-gap-row').nth(0).getByLabel(/^Name for /), label: 'Fill in a name', note: 'Type the person who holds the role, and their team if you like. An email address is refused.', fx: 0.9 },
+    { at: (p) => p.getByTestId('sh-gap-row').nth(1).getByLabel(/^Asked, no name yet/), label: 'Asked, no name yet', note: 'Marks that you asked; the date is kept.' },
+    { at: (p) => p.getByTestId('sh-save'), label: 'Save once', note: 'Every change on the page is saved together. Until then nothing is stored.' },
+    { at: (p) => p.getByTestId('sh-copy-request'), label: 'Ask for the names', note: 'Copies the roles and how much waits on each. It holds no names.' },
+  ] });
+S({ id: '09-stakeholders-edit', batch: 'S', chapter: 9, kind: 'screen', vh: 1000, title: 'Change a stakeholder', what: 'After saving: the invented name in the register marked Typed here, and the Change dialog open on it.',
+  async setup() {
+    await openStake(); const rows = page.getByTestId('sh-gap-row');
+    await rows.nth(0).getByLabel(/^Name for /).fill(STK_NAME); await rows.nth(0).getByLabel(/^Organisation or team/).fill(STK_ORG);
+    await page.getByTestId('sh-save').click(); await page.getByTestId('sh-said').filter({ hasText: /^Saved/ }).waitFor(); await settle(page, 600); await css(HIDE_TOASTS);
+    await top(page.getByTestId('sh-register'), 20);
+    await page.getByRole('button', { name: `Change ${STK_NAME}` }).click(); await page.waitForTimeout(600);
+  },
+  callouts: [
+    { at: (p) => p.getByRole('dialog').getByLabel('Name', { exact: true }), label: 'Edit or correct', note: 'Change the name or team. Enter saves, Esc closes.', fx: 0.9 },
+    { at: (p) => p.getByRole('dialog').getByTestId('sh-do-clear'), label: 'Clear the name', note: 'The typed name is deleted and the role goes back to what the documents say.' },
+    { at: (p) => p.getByRole('dialog').getByRole('button').last(), label: 'Save', note: 'Only an author or an admin can change names. The audit log records that a change was made, never the name.' },
+  ] });
+
+// ---- batch R: the requirements register. Run `node docs/manual/stage-r.mjs <port>` first, on a private copy of the data.
+// VCDPA waits on Set up; VCDP has its gate open and its features confirmed. The shots run in order and change both.
+const RA = 'VCDPA', RB = 'VCDP';
+const PACK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'test-docs', '04-requirements-register');
+/** A clip from the top of `a` to the bottom of `b`, as wide as the wider of the two, at most `maxH` tall. */
+async function span(a, b, maxH = 5000, pad = 10) {
+  const x = await a.boundingBox(), y = await b.boundingBox();
+  const left = Math.min(x.x, y.x), right = Math.max(x.x + x.width, y.x + y.width);
+  return { x: left, y: x.y, width: right - left, height: Math.min(maxH, y.y + y.height - x.y), pad };
+}
+async function reg(key, t, ms = 900) { await go(`p/${key}/register/${t}`, ms); await source(false); await css(HIDE_TOASTS); }
+/** A write through the page, so the session cookie and origin are the browser's. */
+async function pfetch(method, path, body) {
+  const r = await api.fetch(path, { method, data: body, headers: { origin: base } }); return { status: r.status(), json: await r.json().catch(() => null) };
+}
+S({ id: '14-reg-setup', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1700, title: 'Set up: the upload waiting', what: 'Register, Set up: the synthetic register uploaded, the sheets and the column of each field found by name, nothing imported yet.',
+  async setup() { await reg(RA, 'setup'); await top(page.getByTestId('setup-pending'), 20); },
+  clip: async (p) => span(p.getByTestId('setup-pending'), p.locator('table').first()),
+  callouts: [
+    { at: (p) => p.getByTestId('setup-pending').locator('h2, h3').first(), label: 'Nothing imported yet', note: 'Forge shows what it found. Rows are written only when you import.', fx: 0.9 },
+    { at: (p) => p.getByTestId('setup-register-sheet'), label: 'The sheets', note: 'The register sheet, the capability map and the flow inventory.' },
+    { at: (p) => p.getByTestId('setup-header-row'), label: 'Header row', note: 'Row 3 here. Change it and press Read this row.' },
+    { at: (p) => p.getByText('Found by Forge').first(), label: 'Found by its name', note: 'Never guessed from the data. Final Requirement must have a column.' },
+  ] });
+S({ id: '14-reg-check-blocked', batch: 'R', chapter: 14, kind: 'spotlight', title: 'The check, blocked', what: 'Register, Check after the first import: errors block the Jira file until they are fixed.',
+  async setup() {
+    await reg(RA, 'setup'); if (await page.getByTestId('setup-import').count()) { await page.getByTestId('setup-import').click(); await page.getByTestId('setup-active').waitFor({ timeout: 30000 }); }
+    await reg(RA, 'check'); await page.getByTestId('register-gate').waitFor();
+  },
+  clip: async (p) => { const g = await p.getByTestId('register-gate').boundingBox(); const f = await p.getByTestId('register-finding').first().boundingBox(); return { x: g.x, y: g.y, width: g.width, height: f.y + f.height - g.y, pad: 10 }; },
+  callouts: [
+    { at: (p) => p.getByTestId('register-gate').locator('strong, h3, b').first(), label: 'Blocked', note: 'While an error is open, the Jira file cannot be made.', fx: 0.95 },
+    { at: (p) => p.getByTestId('register-finding').first(), label: 'One rule, its rows', note: 'Each finding says what is wrong, what to do and which rows. Rules only; no model reads a row.', fx: 0.7 },
+  ] });
+S({ id: '14-reg-rows', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1700, title: 'Rows', what: 'Register, Rows: the capability map, Solution as typed across the register, and the rows word for word.',
+  async setup() { await reg(RA, 'rows'); await page.getByTestId('register-rows').waitFor(); await top(page.getByText('Capabilities', { exact: true }).first(), 20); },
+  clip: async (p) => span(p.getByText('Capabilities', { exact: true }).first().locator('xpath=..'), p.getByTestId('register-rows').locator('tbody tr').nth(2)),
+  callouts: [
+    { at: (p) => p.getByText('Member portal', { exact: true }).first(), label: 'Descoped', note: 'Struck through in the sheet, so its rows wait for a decision.', fx: 1.4 },
+    { at: (p) => p.getByText('Not one of the three').first(), label: 'Solution as typed', note: 'Dev, Config or Business Process. Anything else is counted here for a person to set.', fx: 0.9 },
+    { at: (p) => p.getByTestId('register-rows').locator('tbody tr').first(), label: 'Word for word', note: 'Each row is one requirement, kept as typed, with its sheet and row.', fx: 0.6 },
+    { at: (p) => p.getByText('Rows under a descoped capability').first(), label: 'A decision per row', note: 'Leave it out of Jira, or move it to a capability in scope.', fx: 1.0 },
+  ] });
+S({ id: '14-reg-features', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1300, title: 'Features: proposed groupings', what: 'Register, Features: groupings proposed by rules from the register\'s own columns, waiting for a person.',
+  async setup() { await reg(RA, 'features'); await top(page.getByTestId('features-counts'), 20); },
+  clip: async (p) => span(p.getByTestId('features-counts'), p.getByTestId('features-proposals'), 1000),
+  callouts: [
+    { at: (p) => p.getByTestId('features-proposals').locator('h2, h3').first(), label: 'Proposed by rules', note: 'Same Feature text, inventory item, flow, then capability. Not a feature until confirmed.', fx: 0.9 },
+    { at: (p) => p.getByTestId('features-confirm-all'), label: 'A person confirms', note: 'One at a time, or all shown. Then name, size, wave and owner.' },
+  ] });
+S({ id: '14-reg-check', batch: 'R', chapter: 14, kind: 'spotlight', title: 'Warnings to acknowledge', what: 'Register, Check with every error fixed: the open warnings wait for one acknowledgement.',
+  async setup() { await reg(RB, 'check'); await page.getByTestId('register-gate').waitFor(); },
+  clip: async (p) => { const g = await p.getByTestId('register-gate').boundingBox(); const f = await p.getByTestId('register-finding').first().boundingBox(); return { x: g.x, y: g.y - 60, width: g.width, height: f.y + f.height - g.y + 60, pad: 10 }; },
+  callouts: [
+    { at: (p) => p.getByTestId('register-gate').getByRole('button', { name: /Acknowledge/ }), label: 'Acknowledge once', note: 'A reviewer, author or admin. A change to the warnings asks again.' },
+    { at: (p) => p.getByTestId('register-check-download'), label: 'The check as Excel', note: 'Every finding and its rows, to share.' },
+  ] });
+S({ id: '14-reg-flows', batch: 'R', chapter: 14, kind: 'spotlight', vh: 2600, title: 'Flows', what: 'Register, Flows: the four flow files of the test pack read, their tech-dev callouts listed, one linked to a feature.',
+  async setup() {
+    await reg(RB, 'flows');
+    await page.getByTestId('flows-upload-input').setInputFiles(['FL-01-enrollment-intake.drawio', 'FL-04-credentialing.drawio', 'FL-06-referral.drawio', 'whiteboard-sketch.drawio'].map((n) => join(PACK, 'flows', n)));
+    await page.locator('tr[data-callout]').first().waitFor({ timeout: 30000 }); await settle(page, 800);
+    for (const ref of ['TD-020', 'TD-001']) {
+      const r = page.locator(`tr[data-ref="${ref}"]`).first(); if (!await r.count() || await r.getAttribute('data-state') === 'linked') continue;
+      const sel = r.getByLabel(`Feature for ${ref}`); const v = await sel.locator('option').nth(1).getAttribute('value');
+      await sel.selectOption(v); await r.getByRole('button', { name: 'Link', exact: true }).click(); await settle(page, 700);
+    }
+    await top(page.getByTestId('flows-counts'), 20);
+  },
+  clip: async (p) => { const a = await p.getByTestId('flows-counts').boundingBox(); const b = await p.locator('tr[data-ref="TD-020"]').first().boundingBox(); return { x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y, pad: 12 }; },
+  callouts: [
+    { at: (p) => p.getByTestId('flows-counts'), label: 'Coverage', note: 'Callouts, how many are linked, and flows with no file yet.', fx: 0.9 },
+    { at: (p) => p.getByTestId('flows-sentence'), label: 'In one sentence', note: 'What the files hold, read by rules. No model reads them.', fx: 0.9 },
+    { at: (p) => p.locator('tr[data-ref="TD-020"]').first().getByText('Linked', { exact: true }), label: 'Linked by a person', note: 'Link a callout to a feature, or make a feature from its rows. Nothing is linked on its own.', fx: 1.2 },
+    { at: (p) => p.locator('tr[data-file="FF-004"]').getByText('Not matched', { exact: true }), label: 'Not matched', note: 'No Flow Inventory entry has this name. Choose the flow it belongs to.', fx: 1.2 },
+  ] });
+S({ id: '14-reg-plan', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1500, title: 'Plan and a what-if', what: 'Register, Plan: demand in points against Dev capacity, with a what-if tried and not saved.',
+  async setup() { await reg(RB, 'plan'); await page.getByTestId('plan-whatif-developers').click(); await page.getByTestId('plan-whatif-panel').waitFor(); await settle(page, 600); await top(page.getByTestId('plan-outcome'), 60); },
+  clip: async (p) => span(p.getByTestId('plan-gap').locator('xpath=..'), p.getByTestId('plan-whatif-panel').locator('xpath=..')),
+  callouts: [
+    { at: (p) => p.getByTestId('plan-outcome'), label: 'Fits or not', note: 'Demand from the sized features against capacity by the target date.' },
+    { at: (p) => p.getByTestId('plan-whatif-panel'), label: 'A what-if', note: 'Add a developer, move the date or defer what can wait. Nothing is saved until Confirm.', fx: 0.9 },
+    { at: (p) => p.getByTestId('plan-compare'), label: 'Before and after', note: 'Side by side, so the team sees what the change buys.', fx: 0.9 },
+  ] });
+S({ id: '14-reg-jira', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1400, title: 'The Jira file', what: 'Register, Jira file after the warnings were acknowledged: shared Jira mode on, what the file holds and the download.',
+  async setup() {
+    await pfetch('POST', `/api/projects/${RB}/register/plan/whatif/cancel`).catch(() => {});
+    const c = await api2.get(`/api/projects/${RB}/register/check`);
+    if (c.gate.state === 'needs-acknowledging') await pfetch('POST', `/api/projects/${RB}/register/check/acknowledge`, { warningsHash: c.gate.warningsHash });
+    await reg(RB, 'jira'); await top(page.getByTestId('register-gate'), 20);
+  },
+  clip: async (p) => span(p.getByTestId('register-gate'), p.getByTestId('rj-tree')),
+  callouts: [
+    { at: (p) => p.getByTestId('rj-shared-state'), label: 'Shared Jira mode', note: 'On by default. Nothing is pushed. Only an admin can switch it off.' },
+    { at: (p) => p.getByTestId('rj-tree'), label: 'What the file holds', note: 'Initiative, parent epics, epics, a story per row word for word, and sub-tasks per Solution.', fx: 0.9 },
+    { at: (p) => p.getByTestId('rj-download-csv'), label: 'Download and import', note: 'CSV or Excel. People import it into Jira themselves.' },
+  ] });
+S({ id: '14-reg-forms', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1300, title: 'Feature forms', what: 'Register, Feature forms: the built-in outline used until the team uploads its template.',
+  async setup() { await reg(RB, 'forms'); await top(page.getByTestId('forms-outline'), 20); },
+  clip: async (p) => span(p.getByTestId('forms-outline'), p.getByTestId('forms-outline'), 900),
+  callouts: [
+    { at: (p) => p.getByTestId('forms-assumed-note'), label: 'Built-in outline', note: 'Until a template arrives, every form says so under its title.', fx: 0.9 },
+    { at: (p) => p.getByTestId('forms-template-upload'), label: 'The team\'s template', note: 'A Word file. Each heading gets the part of the form its words name.' },
+  ] });
+S({ id: '14-reg-writeback', batch: 'R', chapter: 14, kind: 'spotlight', title: 'Write back to the register', what: 'Register, Set up: what a write-back writes into a copy of the team\'s workbook.',
+  async setup() { await reg(RB, 'setup'); await top(page.getByTestId('register-writeback'), 20); },
+  clip: async (p) => boxOf(p.getByTestId('register-writeback'), 10),
+  callouts: [
+    { at: (p) => p.getByTestId('wb-writes'), label: 'Four fields only', note: 'Solution, Feature, Jira key and Forge Register ID. Requirements are never touched.', fx: 0.9 },
+    { at: (p) => p.getByTestId('wb-download-part'), label: 'Changed cells in yellow', note: 'And a sheet called "Forge changes" lists each one.', fx: 0.9 },
+    { at: (p) => p.getByTestId('wb-file-input').locator('xpath=..'), label: 'Record Jira keys', note: 'Upload the workbook or a Jira export with the keys. Preview first.', fx: 0.9 },
+  ] });
+S({ id: '14-reg-keys', batch: 'R', chapter: 14, kind: 'spotlight', title: 'Jira keys: the preview', what: 'The preview of a key file: the keys that would be recorded and the line refused, before anything is written.',
+  async setup() {
+    const ExcelJS = (await import('exceljs')).default;
+    const buf = await (await api.get(`/api/projects/${RB}/register/writeback.xlsx`)).body();
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); const ws = wb.getWorksheet('Register');
+    let head = 0, jira = 0, rid = 0;
+    ws.eachRow((row, n) => { row.eachCell((c, i) => { if (c.text === 'Jira key') { head = n; jira = i; } if (c.text === 'Register ID') rid = i; }); });
+    const keys = { 'R-0001': 'VCDP-101', 'R-0002': 'VCDP-102', 'R-0003': 'vcdp 103', 'R-0004': 'VCDP-104', 'R-0005': 'VCDP-105' };
+    ws.eachRow((row, n) => { if (n > head && keys[row.getCell(rid).text]) row.getCell(jira).value = keys[row.getCell(rid).text]; });
+    const file = join((await import('node:os')).tmpdir(), 'forge-manual-register-with-keys.xlsx'); writeFileSync(file, Buffer.from(await wb.xlsx.writeBuffer()));
+    await reg(RB, 'setup'); await page.getByTestId('wb-file-input').setInputFiles(file); await page.getByTestId('wb-preview').waitFor({ timeout: 20000 }); await settle(page, 700);
+    await top(page.getByTestId('wb-preview'), 20);
+  },
+  clip: async (p) => boxOf(p.getByTestId('wb-preview'), 10),
+  callouts: [
+    { at: (p) => p.getByTestId('wb-writes-list'), label: 'Would be recorded', note: 'Each key joined to its row by the Register ID.', fx: 0.9 },
+    { at: (p) => p.getByTestId('wb-refusal-key-pattern'), label: 'Refused', note: 'Not a Jira key. Nothing is recorded for this line.', fx: 0.9 },
+    { at: (p) => p.getByTestId('wb-confirm'), label: 'Confirm', note: 'Only now are the keys recorded. The file is not kept.' },
+  ] });
+S({ id: '14-reg-baseline', batch: 'R', chapter: 14, kind: 'spotlight', vh: 1500, title: 'Baseline', what: 'Register, Baseline: the current-system document read, each row tagged Carried, Changed or New, some confirmed by a person.',
+  async setup() {
+    await reg(RB, 'baseline');
+    if (!await page.getByTestId('baseline-counts').count()) {
+      await page.getByTestId('baseline-file-input').setInputFiles(join(PACK, 'current-system-baseline.xlsx'));
+      await page.getByTestId('baseline-mapping').waitFor({ timeout: 20000 }); await page.getByTestId('baseline-map-confirm').click();
+    }
+    await page.getByTestId('baseline-counts').waitFor({ timeout: 20000 }); await settle(page, 600);
+    for (const id of ['R-0001', 'R-0002', 'R-0023']) {
+      const r = page.locator(`tr[data-row="${id}"]`); const b = r.getByRole('button', { name: /^Confirm/ }).first();
+      if (await b.count()) { await b.click(); await settle(page, 500); }
+    }
+    await top(page.getByTestId('baseline-counts'), 20);
+  },
+  clip: async (p) => span(p.getByTestId('baseline-counts'), p.locator('tr[data-row]').nth(4)),
+  callouts: [
+    { at: (p) => p.getByTestId('baseline-count-carried'), label: 'Carried', note: 'The same as a current-system item.' },
+    { at: (p) => p.getByTestId('baseline-count-changed'), label: 'Changed', note: 'Not the same, but at least 50% alike by its words.' },
+    { at: (p) => p.getByTestId('baseline-count-new'), label: 'New', note: 'Nothing in the current system is close.' },
+    { at: (p) => p.locator('tr[data-row]').first(), label: 'A suggestion until confirmed', note: 'The matched text is beside the row. A person confirms or changes the tag.', fx: 0.6 },
   ] });
 
 // ---------------------------------------------------------------- run

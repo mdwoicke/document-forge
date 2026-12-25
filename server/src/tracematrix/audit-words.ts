@@ -20,6 +20,7 @@ const WORDS: Record<string, string> = {
   'results.ingest': 'Loaded test results', 'results.manual': 'Recorded manual test results', 'results.run-delete': 'Deleted a test run',
   'results.token-rotate': 'Issued a new results upload token', 'results.token-issue': 'Issued the first results upload token',
   'defect.raise': 'Raised a defect', 'defect.update': 'Updated a defect', 'stakeholders.view': 'Viewed the stakeholder register',
+  'stakeholders.edit': 'Changed the stakeholder register', 'stakeholders.export': 'Downloaded the stakeholder register',
   'ripple.propose': 'Proposed a change ripple', 'ripple.approve': 'Approved a change ripple', 'ripple.dismiss': 'Dismissed a change ripple',
   'trace.package': 'Built a traceability review package',
   'gates.lead-time': 'Set a review lead time', 'gates.type': 'Switched a review type on or off', 'gates.flag-confirm': 'Confirmed a review is needed', 'gates.flag-dismiss': 'Dismissed a suggested review',

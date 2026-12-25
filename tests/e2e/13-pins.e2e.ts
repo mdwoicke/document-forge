@@ -6,9 +6,11 @@ import { test, expect, type Page } from '@playwright/test';
 import { api, getJson, KEY, openScreen, stateFile } from './helpers.ts';
 import type { FlowPins, PinsOverview } from '../../shared/pins.ts';
 
-const openFlows = async (page: Page) => {
+/** One flow is on show at a time: open the tab, then choose the flow. */
+const openFlow = async (page: Page, flowId: string) => {
   await openScreen(page, 'design');
   await page.getByRole('tab', { name: /Flows/ }).click();
+  await page.getByRole('navigation', { name: 'Flows' }).getByRole('button', { name: new RegExp(flowId) }).click();
 };
 const cardOf = (page: Page, flowId: string) => page.locator('section.flow-card').filter({ has: page.locator(`#fl-${flowId}`) });
 
@@ -23,7 +25,7 @@ test.describe('as a reviewer', () => {
     const pin = flow!.pins.find((p) => p.stepId !== null && p.items.length)!;
     const item = pin.items[0];
 
-    await openFlows(page);
+    await openFlow(page, flow!.flowId);
     const card = cardOf(page, flow!.flowId);
     await card.scrollIntoViewIfNeeded();
 
@@ -91,7 +93,7 @@ test.describe('as a viewer', () => {
     const flow = ov.flows.find((f) => f.pins.length);
     test.skip(!flow, 'The sample has no pinned flow.');
     const pin = flow!.pins[0];
-    await openFlows(page);
+    await openFlow(page, flow!.flowId);
     const card = cardOf(page, flow!.flowId);
     await card.scrollIntoViewIfNeeded();
     await card.getByRole('button', { name: new RegExp(`^Pin ${pin.n}: `) }).first().click();
