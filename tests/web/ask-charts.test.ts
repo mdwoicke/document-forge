@@ -30,7 +30,7 @@ describe('place', () => {
   it('the pill and the panel sit in the work area, clear of the gate and the source panel', () => {
     const d = place(desk, false, true);
     expect(d.pill.right).toBeGreaterThanOrEqual(1440 - 1060); expect(d.pill.bottom).toBeGreaterThanOrEqual(900 - 840);
-    expect(d.panel).toEqual({ right: 396, bottom: 76, width: 420, height: 640 });
+    expect(d.panel).toEqual({ right: 396, bottom: 76, width: 420, height: 756 });
     expect(place(desk, true, true).panel.width).toBe(760);
   });
   it('above a short trace strip; over the cards of a tall one, still above the gate', () => {
@@ -39,7 +39,7 @@ describe('place', () => {
     const small = place({ vw: 1024, vh: 600, top: 52, right: 988, bottom: 392, gateTop: 536, traceHead: 427 }, false, true).panel;
     expect(600 - small.bottom).toBeLessThanOrEqual(392); expect(small.height).toBeGreaterThanOrEqual(300);
     const tall = place({ ...desk, bottom: 100, traceHead: 140 }, false, true);
-    expect(tall.panel).toMatchObject({ bottom: 76, height: 640 }); expect(tall.panel.height + tall.panel.bottom).toBeLessThanOrEqual(900 - 140);
+    expect(tall.panel).toMatchObject({ bottom: 76, height: 668 }); expect(tall.panel.height + tall.panel.bottom).toBeLessThanOrEqual(900 - 140);
     expect(tall.pill.bottom + 38).toBeLessThanOrEqual(900 - 52);
   });
   it('never leaves the window, whatever its size', () => {

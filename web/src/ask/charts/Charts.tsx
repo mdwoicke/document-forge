@@ -25,7 +25,7 @@ const Nothing = () => <p className="ask-none">There is nothing to count here yet
 /** A row that opens something is a button; one that does not is plain. */
 function Row({ datum, onRef, className, children }: { datum: AskDatum; onRef: OnRef; className: string; children: ReactNode }) {
   return datum.ref
-    ? <button type="button" className={`${className} go`} onClick={() => onRef(datum.ref!, datum.label)} title={`Open ${datum.ref.startsWith('/') ? datum.label : datum.ref}`}>{children}</button>
+    ? <button type="button" className={`${className} go`} data-move-id={datum.ref} data-move-title={datum.label} onClick={() => onRef(datum.ref!, datum.label)} title={`Open ${datum.ref.startsWith('/') ? datum.label : datum.ref}`}>{children}</button>
     : <div className={className}>{children}</div>;
 }
 

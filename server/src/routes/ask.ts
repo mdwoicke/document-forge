@@ -10,6 +10,7 @@ import { clip, plural } from '../ask/lib.ts';
 import { DATASETS } from '../ask/datasets/index.ts';
 import { RECIPES } from '../ask/recipes/index.ts';
 import { answer, AskProblem, makeEnv, recipeFor, suggestions, type Registries } from '../ask/engine.ts';
+import { cleanAbout } from '../ask/validate.ts';
 import { AskAborted, BUSY_PERSON, BUSY_SERVER, makeLimiter, makeModelAccess, type ModelAccess } from '../ask/model.ts';
 import { listAskProjects } from '../ask/profile.ts';
 import { clearTurns, ensureThreadTables, loadTurns, saveTurns } from '../ask/threads.ts';
@@ -53,12 +54,14 @@ export function register(app: Express, ctx: AskCtx): void {
   app.post('/api/projects/:p/ask', any, ctx.h(async (req, res) => {
     const project = ctx.project(req, res); if (!project) return;
     const user = ctx.user(req);
-    const body = (req.body ?? {}) as { question?: unknown; suggestionId?: unknown };
+    const body = (req.body ?? {}) as { question?: unknown; suggestionId?: unknown; about?: unknown };
     const question = typeof body.question === 'string' ? body.question.trim() : '';
     if (!question) return ctx.fail(res, 'invalid', 'Type a question first.');
     if (question.length > ASK_MAX_QUESTION) return ctx.fail(res, 'invalid', `That question is ${question.length} characters long. Shorten it to ${ASK_MAX_QUESTION} or fewer.`);
     if (body.suggestionId !== undefined && typeof body.suggestionId !== 'string') return ctx.fail(res, 'invalid', 'The ready-made question was not recognised. Type the question instead.');
-    const request: AskRequest = { question, ...(body.suggestionId ? { suggestionId: body.suggestionId } : {}) };
+    const about = cleanAbout(body.about);
+    if (about === null) return ctx.fail(res, 'invalid', 'What the question is about was not recognised. Remove it and ask again.');
+    const request: AskRequest = { question, ...(body.suggestionId ? { suggestionId: body.suggestionId } : {}), ...(about ? { about } : {}) };
 
     const d = deps();
     const env = makeEnv(ctx, project, user, d.datasets);
@@ -85,7 +88,7 @@ export function register(app: Express, ctx: AskCtx): void {
           signal: stop.signal, modelSlot, status: (step, text) => send({ type: 'status', step, text }),
         }, d);
         if (stop.signal.aborted) return;
-        const userTurn: AskTurn = { id: randomUUID(), role: 'user', text: question, at: askedAt };
+        const userTurn: AskTurn = { id: randomUUID(), role: 'user', text: question, ...(about ? { about } : {}), at: askedAt };
         const assistantTurn: AskTurn = { id: a.id, role: 'assistant', answer: a, at: a.at };
         if (!ctx.repo.getProject(project.id)) throw new AskProblem('This project was deleted while the question was being answered. Choose another project.');
         keep(project, user, [userTurn, assistantTurn], a);
@@ -111,7 +114,7 @@ export function register(app: Express, ctx: AskCtx): void {
         saveTurns(ctx.db, project.id, user.id, turns);
         ctx.repo.audit({
           userId: user.id, userName: user.displayName, projectId: project.id, action: 'ask.question', target: project.key,
-          // the question itself stays out of the log: every signed-in person can read it
+          // the question, and what it was about, stay out of the log: every signed-in person can read it
           detail: `Asked a question in Ask Forge. Answered ${HOW[a.mode]}${a.model ? ` (${a.model})` : ''} from ${plural(a.sources.length, 'source')}.`,
           ...(a.model ? { model: a.model } : {}),
         });

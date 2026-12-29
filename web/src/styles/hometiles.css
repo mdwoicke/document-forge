@@ -1,0 +1,86 @@
+/* Pinned tiles: the pin beside each block of an Ask Forge answer, and "Your tiles" on Home (screens/home/tiles).
+   The blocks themselves are styled in ask/ask.css; what that file ties to the chat panel is repeated here for a tile. */
+
+/* ---------- The pin in the chat ---------- */
+.ask-block { position: relative; min-width: 0; }
+.ht-pin {
+  position: absolute; z-index: 1; top: -4px; right: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius); background: var(--surface); color: var(--muted); opacity: 0; transition: opacity var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+/* a block with no title: in the space above it, clear of what it shows */
+.ht-pin.above { top: -21px; height: 24px; }
+.ask-block:hover .ht-pin, .ht-pin:focus-visible, .ht-pin[aria-expanded='true'], .ht-pin[aria-pressed='true'] { opacity: 1; }
+.ht-pin:hover { color: var(--ink); border-color: var(--line-strong); }
+.ht-pin[aria-pressed='true'] { color: var(--teal); }
+.ht-pin[aria-pressed='true'] svg { fill: var(--teal-tint); }
+.ht-pin[aria-busy='true'] { cursor: progress; }
+/* the title leaves room for it, so it never sits on words */
+.ask-block > .ask-fig > figcaption { padding-right: 30px; }
+@media (hover: none) {
+  .ht-pin { opacity: 1; width: 32px; height: 32px; top: -8px; }
+  .ask-block:has(.ht-pin.above) { padding-top: 26px; }
+  .ht-pin.above { top: -8px; height: 32px; }
+  .ask-block > .ask-fig > figcaption { padding-right: 36px; min-height: 22px; }
+}
+
+/* ---------- The small menu ---------- */
+.ht-menu-host { display: contents; }
+.ht-menu { position: absolute; z-index: 30; right: 0; top: 24px; width: max-content; min-width: 150px; max-width: min(280px, 100%); padding: 4px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
+.ask-block .ht-menu { top: 6px; }
+.ht-menu button { display: flex; align-items: center; gap: var(--s2); min-height: 32px; padding: 5px 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--ink); font-size: var(--fs-sm); line-height: 1.35; text-align: left; }
+.ht-menu button:hover:not(:disabled), .ht-menu button:focus-visible { background: var(--hover); }
+.ht-menu button:focus-visible { box-shadow: inset 0 0 0 1.5px var(--teal); }
+.ht-menu button:disabled { color: color-mix(in srgb, var(--muted) 80%, var(--surface)); cursor: not-allowed; }
+.ht-menu button.danger { color: var(--red); }
+.ht-menu .tick { flex: none; width: 14px; color: var(--teal); display: inline-flex; }
+@media (hover: none) { .ht-menu button { min-height: 40px; } }
+
+/* ---------- Your tiles ---------- */
+.ht-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.ht-line svg { flex: none; }
+.ht { scroll-margin-top: var(--s4); min-width: 0; }
+.ht-top { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+.ht-top h2 { margin: 0; font-size: var(--fs-lg); }
+.ht-top .btn { margin-left: auto; }
+.ht-bad { font-size: var(--fs-xs); color: var(--red); }
+.ht-room { container: tiles / inline-size; }
+.ht-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+@container tiles (min-width: 600px) { .ht-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ht-tile.wide { grid-column: span 2; } }
+@container tiles (min-width: 900px) { .ht-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ht-tile { display: flex; min-width: 0; }
+.ht-tile:has(.menu-open) { position: relative; z-index: 5; }
+.ht-tile.held { position: relative; z-index: 6; }
+.ht-tile.held .ht-card { border-color: var(--teal); box-shadow: 0 12px 32px color-mix(in srgb, #000 26%, transparent); }
+.ht-grid.dragging { cursor: grabbing; user-select: none; }
+.ht-grid.dragging .ht-body { pointer-events: none; }
+
+.ht-card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); }
+.ht-card > header { display: flex; align-items: flex-start; gap: var(--s1); }
+.ht-card h3 { flex: 1; min-width: 0; margin: 0; padding-top: 2px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ht-card h3 .muted { font-weight: 400; }
+.ht-grip { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: -6px; border-radius: var(--radius); color: var(--muted); cursor: grab; touch-action: none; }
+.ht-grip:hover { background: var(--hover); color: var(--ink); }
+.held .ht-grip { cursor: grabbing; }
+.ht-more { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); }
+.ht-more:hover, .ht-more[aria-expanded='true'] { background: var(--hover); color: var(--ink); }
+@media (hover: none) { .ht-grip, .ht-more { width: 36px; height: 36px; } .ht-card h3 { padding-top: 8px; } }
+.ht-card .ht-menu { top: 38px; right: var(--s3); }
+.ht-body { flex: 1; min-width: 0; max-height: 340px; overflow: auto; scrollbar-width: thin; }
+.ht-card > footer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); font-size: 11.5px; color: var(--muted); }
+.ht-card > footer .pill { flex: none; }
+
+/* a block as a tile: the heading above has its title, and there is no panel around it to colour the marks */
+.ht-body[data-block]:not([data-block='stages']) .ask-fig > figcaption { display: none; }
+.ht-body .t-teal { --m: var(--teal); } .ht-body .t-green { --m: var(--green); } .ht-body .t-amber { --m: var(--amber); } .ht-body .t-red { --m: var(--red); } .ht-body .t-neutral { --m: var(--ask-grey); }
+.ht-body .c-1 { --m: var(--ask-c1); } .ht-body .c-2 { --m: var(--ask-c2); } .ht-body .c-3 { --m: var(--ask-c3); } .ht-body .c-4 { --m: var(--ask-c4); } .ht-body .c-5 { --m: var(--ask-c5); }
+.ht-body .ask-fig td.r, .ht-body .ask-fig th.r { text-align: right; }
+.ht-body .ask-table, .ht-body .ask-items { max-height: none; }
+.ht-tile.wide .ask-table td { max-width: 340px; }
+.ht-body .ask-stages { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.ht-body .ask-stats { border: 0; background: none; gap: var(--s2) 0; }
+.ht-body .ask-stats li { flex-basis: 98px; }
+.ht-body .ask-stats li > * { padding: var(--s1) var(--s3) var(--s1) 0; }
+.ht-body .ask-stats button { border-radius: var(--radius); }
+.ht-body .ask-stats li:only-child .v { font-size: 2rem; }
+.ht-body .ask-stats li:only-child .v.long { font-size: 1.375rem; line-height: 1.5; }
+.said .ask-stats .l { display: none; }

@@ -1,0 +1,22 @@
+/* Connected screen moves: the chip that carries a clicked item to its place on the next screen.
+   It is never clickable and never read aloud. Owned by the moves builder.
+   Its words are drawn from data-id and data-title, so there is no text on the page to find, select or read out.
+   Above the work area and the menus (40); below the full-screen trace (44), drawers (45), dialogs (50) and toasts (70). */
+.move-ghost {
+  position: fixed; left: 0; top: 0; z-index: 43; box-sizing: border-box; overflow: hidden;
+  display: flex; align-items: center; padding: 0 var(--s3);
+  background: var(--surface); border: 1px solid var(--teal-line); border-radius: var(--radius); box-shadow: var(--shadow-overlay);
+  white-space: nowrap; pointer-events: none; user-select: none;
+  animation: move-lift var(--t-fast) var(--ease);
+}
+.move-ghost::before { content: attr(data-id); flex: none; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--teal); }
+.move-ghost[data-title]::after {
+  content: attr(data-title); flex: 0 1 auto; min-width: 0; margin-left: var(--s2); overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-sans); font-size: var(--fs-sm); color: var(--ink);
+}
+/* no title to show: only as wide as the id */
+.move-ghost:not([data-title]) { width: max-content; }
+@keyframes move-lift { from { box-shadow: none; } }
+/* waiting for the next screen: it settles, and lifts again when it flies. Never through opacity, which chip.ts drives. */
+.move-ghost[data-move-ghost='hold'] { animation: move-lift var(--t-fast) var(--ease), move-wait 300ms 250ms var(--ease) forwards; }
+@keyframes move-wait { to { box-shadow: none; border-color: var(--line-strong); } }

@@ -10,6 +10,7 @@ import type { TestData } from '../../../shared/types.ts';
 import { loadLanes } from '../intake/lanes.ts';
 import { planProject } from '../automation/plan-all.ts';
 import { buildDashboard } from '../results/dashboard.ts';
+import { heldStories } from '../tradedesk/store.ts';
 import type { Dashboard } from '../../../shared/types.ts';
 
 export interface LatestResult {
@@ -70,6 +71,8 @@ export interface Graph {
   automationPlan?: () => Map<string, AutomationPlanEntry>;
   /** The test progress dashboard (lazy and cached): the documents state the same figures under the same evidence rule. */
   dashboard?: () => Dashboard | undefined;
+  /** Stories an applied scope trade holds after go-live, with the reason (tradedesk/store.ts). Absent or empty: no such trade. */
+  heldAfterGoLive?: () => Map<string, string>;
 }
 
 export const DEFAULT_SETTINGS: ProjectSettings = {
@@ -157,6 +160,7 @@ export function loadGraph(ctx: Ctx, projectId: string): Graph {
     }
     return dash;
   };
+  g.heldAfterGoLive = () => new Map([...heldStories(ctx.db, pid, (id) => g.get(id)?.createdAt)].map(([id, h]) => [id, h.why]));
   return g;
 }
 

@@ -301,7 +301,7 @@ function Requirement({ r, projectKey, onLeave }: { r: ObjectiveRequirement; proj
         <div><dt>Tests</dt><dd>{r.tests.length ? r.tests.map((t) => <span key={t.id}><span className="mono">{t.id}</span> {t.title}{t.uat ? ' (acceptance test)' : ''} <span className="muted">({testText(t)})</span></span>) : 'None yet'}</dd></div>
         {r.unsettled && <div><dt>Unsettled</dt><dd>{r.unsettled}</dd></div>}
       </dl>
-      <Link className="small" to={`/p/${projectKey}/traceability?item=${encodeURIComponent(r.id)}`} onClick={onLeave}>See the full trace row</Link>
+      <Link className="small" to={`/p/${projectKey}/traceability?item=${encodeURIComponent(r.id)}`} data-move-title={r.statement} onClick={onLeave}>See the full trace row</Link>
     </li>
   );
 }
@@ -322,7 +322,7 @@ function Untied({ report, projectKey }: { report: ObjectivesReport; projectKey: 
             <div><ReqButton id={u.id} /> {u.title} {u.group && <Tag>{GROUP_WORD[u.group]}</Tag>}</div>
             {u.stale && <span className="small obj-warn"><Icon name="alert" size={12} /> Out of date: {u.stale}</span>}
             {untiedNotes(u, report.objectives).map((n) => <span key={n} className="small muted obj-why">{n}</span>)}
-            <Link className="small" to={`/p/${projectKey}/traceability?item=${encodeURIComponent(u.id)}`} aria-label={`See the full trace row of ${u.id}`}>See the full trace row</Link>
+            <Link className="small" to={`/p/${projectKey}/traceability?item=${encodeURIComponent(u.id)}`} data-move-title={u.title} aria-label={`See the full trace row of ${u.id}`}>See the full trace row</Link>
           </li>
         ))}</ul>
         {untied.length > UNTIED_SHOWN && <div><Button size="sm" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `Show the first ${UNTIED_SHOWN}` : `Show all ${untied.length}`}</Button></div>}

@@ -45,6 +45,7 @@ export const TAB_INTRO: Record<string, string> = {
 
   // Traceability (idBase "tm")
   'tm.matrix': 'One row for each requirement: the sentence it came from, the stories that build it, the tests that prove it, and whether it has been tested and accepted.',
+  'tm.river': 'The counted requirements as one picture, from their source sentences to stories, tests and results. A stream that stops early is a gap: choose it to list the requirements in it.',
   'tm.stories': 'One row for each story: the requirements it builds, the tests that cover it and its Jira issue.',
 
   // Governance (idBase "gov")

@@ -72,6 +72,8 @@ export class Writer {
   touched = new Set<string>();
   /** Ids of nodes this run created (as opposed to matched). */
   createdIds = new Set<string>();
+  /** Ids of existing nodes this run changed. Matched and left the same, or left for a person to decide, is not a change. */
+  changedIds = new Set<string>();
   private pool: GraphNode[];
   private mutable: (n: GraphNode) => boolean;
   private claimed = new Set<string>();
@@ -232,7 +234,7 @@ export class Writer {
       repo.updateNode(this.projectId, match.id, {
         title, data: { ...keep, ...spec.data }, citations, confidence, assumption, status: 'draft', staleReason: undefined,
       }, this.by);
-      if (differs) this.updated++; else this.unchanged++;
+      if (differs) { this.updated++; this.changedIds.add(match.id); } else this.unchanged++;
       return match.id;
     }
     const node = repo.createNode(this.projectId, {

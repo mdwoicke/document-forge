@@ -18,7 +18,7 @@ export default function AboutSettings() {
     <div className="stack" style={{ gap: 32 }}>
       <p className="muted">How teammates open this app from their own computers, and which version is running.</p>
       <Section title="Reach this computer from the network">
-        <div className="card network-card">
+        <div className="card network-card" data-present-cover>
           {s.qrSvg ? <div className="qr" role="img" aria-label={`QR code for ${url}`} dangerouslySetInnerHTML={{ __html: s.qrSvg }} /> : <div className="qr muted small">No QR code</div>}
           <div className="stack">
             {url ? <>

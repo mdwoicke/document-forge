@@ -10,6 +10,7 @@ import { Button } from '../components/primitives.tsx';
 import { SlipBadge } from '../screens/plan/waitmap/SlipBadge.tsx';
 import { useOpenSlipCount } from '../screens/plan/waitmap/waitmap-api.ts';
 import { badgeLabel } from '../screens/plan/waitmap/waitmap-logic.ts';
+import { useRailFolded } from '../present/store.ts';
 import { useRegisterMode } from '../screens/register/register-mode.ts';
 
 /** Stages with no approval gate: once unlocked they are simply open. */
@@ -59,7 +60,7 @@ function countOf(st?: StageStatus): Headline | undefined {
 export function Rail() {
   const { key } = useParams();
   const stages = useProject((s) => s.stages);
-  const collapsed = useUi((s) => s.railCollapsed);
+  const collapsed = useRailFolded();
   const toggle = useUi((s) => s.toggleRail);
   // the open slip alerts, said in the Plan link's own label (the link's aria-label hides the badge's text)
   const slips = useOpenSlipCount(key ?? '');
@@ -109,6 +110,10 @@ export function Rail() {
       <NavLink to={`/p/${key}/decisions`} className="rail-item" aria-label="Decisions: what meetings settled, to accept or dismiss" title="Decisions: what meetings settled, to accept or dismiss"><Icon className="ic" name="thread" /><span className="lbl">Decisions</span><span /></NavLink>
       <NavLink to={`/p/${key}/traceability`} className="rail-item" aria-label="Traceability: every requirement, its stories and tests, and what is missing" title="Traceability: every requirement, its stories and tests, and what is missing"><Icon className="ic" name="network" /><span className="lbl">Traceability</span><span /></NavLink>
       <NavLink to={`/p/${key}/objectives`} className="rail-item" aria-label="Objectives: how far each business objective has got" title="Objectives: how far each business objective has got"><Icon className="ic" name="growUp" /><span className="lbl">Objectives</span><span /></NavLink>
+      <NavLink to={`/p/${key}/quickfire`} className="rail-item" aria-label="Quick-fire cards: settle vague requirements by picking between two worked examples" title="Quick-fire cards: settle vague requirements by picking between two worked examples"><Icon className="ic" name="sparkle" /><span className="lbl">Quick-fire</span><span /></NavLink>
+      <NavLink to={`/p/${key}/playground`} className="rail-item" aria-label="Rule playground: move a made-up member and watch the rules decide" title="Rule playground: move a made-up member and watch the rules decide"><Icon className="ic" name="target" /><span className="lbl">Rule playground</span><span /></NavLink>
+      <NavLink to={`/p/${key}/tradedesk`} className="rail-item" aria-label="Scope trading desk: move requirements across the go-live line and watch the odds of the date" title="Scope trading desk: move requirements across the go-live line and watch the odds of the date"><Icon className="ic" name="split" /><span className="lbl">Scope desk</span><span /></NavLink>
+      <NavLink to={`/p/${key}/rewind`} className="rail-item" aria-label="Rewind: the project as it stood at an earlier moment" title="Rewind: the project as it stood at an earlier moment, and played forward from Intake to now"><Icon className="ic" name="rewind" /><span className="lbl">Rewind</span><span /></NavLink>
       <NavLink to={`/p/${key}/governance`} className="rail-item" aria-label="Governance: audit log, agent cards and evaluations" title="Governance: audit log, agent cards and evaluations"><Icon className="ic" name="governance" /><span className="lbl">Governance</span><span /></NavLink>
       <NavLink to="/settings" className="rail-item" aria-label="Settings" title="Settings: the model provider, users and roles, the Jira connection and how teammates reach this computer"><Icon className="ic" name="gear" /><span className="lbl">Settings</span><span /></NavLink>
       <div className="rail-foot">

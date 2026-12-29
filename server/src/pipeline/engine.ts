@@ -14,6 +14,8 @@ import { backlogStage, storeInvest } from './stages/backlog.ts';
 import { testsStage } from './stages/tests.ts';
 import { techspecStage } from './stages/techspec.ts';
 import { ensureProposalTable } from './proposals.ts';
+import { citedBy, openPreview, safely, toDrafts, type PartReads } from './preview.ts';
+import type { DraftSource } from '../../../shared/runpreview.ts';
 
 export const STAGE_DEFS: Partial<Record<StageId, StageDef>> = {
   understand: extractStage, quality: qualityStage, design: designStage, backlog: backlogStage, tests: testsStage, documents: techspecStage,
@@ -155,15 +157,25 @@ export function runStage(ctx: Ctx, hub: ProviderHub | undefined, projectId: stri
   emitRun(ctx, run);
   ctx.repo.audit({ userId: by, projectId: project.id, action: 'stage.run.start', target: stage, detail: `${plan.chunks.length} call(s)${opts.onlyStale ? ', stale items only' : ''}`, promptVersion: def.promptVersion });
 
+  // Previews for anyone watching (preview.ts). They never touch the graph and cannot make the run fail.
+  const feed = openPreview(ctx, run);
+  const readsOf = (chunk: Chunk, i: number): PartReads =>
+    safely('What a part reads could not be described', () => def.reads?.(chunk), undefined) ?? { label: `part ${i + 1} of the work`, sentenceIds: [], itemIds: [] };
+  feed.plan(plan.chunks.map((chunk, i) => { const r = readsOf(chunk, i); return { label: r.label, sentences: r.sentenceIds.length, items: r.itemIds.length }; }));
+
   const work = (async (): Promise<Run> => {
     await Promise.resolve(); // let the caller receive the run first
     const results: { chunk: Chunk; output: unknown }[] = [];
     let usedHeuristic = false; let usedLive = false; let usedReplay = false;
     let inTok = 0; let outTok = 0; let model = provider ? 'unknown' : 'built-in rules';
+    let saved: Writer | undefined;
     try {
       for (const [i, chunk] of plan.chunks.entries()) {
         run.progress = { done: i, total: plan.chunks.length, note: `Working on ${chunk.chunkKey} (${i + 1} of ${plan.chunks.length}).` };
         emitRun(ctx, run);
+        feed.reading(i + 1, plan.chunks.length, readsOf(chunk, i));
+        const askedAt = Date.now();
+        let source: DraftSource = 'rules';
         let output: unknown;
         try {
           if (!provider) throw Object.assign(new Error('No model provider is configured.'), { code: 'provider-unavailable' });
@@ -174,6 +186,7 @@ export function runStage(ctx: Ctx, hub: ProviderHub | undefined, projectId: stri
           output = res.output;
           model = res.model; inTok += res.inputTokens; outTok += res.outputTokens;
           if (res.mode === 'heuristic') usedHeuristic = true; else if (res.mode === 'replay') usedReplay = true; else usedLive = true;
+          source = res.mode === 'replay' ? 'replay' : res.mode === 'heuristic' ? 'rules' : 'model';
           run.calls++;
         } catch (err) {
           if (!(allowHeuristic && (isFallbackable(err) || !provider))) throw err;
@@ -181,6 +194,8 @@ export function runStage(ctx: Ctx, hub: ProviderHub | undefined, projectId: stri
           usedHeuristic = true;
         }
         results.push({ chunk, output });
+        const raw = safely('What a part returned could not be described', () => def.preview?.(chunk, output) ?? [], []);
+        feed.drafts(i + 1, plan.chunks.length, source, Date.now() - askedAt, toDrafts(ctx, project.id, i + 1, chunk, raw));
       }
       run.progress = { done: plan.chunks.length, total: plan.chunks.length, note: 'Writing results to the project graph.' };
       emitRun(ctx, run);
@@ -203,6 +218,7 @@ export function runStage(ctx: Ctx, hub: ProviderHub | undefined, projectId: stri
         if (stage === 'backlog') failingInvest = storeInvest(writer);
         return writer;
       });
+      saved = w;
       run.status = 'succeeded';
       run.mode = usedHeuristic ? 'heuristic' : usedLive ? 'live' : 'replay';
       run.model = model; run.inputTokens = inTok; run.outputTokens = outTok;
@@ -234,6 +250,16 @@ export function runStage(ctx: Ctx, hub: ProviderHub | undefined, projectId: stri
       ctx.repo.saveRun(run);
       ctx.repo.setStage(project.id, stage, { state: 'error', error: message, lastRunId: run.id });
       ctx.repo.audit({ userId: by, projectId: project.id, action: 'stage.run.failed', target: stage, detail: message, model, promptVersion: def.promptVersion });
+    } finally {
+      // Only a run that ended well says what it saved. The final `run` event goes out after this.
+      if (saved && run.status === 'succeeded') {
+        const created = [...saved.createdIds]; const updated = [...saved.changedIds];
+        feed.applied({
+          created, updated, createdCount: created.length, updatedCount: updated.length, removedCount: saved.deleted,
+          sentenceIds: citedBy(ctx, project.id, [...created, ...updated]),
+        });
+      }
+      feed.close();
     }
     ctx.emit(`run:${run.id}`, { ...run });
     ctx.emit(`project:${project.id}:stages`, { stage });

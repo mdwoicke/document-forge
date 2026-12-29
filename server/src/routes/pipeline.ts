@@ -3,11 +3,13 @@
 import type { Request, Response } from 'express';
 import type { Ctx, Register } from '../context.ts';
 import { REVIEW, WRITE } from '../context.ts';
-import type { QuestionData, Run, StageId } from '../../../shared/types.ts';
+import type { Project, QuestionData, Run, StageId } from '../../../shared/types.ts';
+import { RUN_PREVIEW_SSE, runPreviewChannel, type RunPreviewEvent } from '../../../shared/runpreview.ts';
 import { assumedValue, questionState } from '../docs/signals.ts';
 import type { ProviderHub } from '../providers/types.ts';
 import { canRun, PipelineError, STAGE_ORDER, stateOf } from '../pipeline/common.ts';
-import { approveStage, reopenStage, runStage, STAGE_DEFS } from '../pipeline/engine.ts';
+import { approveStage, recoverStuck, reopenStage, runStage, STAGE_DEFS } from '../pipeline/engine.ts';
+import { previewsOf } from '../pipeline/preview.ts';
 import { refuseModel } from '../reqregister/mode.ts';
 import { decideProposal, ensureProposalTable, listProposals, type Proposal } from '../pipeline/proposals.ts';
 import { approveRipple, dismissRipple, ensureRippleTable, getRipple, listRipples, proposeRipple } from '../pipeline/ripple.ts';
@@ -22,6 +24,15 @@ function sendError(ctx: Ctx, res: Response, err: unknown): void {
 function stageParam(req: Request): StageId | undefined {
   const s = String(req.params.stage) as StageId;
   return STAGE_ORDER.includes(s) ? s : undefined;
+}
+
+/** A run of this project. One cut short by a server restart is marked failed first, so it never looks alive to a watcher. */
+function currentRun(ctx: Ctx, project: Project, runId: string): Run | undefined {
+  const found = ctx.repo.getRun(runId);
+  if (!found || found.projectId !== project.id) return undefined;
+  if (found.status !== 'running') return found;
+  recoverStuck(ctx, project.id, found.stage);
+  return ctx.repo.getRun(runId);
 }
 
 /** Load the provider hub lazily, so a providers area that is not ready yet does not break the pipeline routes. */
@@ -89,21 +100,31 @@ export const register: Register = async (app, ctx) => {
 
   app.get('/api/projects/:p/runs/:r', ctx.requireRole(), ctx.h((req, res) => {
     const project = ctx.project(req, res); if (!project) return;
-    const run = ctx.repo.getRun(String(req.params.r));
-    if (!run || run.projectId !== project.id) return ctx.fail(res, 'not-found', 'That run does not exist in this project.');
+    const run = currentRun(ctx, project, String(req.params.r));
+    if (!run) return ctx.fail(res, 'not-found', 'That run does not exist in this project.');
     res.json(run);
   }));
 
   app.get('/api/projects/:p/runs/:r/events', ctx.requireRole(), ctx.h((req, res) => {
     const project = ctx.project(req, res); if (!project) return;
-    const run = ctx.repo.getRun(String(req.params.r));
-    if (!run || run.projectId !== project.id) return ctx.fail(res, 'not-found', 'That run does not exist in this project.');
+    const run = currentRun(ctx, project, String(req.params.r));
+    if (!run) return ctx.fail(res, 'not-found', 'That run does not exist in this project.');
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     const send = (r: Run) => res.write(`event: run\ndata: ${JSON.stringify(r)}\n\n`);
+    let lastSeq = 0;
+    const sendPreview = (e: RunPreviewEvent) => {
+      if (e.seq <= lastSeq) return;
+      lastSeq = e.seq;
+      res.write(`event: ${RUN_PREVIEW_SSE}\ndata: ${JSON.stringify(e)}\n\n`);
+    };
+    // A run that is over: what it drafted (while that is still held), then how it ended.
+    if (run.status !== 'running') { previewsOf(run.id).forEach(sendPreview); send(run); res.end(); return; }
     send(run);
-    if (run.status !== 'running') { res.end(); return; }
+    // Listen before reading what is held, so nothing falls between the two; `seq` drops anything seen twice.
+    const offPreview = ctx.on(runPreviewChannel(run.id), (payload) => sendPreview(payload as RunPreviewEvent));
+    previewsOf(run.id).forEach(sendPreview);
     const ping = setInterval(() => res.write(': keep-alive\n\n'), 15_000);
-    const stop = () => { off(); clearInterval(ping); };
+    const stop = () => { off(); offPreview(); clearInterval(ping); };
     const off = ctx.on(`run:${run.id}`, (payload) => {
       const r = payload as Run;
       send(r);

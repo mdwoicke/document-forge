@@ -22,10 +22,14 @@ import {
   NO_FILTERS, capabilities, changeLine, countedRequirements, deltaLine, filterHoles, filterRequirements, filterStories, filtersFor, holeTiles, idList, isFiltered, leftOut, locate,
   plural, shownLine, statusCounts, statusDetail, statusLook, tabForHole, type Filters, type HoleTile, type TabId,
 } from './trace-logic.ts';
+import { River } from './river/River.tsx';
 import '../../styles/traceability.css';
 
 const PRIORITY: Record<string, string> = { must: 'Must', should: 'Should', could: 'Could', wont: "Won't" };
 const kindOf = (h: Hole) => (h.kind.startsWith('requirement-') ? 'requirement' : h.kind.startsWith('story-') ? 'backlog' : 'test') as 'requirement' | 'backlog' | 'test';
+/** A link may open a tab (?tab=river). A link that also names an item goes to the tab that lists the item. */
+const TAB_IDS: TabId[] = ['matrix', 'river', 'stories', 'holes', 'packages'];
+const tabNamed = (name: string | null): TabId | undefined => TAB_IDS.find((t) => t === name);
 const idNumber = (x: { id: string }) => Number(x.id.replace(/\D/g, ''));
 
 export default function TraceabilityScreen() {
@@ -37,7 +41,8 @@ export default function TraceabilityScreen() {
   const [err, setErr] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [building, setBuilding] = useState(false);
-  const [tab, setTab] = useState<TabId>('matrix');
+  const wanted = tabNamed(params.get('tab'));
+  const [tab, setTab] = useState<TabId>(wanted ?? 'matrix');
   const [f, setF] = useState<Filters>(NO_FILTERS);
   const [leftOpen, setLeftOpen] = useState(false);
   const [marked, setMarked] = useState<string>();
@@ -54,6 +59,8 @@ export default function TraceabilityScreen() {
   useOnGraphChange(() => void load());
 
   const refresh = async () => { setSaid((await load()) ? 'The matrix was worked out again.' : 'The matrix could not be loaded.'); };
+
+  useEffect(() => { if (wanted) setTab(wanted); }, [wanted]);
 
   // a link that names an item: show its row once, with no filter in the way
   useEffect(() => {
@@ -141,13 +148,19 @@ function Matrix({ view, tab, setTab, f: all, setF, leftOpen, setLeftOpen, marked
     if (all.hole && t !== 'holes' && t !== 'packages' && tabForHole(all.hole) !== t) setF({ ...all, hole: undefined });
     setTab(t);
   };
+  // the river's own button goes away with its tab, so the keyboard lands on the tab that opened
+  const seeFromRiver = (kind: HoleKind) => {
+    const to = tabForHole(kind);
+    setF({ ...NO_FILTERS, hole: kind }); setTab(to);
+    requestAnimationFrame(() => document.getElementById(`tm-tab-${to}`)?.focus());
+  };
   const leftRef = useRef<HTMLDetailsElement>(null);
   const showLeftOut = () => {
     toTab('matrix'); setLeftOpen(true);
     setTimeout(() => { const s = leftRef.current?.querySelector('summary'); s?.focus({ preventScroll: true }); s?.scrollIntoView({ block: 'start' }); }, 0);
   };
   const tabs: TabDef<TabId>[] = [
-    { id: 'matrix', label: 'Matrix', count: counted.length }, { id: 'stories', label: 'Stories', count: links.stories.length },
+    { id: 'matrix', label: 'Matrix', count: counted.length }, { id: 'river', label: 'River' }, { id: 'stories', label: 'Stories', count: links.stories.length },
     { id: 'holes', label: 'Holes', count: holes.length, ...(holes.length ? { countTone: 'amber' as const } : {}) }, { id: 'packages', label: 'Review packages', count: view.packages.length },
   ];
   const line = tab === 'matrix' ? shownLine(reqs.length, counted.length, 'requirement', 'requirements')
@@ -204,7 +217,7 @@ function Matrix({ view, tab, setTab, f: all, setF, leftOpen, setLeftOpen, marked
         <Tabs tabs={tabs} value={tab} onChange={toTab} label="Traceability views" idBase="tm" />
         <TabPanel idBase="tm" id={tab}>
           <div className="stack">
-            {tab !== 'packages' && <FilterBar view={view} tab={tab} f={f} all={all} setF={setF} line={line} />}
+            {tab !== 'packages' && tab !== 'river' && <FilterBar view={view} tab={tab} f={f} all={all} setF={setF} line={line} />}
             {tab === 'matrix' && (
               <>
                 <RequirementTable rows={reqs} meanings={meanings} marked={marked} />
@@ -216,6 +229,7 @@ function Matrix({ view, tab, setTab, f: all, setF, leftOpen, setLeftOpen, marked
                 )}
               </>
             )}
+            {tab === 'river' && <River view={view} onSee={seeFromRiver} />}
             {tab === 'stories' && <StoryTable rows={stories} holes={holes} marked={marked} empty={ready.backlog ? 'No story matches these filters.' : 'The backlog has not been generated yet, so there are no stories to show.'} />}
             {tab === 'holes' && <HoleLists holes={shownHoles} view={view} f={f} marked={marked} />}
             {tab === 'packages' && <Packages view={view} canBuild={canBuild} role={role} building={building} onBuild={onBuild} />}

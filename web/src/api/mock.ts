@@ -160,7 +160,8 @@ const RUN_NOTES: Record<string, string[]> = {
   understand: ['Reading 33 sentences from the primary document', 'Drafting requirements for File receipt', 'Drafting requirements for Validation', 'Drafting requirements for Loading', 'Drafting requirements for Acknowledgement', 'Drafting requirements for Exceptions and Reporting', 'Checking every requirement has a citation', 'Keeping 1 human-edited requirement and proposing a diff beside it'],
   quality: ['Scoring ambiguity', 'Scoring testability', 'Scoring completeness', 'Looking for conflicts and duplicates', 'Writing questions for named roles'],
 };
-export function mockRunEvents(p: string, runId: string, onEvent: (e: RunEvent) => void): () => void {
+// `_watch`: the offline preview sends no previews yet (the run-watch web builder may add them).
+export function mockRunEvents(p: string, runId: string, onEvent: (e: RunEvent) => void, _watch?: import('./contract.ts').RunWatcher): () => void {
   const run = db.runs.get(runId);
   if (!run) { onEvent({ type: 'error', run: { id: runId } as Run, message: 'That run no longer exists.' }); return () => {}; }
   const notes = RUN_NOTES[run.stage] ?? ['Working'];

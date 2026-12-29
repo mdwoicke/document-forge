@@ -317,7 +317,7 @@ export function CoverageMap({ projectKey, compact, onChanged }: { projectKey: st
                     <div className="row wrap">
                       {fix === 'story' && <Button size="sm" variant="primary" icon="plus" onClick={() => draftStory(i)} disabled={busy === `${i.reqId}:story`} disabledReason={editReason}>Draft a story</Button>}
                       {fix === 'tests' && <Button size="sm" variant="primary" icon="plus" onClick={() => draftTests(i)} disabled={busy === `${i.reqId}:tests`} disabledReason={editReason}>Draft tests</Button>}
-                      {fix === 'results' && <Button size="sm" icon="arrowRight" onClick={() => { setOpen(undefined); nav(`/p/${projectKey}/tests?item=${encodeURIComponent(i.tests[0])}`); }}>Open its tests</Button>}
+                      {fix === 'results' && <Button size="sm" icon="arrowRight" data-move-id={i.tests[0]} data-move-title="" onClick={() => { setOpen(undefined); nav(`/p/${projectKey}/tests?item=${encodeURIComponent(i.tests[0])}`); }}>Open its tests</Button>}
                       <Button size="sm" variant="ghost" onClick={() => openReq(i.reqId)}>Open requirement</Button>
                       <Button size="sm" variant="ghost" icon="thread" onClick={() => traceReq(i.reqId)}>Trace</Button>
                     </div>

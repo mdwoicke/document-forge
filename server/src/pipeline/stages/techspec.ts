@@ -219,6 +219,20 @@ export const techspecStage: StageDef<TechspecOutput, TechspecInput> = {
     return { docHash: docHashOf(ctx, pid), chunks };
   },
   heuristic: (chunk) => heuristicTechspec(chunk.input),
+  preview(chunk, output) {
+    const kindOf = new Map(chunk.input.slice.map((n) => [n.id, n.kind] as const));
+    const named = new Set<string>();
+    const add = (refs: string[]) => { for (const r of refs) { const id = r.trim().toUpperCase(); if (kindOf.has(id)) named.add(id); } };
+    for (const b of output.blocks) {
+      add(b.refs);
+      if (b.kind === 'list') for (const it of b.items ?? []) add(it.refs);
+      if (b.kind === 'table' && b.columns?.length) for (const row of b.rows ?? []) add(row.refs);
+    }
+    // The requirements it names; a section that names only design items is still not an assumption, so it lists those.
+    const reqs = [...named].filter((id) => kindOf.get(id) === 'requirement');
+    return [{ kind: 'section', title: output.heading || chunk.input.heading, fromIds: reqs.length ? reqs : [...named] }];
+  },
+  reads: (chunk) => ({ label: `the section "${chunk.input.heading}"`, sentenceIds: [], itemIds: chunk.input.slice.filter((n) => n.kind === 'requirement').map((n) => n.id) }),
   apply(w, results) {
     for (const { chunk, output } of results) {
       const key = chunk.input.sectionKey;

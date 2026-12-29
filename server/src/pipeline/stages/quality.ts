@@ -5,6 +5,7 @@ import type { GraphNode, QualityScore, QuestionData, RequirementData, RiskData }
 import { docHashOf, emptyRefs, PipelineError, reqLine, requirements, similarity, type Chunk, type PlanEnv, type StageDef } from '../common.ts';
 import { heuristicQuality } from '../heuristics.ts';
 import { docHeader, loadDocs, renderSentences, type DocSlice } from '../payload.ts';
+import { requirementSpan } from '../preview.ts';
 
 export const promptVersion = 'quality@3';
 export const task = 'quality';
@@ -154,6 +155,20 @@ export const qualityStage: StageDef<QualityOutput, QualityInput> = {
     return { docHash, chunks };
   },
   heuristic: (chunk) => heuristicQuality(chunk.input),
+  // Scores change requirements that are already saved, so they are not drafts. The gap branches follow `apply`.
+  preview: (_chunk, output) => [
+    ...output.questions.map((q) => ({ kind: 'question' as const, title: q.question, cites: q.cites, fromIds: q.relatedIds })),
+    ...output.gaps.map((g) => {
+      const base = { cites: g.cites, fromIds: g.relatedIds };
+      if (g.answeredInSources?.trim()) return { ...base, kind: 'question' as const, title: g.question };
+      if (g.proposedAssumption && !g.blocking) return { ...base, kind: 'risk' as const, title: `Assumption: ${g.proposedAssumption}`, forceAssumption: true };
+      return { ...base, kind: 'question' as const, title: g.question, forceAssumption: true };
+    }),
+  ],
+  reads: (chunk) => {
+    const ids = chunk.input.requirements.map((r) => r.id);
+    return { label: requirementSpan(ids), sentenceIds: [], itemIds: ids };
+  },
   apply(w, results, env) {
     const repo = env.ctx.repo;
     const pid = env.project.id;

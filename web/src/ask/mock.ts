@@ -79,7 +79,7 @@ export const clear = async (projectKey: string) => { await wait(120); kept[proje
 /** The stream as the server sends it, cut at awkward places. A question with "break" in it ends in an error, "drop" ends with no answer. */
 export function answer(key: string, body: AskRequest, signal: AbortSignal): ReadableStream<Uint8Array> {
   const enc = new TextEncoder();
-  const instant = !!body.suggestionId;
+  const instant = !!body.suggestionId && !body.about;
   const offline = !!localStorage.getItem('ask.mock.offline');
   return new ReadableStream<Uint8Array>({
     async start(c) {
@@ -99,7 +99,7 @@ export function answer(key: string, body: AskRequest, signal: AbortSignal): Read
         followUps: ['Which requirements have no test?', 'What are the top risks?', 'Who decides whether a held file is loaded?'], mode: instant ? 'instant' : offline ? 'fallback' : 'model', ...(instant || offline ? {} : { model: 'Claude' }),
         sources: ['Stages and approvals (11 stages)', 'Item counts (186 items)', 'Latest test run (48 results)'], durationMs: instant ? 14 : Date.now() - started, at, ...(offline && !instant ? { notice: 'No model is connected, so this shows the data closest to your question.' } : {}),
       };
-      const userTurn: AskTurn = { id: `u-${id}`, role: 'user', text: body.question, at };
+      const userTurn: AskTurn = { id: `u-${id}`, role: 'user', text: body.question, ...(body.about ? { about: body.about } : {}), at };
       const assistantTurn: AskTurn = { id: `a-${id}`, role: 'assistant', answer: a, at };
       kept[key] = [...(kept[key] ?? []), userTurn, assistantTurn]; keep();
       send({ type: 'answer', answer: a, userTurn, assistantTurn });

@@ -8,10 +8,10 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { StageId } from '@shared/types.ts';
 
-export type ProjectScreenId = StageId | 'change' | 'governance' | 'share' | 'home' | 'storyboard' | 'decisions' | 'traceability' | 'objectives' | 'questions' | 'register';
+export type ProjectScreenId = StageId | 'change' | 'governance' | 'share' | 'home' | 'storyboard' | 'decisions' | 'traceability' | 'objectives' | 'questions' | 'register' | 'rewind' | 'playground' | 'tradedesk' | 'quickfire';
 /** Project screens that are not stages (each has its own route under #/p/KEY). */
-export const OTHER_SCREENS = ['change', 'governance', 'share', 'home', 'storyboard', 'decisions', 'traceability', 'objectives', 'questions', 'register'] as const;
-export const OTHER_SCREEN_TITLE: Record<(typeof OTHER_SCREENS)[number], string> = { change: 'Change', governance: 'Governance', share: 'Share', home: 'Home', storyboard: 'Storyboard', decisions: 'Decisions', traceability: 'Traceability', objectives: 'Objectives', questions: 'Questions', register: 'Register' };
+export const OTHER_SCREENS = ['change', 'governance', 'share', 'home', 'storyboard', 'decisions', 'traceability', 'objectives', 'questions', 'register', 'rewind', 'playground', 'tradedesk', 'quickfire'] as const;
+export const OTHER_SCREEN_TITLE: Record<(typeof OTHER_SCREENS)[number], string> = { change: 'Change', governance: 'Governance', share: 'Share', home: 'Home', storyboard: 'Storyboard', decisions: 'Decisions', traceability: 'Traceability', objectives: 'Objectives', questions: 'Questions', register: 'Register', rewind: 'Rewind', playground: 'Rule playground', tradedesk: 'Scope trading desk', quickfire: 'Quick-fire cards' };
 
 export interface ScreenDef {
   load: () => Promise<{ default: ComponentType }>;
@@ -48,6 +48,14 @@ export const projectScreens: Partial<Record<ProjectScreenId, ScreenDef>> = {
   questions:  { load: () => import('./questions/QuestionsScreen.tsx'), allowWhenLocked: true },
   // the requirements register lane: register rows kept word for word, from the sheet to the Jira file and feature forms
   register:   { load: () => import('./register/RegisterScreen.tsx'), allowWhenLocked: true },
+  // the project as it stood at an earlier moment, and played forward from Intake to now (read-only)
+  rewind:     { load: () => import('./rewind/RewindScreen.tsx'), allowWhenLocked: true },
+  // a made-up member against the confirmed rules: move a value and watch the outcome flip, with clashing rules lit
+  playground: { load: () => import('./playground/PlaygroundScreen.tsx'), allowWhenLocked: true },
+  // requirements either side of the go-live line, the odds of the committed date, and a record of what was traded
+  tradedesk:  { load: () => import('./tradedesk/TradeDeskScreen.tsx'), allowWhenLocked: true },
+  // vague requirements and open questions settled one card at a time, by picking between two worked examples
+  quickfire:  { load: () => import('./quickfire/QuickFireScreen.tsx'), allowWhenLocked: true },
 };
 
 export interface SettingsSection { id: string; label: string; adminOnly: boolean; load: () => Promise<{ default: ComponentType }> }

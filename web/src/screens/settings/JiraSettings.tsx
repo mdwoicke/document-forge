@@ -74,7 +74,7 @@ function SiteForm({ projectKey, projects, onProject }: { projectKey?: string; pr
   const dirty = site !== (cur.site ?? '') || email !== (cur.email ?? '');
   const readOnly = admin ? undefined : 'Only an admin can change the Jira site.';
   return (
-    <div className="card card-pad stack">
+    <div className="card card-pad stack" data-present-cover>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
         <Field label="Jira site" htmlFor="jira-site" hint="For example https://your-team.atlassian.net. Every project pushes to this site." error={siteErr}>
           <input id="jira-site" className="input" value={site} onChange={(e) => setSite(e.target.value)} placeholder="https://your-team.atlassian.net" spellCheck={false} disabled={!!readOnly} title={readOnly} />

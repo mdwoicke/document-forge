@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { Ctx } from '../context.ts';
 import type { Project, StageId, StageState, GraphNode, Sentence, SourceDoc } from '../../../shared/types.ts';
 import type { Writer } from './writer.ts';
+import type { PartReads, RawDraft } from './preview.ts';
 
 export const STAGE_ORDER: StageId[] = [
   'intake', 'understand', 'quality', 'design', 'backlog', 'tests', 'documents', 'plan', 'jira', 'automation', 'progress',
@@ -141,6 +142,10 @@ export interface StageDef<T = any, I = any> {
   apply(w: Writer, results: { chunk: Chunk<I>; output: T }[], env: PlanEnv): void;
   /** Which existing nodes this stage regenerates (and may delete). Default: nodes whose `stage` is this stage. */
   owns?(n: GraphNode): boolean;
+  /** What a part's answer holds, for the preview. Pure. Lists the items `apply` would put, before merging. */
+  preview?(chunk: Chunk<I>, output: T): RawDraft[];
+  /** What a part reads, for the preview. */
+  reads?(chunk: Chunk<I>): PartReads;
 }
 
 // ---------- document helpers ----------

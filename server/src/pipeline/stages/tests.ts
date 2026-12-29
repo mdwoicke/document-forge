@@ -5,6 +5,7 @@ import type { BacklogData, DataElementData, GraphNode, RequirementData, TestData
 import { byIdOrder, docHashOf, emptyRefs, PipelineError, requirements, type Chunk, type PlanEnv, type StageDef } from '../common.ts';
 import { existingItemsBlock, requirementBlock } from '../payload.ts';
 import { heuristicTests } from '../heuristics.ts';
+import { requirementSpan } from '../preview.ts';
 
 export const promptVersion = 'tests@2';
 export const task = 'tests';
@@ -118,6 +119,11 @@ export const testsStage: StageDef<TestsOutput, TestsInput> = {
     return { docHash: docHashOf(ctx, pid), chunks };
   },
   heuristic: (chunk) => heuristicTests(chunk.input),
+  preview: (_chunk, output) => output.tests.map((t) => ({ kind: 'test', title: t.title, fromIds: t.requirementIds })),
+  reads: (chunk) => {
+    const ids = chunk.input.requirements.map((r) => r.id);
+    return { label: requirementSpan(ids), sentenceIds: [], itemIds: ids };
+  },
   apply(w, results) {
     for (const { chunk, output } of results) {
       for (const t of output.tests) {

@@ -1,6 +1,7 @@
 // Command palette (Ctrl+K): go to any stage, screen or document; find any item by id or text; run the
 // current screen's actions and the global ones.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRailFolded, useSourceFolded } from '../present/store.ts';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { DocMeta, GraphNode } from '@shared/types.ts';
 import { api } from '../api/client.ts';
@@ -38,6 +39,9 @@ function PaletteBody() {
     return () => clearTimeout(t);
   }, [q, key]);
 
+  // while presenting, the panels follow the presentation's own folded state, not the saved one
+  const sourceFolded = useSourceFolded();
+  const railFolded = useRailFolded();
   const cmds = useMemo<Cmd[]>(() => {
     const out: Cmd[] = [];
     for (const a of Object.values(ui.actions)) if (!a.id.startsWith('source.')) out.push({ id: `a-${a.id}`, group: 'Actions', label: a.label, hint: a.hint, icon: a.id === 'approve' ? 'check' : 'play', disabled: a.disabledReason, run: a.run });
@@ -59,13 +63,13 @@ function PaletteBody() {
     out.push({ id: 'g-settings', group: 'Go to', label: 'Settings', icon: 'gear', run: () => nav('/settings') });
     if (key) for (const d of docTypes) out.push({ id: `d-${d.type}`, group: 'Documents', label: d.title, hint: d.group, icon: 'doc', run: () => nav(`/p/${key}/documents/${d.type}`) });
     out.push({ id: 'x-theme', group: 'Actions', label: `Switch to the ${ui.theme === 'dark' ? 'light' : 'dark'} theme`, icon: ui.theme === 'dark' ? 'sun' : 'moon', run: ui.toggleTheme });
-    if (key) out.push({ id: 'x-source', group: 'Actions', label: ui.sourceFolded ? 'Open the source panel' : 'Fold the source panel', hint: ']', icon: 'panelRight', run: () => ui.toggleSource() });
-    if (key) out.push({ id: 'x-rail', group: 'Actions', label: ui.railCollapsed ? 'Expand the stage list' : 'Collapse the stage list', hint: '[', icon: 'panelLeft', run: () => ui.toggleRail() });
+    if (key) out.push({ id: 'x-source', group: 'Actions', label: sourceFolded ? 'Open the source panel' : 'Fold the source panel', hint: ']', icon: 'panelRight', run: () => ui.toggleSource() });
+    if (key) out.push({ id: 'x-rail', group: 'Actions', label: railFolded ? 'Expand the stage list' : 'Collapse the stage list', hint: '[', icon: 'panelLeft', run: () => ui.toggleRail() });
     if (useTrace.getState().focusId) out.push({ id: 'x-clear', group: 'Actions', label: 'Clear the trace', hint: 'Esc', icon: 'close', run: () => useTrace.getState().clear() });
     out.push({ id: 'x-help', group: 'Actions', label: 'Keyboard shortcuts', hint: '?', icon: 'keyboard', run: () => ui.set({ helpOpen: true }) });
     out.push({ id: 'x-out', group: 'Actions', label: 'Sign out', icon: 'logout', run: () => void useSession.getState().logout() });
     return out;
-  }, [ui.actions, ui.theme, ui.sourceFolded, ui.railCollapsed, key, docTypes, back.target?.name, back.run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ui.actions, ui.theme, sourceFolded, railFolded, key, docTypes, back.target?.name, back.run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ql = q.trim().toLowerCase();
   const shown: Cmd[] = [
@@ -95,7 +99,7 @@ function PaletteBody() {
             const head = c.group !== lastGroup ? (lastGroup = c.group) : null;
             return [
               head && <li key={`g-${c.group}`} className="grp eyebrow" role="presentation">{head}</li>,
-              <li key={c.id} id={`pal-${c.id}`} role="option" aria-selected={k === i} aria-disabled={!!c.disabled} onMouseEnter={() => setI(k)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)}>
+              <li key={c.id} id={`pal-${c.id}`} role="option" data-move-id={c.group === 'Items' ? c.id.slice(2) : undefined} data-move-title={c.group === 'Items' ? c.label.slice(c.id.length) : undefined} aria-selected={k === i} aria-disabled={!!c.disabled} onMouseEnter={() => setI(k)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)}>
                 <Icon name={c.icon} /><span className="lbl">{c.label}</span>{c.disabled ? <span className="hint">{c.disabled.length > 48 ? 'not allowed' : c.disabled}</span> : c.hint && <span className="hint">{c.hint}</span>}
               </li>,
             ];

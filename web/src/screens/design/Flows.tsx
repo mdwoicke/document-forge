@@ -183,11 +183,11 @@ function FlowCard({ f, reqIds, projectKey, drafts, onDrawn, fp, pinsErr, pinsLoa
             <thead><tr><th scope="col">Step</th>{showPins && <th scope="col">Pin</th>}<th scope="col">Lane</th><th scope="col">What happens</th><th scope="col">Change</th><th scope="col">Then</th></tr></thead>
             <tbody>
               {f.data.steps.map((s, i) => (
-                <tr key={s.id} className={s.kind === 'error' ? 'row-error' : undefined}>
+                <tr key={s.id} data-flow-step={flowNodeId(s.id)} className={s.kind === 'error' ? 'row-error' : undefined}>
                   <td className="num">{i + 1}</td>
                   {showPins && <td className="num">{pinOf.has(s.id) ? <span className={`pin-cell ${fp?.pins.find((p) => p.stepId === s.id)?.amber ? 'amber' : ''}`}>{pinOf.get(s.id)}</span> : <span className="sr-only">none</span>}</td>}
                   <td><span className="small">{s.lane}</span> <span className="xsmall muted">{s.laneType}</span></td>
-                  <td><span className="small">{s.kind === 'decision' ? 'Decision: ' : s.kind === 'error' ? 'Error: ' : s.kind === 'start' ? 'Start: ' : s.kind === 'end' ? 'End: ' : ''}{s.label}</span></td>
+                  <td><span className="small" data-step-label="">{s.kind === 'decision' ? 'Decision: ' : s.kind === 'error' ? 'Error: ' : s.kind === 'start' ? 'Start: ' : s.kind === 'end' ? 'End: ' : ''}{s.label}</span></td>
                   <td><ChangeMark c={s.change} /></td>
                   <td className="small">{s.next.length ? s.next.map((n) => `${n.label ? `${n.label}: ` : ''}step ${f.data.steps.indexOf(byId.get(n.to)!) + 1}`).join('; ') : <span className="muted">ends</span>}</td>
                 </tr>

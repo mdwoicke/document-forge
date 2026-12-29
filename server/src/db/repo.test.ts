@@ -239,3 +239,60 @@ describe('settings and secrets', () => {
     expect(() => repo.setSecret('bad name!', 'x')).toThrow(/secret name/);
   });
 });
+
+describe('recording for Project rewind', () => {
+  type R = Record<string, any>;
+  const tombs = (pid: string) => db.prepare('select * from node_tombstones where project_id = ? order by seq').all(pid) as R[];
+  const log = (pid: string) => (db.prepare('select * from edge_history where project_id = ? order by seq').all(pid) as R[]).map((r) => `${r.op} ${r.from_id} ${r.type} ${r.to_id}`);
+
+  test('a deleted item leaves its last state and its own revisions, and a reused number leaves its own', () => {
+    const p = repo.createProject({ name: 'Rewind Tombstones' }, 'u1');
+    const a = repo.createNode(p.id, { kind: 'requirement', title: 'First holder', data: req('A'), stage: 'understand' }, 'u1');
+    repo.updateNode(p.id, a.id, { title: 'First holder, reworded' }, 'u2');
+    repo.deleteNode(p.id, a.id);
+    const [t] = tombs(p.id);
+    expect(t).toMatchObject({ id: a.id, created_at: a.createdAt });
+    expect(t.deleted_at >= a.createdAt).toBe(true);
+    expect(JSON.parse(t.snapshot)).toMatchObject({ title: 'First holder, reworded', rev: 2 });
+    expect(JSON.parse(t.revisions).map((h: R) => [h.rev, h.by, h.snapshot.title])).toEqual([[1, 'u2', 'First holder']]);
+    // the snapshot column of node_history is untouched, and deleting something that is not there records nothing
+    expect(repo.nodeHistory(p.id, a.id)).toHaveLength(1);
+    repo.deleteNode(p.id, 'REQ-999');
+    expect(tombs(p.id)).toHaveLength(1);
+    const until = Date.now() + 3; while (Date.now() < until) { /* a later millisecond, as a real regeneration has */ }
+    const again = repo.createNode(p.id, { kind: 'requirement', title: 'Second holder', data: req('B'), stage: 'understand' }, 'u1');
+    expect(again.id).toBe(a.id);
+    repo.deleteNode(p.id, a.id);
+    expect(tombs(p.id).map((x) => JSON.parse(x.snapshot).title)).toEqual(['First holder, reworded', 'Second holder']);
+    expect(JSON.parse(tombs(p.id)[1].revisions)).toEqual([]);
+  });
+
+  test('links are noted once when made and once when removed, by hand or with their item', () => {
+    const p = repo.createProject({ name: 'Rewind Links' }, 'u1');
+    const mk = (title: string) => repo.createNode(p.id, { kind: 'requirement', title, data: req(title), stage: 'understand' }, 'u1').id;
+    const [a, b, c] = [mk('A'), mk('B'), mk('C')];
+    const e = repo.addEdge(p.id, a, b, 'conflicts');
+    repo.addEdge(p.id, a, b, 'conflicts', 'a note'); // already there: no second row
+    repo.addEdge(p.id, b, c, 'duplicates');
+    repo.removeEdge(p.id, 'no-such-link');
+    repo.removeEdge(p.id, e.id);
+    repo.deleteNode(p.id, c);
+    expect(log(p.id)).toEqual([`add ${a} conflicts ${b}`, `add ${b} duplicates ${c}`, `remove ${a} conflicts ${b}`, `remove ${b} duplicates ${c}`]);
+    const [add, , rem] = db.prepare('select * from edge_history where project_id = ? order by seq').all(p.id) as R[];
+    expect(rem.edge_id).toBe(add.edge_id);
+    expect(rem.created_at).toBe(add.at);
+  });
+
+  test('a rolled back change records nothing, and deleting the project clears both tables', () => {
+    const p = repo.createProject({ name: 'Rewind Rollback' }, 'u1');
+    const a = repo.createNode(p.id, { kind: 'requirement', title: 'A', data: req('A'), stage: 'understand' }, 'u1').id;
+    expect(() => repo.transaction(() => { repo.addEdge(p.id, a, a, 'conflicts'); repo.deleteNode(p.id, a); throw new Error('stop'); })).toThrow('stop');
+    expect(repo.node(p.id, a)).toBeDefined();
+    expect([tombs(p.id).length, log(p.id).length]).toEqual([0, 0]);
+    repo.addEdge(p.id, a, a, 'conflicts');
+    repo.deleteNode(p.id, a);
+    expect([tombs(p.id).length, log(p.id).length]).toEqual([1, 2]);
+    repo.deleteProject(p.id);
+    expect([tombs(p.id).length, log(p.id).length]).toEqual([0, 0]);
+  });
+});

@@ -18,7 +18,7 @@ export const REAL_PROVIDERS: ProviderFactories = { claude: (ctx) => makeCliSkill
 export class AskAborted extends Error { constructor() { super('The question was cancelled.'); } }
 
 export interface ModelChoice { provider?: Provider; label?: string; notice?: string }
-export interface ModelCall<T> { task: 'ask-plan' | 'ask-answer'; promptVersion: string; system: string; user: string; schema: z.ZodType<T>; maxTokens: number; signal: AbortSignal }
+export interface ModelCall<T> { task: 'ask-plan' | 'ask-answer' | 'ruleplay-draft' | 'quickfire-draft'; promptVersion: string; system: string; user: string; schema: z.ZodType<T>; maxTokens: number; signal: AbortSignal }
 export interface ModelAccess {
   choose(): Promise<ModelChoice>;
   call<T>(provider: Provider, c: ModelCall<T>): Promise<{ output: T; model: string }>;

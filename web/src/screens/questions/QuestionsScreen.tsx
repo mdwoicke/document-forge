@@ -18,6 +18,7 @@ import { can, useRole, useSession } from '../../store/session.ts';
 import { useTrace } from '../../store/trace.ts';
 import { toast, useUi } from '../../store/ui.ts';
 import { readRole } from '../home/home-logic.ts';
+import { QuickFireButton } from '../quickfire/QuickFireButton.tsx';
 import { PREVIEW, questionsApi } from './questions-api.ts';
 import {
   ALL, countsText, filterTile, groupsOf, itemsOf, oldestText, parseDays, pickRole, roleOption, roleParam, summaryText, tiles, viewOf, type Group, type TileId, type View,
@@ -124,6 +125,7 @@ export default function QuestionsScreen() {
       <PageHead title="Questions" lede={LEDE} actions={(
         <>
           <span className="xsmall muted" data-testid="qq-time">Worked out at {timeText(data.generatedAt)}</span>
+          <QuickFireButton projectKey={key} stamp={data.generatedAt} />
           <Button icon="refresh" onClick={reload}>Reload</Button>
         </>
       )} />

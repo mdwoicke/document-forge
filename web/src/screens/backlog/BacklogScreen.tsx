@@ -9,6 +9,7 @@ import { useProject, useStage } from '../../store/project.ts';
 import { can, useRole, whyNot } from '../../store/session.ts';
 import { toast } from '../../store/ui.ts';
 import { useTrace } from '../../store/trace.ts';
+import { useSpotlight } from '../../showme/store.ts';
 import { Button, Callout, Field, PageHead, Segmented, Stat, Tag, plural } from '../../components/primitives.tsx';
 import { Drawer } from '../../components/Dialog.tsx';
 import { Icon } from '../../components/Icon.tsx';
@@ -337,6 +338,12 @@ function Tree({ m, settings, filters, sel, onSelect }: { m: Model; settings?: Pr
     if (!sel) return;
     setOpen((o) => { let p = m.parent.get(sel); const n = new Set(o); let changed = false; while (p) { if (!n.has(p)) { n.add(p); changed = true; } p = m.parent.get(p); } return changed ? n : o; });
   }, [sel, m]);
+  // "Show me" on an Ask Forge answer: open what holds the lit items
+  const spot = useSpotlight((s) => s.ids);
+  useEffect(() => {
+    if (!spot.length) return;
+    setOpen((o) => { const n = new Set(o); for (const id of spot) for (let p = m.parent.get(id); p; p = m.parent.get(p)) n.add(p); return n.size === o.size ? o : n; });
+  }, [spot, m]);
   const focusRow = (id: string) => requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-tree-id="${CSS.escape(id)}"]`)?.focus());
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

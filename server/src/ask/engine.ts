@@ -9,11 +9,13 @@ import type { AskAnswer, AskBlock, AskCategory, AskEvent, AskRequest, AskSuggest
 import type { AskEnv, AskParams, Dataset, DatasetResult, Recipe } from './types.ts';
 import { asItem, clip, items, text } from './lib.ts';
 import { AskAborted, BUSY_SERVER, NO_MODEL_NOTICE, type ModelAccess } from './model.ts';
-import { answerUser, ANSWER_SYSTEM, ASK_ANSWER_VERSION, ASK_PLAN_VERSION, HISTORY_PAIRS, MAX_PICKS, PLAN_SYSTEM, planSchema, planUser, writeSchema, type AskPlan } from './prompts.ts';
+import { aboutText, answerUser, ANSWER_SYSTEM, ASK_ANSWER_VERSION, ASK_PLAN_VERSION, HISTORY_PAIRS, MAX_PICKS, PLAN_SYSTEM, planSchema, planUser, writeSchema, type AskPlan } from './prompts.ts';
 import { projectProfile } from './profile.ts';
 import { capVisual, checkDraft, cleanFollowUps, cleanText, normalise } from './validate.ts';
 
 export const SEARCH_ID = 'search.everything';
+/** Read for every item a question is about, whatever the model picks: the items in full, and what they link to. */
+export const ABOUT_IDS = ['items.detail', 'trace.item'];
 export const MAX_DATASET_CHARS = 16_000;
 export const MAX_TOTAL_CHARS = 110_000;
 const STARTERS = 6;
@@ -59,8 +61,9 @@ export function suggestions(env: AskEnv, recipes: Recipe[]): Pick<AskSuggestions
   };
 }
 
-/** The ready-made question this request names, or types out word for word. */
+/** The ready-made question this request names, or types out word for word. A question about something in particular is never one. */
 export function recipeFor(env: AskEnv, request: AskRequest, recipes: Recipe[]): Recipe | undefined {
+  if (request.about) return undefined;
   const asked = normalise(request.question);
   const r = (request.suggestionId ? recipes.find((x) => x.id === request.suggestionId) : undefined) ?? recipes.find((x) => normalise(x.question) === asked);
   return r && usable(r, env) ? r : undefined;
@@ -70,7 +73,7 @@ export function recipeFor(env: AskEnv, request: AskRequest, recipes: Recipe[]): 
 
 export async function answer(env: AskEnv, request: AskRequest, history: AskTurn[], hooks: Hooks, deps: Registries & { model: ModelAccess }): Promise<AskAnswer> {
   const t0 = performance.now();
-  const question = request.question;
+  const { question, about } = request;
   const finish = (a: Pick<AskAnswer, 'blocks' | 'mode'> & Partial<AskAnswer>): AskAnswer => ({
     id: randomUUID(), question, refs: [], followUps: [], sources: [], ...a, durationMs: Math.round(performance.now() - t0), at: new Date().toISOString(),
   });
@@ -103,16 +106,26 @@ export async function answer(env: AskEnv, request: AskRequest, history: AskTurn[
   }
 
   const datasets = deps.datasets.filter((d) => usable(d, env));
-  /** No model: show what a search finds, or say plainly that nothing can be shown. */
+  const aboutPicks: CleanPick[] = about?.ids?.length ? ABOUT_IDS.flatMap((id) => { const dataset = datasets.find((d) => d.id === id); return dataset ? [{ dataset, params: { ids: about.ids } }] : []; }) : [];
+  const searchWords = about?.text ? clip(about.text, 300) : question;
+  /** No model: show the item asked about, or what a search finds, or say plainly that nothing can be shown. */
   const fallback = async (notice: string, already: DatasetResult[] = []): Promise<AskAnswer> => {
-    const small = smallTalk(question);
+    const small = about ? undefined : smallTalk(question);
     if (small) return finish({ mode: 'fallback', blocks: [text(small)], followUps: askNext(), notice });
     let read = already.filter((d) => !d.empty && Object.keys(d.visuals ?? {}).length > 0);
     let searched = false;
+    if (aboutPicks.length) {
+      if (!read.length) read = (await readPicks(env, aboutPicks, stopIfClosed)).read.map((r) => r.result);
+      const known = about!.ids!.filter((id) => { const n = env.ctx.repo.node(env.project.id, id); return n && n.status !== 'retired'; });
+      const shown = read.filter((d) => !d.empty);
+      const blocks = shown.flatMap((d, i) => Object.values(d.visuals ?? {}).slice(0, i ? 2 : 4)).slice(0, 6).map(capVisual);
+      const lead = known.length && blocks.length ? `Here is ${sentenceList(known)} and what ${known.length === 1 ? 'it links' : 'they link'} to.` : `I could not find ${sentenceList(about!.ids!)} in this project. It may have been removed.`;
+      return finish({ mode: 'fallback', blocks: [text(lead), ...(known.length ? blocks : [])], refs: uniqueRefs(shown.flatMap((d) => d.refs ?? [])), followUps: nearest(), sources: [...new Set(shown.map((d) => d.label))], notice });
+    }
     if (!read.length) {
       searched = true;
       const search = datasets.find((d) => d.id === SEARCH_ID);
-      try { if (search) read = [solid(await search.run(env, { q: question }))]; } catch (e) { warn(SEARCH_ID, e); }
+      try { if (search) read = [solid(await search.run(env, { q: searchWords }))]; } catch (e) { warn(SEARCH_ID, e); }
       stopIfClosed();
     }
     const found = read.filter((d) => !d.empty);
@@ -122,8 +135,8 @@ export async function answer(env: AskEnv, request: AskRequest, history: AskTurn[
       const nodes = found.flatMap((d) => d.refs ?? []).map((r) => env.ctx.repo.node(env.project.id, r.id)).filter((n) => !!n);
       if (nodes.length) blocks = [items(nodes.map((n) => asItem(n)))];
     }
-    const lead = !blocks.length ? 'I could not find anything in this project that matches your question. Try a shorter question with the words you expect to see, or press one of the ready-made questions.'
-      : searched ? 'Here is what I found in the project that matches your words.' : 'Here is the information I had read for your question.';
+    const lead = !blocks.length ? about?.text ? 'I could not find anything in this project that matches the words you selected. Try selecting fewer words, or type a question.' : 'I could not find anything in this project that matches your question. Try a shorter question with the words you expect to see, or press one of the ready-made questions.'
+      : searched ? `Here is what I found in the project that matches ${about?.text ? 'the words you selected' : 'your words'}.` : 'Here is the information I had read for your question.';
     return finish({ mode: 'fallback', blocks: [text(lead), ...blocks], refs: uniqueRefs(found.flatMap((d) => d.refs ?? [])), followUps: nearest(), sources: read.map((d) => d.label), notice });
   };
 
@@ -134,28 +147,29 @@ export async function answer(env: AskEnv, request: AskRequest, history: AskTurn[
 
   const profile = projectProfile(env);
   const past = history.slice(-HISTORY_PAIRS * 2);
+  const aboutLines = aboutText(about, (id) => { const n = env.ctx.repo.node(env.project.id, id); return n && n.status !== 'retired' ? n.title : undefined; });
   let read: ReadItem[] = [];
   try {
     hooks.status('plan', 'Working out what to look at');
     const plan = (await deps.model.call(provider, {
       task: 'ask-plan', promptVersion: ASK_PLAN_VERSION, system: PLAN_SYSTEM, schema: planSchema, maxTokens: 4000, signal: hooks.signal,
-      user: planUser({ profile, datasets, history: past, question }),
+      user: planUser({ profile, datasets, history: past, question, about: aboutLines }),
     }));
-    if (plan.output.intent !== 'data') {
+    if (plan.output.intent !== 'data' && !about) {
       const reply = cleanText(plan.output.reply ?? '', 1200) || (plan.output.intent === 'chat' ? WHAT_I_DO : NOT_THIS_PROJECT);
       return finish({ mode: 'model', model: plan.model, blocks: [text(reply)], followUps: askNext() });
     }
 
-    const picks = cleanPicks(plan.output.picks, datasets);
-    if (!picks.length) { const s = datasets.find((d) => d.id === SEARCH_ID); if (s) picks.push({ dataset: s, params: { q: question } }); }
-    if (picks.length) hooks.status('read', `Reading ${sentenceList([...new Set(picks.map((p) => (p.dataset.id === SEARCH_ID ? 'everything that matches your words' : lower(p.dataset.title))))])}`);
+    const picks = [...aboutPicks, ...cleanPicks(plan.output.picks, datasets).filter((p) => !aboutPicks.some((a) => sameAbout(a, p)))].slice(0, MAX_PICKS);
+    if (!picks.length) { const s = datasets.find((d) => d.id === SEARCH_ID); if (s) picks.push({ dataset: s, params: { q: searchWords } }); }
+    if (picks.length) hooks.status('read', `Reading ${sentenceList([...new Set(picks.map((p) => (p.dataset.id === SEARCH_ID ? about?.text ? 'everything that matches the words you selected' : 'everything that matches your words' : lower(p.dataset.title))))])}`);
     const got = await readPicks(env, picks, stopIfClosed);
     read = got.read;
 
     hooks.status('write', 'Writing the answer');
     const written = await deps.model.call(provider, {
       task: 'ask-answer', promptVersion: ASK_ANSWER_VERSION, system: ANSWER_SYSTEM, schema: writeSchema, maxTokens: 8000, signal: hooks.signal,
-      user: answerUser({ profile, read: read.map((r) => ({ label: r.result.label, text: r.sent, visuals: r.result.visuals ?? {} })), notes: got.notes, history: past, question }),
+      user: answerUser({ profile, read: read.map((r) => ({ label: r.result.label, text: r.sent, visuals: r.result.visuals ?? {} })), notes: got.notes, history: past, question, about: aboutLines }),
     });
     const checked = checkDraft(env, written.output, read.map((r) => r.result), profile, question);
     return finish({
@@ -193,6 +207,9 @@ export function cleanPicks(picks: AskPlan['picks'], datasets: Dataset[]): CleanP
   }
   return out;
 }
+
+/** The model picked a dataset for the very items the question is about: those are read already. */
+const sameAbout = (a: CleanPick, p: CleanPick) => a.dataset === p.dataset && (p.params.ids ?? []).every((id) => a.params.ids!.some((x) => x.toUpperCase() === id.toUpperCase()));
 
 /** A dataset may leave a visual undefined when it has nothing to draw; those keys are taken out. */
 const solid = (r: DatasetResult): DatasetResult => ({ ...r, visuals: Object.fromEntries(Object.entries(r.visuals ?? {}).filter(([, v]) => !!v)) });

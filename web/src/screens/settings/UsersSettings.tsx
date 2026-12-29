@@ -70,7 +70,7 @@ export default function UsersSettings() {
     { key: 'act', header: <span className="sr-only">Actions</span>, tight: true, render: (u) => u.id === me?.id ? null : <Button size="sm" variant={u.disabled ? 'default' : 'danger'} onClick={() => (u.disabled ? void patch(u, { disabled: false }) : setDisabling(u))}>{u.disabled ? 'Enable' : 'Disable'}</Button> },
   ];
   return (
-    <div className="stack" style={{ gap: 32 }}>
+    <div className="stack" style={{ gap: 32 }} data-present-users>
       <p className="muted">Who can sign in to this Document Forge, and what each person may do. A role applies to every project.</p>
       {firstRun.length > 0 && (
         <div className="callout amber" role="region" aria-label="Accounts on first-run passwords"><div className="stack" style={{ flex: 1, minWidth: 0 }}>

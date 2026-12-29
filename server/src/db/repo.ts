@@ -340,8 +340,23 @@ export function createRepo(db: DatabaseSync, opts: { secretKey: Buffer }): CoreR
     });
   }
 
+  /** Project rewind: note a link made or removed. Only ever called inside the transaction that changes the edges table. */
+  function noteEdge(e: Row, op: 'add' | 'remove', at: string): void {
+    q('insert into edge_history (project_id, edge_id, from_id, to_id, type, op, created_at, at) values (?,?,?,?,?,?,?,?)')
+      .run(e.project_id, e.id, e.from_id, e.to_id, e.type, op, e.created_at, at);
+  }
+
   function deleteNode(projectId: string, id: string): void {
     transaction(() => {
+      // Project rewind: keep the item as it last stood, with its own revisions, and note the links that go with it.
+      const at = now();
+      const last = node(projectId, id);
+      if (last) {
+        const revisions = nodeHistory(projectId, id).filter((h) => h.snapshot.createdAt === last.createdAt);
+        q('insert into node_tombstones (project_id, id, snapshot, revisions, created_at, deleted_at) values (?,?,?,?,?,?)')
+          .run(projectId, id, JSON.stringify(last), JSON.stringify(revisions), last.createdAt, at);
+      }
+      for (const e of q('select * from edges where project_id = ? and (from_id = ? or to_id = ?)').all(projectId, id, id) as Row[]) noteEdge(e, 'remove', at);
       q('delete from citations where project_id = ? and node_id = ?').run(projectId, id);
       q('delete from edges where project_id = ? and (from_id = ? or to_id = ?)').run(projectId, id, id);
       q('delete from nodes where project_id = ? and id = ?').run(projectId, id);
@@ -374,8 +389,22 @@ export function createRepo(db: DatabaseSync, opts: { secretKey: Buffer }): CoreR
       return rowToEdge({ ...existing, note: note ?? existing.note });
     }
     const id = randomUUID();
-    q('insert into edges (id, project_id, from_id, to_id, type, note, created_at) values (?,?,?,?,?,?,?)').run(id, projectId, from, to, type, b(note), now());
-    return rowToEdge(q('select * from edges where id = ?').get(id) as Row);
+    const at = now();
+    return transaction(() => {
+      q('insert into edges (id, project_id, from_id, to_id, type, note, created_at) values (?,?,?,?,?,?,?)').run(id, projectId, from, to, type, b(note), at);
+      const row = q('select * from edges where id = ?').get(id) as Row;
+      noteEdge(row, 'add', at);
+      return rowToEdge(row);
+    });
+  }
+
+  function removeEdge(projectId: string, edgeId: string): void {
+    transaction(() => {
+      const row = q('select * from edges where project_id = ? and id = ?').get(projectId, edgeId) as Row | undefined;
+      if (!row) return;
+      noteEdge(row, 'remove', now());
+      q('delete from edges where project_id = ? and id = ?').run(projectId, edgeId);
+    });
   }
 
   // ---------- stages ----------
@@ -500,8 +529,7 @@ export function createRepo(db: DatabaseSync, opts: { secretKey: Buffer }): CoreR
     sentence: (sentenceId) => { const r = q('select * from sentences where id = ?').get(sentenceId) as Row | undefined; return r ? rowToSentence(r) : undefined; },
     rawPath: (docVersionId) => { const r = q('select raw_path from source_doc_versions where id = ?').get(docVersionId) as Row | undefined; return r?.raw_path ?? undefined; },
 
-    nodes, node, nextId, createNode, updateNode, deleteNode, nodeHistory, edges, addEdge,
-    removeEdge: (projectId, edgeId) => { q('delete from edges where project_id = ? and id = ?').run(projectId, edgeId); },
+    nodes, node, nextId, createNode, updateNode, deleteNode, nodeHistory, edges, addEdge, removeEdge,
     trace: (projectId, id) => buildTrace(repo, db, projectId, id),
 
     stages, setStage,

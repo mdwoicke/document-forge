@@ -4,6 +4,7 @@ import type { RequirementData, Sentence } from '../../../../shared/types.ts';
 import { emptyRefs, normLabel, PipelineError, primaryOrFail, similarity, type Chunk, type PlanEnv, type StageDef } from '../common.ts';
 import { byTopSection, docHeader, loadDocs, renderSentences, type DocSlice } from '../payload.ts';
 import { heuristicExtract } from '../heuristics.ts';
+import { countOf } from '../preview.ts';
 
 export const promptVersion = 'extract@2';
 export const task = 'extract';
@@ -89,6 +90,30 @@ function chunkFrom(key: string, parts: { slice: DocSlice; sentences: Sentence[] 
   return { chunkKey: key, user, input: { lines }, refs };
 }
 
+/** What a part reads, in words: "258 sentences of the primary document", "41 sentences of section 3". */
+function readsLabel(chunk: Chunk<ExtractInput>): string {
+  // One part holds everything ("all", "changed"), one section of the primary document, or one supporting document.
+  const byLetter = new Map<string, Sentence[]>();
+  for (const l of chunk.input.lines) {
+    const letter = l.label.includes(':') ? l.label.split(':')[0] : 'A';
+    byLetter.set(letter, [...(byLetter.get(letter) ?? []), l.sentence]);
+  }
+  const phrases = [...byLetter].map(([letter, sentences]) => {
+    const n = countOf(sentences.length, 'sentence');
+    if (letter !== 'A') {
+      // The document's name is only in the header line the model is shown (docHeader).
+      const name = new RegExp(`^## Document ${letter}: "(.*)", type `, 'm').exec(chunk.user)?.[1];
+      return name ? `${n} of "${name}"` : `${n} of a supporting document`;
+    }
+    if (!chunk.chunkKey.startsWith('sec-')) return `${n} of the primary document`;
+    const top = sentences[0].sectionPath[0];
+    if (!top) return `${n} from before the first section`;
+    const number = /^\d+(\.\d+)*/.exec(top)?.[0];
+    return `${n} of section ${number ?? `"${top}"`}`;
+  });
+  return phrases.length > 1 ? `${phrases.slice(0, -1).join(', ')} and ${phrases[phrases.length - 1]}` : phrases[0] ?? 'no sentences';
+}
+
 function sliceBy<T>(xs: T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
@@ -145,6 +170,8 @@ export const extractStage: StageDef<ExtractOutput, ExtractInput> = {
     return { docHash, chunks };
   },
   heuristic: (chunk) => heuristicExtract(chunk.input),
+  preview: (_chunk, output) => output.requirements.filter((r) => r.statement.trim()).map((r) => ({ kind: 'requirement', title: r.statement, cites: r.cites })),
+  reads: (chunk) => ({ label: readsLabel(chunk), sentenceIds: chunk.input.lines.map((l) => l.sentence.id), itemIds: [] }),
   apply(w, results) {
     // Merge near-identical statements across chunks (a requirement restated in the sheet and the BRD).
     // A shared sourceRef only merges items from different chunks: inside one chunk, several items with the same

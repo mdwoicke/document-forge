@@ -3,7 +3,7 @@
 // ceremonies, status report, stakeholder update) rendered with the shared document renderer.
 // There is no gate: the plan is a view the Delivery Manager adjusts.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { DocModel, DocType, GraphNode, RiskData } from '@shared/types.ts';
 import { api, messageOf, type ServedBlock } from '../../api/client.ts';
 import { useProject, useStage } from '../../store/project.ts';
@@ -111,6 +111,7 @@ export default function PlanScreen() {
       </div>
       {st?.state === 'locked' && <Callout tone="amber" icon="lock">Earlier stages are not approved, so this plan may change.</Callout>}
       {(plan.gap || (plan.targets?.length ?? 0) > 0) && <CommittedDates plan={plan} />}
+      {plan.sprints.length > 0 && <p className="small" style={{ margin: 0 }}><Link to={`/p/${key}/tradedesk`}>Open the scope trading desk</Link> <span className="muted">to see what moving requirements after go-live does to the date.</span></p>}
 
       <Tabs idBase="plan" label="Plan views" tabs={tabs} value={tab} onChange={setTab} />
       <TabPanel idBase="plan" id={tab}>
@@ -233,7 +234,7 @@ function SprintsTab({ plan, deps, onSettings, editReason }: { plan: SprintPlan; 
           <div className="sprint-head">
             <div>
               <h3 id="sp-agl">After go-live / hypercare</h3>
-              <span className="muted small">{plan.release.goLive ? `From go-live, ${d(plan.release.goLive, true)}. ` : ''}Not in a numbered sprint: acceptance needs time after go-live or longer than one sprint.</span>
+              <span className="muted small">{plan.release.goLive ? `From go-live, ${d(plan.release.goLive, true)}. ` : ''}Not in a numbered sprint: {plan.afterGoLive!.some((x) => x.reason.startsWith('Moved after go-live by the trade')) ? 'each story says why.' : 'acceptance needs time after go-live or longer than one sprint.'}</span>
             </div>
             <div className="sprint-load"><span className="small num"><b>{plan.totals.afterGoLivePoints ?? plan.afterGoLive!.reduce((a, x) => a + x.points, 0)}</b> points</span></div>
           </div>

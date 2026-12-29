@@ -9,6 +9,12 @@ import { SourcePanel } from './SourcePanel.tsx';
 import { LineageStrip } from './LineageStrip.tsx';
 import { Palette } from './Palette.tsx';
 import { AskForge } from '../ask/AskForge.tsx';
+import { Presenter, PresentPill } from '../present/Presenter.tsx';
+import { setShownScreen, useRailFolded, useSourceFolded } from '../present/store.ts';
+import { Spotlight } from '../showme/Spotlight.tsx';
+import { RunWatch } from '../runwatch/RunWatch.tsx';
+import { Moves } from '../moves/Moves.tsx';
+import { Lasso } from '../lasso/Lasso.tsx';
 import { KeyHelp } from './KeyHelp.tsx';
 import { GateSlot, NextStageBar } from './Gate.tsx';
 import { FirstRunBanner } from './FirstRunBanner.tsx';
@@ -33,18 +39,20 @@ function useSystem() {
 }
 
 function Overlays() {
-  return <><Palette /><KeyHelp /><RemoveDialogHost /><AskForge /><Toasts /></>;
+  return <><Palette /><KeyHelp /><RemoveDialogHost /><Spotlight /><RunWatch /><Moves /><Lasso /><AskForge /><Presenter /><Toasts /></>;
 }
 
 export function PlainShell({ section, children }: { section?: string; children: ReactNode }) {
   useGlobalKeys(); useSystem();
-  const railCollapsed = useUi((s) => s.railCollapsed);
+  const railCollapsed = useRailFolded();
+  useEffect(() => setShownScreen(undefined), []);
   return (
     <div className={`app no-source plain ${railCollapsed ? 'rail-collapsed' : ''}`} style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
       <TopBar section={section} />
       <main className="work" id="main" style={{ gridColumn: '1 / -1' }}>
         <FirstRunBanner />
         <div className="work-scroll"><div className="work-inner" style={{ margin: '0 auto' }}>{children}</div></div>
+        <PresentPill />
       </main>
       <Overlays />
     </div>
@@ -55,7 +63,8 @@ export function ProjectShell() {
   const { key = '', screen = 'intake' } = useParams();
   const loc = useLocation();
   useGlobalKeys(); useSystem();
-  const { railCollapsed, sourceFolded, sourceWidth } = useUi();
+  const sourceWidth = useUi((s) => s.sourceWidth);
+  const railCollapsed = useRailFolded(), sourceFolded = useSourceFolded();
   const { project, error, stages } = useProject();
   const tracing = useTrace((s) => !!s.focusId);
   const [gateEl, setGateEl] = useState<HTMLDivElement | null>(null);
@@ -64,6 +73,8 @@ export function ProjectShell() {
   const modelOff = isRegister && isModelStage(screen);
 
   useEffect(() => { void useProject.getState().open(key); }, [key]);
+  // told after the last screen has closed, so what it puts back on closing is known for that (present/store.ts)
+  useEffect(() => setShownScreen(screen), [screen]);
   // a new screen starts without a trace or a picked sentence
   useEffect(() => { useTrace.getState().clear(); useUi.getState().set({ pickedSentence: undefined }); }, [key, screen]);
   useEffect(() => { const m = stageMeta(screen); document.title = `${m ? `${m.n}. ${m.label}` : OTHER_SCREEN_TITLE[screen as keyof typeof OTHER_SCREEN_TITLE] ?? screen} · ${project?.name ?? key} · Document Forge`; }, [screen, project, key]);
@@ -97,6 +108,7 @@ export function ProjectShell() {
               <Suspense fallback={<Loading variant="page" label="Loading the screen" />}>{content}</Suspense>
             </div>
           </div>
+          <PresentPill />
           <LineageStrip />
           <div ref={setGateEl} className="gate-slot" />
           {project && stages.length > 0 && !error && <NextStageBar stage={screen} />}

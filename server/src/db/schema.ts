@@ -122,6 +122,19 @@ create table if not exists node_history (
   primary key (project_id, id, rev)
 );
 
+-- An item removed for good by deleteNode, as it last stood (Project rewind). Numbers are reused, so one id can have several
+-- rows; revisions keeps this holder's own history, which a later holder of the same number would overwrite.
+create table if not exists node_tombstones (
+  seq integer primary key,
+  project_id text not null references projects(id) on delete cascade,
+  id text not null,
+  snapshot text not null,
+  revisions text not null default '[]',
+  created_at text not null,
+  deleted_at text not null
+);
+create index if not exists node_tombstones_project on node_tombstones(project_id, id);
+
 create table if not exists citations (
   project_id text not null references projects(id) on delete cascade,
   node_id text not null,
@@ -143,6 +156,20 @@ create table if not exists edges (
 );
 create index if not exists edges_from on edges(project_id, from_id);
 create index if not exists edges_to on edges(project_id, to_id);
+
+-- One row when a link is made and one when it is removed (Project rewind). created_at is when the link itself was made.
+create table if not exists edge_history (
+  seq integer primary key,
+  project_id text not null references projects(id) on delete cascade,
+  edge_id text not null,
+  from_id text not null,
+  to_id text not null,
+  type text not null,
+  op text not null check (op in ('add','remove')),
+  created_at text not null,
+  at text not null
+);
+create index if not exists edge_history_project on edge_history(project_id, edge_id);
 
 create table if not exists stages (
   project_id text not null references projects(id) on delete cascade,

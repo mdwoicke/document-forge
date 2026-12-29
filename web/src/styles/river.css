@@ -1,0 +1,110 @@
+/* Requirement river (Traceability, River tab): the picture, its table and the list under it. Tokens only, so both themes
+   follow. Colour is never the only cue: a gap is dashed, "no data" is hollow, and every stream has its words and count.
+   Text sizes here are matched by the room reckoned for words in screens/traceability/river/layout.ts. */
+
+.rv { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.rv p { margin: 0; }
+.rv-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.rv-switch { display: flex; gap: var(--s1); margin-left: auto; }
+.rv .btn[aria-pressed='true'] { background: var(--teal-tint); border-color: var(--teal); color: var(--teal); }
+
+/* ---- the picture ---- */
+.rv-card { padding: var(--s5); }
+.rv-room { position: relative; min-width: 0; overflow: hidden; margin: calc(var(--s2) * -1); padding: 0; border: var(--s2) solid transparent; }
+.rv-rem { position: absolute; width: 1rem; height: 1px; visibility: hidden; }
+.rv-svg { display: block; overflow: visible; }
+
+.rv-t { font-family: var(--font-sans); font-size: var(--fs-sm); fill: var(--muted); pointer-events: none; user-select: none; transition: opacity var(--t-fast); }
+.rv-t.title { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.rv-t.count { font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: 600; fill: var(--ink); }
+.rv-t.label { fill: var(--ink); }
+.rv-t.note, .rv-t.pending { font-size: var(--fs-xs); }
+.rv-t.stop { font-size: var(--fs-xs); font-weight: 500; fill: var(--amber); }
+.rv-t.of-node { pointer-events: auto; cursor: pointer; }
+/* words beside a thin bar can have a band behind them */
+.rv-t.thin, .rv-t.pending { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+
+.rv-pending { fill: none; stroke: var(--line-strong); stroke-dasharray: 4 4; }
+.rv-node, .rv-band { cursor: pointer; transition: opacity var(--t-fast); }
+.rv-node:focus-visible, .rv-band:focus-visible { outline: none; box-shadow: none; }
+.rv-hit { fill: transparent; stroke: transparent; pointer-events: all; }
+.rv-band > .rv-hit { stroke-width: 6px; }
+.rv-flow, .rv-bar, .rv-ring { pointer-events: none; }
+.rv-ring { fill: none; stroke: none; }
+.rv-node:focus-visible .rv-ring { stroke: var(--teal); stroke-width: 2px; }
+
+.rv-node .rv-bar { fill: var(--line-strong); }
+.rv-node.gap .rv-bar { fill: var(--amber); }
+.rv-node.good .rv-bar { fill: var(--green); }
+.rv-node.wait .rv-bar { fill: var(--muted); }
+.rv-node.unknown .rv-bar { fill: none; stroke: var(--line-strong); stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.rv-node.on .rv-bar { fill: var(--teal); stroke: none; }
+
+.rv-fill { fill: color-mix(in srgb, var(--muted) 20%, var(--surface)); }
+.rv-edge { fill: none; stroke: none; }
+.rv-band.gap .rv-fill { fill: var(--amber-tint); }
+.rv-band.gap .rv-edge { stroke: var(--amber-line); stroke-dasharray: 4 3; }
+.rv-band.good .rv-fill { fill: var(--green-tint); }
+.rv-band.wait .rv-fill { fill: color-mix(in srgb, var(--muted) 36%, var(--surface)); }
+.rv-band.unknown .rv-fill { fill: none; }
+.rv-band.unknown .rv-edge { stroke: var(--line-strong); stroke-dasharray: 4 3; }
+.rv-band:hover .rv-edge { stroke: var(--teal-line); }
+.rv-band.on .rv-fill { fill: var(--teal-tint); }
+.rv-band.on .rv-edge { stroke: var(--teal); stroke-width: 1.5px; stroke-dasharray: none; }
+.rv-band:focus-visible .rv-edge { stroke: var(--teal); stroke-width: 2px; stroke-dasharray: none; }
+.rv-band.on:focus-visible .rv-edge { stroke-width: 3px; }
+.rv-node.dim, .rv-band.dim, .rv-t.dim, .rv-swatch.dim { opacity: .35; }
+
+.rv-swatch { fill: var(--line-strong); }
+.rv-swatch.gap { fill: var(--amber); }
+.rv-swatch.good { fill: var(--green); }
+.rv-swatch.wait { fill: var(--muted); }
+.rv-swatch.unknown { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 2; }
+
+/* The river runs in once, station by station. The delays are not covered by the reduced-motion rule in tokens.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-bar { animation: rv-in 180ms var(--ease) backwards; animation-delay: calc(var(--k) * 70ms); }
+  .rv-flow { animation: rv-across 450ms var(--ease) backwards; animation-delay: calc(var(--k) * 70ms); }
+  .rv-svg[data-orient='down'] .rv-flow { animation-name: rv-down; }
+}
+@keyframes rv-in { from { opacity: 0; } }
+@keyframes rv-across { from { clip-path: inset(-2px 100% -2px 0); } to { clip-path: inset(-2px 0 -2px 0); } }
+@keyframes rv-down { from { clip-path: inset(0 -2px 100% -2px); } to { clip-path: inset(0 -2px 0 -2px); } }
+
+/* ---- under it ---- */
+.rv-under { display: flex; flex-direction: column; gap: var(--s2); }
+.rv-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--fs-xs); color: var(--muted); }
+.rv-legend li { display: inline-flex; align-items: center; gap: var(--s2); }
+.rv-key { flex: none; width: 18px; height: 10px; border-radius: 2px; border: 1px solid transparent; background: color-mix(in srgb, var(--muted) 20%, var(--surface)); }
+.rv-key.gap { background: var(--amber-tint); border: 1px dashed var(--amber); }
+.rv-key.good { background: var(--green); }
+.rv-key.wait { background: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
+.rv-key.unknown { background: none; border: 1px dashed var(--line-strong); }
+.rv-waiting { margin: 0; padding-left: var(--s5); }
+
+.rv-beside { display: flex; flex-direction: column; gap: var(--s2); }
+.rv-beside ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); }
+.rv-beside li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); max-width: 34ch; }
+.rv-chip { min-height: 28px; padding: 3px var(--s3); border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: var(--fs-sm); text-align: left; }
+.rv-chip:hover:not(:disabled) { background: var(--hover); }
+.rv-chip.some { color: var(--amber); border-color: var(--amber-line); background: var(--amber-tint); }
+.rv-chip:disabled { color: var(--muted); border-style: dashed; cursor: default; }
+
+/* ---- the table ---- */
+.rv-table caption { caption-side: top; text-align: left; padding: var(--s3); font-weight: 600; font-size: var(--fs-sm); color: var(--ink); }
+.rv-table tbody th { position: static; height: auto; padding: var(--s2) var(--s3); vertical-align: top; color: var(--ink); font-size: var(--fs-sm); white-space: normal; background: none; }
+.tm .rv-table td { overflow-wrap: normal; }
+.rv-table .rv-gap { color: var(--amber); }
+.rv-table tbody tr.rv-on td { background: var(--teal-tint); }
+
+/* ---- the list ---- */
+.rv-list { display: flex; flex-direction: column; gap: var(--s3); }
+.rv-list-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.rv-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rv-rows li { display: grid; grid-template-columns: minmax(5.5rem, max-content) 1fr; gap: var(--s1) var(--s3); align-items: baseline; padding: var(--s2) var(--s1); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.rv-rows li:hover { background: var(--hover); }
+.rv-rows li > span { overflow-wrap: anywhere; }
+@container (max-width: 480px) {
+  .rv-card { padding: var(--s4) var(--s3); }
+  .rv-rows li { grid-template-columns: 1fr; }
+}

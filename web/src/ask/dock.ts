@@ -12,7 +12,7 @@ export interface Room {
 export interface Dock { phone: boolean; pill: { right: number; bottom: number }; panel: { right: number; bottom: number; width: number; height: number }; toasts: { right: number; bottom: number } | { right: number; top: number } }
 
 export const PHONE = 640;
-const PILL_H = 38, GAP = 16, WIDTH = 420, WIDE = 760, TALL = 640, TALL_WIDE = 760, LEAST = 300, TOAST_W = 380;
+const PILL_H = 38, GAP = 16, WIDTH = 420, WIDE = 760, LEAST = 300, TOAST_W = 380;
 
 export function place(r: Room, wide: boolean, open: boolean): Dock {
   const phone = r.vw <= PHONE;
@@ -27,7 +27,7 @@ export function place(r: Room, wide: boolean, open: boolean): Dock {
   // above the trace strip when that leaves enough height, else over its cards, below its header and above the gate
   let floor = r.bottom, ceil = r.top;
   if (floor - ceil - 2 * GAP < LEAST && r.traceHead !== undefined) { floor = r.gateTop; if (floor - r.traceHead - 2 * GAP >= LEAST) ceil = r.traceHead; }
-  let height = Math.min(wide ? TALL_WIDE : TALL, floor - ceil - 2 * GAP);
+  let height = floor - ceil - 2 * GAP; // as tall as the work area, with a small gap above and below
   let bottom = r.vh - floor + GAP;
   if (height < LEAST) { height = Math.min(LEAST, r.vh - 2 * 8); bottom = Math.min(bottom, r.vh - 8 - height); }
   const panel = { right, bottom, width, height };

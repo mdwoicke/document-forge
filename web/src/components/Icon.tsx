@@ -52,6 +52,12 @@ const P: Record<string, string> = {
   jira: 'M8 1.5l6.5 6.5L8 14.5 1.5 8zM8 5.5L10.5 8 8 10.5 5.5 8z',
   trash: 'M2.5 4h11M6 4V2.5h4V4M3.8 4l.7 10h7l.7-10M6.5 6.5v5M9.5 6.5v5',
   restore: 'M2.5 3v3.5H6M2.9 6.3A5.5 5.5 0 1 1 3 10',
+  rewind: 'M2.5 3v3.5H6M2.9 6.3A5.5 5.5 0 1 1 3 10M8 5.5V8l2 1.5',
+  present: 'M1.5 2.5h13v8h-13zM8 10.5V13M5 13.5h6',
+  pin: 'M6 2h4l-.5 4 2.5 2.5h-8L6.5 6zM8 8.5V14',
+  target: 'M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  pause: 'M5.5 3.5v9M10.5 3.5v9',
+  grip: 'M6 4v.01M10 4v.01M6 8v.01M10 8v.01M6 12v.01M10 12v.01',
 };
 
 export type IconName = keyof typeof P | string;

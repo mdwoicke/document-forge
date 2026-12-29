@@ -6,7 +6,7 @@ import { HOLE_TITLE, leftOutReason, pendingReason, realHoles, type PackageDelta,
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export type TabId = 'matrix' | 'stories' | 'holes' | 'packages';
+export type TabId = 'matrix' | 'river' | 'stories' | 'holes' | 'packages';
 
 // ---------- tiles ----------
 export interface HoleTile { kind: HoleKind; title: string; count: number; /** Set when its stage has not run: shown in place of a count. */ pending?: string; note?: string }

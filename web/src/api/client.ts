@@ -11,6 +11,8 @@ import type {
   EvalCase, EvalRun, ApiError as ApiErrorBody, Citation, Confidence, ServedBlock, DocConflict, DocSummary, SprintPlan,
   DefectData, Moscow, QuestionData, RemovalImpact, RemovedItem, FlowData,
 } from '@shared/types.ts';
+import { RUN_PREVIEW_SSE, type RunPreviewEvent } from '../../../shared/runpreview.ts'; // a value import: the unit tests do not resolve @shared
+export type { RunWatcher } from './contract.ts';
 import type { PinsOverview, FlowPins, FlowPin, PinItem, PinTray, PlacePinBody } from '@shared/pins.ts';
 import type { GenerationsView, GenSection, GenTag } from '@shared/generations.ts';
 import type { TestWall, TileState, WallGroup, WallTile } from '@shared/wall.ts';
@@ -19,7 +21,7 @@ import type { Light, MergeBody, MergeResult, MoveBody, NamingPreview, NamingPrev
 import type { AcceptBody, AcceptResult, FlowProposal } from '@shared/flowedit.ts';
 import type { HomeRole, RoleHome, Storyboard, WaitItem } from '@shared/storyboard.ts';
 import type {
-  SystemInfo, ProviderSettings, RunEvent, Proposal, AnswerBody, ApproveBody, RunBody, ProviderSettingsPatch, IngestResult, SourceDocWithSignals,
+  SystemInfo, ProviderSettings, RunEvent, RunWatcher, Proposal, AnswerBody, ApproveBody, RunBody, ProviderSettingsPatch, IngestResult, SourceDocWithSignals,
   ProjectListItem, UserInput, ProjectInput,
 } from './contract.ts';
 import type {
@@ -187,16 +189,30 @@ export const pipeline = {
   agentCards: () => request<AgentCard[]>('GET', '/agent-cards'),
 };
 
-/** Follow a run's progress. Real mode uses the SSE endpoint; mock mode replays a timer. Returns an unsubscribe. */
-export function subscribeRun(p: string, runId: string, onEvent: (e: RunEvent) => void): () => void {
+/**
+ * Follow a run's progress. Real mode uses the SSE endpoint; mock mode replays a timer. Returns an unsubscribe.
+ * `watch` is what a screen that watches the run draft also listens for (shared/runpreview.ts). `onPreview` gets every preview once
+ * (replays after a dropped connection are dropped here by `seq`). `onLink(false)` says the live connection was lost
+ * while the run was still going, `onLink(true)` that it is back.
+ */
+export function subscribeRun(p: string, runId: string, onEvent: (e: RunEvent) => void, watch?: RunWatcher, seen: { seq: number } = { seq: 0 }): () => void {
   if (MOCK) {
     let stop = () => {};
     let cancelled = false;
-    import('./mock.ts').then((m) => { if (!cancelled) stop = m.mockRunEvents(p, runId, onEvent); });
+    import('./mock.ts').then((m) => { if (!cancelled) stop = m.mockRunEvents(p, runId, onEvent, watch); });
     return () => { cancelled = true; stop(); };
   }
   const es = new EventSource(`${BASE}/projects/${enc(p)}/runs/${enc(runId)}/events`, { withCredentials: true });
   let finished = false;
+  es.addEventListener(RUN_PREVIEW_SSE, ((m: MessageEvent) => {
+    try {
+      const ev = JSON.parse(m.data) as RunPreviewEvent;
+      if (typeof ev?.seq !== 'number' || ev.seq <= seen.seq) return;
+      seen.seq = ev.seq;
+      watch?.onPreview?.(ev);
+    } catch { /* not a preview */ }
+  }) as EventListener);
+  es.onopen = () => watch?.onLink?.(true);
   const handle = (type: RunEvent['type']) => (m: MessageEvent) => {
     try {
       const data = JSON.parse(m.data);
@@ -212,17 +228,27 @@ export function subscribeRun(p: string, runId: string, onEvent: (e: RunEvent) =>
   es.onerror = () => {
     if (finished) return;
     es.close();
+    watch?.onLink?.(false);
+    check();
+  };
+  let stopAgain: (() => void) | undefined;
+  // Asks where the run stands. While the server cannot be reached it asks again every 3 seconds, until stopped.
+  const check = () => {
     pipeline.getRun(p, runId).then((run) => {
       if (finished) return;
       finished = true;
       onEvent({ type: run.status === 'running' ? 'progress' : run.status === 'failed' ? 'error' : 'done', run });
-      if (run.status === 'running') { // the connection dropped mid-run: follow it again
-        const again = subscribeRun(p, runId, onEvent);
-        stopAgain = again;
+      if (run.status === 'running') { // the connection dropped mid-run: follow it again, after a pause so a server that is down is not hammered
+        finished = false;
+        const t = setTimeout(() => { if (!finished) { finished = true; stopAgain = subscribeRun(p, runId, onEvent, watch, seen); } }, 1000);
+        stopAgain = () => clearTimeout(t);
       }
-    }).catch(() => { /* the screen's own refresh will show the state */ });
+    }).catch((e) => {
+      if (finished || (e instanceof ApiError && e.code === 'not-found')) return; // a run that is gone will not come back
+      const t = setTimeout(() => { if (!finished) check(); }, 3000);
+      stopAgain = () => clearTimeout(t);
+    });
   };
-  let stopAgain: (() => void) | undefined;
   return () => { finished = true; es.close(); stopAgain?.(); };
 }
 

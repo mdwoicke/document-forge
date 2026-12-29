@@ -11,6 +11,7 @@ import { splitIds } from './ids.ts';
 import { parseMd, type Inline } from './md.ts';
 import type { Opener } from './open.ts';
 import { quoteSource } from './plain.ts';
+import { PinBlock } from '../screens/home/tiles/PinBlock.tsx';
 
 type Of<T extends AskBlock['type']> = Extract<AskBlock, { type: T }>;
 interface Shared { projectKey: string; refs: AskRef[]; open: Opener }
@@ -20,7 +21,7 @@ const STATUS_WORD: Record<string, string> = { retired: 'removed', stale: 'needs 
 
 export function IdLink({ id, refs, open, title }: { id: string; refs: AskRef[]; open: Opener; title?: string }) {
   const known = title ?? refs.find((r) => r.id === id)?.title;
-  return <button type="button" className="ask-id" onClick={() => open.item(id)} title={known ? `${id}: ${known}` : `Open ${id}`} aria-label={known ? `Open ${id}, ${known}` : `Open ${id}`}>{id}</button>;
+  return <button type="button" className="ask-id" data-move-id={id} data-move-title={known ?? ''} onClick={() => open.item(id)} title={known ? `${id}: ${known}` : `Open ${id}`} aria-label={known ? `Open ${id}, ${known}` : `Open ${id}`}>{id}</button>;
 }
 
 /** The ids an answer lists that are items; a screen or a document is a link of its own under the answer. */
@@ -55,7 +56,7 @@ function Stats({ block, onRef }: { block: Of<'stats'>; onRef: OnRef }) {
     <ul className="ask-stats">
       {block.items.map((s, i) => {
         const inner = <><span className={`v ${String(s.value).length > 7 ? 'long' : ''}`}>{s.value}</span><span className="l">{s.label}</span>{s.note && <span className="n">{s.note}</span>}</>;
-        return <li key={i} className={s.tone ?? ''}>{s.ref ? <button type="button" onClick={() => onRef(s.ref!, s.label)} title={`Open ${s.ref.startsWith('/') ? s.label : s.ref}`}>{inner}</button> : <div>{inner}</div>}</li>;
+        return <li key={i} className={s.tone ?? ''}>{s.ref ? <button type="button" data-move-id={s.ref} data-move-title={s.label} onClick={() => onRef(s.ref!, s.label)} title={`Open ${s.ref.startsWith('/') ? s.label : s.ref}`}>{inner}</button> : <div>{inner}</div>}</li>;
       })}
     </ul>
   );
@@ -95,7 +96,7 @@ function Items({ block: b, open }: Shared & { block: Of<'items'> }) {
         <ul className="ask-items">
           {b.items.map((it) => (
             <li key={it.id}>
-              <button type="button" onClick={() => open.item(it.id, { kind: it.kind, title: it.title })}>
+              <button type="button" data-move-id={it.id} data-move-title={it.title} onClick={() => open.item(it.id, { kind: it.kind, title: it.title })}>
                 <span className="top"><span className="ask-chip-id">{it.id}</span><span className="kind">{KIND_WORD[it.kind] ?? it.kind}</span>{it.status && <span className={`stat-word ${it.tone ?? ''}`}><i aria-hidden="true" />{capital(STATUS_WORD[it.status] ?? it.status.replace(/-/g, ' '))}</span>}</span>
                 <span className="ttl">{it.title}</span>
                 {it.note && <span className="note">{it.note}</span>}
@@ -134,7 +135,8 @@ function Quote({ block: b, open }: Shared & { block: Of<'quote'> }) {
   );
 }
 
-function One({ block, ...s }: Shared & { block: AskBlock }) {
+/** One block of an answer. Also drawn outside the chat (a pinned tile on Home). */
+export function One({ block, ...s }: Shared & { block: AskBlock }) {
   const onRef: OnRef = s.open.ref;
   switch (block.type) {
     case 'text': return <Md md={block.md} refs={s.refs} open={s.open} />;
@@ -154,5 +156,10 @@ function One({ block, ...s }: Shared & { block: AskBlock }) {
 }
 
 export function Blocks({ answer, projectKey, open }: { answer: AskAnswer; projectKey: string; open: Opener }) {
-  return <>{answer.blocks.map((b, i) => <One key={i} block={b} projectKey={projectKey} refs={answer.refs} open={open} />)}</>;
+  return <>{answer.blocks.map((b, i) => (
+    <div key={i} className="ask-block" data-block={b.type}>
+      <One block={b} projectKey={projectKey} refs={answer.refs} open={open} />
+      <PinBlock answer={answer} block={b} index={i} projectKey={projectKey} />
+    </div>
+  ))}</>;
 }

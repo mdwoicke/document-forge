@@ -1,0 +1,70 @@
+/* Presenter mode (web/src/present). Everything here applies only while <html data-presenting> is set. The text size is
+   the root font size, set in present/store.ts; the type scale in tokens.css is in rem, so it follows. */
+
+/* ---------- Pill ---------- */
+/* a line of no height between the scrolling page and the bars pinned under it, so the pill is always clear of them */
+.present-slot { flex: none; position: relative; height: 0; z-index: 41; }
+.present-pill {
+  position: absolute; left: var(--s4); bottom: var(--s4); display: flex; align-items: center; gap: var(--s2); min-height: 40px; padding: 4px 6px 4px var(--s3);
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--chrome); color: var(--ink); font-size: var(--fs-sm); white-space: nowrap;
+  box-shadow: 0 6px 20px color-mix(in srgb, #000 22%, transparent); transition: opacity var(--t-slow) var(--ease);
+}
+.present-pill > svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.present-pill b { font-weight: 600; }
+.present-pill .btn { border-radius: 999px; }
+/* quiet: only the word stays, faint, so the page under it can be read; the buttons are still there for the Tab key */
+.present-pill.quiet:not(:hover):not(:focus-within) { opacity: .5; padding-right: var(--s3); box-shadow: none; }
+.present-pill.quiet:not(:hover):not(:focus-within) > :is(.present-size, .btn) { position: absolute; opacity: 0; pointer-events: none; }
+.present-size { display: inline-flex; align-items: center; gap: 2px; padding: 0 var(--s1); border-inline: 1px solid var(--line); }
+.present-size .num { min-width: 3em; text-align: center; font-size: var(--fs-xs); color: var(--muted); }
+html[data-presenting] .app > .work > .work-scroll > .work-inner { padding-bottom: 84px; }
+
+/* ---------- Pointer ring ---------- */
+.present-ring { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }
+.present-ring[hidden] { display: none; }
+.present-ring span {
+  position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--teal);
+  background: color-mix(in srgb, var(--teal) 12%, transparent); box-shadow: 0 0 0 1.5px var(--paper), inset 0 0 0 1.5px var(--paper);
+}
+
+/* ---------- Account details ---------- */
+/* hidden text keeps no place and is not read out; the words in its place come from here */
+html[data-presenting] .user-btn .avatar { visibility: hidden; position: relative; font-size: 0; }
+html[data-presenting] .user-btn .avatar::after {
+  content: ''; visibility: visible; position: absolute; inset: 1px; background: var(--muted);
+  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3 22a9 8 0 0 1 18 0z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
+}
+html[data-presenting] .user-btn .tag { visibility: hidden; font-size: 0; padding: 0; border: 0; }
+html[data-presenting] .user-btn .tag::after { content: 'Presenter'; visibility: visible; font-family: var(--font-sans); font-size: var(--fs-xs); color: var(--ink); padding-right: 4px; }
+html[data-presenting] .topbar .menu-head[data-present-account] > * { display: none; }
+html[data-presenting] .topbar .menu-head[data-present-account]::after { content: 'Presenter'; font-weight: 600; }
+/* the model pill says only that there is a model; its dot still shows whether it can be reached */
+html[data-presenting] .model-link .model-text { display: none; }
+html[data-presenting] .app.plain .model-link .pill::after { content: 'Model'; }
+
+/* whole blocks: nothing inside is drawn or can be reached, and a plain cover says why */
+html[data-presenting] [data-present-cover] > *,
+html[data-presenting] [data-present-users] > .callout,
+html[data-presenting] [data-present-users] > section:first-of-type > *,
+html[data-presenting] [data-present-hide] { display: none !important; }
+html[data-presenting] [data-present-cover]::after,
+html[data-presenting] [data-present-users] > section:first-of-type::after {
+  content: 'Hidden while presenting'; display: grid; place-items: center; width: 100%; min-height: 120px; padding: var(--s4); grid-column: 1 / -1;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); font-weight: 500;
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 10px, var(--surface) 10px 20px);
+}
+/* the Jira screen's "Signed in as" line holds the person's name as Jira knows it, which nothing here can look up */
+html[data-presenting] .conn .dl dt:nth-of-type(2) + dd { visibility: hidden; font-size: 0; }
+html[data-presenting] .conn .dl dt:nth-of-type(2) + dd::after { content: 'Hidden while presenting'; visibility: visible; font-size: var(--fs-md); color: var(--muted); }
+/* words elsewhere on a page (present/cover.ts), and the one address kept in a field outside Settings */
+::highlight(present-private) { color: transparent; background-color: #7C8B9C; }
+html[data-presenting] #jira-public-url { -webkit-text-security: disc; }
+html[data-presenting] .login-foot .mono { display: none; }
+
+/* ---------- Room for the larger text ---------- */
+/* the window has not changed size, so the narrow-window rules in shell.css do not know that space is short */
+html[data-presenting] .topbar { gap: var(--s2); }
+html[data-presenting] .app:not(.plain) .notice .notice-text { display: none; }
+html[data-presenting] .app:not(.plain) .back-btn { max-width: 200px; }
+html[data-presenting] .rail-item .st, html[data-presenting] .avatar { font-size: .6875rem; }

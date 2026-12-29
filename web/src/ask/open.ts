@@ -13,15 +13,16 @@ import { closeAsk } from './store.ts';
 
 const here = () => location.hash.replace(/^#/, '').split('?')[0];
 const isRoute = (r?: string): r is string => !!r && /^\/(?!\/)/.test(r);
-const putAway = () => { if (window.innerWidth <= PHONE) closeAsk(); };
+export const putAway = () => { if (window.innerWidth <= PHONE) closeAsk(); };
 let trip = 0;
 
-/** Goes to a project screen, then runs `then` once that project is open and the screen's own arrival effects (which clear the trace) are over. */
-function arrive(nav: NavigateFunction, key: string, screen: string, then: () => void) {
+/** Goes to a project screen (`query`: what must also be in its address, such as a tab), then runs `then` once that project is open and the screen's own arrival effects (which clear the trace) are over. */
+export function arrive(nav: NavigateFunction, key: string, screen: string, then: () => void, query?: string) {
   const mine = ++trip;
   const path = `/p/${encodeURIComponent(key)}/${screen}`;
   const at = () => here() === path || here().startsWith(`${path}/`);
-  if (!at()) nav(path);
+  const now = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  if (query ? here() !== path || [...new URLSearchParams(query)].some(([k, v]) => now.get(k) !== v) : !at()) nav(query ? `${path}?${query}` : path);
   const until = Date.now() + 15_000;
   const look = () => {
     if (mine !== trip) return;

@@ -1,6 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { BacklogData, CapabilityData, ComponentData, DataElementData, FlowData, GraphNode, RequirementData, SectionData, TestData } from '../../../shared/types.ts';
-import { approveStage, runStage, waitForRun } from './engine.ts';
+import { approveStage, runStage, STAGE_DEFS, waitForRun } from './engine.ts';
+import { Writer, type PutSpec } from './writer.ts';
+import { previewsOf } from './preview.ts';
+import { loadDocs } from './payload.ts';
 import { fakeCtx, fakeHub, addDoc } from './testing/fake.ts';
 import { CANNED_EXTRACT, label, setupProject } from './testing/fixture.ts';
 import type { DesignOutput } from './stages/design.ts';
@@ -255,5 +258,112 @@ describe('quality regeneration after the gate', () => {
     expect(qualityStage.owns!(q('Kickoff note 2 says holidays are skipped.', SOURCE_ANSWER))).toBe(true);
     expect(qualityStage.owns!(q('Use 5 percent.', 'Pat Reviewer'))).toBe(false);
     expect(humanAnswered(q('Use 5 percent.', 'Pat Reviewer').data as never)).toBe(true);
+  });
+});
+
+describe('previews say what apply will write', () => {
+  /** Run a stage and set each draft beside the `put` call it stands for. */
+  async function compare(stage: 'understand' | 'quality' | 'design' | 'backlog' | 'tests' | 'documents') {
+    const real = Writer.prototype.put;
+    const puts: { spec: PutSpec; node: GraphNode }[] = [];
+    const spy = vi.spyOn(Writer.prototype, 'put').mockImplementation(function (this: Writer, spec: PutSpec) {
+      const id = real.call(this, spec);
+      puts.push({ spec, node: structuredClone(ctx.repo.node(pid, id)!) }); // as written, before approval changes it
+      return id;
+    });
+    let runId: string;
+    try { runId = (await run(stage)).id; } finally { spy.mockRestore(); }
+    const drafts = previewsOf(runId).flatMap((e) => (e.type === 'drafts' ? e.drafts : []));
+    // The parent epic and the sub-tasks are written but not listed as drafts.
+    const listed = puts.filter((p) => p.spec.kind !== 'backlog' || ![0, 4].includes((p.spec.data as { level: number }).level));
+    expect(drafts.length, stage).toBeGreaterThan(0);
+    expect(drafts.map((d) => d.kind), stage).toEqual(listed.map((p) => p.spec.kind));
+    drafts.forEach((d, i) => {
+      const node = listed[i].node;
+      const text = stage === 'understand' ? (listed[i].spec.data as { statement: string }).statement : listed[i].spec.title;
+      expect(d.title, stage).toBe(text.length > 160 ? `${text.slice(0, 157)}...` : text);
+      expect(d.assumption, `${stage}: ${d.title}`).toBe(node.assumption);
+      // The Writer stores at most 4 inherited sentences; a draft names up to 6.
+      const stored = node.citations.map((c) => c.sentenceId);
+      expect(d.inherited ? d.sentenceIds.slice(0, 4) : d.sentenceIds, `${stage}: ${d.title}`).toEqual(stored.slice(0, 6));
+    });
+    return drafts;
+  }
+
+  /** Reopen Understand on an empty graph, so its first run can be watched too. */
+  function clearGraph() { for (const n of ctx.repo.nodes(pid)) ctx.repo.deleteNode(pid, n.id); }
+
+  it('for recorded outputs, through every branch', async () => {
+    clearGraph();
+    expect(await compare('understand')).toHaveLength(CANNED_EXTRACT.requirements.length);
+    const gap = { topic: 'volumes', description: 'Not stated.', relatedIds: [R.receive], addressedTo: 'Plan Integration Analyst', why: 'Sizing.', blocking: false, proposedAssumption: null };
+    hubOutputs.quality = {
+      ...EMPTY_QUALITY,
+      questions: [{ question: 'Who may view a rejected record?', addressedTo: 'Lead', why: 'Access.', blocking: true, relatedIds: [R.timely, 'REQ-999'] }],
+      gaps: [
+        { ...gap, question: 'How many records does a weekly file hold?', answeredInSources: 'About 500.' },
+        { ...gap, question: 'What is the largest file expected?', proposedAssumption: 'Assume [N] records until confirmed.' },
+        { ...gap, question: 'When is a late file escalated?', blocking: true },
+      ],
+    };
+    const quality = await compare('quality');
+    expect(quality.map((d) => [d.kind, d.assumption])).toEqual([['question', false], ['question', false], ['risk', true], ['question', true]]);
+    const design = designOutput();
+    design.capabilities.push({ ...design.capabilities[1], title: 'The same number again' });
+    hubOutputs.design = design;
+    await compare('design');
+    Object.assign(hubOutputs, backlogOutputs());
+    await compare('backlog');
+    hubOutputs.tests = undefined;
+    await compare('tests');
+    const empty = { level: null, text: null, ordered: null, items: null, columns: null, rows: null, tone: null };
+    // One section rests on a design item only, one on nothing at all.
+    hubOutputs['techspec|sec-6'] = { heading: 'Mapping', carried: 'new', changeNote: 'New.', blocks: [{ ...empty, kind: 'p', text: 'Fields are copied.', refs: ['MAP-001'], assumption: false }] };
+    hubOutputs['techspec|sec-7'] = { heading: 'Load', carried: 'new', changeNote: 'New.', blocks: [{ ...empty, kind: 'p', text: 'Unknown.', refs: ['REQ-999'], assumption: true }] };
+    const sections = await compare('documents');
+    expect(sections.find((d) => d.title === 'Mapping')).toMatchObject({ fromIds: ['MAP-001'], assumption: false });
+    expect(sections.find((d) => d.title === 'Load')).toMatchObject({ fromIds: [], assumption: true });
+  });
+
+  it('for the built-in rules, stage by stage', async () => {
+    clearGraph();
+    hubOutputs = {};
+    for (const s of ['understand', 'quality', 'design', 'backlog', 'tests', 'documents'] as const) await compare(s);
+  });
+});
+
+describe('what a part reads, in words', () => {
+  const labels = (stage: 'understand' | 'quality' | 'design' | 'backlog' | 'tests' | 'documents') => {
+    const def = STAGE_DEFS[stage]!;
+    return def.plan({ ctx, project: ctx.repo.getProject(pid)! }).chunks.map((c) => def.reads!(c));
+  };
+
+  it('names the sentences of the documents Understand reads', () => {
+    expect(labels('understand').map((r) => r.label)).toEqual(['30 sentences of the primary document']);
+    expect(labels('understand')[0].sentenceIds).toEqual(loadDocs(ctx, pid, [])[0].sentences.map((s) => s.id));
+    addDoc(ctx.repo, pid, { docId: 'docS', name: 'Intake sheet', docType: 'requirements-sheet', lines: [[['Rows'], 'Row one.'], [['Rows'], 'Row two.']] });
+    expect(labels('understand').map((r) => r.label)).toEqual(['30 sentences of the primary document and 2 sentences of "Intake sheet"']);
+    // Over the limit for one call: one part for each section, then the supporting document.
+    addDoc(ctx.repo, pid, { docId: 'docA', docType: 'brd', primary: true, version: 2, lines: [
+      [[], 'A date line.'],
+      ...Array.from({ length: 430 }, (_, i): [string[], string] => [['3 Processing', '3.1 Load'], `Sentence ${i}.`]),
+      [['Appendix'], 'One more.'],
+    ] });
+    expect(labels('understand').map((r) => r.label)).toEqual([
+      '1 sentence from before the first section', '420 sentences of section 3', '10 sentences of section 3', '1 sentence of section "Appendix"', '2 sentences of "Intake sheet"',
+    ]);
+  });
+
+  it('names the requirements, capability or section of the later stages', async () => {
+    const reqs = ctx.repo.nodes(pid, { kind: 'requirement' }).map((n) => n.id).sort();
+    expect(labels('quality')).toEqual([{ label: `requirements ${reqs[0]} to ${reqs.at(-1)}`, sentenceIds: [], itemIds: reqs }]);
+    expect(labels('design').map((r) => r.label)).toEqual(['8 requirements']);
+    expect(labels('tests').map((r) => r.label)).toEqual([`requirements ${reqs[0]} to ${reqs.at(-1)}`]);
+    hubOutputs.design = designOutput();
+    await run('design');
+    expect(labels('backlog').map((r) => r.label)).toEqual(['capability 2, Eligibility intake', 'capability 3, Processing', 'requirements with no capability']);
+    expect(labels('documents')[0].label).toBe('the section "Purpose and Scope"');
+    addDoc(ctx.repo, pid, { docId: 'docL', name: 'Layout', docType: 'file-layout', lines: [[['Layout'], 'Field one.']] });
+    expect(labels('design').map((r) => r.label)).toEqual(['8 requirements, for the structure', '8 requirements, for the data fields']);
   });
 });

@@ -43,6 +43,8 @@ export const SECRET = { anthropic: 'anthropic_api_key', openai: 'openai_api_key'
 
 /** Normalised run update. The server sends `event: run` with a bare Run; the client derives the type. */
 export interface RunEvent { type: 'progress' | 'done' | 'error' | 'log'; run: Run; message?: string }
+/** What a screen that watches the run draft also listens for (see subscribeRun in client.ts). */
+export interface RunWatcher { onPreview?: (e: import('@shared/runpreview.ts').RunPreviewEvent) => void; onLink?: (live: boolean) => void }
 
 /** GET /projects/:p/proposals (server/src/pipeline/proposals.ts) */
 export interface ProposedNode { title: string; data: unknown; citations: GraphNode['citations']; confidence: GraphNode['confidence']; assumption: boolean }

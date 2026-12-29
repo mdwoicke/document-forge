@@ -13,6 +13,7 @@ import { Icon, Logo } from '../components/Icon.tsx';
 import { Button, Pill } from '../components/primitives.tsx';
 import { ChangePasswordDialog } from '../screens/settings/ChangePassword.tsx';
 import { useBack } from './navigation.ts';
+import { togglePresenter, usePresenter } from '../present/store.ts';
 
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,15 +30,16 @@ function useOutside(open: boolean, close: () => void) {
 function ModelPill() {
   const sys = useUi((s) => s.system);
   const active = sys?.providers.find((p) => p.active);
+  const presenting = usePresenter((s) => s.on);
   if (!sys || !active) return <Pill tone="quiet">Model status unknown</Pill>;
   const mode = active.id === 'mock' ? 'replay' : 'live';
   const ok = active.reachable !== false;
   return (
     <Link to="/settings" className="model-link" style={{ textDecoration: 'none' }}
-      title={active.id === 'mock'
+      title={presenting ? 'Open the model settings' : active.id === 'mock'
         ? 'Replay, recorded outputs: the app replays model answers recorded earlier for this sample. No model is called, nothing leaves this computer, and every run gives the same result. Open settings to connect a live model.'
         : `${active.label}: ${active.detail}`}
-      aria-label={`Model: ${active.label}, ${mode}${mode === 'replay' ? ', recorded outputs: no model is called and nothing leaves this computer' : ''}, ${ok ? 'available' : 'not reachable'}. Open settings.`}>
+      aria-label={presenting ? `Model, ${ok ? 'available' : 'not reachable'}. Open settings.` : `Model: ${active.label}, ${mode}${mode === 'replay' ? ', recorded outputs: no model is called and nothing leaves this computer' : ''}, ${ok ? 'available' : 'not reachable'}. Open settings.`}>
       <Pill tone={ok ? 'neutral' : 'red'}>
         <span className="num model-text" style={{ fontSize: 11 }}>{active.id === 'mock' ? 'Replay' : active.label}</span>
         <span className="muted model-text">·</span>
@@ -182,13 +184,14 @@ export function TopBar({ section }: { section?: string }) {
   const project = useProject((s) => s.project);
   const list = useProject((s) => s.list);
   const theme = useUi((s) => s.theme);
+  const presenting = usePresenter((s) => s.on);
   const [projOpen, setProjOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const projRef = useOutside(projOpen, () => setProjOpen(false));
   const userRef = useOutside(userOpen, () => setUserOpen(false));
   const meta = screen ? stageMeta(screen) : undefined;
-  const title = meta ? meta.label : section ?? (screen === 'change' ? 'Change' : screen === 'governance' ? 'Governance' : screen === 'share' ? 'Share' : screen === 'home' ? 'Home' : screen === 'storyboard' ? 'Storyboard' : screen === 'decisions' ? 'Decisions' : screen === 'traceability' ? 'Traceability' : screen === 'objectives' ? 'Objectives' : screen === 'questions' ? 'Questions' : undefined);
+  const title = meta ? meta.label : section ?? (screen === 'change' ? 'Change' : screen === 'governance' ? 'Governance' : screen === 'share' ? 'Share' : screen === 'home' ? 'Home' : screen === 'storyboard' ? 'Storyboard' : screen === 'decisions' ? 'Decisions' : screen === 'traceability' ? 'Traceability' : screen === 'objectives' ? 'Objectives' : screen === 'questions' ? 'Questions' : screen === 'register' ? 'Register' : screen === 'rewind' ? 'Rewind' : screen === 'playground' ? 'Rule playground' : screen === 'tradedesk' ? 'Scope trading desk' : screen === 'quickfire' ? 'Quick-fire cards' : undefined);
 
   useEffect(() => { if (projOpen && !list) void useProject.getState().loadList(); }, [projOpen, list]);
   const initials = (user?.displayName ?? '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
@@ -224,16 +227,17 @@ export function TopBar({ section }: { section?: string }) {
       {key && <NeedsPerson projectKey={key} />}
       <span className="notice" role="note" title="Internal delivery use only" aria-label="Internal delivery use only" tabIndex={0}><Icon name="shield" /><span className="notice-text" aria-hidden="true">Internal delivery use only</span></span>
       <ModelPill />
+      <Button variant="ghost" iconOnly icon="present" className="present-btn" aria-pressed={presenting} aria-keyshortcuts="P" aria-label={presenting ? 'Leave presenter mode (P)' : 'Presenter mode for screen sharing (P)'} onClick={() => togglePresenter()} />
       <Button variant="ghost" iconOnly icon="command" aria-label="Command palette (Ctrl+K)" onClick={() => useUi.getState().set({ paletteOpen: true })} />
       <Button variant="ghost" iconOnly icon={theme === 'dark' ? 'sun' : 'moon'} aria-label={`Switch to the ${theme === 'dark' ? 'light' : 'dark'} theme`} onClick={() => useUi.getState().toggleTheme()} />
       <div className="rel" ref={userRef}>
-        <button type="button" className="user-btn" aria-haspopup="menu" aria-expanded={userOpen} onClick={() => setUserOpen(!userOpen)} aria-label={`${user?.displayName ?? 'User'}, ${user?.role ?? ''}. Account menu`}>
+        <button type="button" className="user-btn" aria-haspopup="menu" aria-expanded={userOpen} onClick={() => setUserOpen(!userOpen)} aria-label={presenting ? 'Presenter. Account menu' : `${user?.displayName ?? 'User'}, ${user?.role ?? ''}. Account menu`}>
           <span className="avatar" aria-hidden="true">{initials}</span>
           <span className="tag">{user?.role}</span>
         </button>
         {userOpen && (
           <div className="menu" role="menu">
-            <div className="menu-head"><b>{user?.displayName}</b><div className="muted small">{user?.username} · {user?.role}</div></div>
+            <div className="menu-head" data-present-account><b>{user?.displayName}</b><div className="muted small">{user?.username} · {user?.role}</div></div>
             <button type="button" role="menuitem" onClick={() => { setUserOpen(false); useUi.getState().setTheme('light'); }}><Icon name="sun" />Light theme</button>
             <button type="button" role="menuitem" onClick={() => { setUserOpen(false); useUi.getState().setTheme('dark'); }}><Icon name="moon" />Dark theme</button>
             <button type="button" role="menuitem" onClick={() => { setUserOpen(false); useUi.getState().setTheme('system'); }}><Icon name="gear" />Follow the system setting</button>

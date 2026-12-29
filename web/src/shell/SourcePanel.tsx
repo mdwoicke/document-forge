@@ -13,6 +13,7 @@ import { Button } from '../components/primitives.tsx';
 import { Loading } from '../components/states.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { sentenceLabel } from '../lib/stages.ts';
+import { useSourceFolded } from '../present/store.ts';
 import { useRegisterMode } from '../screens/register/register-mode.ts';
 import { registerSourceLines } from '../screens/register/register-shell-logic.ts';
 
@@ -40,7 +41,7 @@ const STAFF_NOTE: Record<StaffNameStatus, string> = {
 };
 
 export function SourcePanel() {
-  const folded = useUi((s) => s.sourceFolded);
+  const folded = useSourceFolded();
   const width = useUi((s) => s.sourceWidth);
   const toggle = useUi((s) => s.toggleSource);
   const picked = useUi((s) => s.pickedSentence);

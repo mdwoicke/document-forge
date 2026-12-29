@@ -1,10 +1,10 @@
 // The ready-made questions: the starters on an empty chat, and every question by topic with a filter.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AskProject, AskSuggestion, AskSuggestions } from '@shared/ask.ts';
+import type { AskProject, AskAbout, AskSuggestion, AskSuggestions } from '@shared/ask.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button } from '../components/primitives.tsx';
 
-export type AskFn = (question: string, suggestionId?: string) => void;
+export type AskFn = (question: string, suggestionId?: string, about?: AskAbout) => void;
 
 export function Welcome({ project, suggest, error, off, onAsk, onAll, onRetry, onIntake }: {
   project?: AskProject; suggest?: AskSuggestions; error?: string; off: boolean; onAsk: AskFn; onAll: () => void; onRetry: () => void; onIntake: () => void;

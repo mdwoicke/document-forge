@@ -17,7 +17,7 @@ import { createUserStore, createLoginLimiter, bootstrapUsers, SESSION_COOKIE, SE
 import { register as registerCore } from './routes/core.ts';
 
 export const ROOT_DIR = fileURLToPath(new URL('../../', import.meta.url));
-export const DEFAULT_AREAS = ['intake', 'pipeline', 'documents', 'plan', 'jira', 'automation', 'results', 'governance', 'sample', 'assume', 'share', 'share-replies', 'pins', 'generations', 'wall', 'longpoles', 'split', 'flowedit', 'storyboard', 'refresh', 'decisions', 'changes', 'tracelinks', 'tracematrix', 'gates', 'objectives', 'holds', 'questionqueue', 'waitmap', 'flow-export', 'reqregister', 'reqcheck', 'reqfeatures', 'reqjira', 'reqforms', 'reqflows', 'reqplan', 'reqwriteback', 'reqbaseline', 'ask'];
+export const DEFAULT_AREAS = ['intake', 'pipeline', 'documents', 'plan', 'jira', 'automation', 'results', 'governance', 'sample', 'assume', 'share', 'share-replies', 'pins', 'generations', 'wall', 'longpoles', 'split', 'flowedit', 'storyboard', 'refresh', 'decisions', 'changes', 'tracelinks', 'tracematrix', 'gates', 'objectives', 'holds', 'questionqueue', 'waitmap', 'flow-export', 'reqregister', 'reqcheck', 'reqfeatures', 'reqjira', 'reqforms', 'reqflows', 'reqplan', 'reqwriteback', 'reqbaseline', 'ask', 'hometiles', 'rewind', 'ruleplay', 'tradedesk', 'lasso', 'quickfire'];
 
 export type ApiCode = Parameters<Ctx['fail']>[1];
 const STATUS: Record<ApiCode, number> = {

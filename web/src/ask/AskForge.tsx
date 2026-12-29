@@ -5,16 +5,20 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ASK_MAX_QUESTION } from '@shared/ask.ts';
+import type { AskAbout } from '@shared/ask.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button } from '../components/primitives.tsx';
 import { place, PHONE, type Dock } from './dock.ts';
 import { AskMark, Header } from './Header.tsx';
 import { onEscape } from './keys.ts';
+import { kindOfId } from './ids.ts';
 import { answerLead } from './plain.ts';
 import { AllQuestions, Welcome, type AskFn } from './Questions.tsx';
-import { closeAsk, followApp, loadProjects, loadTalk, openAsk, sendQuestion, setDraft, useAsk } from './store.ts';
+import { closeAsk, dropAbout, followApp, loadProjects, loadTalk, openAsk, sendQuestion, setDraft, useAsk } from './store.ts';
 import { Guard, Thread } from './Thread.tsx';
+import { aboutWords, questionsAbout } from '../showme/logic.ts';
 import './ask.css';
+import '../styles/showme.css';
 
 /** Follows the free part of the work area as the gate, the trace strip, the source panel and the window change. */
 function useDock(wide: boolean, open: boolean): Dock | undefined {
@@ -98,7 +102,7 @@ function Pill({ dock }: { dock: Dock }) {
 
 function Panel({ dock, appKey }: { dock: Dock; appKey?: string }) {
   const nav = useNavigate();
-  const { motion, picked, projects, talks, running, failed, wide } = useAsk();
+  const { motion, picked, projects, talks, running, failed, wide, nudge } = useAsk();
   const talk = picked ? talks[picked] : undefined;
   const project = projects?.find((p) => p.key === picked);
   const ready = !!project;
@@ -115,6 +119,9 @@ function Panel({ dock, appKey }: { dock: Dock; appKey?: string }) {
   useEffect(() => { void loadProjects(); }, []);
   useEffect(() => { if (picked && ready) void loadTalk(picked); }, [picked, ready]);
   useEffect(() => { setAll(false); }, [picked]);
+  // something on the page was picked to ask about: the box is next, whatever the chat was showing
+  const nudged = useRef(nudge);
+  useEffect(() => { if (nudged.current === nudge) return; nudged.current = nudge; setAll(false); toInput(); }, [nudge, toInput]);
   useEffect(() => onEscape(() => { toPill = true; closeAsk(); }), []);
   useLayoutEffect(() => {
     const el = root.current!;
@@ -136,11 +143,12 @@ function Panel({ dock, appKey }: { dock: Dock; appKey?: string }) {
   const off = !!running || !ready;
   const busyWhy = run ? 'Answering. You can ask again when this one is done.' : running ? `Still answering your question about ${projects?.find((p) => p.key === running.key)?.name ?? running.key}.` : undefined;
 
-  const ask = useCallback<AskFn>((question, id) => {
+  const ask = useCallback<AskFn>((question, id, about) => {
     const s = useAsk.getState();
     if (!s.picked || s.running) return;
     setAll(false); toInput();
-    void sendQuestion(s.picked, question, id);
+    if (about) dropAbout(s.picked);
+    void sendQuestion(s.picked, question, id, about);
   }, [toInput]);
 
   // said once, when it lands; not when an old conversation is opened
@@ -181,7 +189,7 @@ function Panel({ dock, appKey }: { dock: Dock; appKey?: string }) {
               : empty ? <Welcome project={project} suggest={talk?.suggest} error={talk?.suggestError} off={off} onAsk={ask} onAll={() => setAll(true)} onRetry={() => void loadTalk(picked!)} onIntake={() => { nav(`/p/${encodeURIComponent(picked!)}/intake`); if (phone) closeAsk(); }} />
                 : <Thread key={picked} projectKey={picked!} turns={turns} run={run} fail={fail} off={off} onAsk={ask} />}
       </div>
-      <Composer key={picked ?? 'none'} box={input} projectKey={picked} draft={talk?.draft ?? ''} why={!ready ? 'Choose a project first.' : busyWhy} notice={talk?.suggest?.model.available === false ? talk.suggest.model.notice ?? 'No model is connected, so typed questions show the closest data.' : undefined}
+      <Composer key={picked ?? 'none'} box={input} projectKey={picked} draft={talk?.draft ?? ''} about={talk?.about} aboutTitle={talk?.aboutTitle} why={!ready ? 'Choose a project first.' : busyWhy} notice={talk?.suggest?.model.available === false ? talk.suggest.model.notice ?? 'No model is connected, so typed questions show the closest data.' : undefined}
         onAsk={ask} showAll={!empty && !all && !!talk?.suggest?.groups.length} onAll={() => setAll(true)} />
       <div className="sr-only" aria-live="polite" data-testid="ask-live">{news}</div>
     </div>
@@ -192,7 +200,7 @@ function Waiting() {
   return <div className="ask-wait" role="status" aria-label="Loading the conversation"><i className="sk" style={{ width: '70%' }} /><i className="sk" style={{ width: '92%' }} /><i className="sk" style={{ width: '58%' }} /><i className="sk block" /></div>;
 }
 
-function Composer({ box, projectKey, draft, why, notice, onAsk, showAll, onAll }: { box: RefObject<HTMLTextAreaElement>; projectKey?: string; draft: string; why?: string; notice?: string; onAsk: AskFn; showAll: boolean; onAll: () => void }) {
+function Composer({ box, projectKey, draft, about, aboutTitle, why, notice, onAsk, showAll, onAll }: { box: RefObject<HTMLTextAreaElement>; projectKey?: string; draft: string; about?: AskAbout; aboutTitle?: string; why?: string; notice?: string; onAsk: AskFn; showAll: boolean; onAll: () => void }) {
   const whyId = useId();
   const text = draft;
   const left = ASK_MAX_QUESTION - text.length;
@@ -205,13 +213,22 @@ function Composer({ box, projectKey, draft, why, notice, onAsk, showAll, onAll }
     ro.observe(el);
     return () => ro.disconnect();
   }, [text, box]);
-  const send = () => { if (why || !text.trim() || !projectKey) return; setDraft(projectKey, ''); onAsk(text); };
+  const send = () => { if (why || !text.trim() || !projectKey) return; setDraft(projectKey, ''); onAsk(text, undefined, about); };
   return (
     <form className="ask-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
       {notice && <p className="ask-model-note"><Icon name="sparkOff" size={13} />{notice}</p>}
+      {about && projectKey && (
+        <>
+          <div className="ask-about" data-testid="ask-about">
+            <b>About</b><span className="what" title={about.text ?? aboutTitle}>{aboutWords(about)}{about.ids && aboutTitle ? ` ${aboutTitle}` : ''}</span>
+            <Button size="sm" variant="ghost" icon="close" iconOnly aria-label="Ask about the whole project instead" onClick={() => { dropAbout(projectKey); box.current?.focus({ preventScroll: true }); }} />
+          </div>
+          {about.ids && <ul className="ask-chips" aria-label="Questions to ask about this">{questionsAbout(kindOfId(about.ids[0])).map((q) => <li key={q}><button type="button" className="ask-chip" disabled={!!why} onClick={() => onAsk(q, undefined, about)}>{q}</button></li>)}</ul>}
+        </>
+      )}
       <div className={`ask-box ${why ? 'off' : ''}`}>
         {/* read-only rather than disabled while an answer runs: a disabled box drops the focus, and then a letter is a shortcut */}
-        <textarea ref={box} rows={1} value={text} maxLength={ASK_MAX_QUESTION} readOnly={!!why} aria-disabled={!!why} aria-label="Your question" aria-describedby={whyId} placeholder={why ? '' : 'Ask about this project'}
+        <textarea ref={box} rows={1} value={text} maxLength={ASK_MAX_QUESTION} readOnly={!!why} aria-disabled={!!why} aria-label="Your question" aria-describedby={whyId} placeholder={why ? '' : about ? 'What do you want to know about this?' : 'Ask about this project'}
           onChange={(e) => projectKey && setDraft(projectKey, e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
         <button type="submit" className="ask-send" disabled={!!why || !text.trim()} aria-label="Send the question" title="Send (Enter)">

@@ -15,6 +15,7 @@ import { rememberTrace, TRACE_SIZE_EVENT } from './navigation.ts';
 import { rowText } from '../screens/change/rowText.ts';
 import { RemoveButton } from '../components/RemoveDialog.tsx';
 import { TraceAnswer } from './TraceAnswer.tsx';
+import { askAboutTrace } from '../showme/store.ts';
 
 /** Trace items that are graph items a person can remove (not sentences, Jira issues or results). */
 const REMOVABLE = new Set(['requirement', 'capability', 'backlog', 'component', 'test', 'risk', 'question', 'interface', 'data-element', 'mapping', 'flow', 'term', 'section', 'defect']);
@@ -211,6 +212,10 @@ export function LineageStrip() {
               aria-label={mode === 'full' ? 'Exit full screen' : 'Full screen trace'} title={mode === 'full' ? 'Leave full screen (Esc or Shift X)' : 'Full screen (Shift X)'}>{mode === 'full' ? 'Exit full screen' : 'Full screen'}</Button>
           </>
         )}
+        {!popped && ((focusItem?.kind ?? seed?.kind) === 'sentence' || REMOVABLE.has(focusItem?.kind ?? seed?.kind ?? '')) && (
+          <Button size="sm" variant="ghost" icon="question" iconOnly={!!answerItem} aria-label="Ask about this" title="Ask Forge about this item (Q)"
+            onClick={() => { if (mode === 'full') setSize({ mode: 'tall' }); /* the chat would open behind it */ askAboutTrace(); }}>Ask about this</Button>
+        )}
         {REMOVABLE.has(focusItem?.kind ?? seed?.kind ?? '') && (
           <RemoveButton ids={focusId} iconOnly={false} label="Remove" aria-label={`Remove ${focusId}`} title={`Remove ${focusId}, with a preview of what depends on it`} />
         )}
@@ -243,7 +248,7 @@ export function LineageStrip() {
                 const row = i.kind === 'sentence' ? rowText(sentenceById.get(i.id) ?? { text: i.title }) : undefined;
                 const doc = i.kind === 'sentence' ? i.detail?.split(',')[1]?.trim() : undefined;
                 return (
-                  <button key={i.id} type="button" role="listitem" className={`chip ${isFocus ? 'focus' : ''} ${tone}`}
+                  <button key={i.id} type="button" role="listitem" data-move-id={i.id} data-move-title={i.title} className={`chip ${isFocus ? 'focus' : ''} ${tone}`}
                     onClick={() => go(i)} title={doc ? `${i.title} (${doc})` : i.title}
                     aria-label={`${c.label} ${label}: ${i.title}${i.status ? `, ${i.status}` : ''}. ${i.kind === 'sentence' ? 'Show in the source panel.' : i.kind === 'question' ? 'Answer it here.' : `Open in ${STAGES.find((s) => s.id === stageOfKind(i.kind))?.label ?? 'its stage'}.`}`}>
                     <span className="cid"><b>{label}</b>{row?.ref && <span className="cst">{row.ref}</span>}{status && <span className="cst">{status}</span>}</span>

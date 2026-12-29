@@ -6,15 +6,22 @@ import { STAGES } from '../lib/stages.ts';
 import { useUi } from '../store/ui.ts';
 import { useTrace } from '../store/trace.ts';
 import { runBack } from './navigation.ts';
+import { togglePresenter, togglePresentRail, togglePresentSource, usePresenter } from '../present/store.ts';
+import { askAbout, clearSpotlight, useSpotlight } from '../showme/store.ts';
+import { holdLasso, toggleLasso } from '../lasso/store.ts';
 
 export const SHORTCUTS: { group: string; items: { keys: string[]; does: string }[] }[] = [
   { group: 'Anywhere', items: [
     { keys: ['Ctrl', 'K'], does: 'Command palette: go anywhere, find any item, run an action' },
     { keys: ['?'], does: 'This list of shortcuts' },
-    { keys: ['Esc'], does: 'Close the open overlay, or clear the trace' },
+    { keys: ['Esc'], does: 'Close the open overlay, or clear the highlight or the trace' },
     { keys: ['Alt', '←'], does: 'Go back to the page you came from (the "Back to" button in the top bar)' },
     { keys: ['['], does: 'Collapse or expand the stage list' },
     { keys: [']'], does: 'Fold or open the source panel' },
+    { keys: ['P'], does: 'Presenter mode for screen sharing: bigger text, panels folded, account details hidden, a ring on the pointer' },
+    { keys: ['Q'], does: 'Ask Forge about the selected text, or the item in focus' },
+    { keys: ['L'], does: 'Hold L and drag: lasso part of the screen and ask about just that' },
+    { keys: ['Shift', 'L'], does: 'Keep the lasso on without holding a key, or put it away' },
   ] },
   { group: 'Stages', items: [
     { keys: ['Alt', '1 … 9'], does: 'Go to stages 1 to 9' },
@@ -62,6 +69,7 @@ export function useGlobalKeys() {
       if (e.key === 'Escape') {
         if (ui.paletteOpen || ui.helpOpen) { ui.set({ paletteOpen: false, helpOpen: false }); return; }
         if (document.querySelector('[role="dialog"]')) return; // dialogs handle their own Esc
+        if (useSpotlight.getState().active) { clearSpotlight(); return; }
         if (useTrace.getState().focusId) { useTrace.getState().clear(); return; }
         if (ui.pickedSentence) ui.set({ pickedSentence: undefined });
         return;
@@ -78,8 +86,12 @@ export function useGlobalKeys() {
       if (e.ctrlKey || e.metaKey || e.altKey || isTyping(document.activeElement)) return;
       switch (e.key) {
         case '?': e.preventDefault(); ui.set({ helpOpen: true }); break;
-        case '[': e.preventDefault(); ui.toggleRail(); break;
-        case ']': e.preventDefault(); ui.toggleSource(); break;
+        // while presenting, the panels are folded for the presentation only: the saved choice is left alone
+        case '[': e.preventDefault(); if (usePresenter.getState().on) togglePresentRail(); else ui.toggleRail(); break;
+        case ']': e.preventDefault(); if (usePresenter.getState().on) togglePresentSource(); else ui.toggleSource(); break;
+        case 'p': case 'P': e.preventDefault(); togglePresenter(); break;
+        case 'q': case 'Q': if (askAbout()) e.preventDefault(); break;
+        case 'l': case 'L': if (!e.repeat && (e.shiftKey ? toggleLasso() : holdLasso())) e.preventDefault(); break;
         case 'j': case 'J': e.preventDefault(); moveInList(1); break;
         case 'k': case 'K': e.preventDefault(); moveInList(-1); break;
         case 'a': case 'A': {

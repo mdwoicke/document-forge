@@ -66,7 +66,7 @@ export default function ProviderSettings() {
                   {p.reachable === false ? <Pill tone="red">not reachable</Pill> : p.configured ? <Pill tone="green">ready</Pill> : <Pill tone="quiet">not configured</Pill>}
                   {p.model && <span className="id">{p.model}</span>}
                 </div>
-                <p className="small muted">{p.detail}</p>
+                <p className="small muted" data-present-hide>{p.detail}</p>
               </div>
             </label>
           ))}
@@ -88,7 +88,7 @@ export default function ProviderSettings() {
       </Section>
 
       <Section title="OpenAI-compatible or Azure OpenAI" aside="for an enterprise endpoint">
-        <div className="form-grid">
+        <div className="form-grid" data-present-cover>
           <Field label="Base URL" htmlFor="oa-url"><input id="oa-url" className="input mono" value={cfg.openai.baseUrl} placeholder="https://" onChange={(e) => openai({ baseUrl: e.target.value })} /></Field>
           <Field label="Model" htmlFor="oa-model"><input id="oa-model" className="input mono" value={cfg.openai.model} onChange={(e) => openai({ model: e.target.value })} /></Field>
           <label className="check"><input type="checkbox" checked={cfg.openai.azure} onChange={(e) => openai({ azure: e.target.checked })} /> <span>Azure mode (api-key header, deployment name and API version)</span></label>

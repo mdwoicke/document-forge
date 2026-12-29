@@ -197,6 +197,9 @@ export function computePlan(g: Graph): SprintPlan {
   // the after-go-live lane: acceptance that needs time after go-live (and anything depending on such a story)
   const lane = new Map<string, string>();
   for (const n of all) { const why = afterGoLiveReason(n); if (why && !unplaceable.has(n.id)) lane.set(n.id, why); }
+  // stories an applied scope trade holds after go-live (tradedesk/store.ts); without one this adds nothing
+  const traded = new Set<string>();
+  for (const [id, why] of g.heldAfterGoLive?.() ?? []) if (storyIds.has(id) && !unplaceable.has(id) && !lane.has(id)) { lane.set(id, why); traded.add(id); }
   for (let changedLane = true; changedLane;) {
     changedLane = false;
     for (const n of all) {
@@ -328,6 +331,7 @@ export function computePlan(g: Graph): SprintPlan {
   const afterGoLive: AfterGoLiveStory[] = all.filter((n) => lane.has(n.id)).map((n) => ({
     id: n.id, title: n.title, points: n.data?.estimate?.points ?? 0, priority: prio.get(n.id) ?? 'should', reason: lane.get(n.id)!, assumption: n.assumption, ready: cons.get(n.id)?.ready !== false,
   }));
+  const own = afterGoLive.filter((x) => !traded.has(x.id));
   const oversize: OversizeStory[] = all.filter((n) => (n.data?.estimate?.points ?? 0) > 8).map((n) => ({ id: n.id, title: n.title, points: n.data.estimate!.points }));
 
   // release milestones derived from the sprint count
@@ -354,7 +358,7 @@ export function computePlan(g: Graph): SprintPlan {
       { key: 'sit', name: 'System integration testing', start: fmtDate(sitStart), end: fmtDate(sitEnd), description: `End-to-end testing of the interfaces and loads, ${phase} working days.` },
       { key: 'uat', name: 'User acceptance testing', start: fmtDate(uatStart), end: fmtDate(uatEnd), description: `Business users run the UAT scripts and sign off, ${phase} working days.` },
       { key: 'cutover', name: 'Cutover and go-live', start: fmtDate(cut), end: fmtDate(cut), description: 'Production deployment following the cutover and rollback plan.' },
-      { key: 'hypercare', name: 'Hypercare', start: fmtDate(addBusinessDays(cut, 1)), end: fmtDate(hyperEnd), description: `Close support for the first 10 working days after go-live.${afterGoLive.length ? ` ${afterGoLive.length === 1 ? 'One story starts' : `${afterGoLive.length} stories start`} here, because ${afterGoLive.length === 1 ? 'its' : 'their'} acceptance needs time after go-live or ${afterGoLive.length === 1 ? 'it retires' : 'they retire'} the old route: ${afterGoLive.map((x) => x.id).join(', ')}.` : ''}` },
+      { key: 'hypercare', name: 'Hypercare', start: fmtDate(addBusinessDays(cut, 1)), end: fmtDate(hyperEnd), description: `Close support for the first 10 working days after go-live.${own.length ? ` ${own.length === 1 ? 'One story starts' : `${own.length} stories start`} here, because ${own.length === 1 ? 'its' : 'their'} acceptance needs time after go-live or ${own.length === 1 ? 'it retires' : 'they retire'} the old route: ${own.map((x) => x.id).join(', ')}.` : ''}${traded.size ? ` ${traded.size === 1 ? 'One story was' : `${traded.size} stories were`} moved after go-live by an agreed scope trade: ${[...traded].join(', ')}.` : ''}` },
     );
   }
 

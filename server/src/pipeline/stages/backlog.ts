@@ -158,6 +158,20 @@ export const backlogStage: StageDef<BacklogOutput, BacklogInput> = {
     return { docHash: docHashOf(ctx, pid), chunks };
   },
   heuristic: (chunk) => heuristicBacklog(chunk.input),
+  // Sub-tasks are parts of a story and the parent epic belongs to no one part, so neither is listed.
+  preview(chunk, output) {
+    const capReqs = chunk.input.requirements.map((r) => r.id);
+    return [
+      { kind: 'backlog', title: output.epic.title, fromIds: capReqs },
+      ...output.features.map((f) => ({ kind: 'backlog' as const, title: f.title, fromIds: f.requirementIds.length ? f.requirementIds : capReqs })),
+      ...output.stories.map((s) => ({ kind: 'backlog' as const, title: s.title, cites: s.cites, fromIds: s.requirementIds })),
+    ];
+  },
+  reads: (chunk) => {
+    const { number, title, id } = chunk.input.capability;
+    const label = number === 'none' ? 'requirements with no capability' : `capability ${number}${id ? `, ${title}` : ''}`;
+    return { label, sentenceIds: [], itemIds: chunk.input.requirements.map((r) => r.id) };
+  },
   apply(w, results, env) {
     const pid = env.project.id;
     const allReqIds = results.flatMap((r) => r.chunk.input.requirements.map((q) => q.id));

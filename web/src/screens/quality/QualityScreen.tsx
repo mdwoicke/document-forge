@@ -2,7 +2,7 @@
 // by the role they are addressed to. The gate stays closed while blocking questions are open, unless
 // the approver explicitly accepts them as assumptions.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import type { GraphNode, RequirementData, QuestionData, GraphEdge, DocModel, DocBlock, Sentence } from '@shared/types.ts';
 import { api, messageOf } from '../../api/client.ts';
 import { useProject, useStage } from '../../store/project.ts';
@@ -128,7 +128,7 @@ export default function QualityScreen() {
     <>
       <PageHead eyebrow="Stage 3 · Quality gate" title="Is this good enough to build from?"
         lede="Every requirement is scored for ambiguity, testability and completeness. Conflicts, duplicates and gaps become questions for the people who can answer them."
-        actions={<RunStage stage="quality" noun="quality checks" onDone={load} />} />
+        actions={<>{scored.length > 0 && <Link className="btn" to={`/p/${key}/playground`}>Try the rules on a member</Link>}<RunStage stage="quality" noun="quality checks" onDone={load} /></>} />
 
       {scored.length === 0 ? (
         <Empty icon="rules" title="No quality results yet" why="Run the quality checks to score every requirement and find conflicts, duplicates and gaps." />

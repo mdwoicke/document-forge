@@ -1,10 +1,12 @@
 // The conversation: one exchange per question, with its answer, its progress or what went wrong.
 import { Component, memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { AskAnswer, AskTurn } from '@shared/ask.ts';
+import type { AskAbout, AskAnswer, AskTurn } from '@shared/ask.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button } from '../components/primitives.tsx';
 import { copyText } from '../lib/clipboard.ts';
 import { Blocks } from './Blocks.tsx';
+import { ShowMeButton } from '../showme/ShowMeButton.tsx';
+import { aboutWords } from '../showme/logic.ts';
 import { useOpener } from './open.ts';
 import { answerText } from './plain.ts';
 import type { AskFn } from './Questions.tsx';
@@ -43,6 +45,7 @@ const Answer = memo(function Answer({ answer: a, projectKey, off, onAsk }: { ans
             {when(a.at) && <p className="muted">{when(a.at)}</p>}
           </div>
         </details>
+        <ShowMeButton answer={a} projectKey={projectKey} />
         <Button size="sm" variant="ghost" icon={copied === 'yes' ? 'check' : 'copy'} onClick={() => void copyText(answerText(a)).then((ok) => setCopied(ok ? 'yes' : 'no'))} aria-label="Copy the answer as text"><span aria-live="polite">{copied === 'yes' ? 'Copied' : copied === 'no' ? 'Not copied' : 'Copy'}</span></Button>
       </div>
     </div>
@@ -61,15 +64,15 @@ function Progress({ run }: { run: Running }) {
   );
 }
 
-interface Exchange { user?: string; answers: AskAnswer[]; run?: Running; fail?: Failed }
+interface Exchange { user?: string; about?: AskAbout; answers: AskAnswer[]; run?: Running; fail?: Failed }
 export function exchanges(turns: AskTurn[], run?: Running, fail?: Failed): Exchange[] {
   const out: Exchange[] = [];
   for (const t of turns) {
-    if (t.role === 'user') out.push({ user: t.text ?? '', answers: [] });
+    if (t.role === 'user') out.push({ user: t.text ?? '', about: t.about, answers: [] });
     else if (t.answer) { if (!out.length) out.push({ answers: [] }); out[out.length - 1].answers.push(t.answer); }
   }
-  if (run) out.push({ user: run.question, answers: [], run });
-  else if (fail) out.push({ user: fail.question, answers: [], fail });
+  if (run) out.push({ user: run.question, about: run.about, answers: [], run });
+  else if (fail) out.push({ user: fail.question, about: fail.about, answers: [], fail });
   return out;
 }
 
@@ -108,6 +111,7 @@ export function Thread({ projectKey, turns, run, fail, off, onAsk }: { projectKe
         const end = i === list.length - 1;
         return (
           <section key={i} ref={end ? last : undefined} className={`ask-ex ${end && asked ? 'live' : ''}`} aria-label={x.user ? `Question: ${x.user}` : 'Answer'}>
+            {x.about && <p className="ask-me-about" title={x.about.text} data-testid="ask-turn-about">About {aboutWords(x.about)}</p>}
             {x.user !== undefined && <p className="ask-me">{x.user}</p>}
             {x.answers.map((a) => <Answer key={a.id} answer={a} projectKey={projectKey} off={off} onAsk={onAsk} />)}
             {x.run && <Progress run={x.run} />}

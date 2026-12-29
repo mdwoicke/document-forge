@@ -128,6 +128,9 @@ export function pageName(url: string, here: string | undefined, names: PageNames
     else if (screen === 'change') name = 'Change';
     else if (screen === 'governance') name = 'Governance';
     else if (screen === 'share') name = 'Share';
+    else if (screen === 'playground') name = 'Rule playground';
+    else if (screen === 'tradedesk') name = 'Scope desk';
+    else if (screen === 'quickfire') name = 'Quick-fire cards';
     else name = stageMeta(screen)?.label ?? plain(screen);
     const doc = screen === 'documents' ? (parts[3] ?? new URLSearchParams(url.split('?')[1] ?? '').get('doc') ?? undefined) : undefined;
     if (doc) name = `Documents: ${names.docs?.[doc] ?? plain(doc)}`;

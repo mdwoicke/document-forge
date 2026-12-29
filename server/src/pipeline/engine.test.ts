@@ -1,17 +1,19 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type { Ctx } from '../context.ts';
 import type { QuestionData, RequirementData, Run, StageId } from '../../../shared/types.ts';
-import { approveStage, reopenStage, runStage, waitForRun } from './engine.ts';
+import { approveStage, reopenStage, runStage, STAGE_DEFS, waitForRun } from './engine.ts';
 import { PipelineError, stateOf } from './common.ts';
 import { listProposals, decideProposal } from './proposals.ts';
 import { fakeCtx, fakeHub } from './testing/fake.ts';
 import { CANNED_EXTRACT, label, setupProject } from './testing/fixture.ts';
 import type { ExtractOutput } from './stages/extract.ts';
 import { promptVersion as EXTRACT_PV } from './stages/extract.ts';
+import type { CompleteRequest, ProviderHub } from '../providers/types.ts';
+import { runPreviewChannel, type RunPreviewEvent } from '../../../shared/runpreview.ts';
 
 async function finish(run: Run): Promise<Run> {
   const done = await waitForRun(run.id);
@@ -268,5 +270,123 @@ describe('restart recovery', () => {
     ctx.repo.setStage(project.id, 'understand', { state: 'running', lastRunId: 'run_from_before_restart' });
     const run = runStage(ctx, fakeHub({ extract: CANNED_EXTRACT }), project.id, 'understand', 'u-author');
     expect((await waitForRun(run.id))!.status).toBe('succeeded');
+  });
+});
+
+/** A live provider that answers only when the test says so. */
+function heldHub() {
+  const asked: { req: CompleteRequest<unknown>; answer(output: unknown): void; fail(err: Error): void }[] = [];
+  const provider = {
+    id: 'claude',
+    status: async () => ({ id: 'claude', label: 'Claude', configured: true, detail: '', active: true }),
+    complete: (req: CompleteRequest<unknown>) => new Promise((resolve, reject) => {
+      asked.push({
+        req, fail: reject,
+        answer: (output) => resolve({ output: req.schema.parse(output), mode: 'live', provider: 'claude', model: 'test-model', inputTokens: 1, outputTokens: 1, cachedTokens: 0, durationMs: 1 }),
+      });
+    }),
+  };
+  const nth = async (n: number) => { await vi.waitFor(() => expect(asked.length).toBeGreaterThanOrEqual(n)); return asked[n - 1]; };
+  return { hub: { active: () => provider, statuses: async () => [], record: () => undefined } as unknown as ProviderHub, nth };
+}
+
+/** The Backlog stage of the fixture runs in three parts, one for each top-level capability of the rule-made design. */
+async function readyForBacklog() {
+  const { ctx, project } = setup();
+  approveStage(ctx, project.id, 'intake', 'u');
+  const hub = fakeHub({ extract: CANNED_EXTRACT });
+  for (const s of ['understand', 'quality', 'design'] as StageId[]) {
+    expect((await finish(runStage(ctx, hub, project.id, s, 'u-author'))).status).toBe('succeeded');
+    approveThrough(ctx, project.id, [s]);
+  }
+  ctx.events.length = 0;
+  return { ctx, project };
+}
+
+const epicOf = (n: number, title = `Drafted epic ${n}`) => ({ epic: { title, description: 'Drafted.' }, features: [], stories: [] });
+const graphOf = (ctx: ReturnType<typeof fakeCtx>) => JSON.stringify([[...ctx.repo.nodeMap], ctx.repo.edgeList]);
+const previewsIn = (ctx: ReturnType<typeof fakeCtx>, runId: string) => ctx.events.filter((e) => e.topic === runPreviewChannel(runId)).map((e) => e.payload as RunPreviewEvent);
+
+describe('previews of a run', () => {
+  it('sends the drafts of a part as soon as it returns, while nothing is saved, then says what was saved', async () => {
+    const { ctx, project } = await readyForBacklog();
+    const before = graphOf(ctx);
+    const known = new Set(ctx.repo.nodes(project.id).map((n) => n.id));
+    const { hub, nth } = heldHub();
+    const started = runStage(ctx, hub, project.id, 'backlog', 'u-author');
+    (await nth(1)).answer(epicOf(1));
+    await nth(2);
+    // Part 2 is out: the drafts of part 1 are known to a watcher and to nobody else.
+    const midway = previewsIn(ctx, started.id);
+    expect(midway.map((e) => e.type)).toEqual(['plan', 'reading', 'drafts', 'reading']);
+    expect(midway[2]).toMatchObject({ part: 1, of: 3, source: 'model', more: 0, drafts: [{ key: 'p1-1', kind: 'backlog', title: 'Drafted epic 1' }] });
+    expect(ctx.repo.nodes(project.id).some((n) => n.title === 'Drafted epic 1')).toBe(false);
+    expect(graphOf(ctx)).toBe(before);
+
+    (await nth(2)).answer(epicOf(2));
+    (await nth(3)).answer(epicOf(3));
+    const run = await finish(started);
+    expect(run.status, run.error).toBe('succeeded');
+    const all = previewsIn(ctx, run.id);
+    expect(all.map((e) => e.type)).toEqual(['plan', 'reading', 'drafts', 'reading', 'drafts', 'reading', 'drafts', 'applied']);
+    expect(all.map((e) => e.seq)).toEqual(all.map((_, i) => i + 1));
+    const plan = all[0] as Extract<RunPreviewEvent, { type: 'plan' }>;
+    expect(plan.parts.map((p) => p.label)).toEqual(all.filter((e) => e.type === 'reading').map((e) => e.label));
+    expect(plan.parts[2].label).toBe('capability 4, Other requirements');
+    const applied = all.at(-1) as Extract<RunPreviewEvent, { type: 'applied' }>;
+    const fresh = ctx.repo.nodes(project.id).filter((n) => !known.has(n.id));
+    expect([...applied.created].sort()).toEqual(fresh.map((n) => n.id).sort());
+    expect(applied).toMatchObject({ createdCount: run.created, updated: [], updatedCount: 0, removedCount: 0 });
+    expect(new Set(applied.sentenceIds)).toEqual(new Set(fresh.flatMap((n) => n.citations.map((c) => c.sentenceId))));
+    // `applied` goes out before the final run, and no preview ever travels on the run's own channel.
+    const order = ctx.events.map((e) => e.topic === `run:${run.id}` ? (e.payload as Run).status : e.topic === runPreviewChannel(run.id) ? (e.payload as RunPreviewEvent).type : '').filter(Boolean);
+    expect(order.slice(-2)).toEqual(['applied', 'succeeded']);
+    for (const e of ctx.events.filter((x) => x.topic === `run:${run.id}`)) expect(e.payload).not.toHaveProperty('seq');
+  });
+
+  it('leaves the graph exactly as it was when a later part fails, and claims nothing was saved', async () => {
+    const { ctx, project } = await readyForBacklog();
+    const before = graphOf(ctx);
+    const { hub, nth } = heldHub();
+    const started = runStage(ctx, hub, project.id, 'backlog', 'u-author');
+    (await nth(1)).answer(epicOf(1));
+    (await nth(2)).fail(new Error('The model went away.'));
+    const run = await finish(started);
+    expect(run.status).toBe('failed');
+    expect(run.error).toMatch(/Nothing was changed/);
+    expect(graphOf(ctx)).toBe(before);
+    expect(previewsIn(ctx, run.id).map((e) => e.type)).toEqual(['plan', 'reading', 'drafts', 'reading']);
+  });
+
+  it('names changed items on a re-run, but not the ones left the same or kept for a person to decide', async () => {
+    const { ctx, project } = setup();
+    approveStage(ctx, project.id, 'intake', 'u');
+    await finish(runStage(ctx, fakeHub({ extract: CANNED_EXTRACT }), project.id, 'understand', 'u-author'));
+    const reqs = ctx.repo.nodes<RequirementData>(project.id, { kind: 'requirement' });
+    const dob = reqs.find((r) => r.data.statement.includes('CCYYMMDD'))!;
+    const edited = reqs.find((r) => r.data.sourceRef === 'BR-002')!;
+    ctx.repo.updateNode(project.id, edited.id, { title: 'Agreed by a person' }, 'u-author', { human: true });
+    const reworded = { requirements: CANNED_EXTRACT.requirements.map((r) => r.statement.includes('CCYYMMDD') ? { ...r, priority: 'should' as const } : r) };
+    const run = await finish(runStage(ctx, fakeHub({ extract: reworded }), project.id, 'understand', 'u-author'));
+    expect(run.status, run.error).toBe('succeeded');
+    expect(listProposals(ctx, project.id)).toHaveLength(1);
+    expect(previewsIn(ctx, run.id).at(-1)).toMatchObject({ type: 'applied', created: [], updated: [dob.id], updatedCount: run.updated });
+  });
+
+  it('finishes the run when every part of the preview path breaks', async () => {
+    const { ctx, project } = setup();
+    approveStage(ctx, project.id, 'intake', 'u');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const broken = () => { throw new Error('preview broke'); };
+    const def = STAGE_DEFS.understand!;
+    const spies = [vi.spyOn(def, 'preview').mockImplementation(broken), vi.spyOn(def, 'reads').mockImplementation(broken)];
+    const emit = ctx.emit;
+    ctx.emit = (topic, payload) => { if (topic.startsWith('run-preview:')) broken(); emit(topic, payload); };
+    try {
+      const run = await finish(runStage(ctx, fakeHub({ extract: CANNED_EXTRACT }), project.id, 'understand', 'u-author'));
+      expect(run.status, run.error).toBe('succeeded');
+      expect(run.created).toBe(8);
+      expect(warn).toHaveBeenCalled();
+    } finally { for (const s of [...spies, warn]) s.mockRestore(); }
   });
 });

@@ -8,12 +8,14 @@ import { useLocation } from 'react-router-dom';
 import type { FirstRunAccount } from '../api/client.ts';
 import { api } from '../api/client.ts';
 import { useSession } from '../store/session.ts';
+import { usePresenter } from '../present/store.ts';
 
 /** Fired by the Users settings page after it requires a change, so the banner updates without a page change. */
 export const FIRST_RUN_CHANGED = 'forge:first-run-changed';
 
 export function FirstRunBanner() {
   const admin = useSession((s) => s.user?.role === 'admin');
+  const presenting = usePresenter((s) => s.on);
   const loc = useLocation();
   const [accounts, setAccounts] = useState<FirstRunAccount[]>([]);
   useEffect(() => {
@@ -24,6 +26,8 @@ export function FirstRunBanner() {
     window.addEventListener(FIRST_RUN_CHANGED, load);
     return () => { live = false; window.removeEventListener(FIRST_RUN_CHANGED, load); };
   }, [admin, loc.pathname]);
+  // it names accounts, so it is not shown during a screen share
+  if (presenting) return null;
   // the Users and roles page shows the same list with a button per account, so the banner steps aside there
   if (!admin || accounts.length === 0 || loc.pathname === '/settings/users') return null;
   const names = accounts.map((a) => a.username).join(', ');

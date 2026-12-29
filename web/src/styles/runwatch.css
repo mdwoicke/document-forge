@@ -1,0 +1,46 @@
+/* Watch the run draft: the drafts inside the run card, the marks on source sentences while a run reads and drafts,
+   and the arrival of saved items when it ends. Owned by the run-watch web builder. */
+
+/* ---------- the reading line ---------- */
+.rwd-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
+.rwd-reading > span:first-child { flex: 1 1 240px; min-width: 0; }
+.rwd-clock { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+
+/* ---------- the tray ---------- */
+.rwd-wrap { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.rwd-note { margin: 0; }
+.rwd { max-height: 280px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.rwd ul { list-style: none; margin: 0; padding: 0; }
+.rwd li + li { border-top: 1px solid var(--line); }
+.rwd-part { padding: var(--s1) var(--s3); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+.rwd-more { margin: 0; padding: var(--s2) var(--s3); border-top: 1px solid var(--line); }
+.rwd-row {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-items: baseline; width: 100%;
+  padding: var(--s2) var(--s3); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer;
+}
+/* the words drop in; the button itself never moves, so a click on it always lands */
+.rwd-row > span { animation: rwd-in 220ms var(--ease) var(--rwd-delay, 0ms) backwards; }
+.rwd-row:hover { background: var(--hover); }
+.rwd-row[aria-pressed='true'] { background: var(--teal-tint); box-shadow: inset 2px 0 0 var(--teal); }
+.rwd-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.rwd-kind { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
+.rwd-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.rwd-back { max-width: 9rem; font-size: var(--fs-xs); color: var(--muted); text-align: right; }
+.rwd-back.none { color: var(--amber); }
+@keyframes rwd-in { from { opacity: 0; transform: translateY(-8px); } }
+/* the shared reduced-motion rule ends an animation at once but keeps its delay, which would leave rows unseen for a while */
+@media (prefers-reduced-motion: reduce) { .rwd-row > span { animation: none; } }
+@media (max-width: 560px) {
+  .rwd-row { grid-template-columns: minmax(0, 1fr); }
+  .rwd-back { max-width: none; text-align: left; }
+  /* the card itself is never narrower than 340px, which is wider than a phone's work area: with a tray it must fit */
+  .run-card:has(.rwd-reading, .rwd-wrap) { min-width: 0; width: 100%; }
+}
+
+/* ---------- marks on source sentences: quieter than the trace, and never over the focus ring ---------- */
+.source-body [data-watch] { transition: background var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease); }
+.source-body [data-watch='cited'] { background: var(--teal-tint); }
+.source-body [data-watch='pick'] { background: color-mix(in srgb, var(--teal) 22%, transparent); }
+.source-body [data-watch='reading']:not(:focus-visible) { box-shadow: inset 2px 0 0 var(--teal-line); }
+.source-body [data-watch='cited']:not(:focus-visible) { box-shadow: inset 0 -2px 0 var(--teal-line); }
+.source-body [data-watch='pick']:not(:focus-visible) { box-shadow: inset 0 -2px 0 var(--teal); }

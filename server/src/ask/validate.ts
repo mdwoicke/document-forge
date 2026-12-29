@@ -1,7 +1,7 @@
 // Checks everything a model wrote before a person sees it: ids and visual keys must exist, charts may only use
 // numbers that were in the data, HTML is removed and sizes are capped.
-import type { AskBlock, AskColumn, AskDatum, AskRef } from '../../../shared/ask.ts';
-import { ASK_MAX_QUESTION } from '../../../shared/ask.ts';
+import type { AskAbout, AskBlock, AskColumn, AskDatum, AskRef } from '../../../shared/ask.ts';
+import { ASK_MAX_ABOUT_IDS, ASK_MAX_LASSO_IDS, ASK_MAX_ABOUT_TEXT, ASK_MAX_QUESTION } from '../../../shared/ask.ts';
 import type { AskEnv, DatasetResult } from './types.ts';
 import type { AskDraft } from './prompts.ts';
 import { asRef, clip, ring } from './lib.ts';
@@ -9,6 +9,21 @@ import { asRef, clip, ring } from './lib.ts';
 export const LIMITS = { blocks: 12, rows: 40, cols: 8, bars: 20, ring: 6, text: 6000, mermaid: 6000, refs: 40, followUps: 3, followUp: 120 };
 const ID = /\b[A-Z]{1,6}-\d+(?:\.\d+)*\b/g;
 const DIAGRAM = /^(?:flowchart|graph|sequenceDiagram|gantt|stateDiagram(?:-v2)?|classDiagram|erDiagram|pie|timeline|mindmap|journey)\b/;
+
+const ABOUT_ID = /^[A-Za-z][\w.-]{0,63}$/;
+/** What a request says the question is about, cut to size. Undefined when there is nothing in it, null when it is not in a shape this app sends. */
+export function cleanAbout(raw: unknown): AskAbout | undefined | null {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const { ids, text, screen, lasso } = raw as Record<string, unknown>;
+  if (ids !== undefined && !(Array.isArray(ids) && ids.every((x) => typeof x === 'string'))) return null;
+  if ((text !== undefined && typeof text !== 'string') || (screen !== undefined && typeof screen !== 'string')) return null;
+  const list = [...new Set(((ids ?? []) as string[]).map((x) => x.trim()).filter((x) => ABOUT_ID.test(x)))].slice(0, lasso === true ? ASK_MAX_LASSO_IDS : ASK_MAX_ABOUT_IDS);
+  const said = (text ?? '').replace(/\s+/g, ' ').trim();
+  const words = said.length > ASK_MAX_ABOUT_TEXT ? `${said.slice(0, ASK_MAX_ABOUT_TEXT - 3).trimEnd()}...` : said;
+  if (!list.length && !words) return undefined;
+  return { ...(list.length ? { ids: list } : {}), ...(words ? { text: words } : {}), ...(screen && /^[a-z][a-z0-9-]{0,39}$/.test(screen) ? { screen } : {}), ...(lasso === true ? { lasso: true as const } : {}) };
+}
 
 /** Remove anything that looks like an HTML tag. "a < b" and "<5" stay. */
 export const stripTags = (s: string) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<\/?[a-zA-Z][^<>]*>/g, '');

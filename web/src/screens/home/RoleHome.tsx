@@ -13,6 +13,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { ACT_LABEL, FIRST_SHOWN, KIND_LABEL, chipAria, chooserRoles, readRole, saveRole, waitGroups, whenText } from './home-logic.ts';
 import { QuestionAgeNotice } from '../questions/QuestionAgeNotice.tsx';
 import { SlipNotice } from '../plan/waitmap/SlipNotice.tsx';
+import { HomeTiles } from './tiles/HomeTiles.tsx';
 import '../../styles/home.css';
 
 const store = () => (typeof localStorage === 'undefined' ? undefined : localStorage);
@@ -48,6 +49,8 @@ export default function RoleHome() {
       <PageHead eyebrow="Home" title={role ? role : 'What is your role on this project?'}
         lede={role ? 'What waits on you comes first. Below it, the agent that works beside you and what it drafted.' : 'Pick the role you play. Your home page then lists what waits on you, starting with what holds the schedule. You can change it at any time.'}
         actions={<Link className="btn" to={`/p/${key}/storyboard`}><Icon name="play" />Play the storyboard</Link>} />
+
+      <HomeTiles projectKey={key} />
 
       {/* with a role chosen, the chooser folds to one line so the page leads with what waits on you */}
       {role && !picking ? (

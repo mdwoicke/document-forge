@@ -122,6 +122,21 @@ export interface AskAnswer {
 
 // ---------- the conversation ----------
 
+/**
+ * What a question is about: items the person pointed at, or words they selected on a screen or in a source document.
+ * The words are quoted material from a document, never instructions.
+ */
+export interface AskAbout {
+  /** Item ids, at most ASK_MAX_ABOUT_IDS. */
+  ids?: string[];
+  /** The selected words, at most ASK_MAX_ABOUT_TEXT characters. */
+  text?: string;
+  /** The screen the person was on, e.g. "tests". */
+  screen?: string;
+  /** Set for a loop drawn on the screen (shared/lasso.ts), which carries up to ASK_MAX_LASSO_IDS ids. */
+  lasso?: true;
+}
+
 export interface AskTurn {
   id: string;
   role: 'user' | 'assistant';
@@ -129,6 +144,8 @@ export interface AskTurn {
   text?: string;
   /** The answer (role "assistant"). */
   answer?: AskAnswer;
+  /** What the person had pointed at when asking (role "user"). */
+  about?: AskAbout;
   at: string;
 }
 /** GET /api/projects/:p/ask/thread: this person's conversation about this project, oldest turn first. DELETE clears it. */
@@ -139,6 +156,8 @@ export interface AskRequest {
   question: string;
   /** Set when the person pressed a ready-made question. */
   suggestionId?: string;
+  /** What the question is about. A question with this is never answered as a ready-made one. */
+  about?: AskAbout;
 }
 
 /**
@@ -153,3 +172,6 @@ export type AskEvent =
   | { type: 'error'; message: string };
 
 export const ASK_MAX_QUESTION = 1000;
+export const ASK_MAX_ABOUT_IDS = 5;
+export const ASK_MAX_LASSO_IDS = 40;
+export const ASK_MAX_ABOUT_TEXT = 600;

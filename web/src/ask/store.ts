@@ -1,7 +1,7 @@
 // Everything the chat remembers, outside React: the widget is mounted by each shell, so it goes away and comes back
 // when the person moves between the projects list and a project, and an answer on its way must survive that.
 import { create } from 'zustand';
-import type { AskProject, AskSuggestion, AskSuggestions, AskTurn } from '@shared/ask.ts';
+import type { AskAbout, AskProject, AskSuggestion, AskSuggestions, AskTurn } from '@shared/ask.ts';
 import { ApiError } from '../api/client.ts';
 import { useSession } from '../store/session.ts';
 import { ask as askServer, askApi } from './api.ts';
@@ -17,9 +17,11 @@ export interface Talk {
   suggest?: AskSuggestions; suggestError?: string;
   /** what the person has typed and not sent */
   draft?: string;
+  /** what the next question is about, and the item's title for the chip */
+  about?: AskAbout; aboutTitle?: string;
 }
-export interface Running { key: string; question: string; suggestionId?: string; startedAt: number; step?: string }
-export interface Failed { question: string; suggestionId?: string; message: string; stopped?: boolean }
+export interface Running { key: string; question: string; suggestionId?: string; about?: AskAbout; startedAt: number; step?: string }
+export interface Failed { question: string; suggestionId?: string; about?: AskAbout; message: string; stopped?: boolean }
 
 interface AskState {
   open: boolean; wide: boolean;
@@ -35,11 +37,13 @@ interface AskState {
   failed: Record<string, Failed | undefined>;
   /** an answer that arrived while the chat was closed */
   unread: boolean;
+  /** goes up when something on the page asks for the question box while the chat may already be open */
+  nudge: number;
 }
 
 export const useAsk = create<AskState>(() => {
   const s = load();
-  return { open: !!s.open, wide: !!s.wide, picked: typeof s.picked === 'string' ? s.picked : undefined, talks: {}, failed: {}, unread: false };
+  return { open: !!s.open, wide: !!s.wide, picked: typeof s.picked === 'string' ? s.picked : undefined, talks: {}, failed: {}, unread: false, nudge: 0 };
 });
 const get = useAsk.getState;
 const set = useAsk.setState;
@@ -101,6 +105,17 @@ export async function loadTalk(key: string) {
 
 export const setDraft = (key: string, draft: string) => talk(key, { draft });
 
+/** Opens the chat on a project with a chip that says what the next question is about. */
+export function askAboutThis(key: string, about: AskAbout, title?: string) {
+  pick(key);
+  talk(key, { about, aboutTitle: title });
+  if (!get().open || get().motion === 'out') openAsk();
+  set({ nudge: get().nudge + 1 });
+}
+/** The title arrived after the chip did. */
+export function titleAbout(key: string, id: string, title: string) { if (get().talks[key]?.about?.ids?.[0] === id) talk(key, { aboutTitle: title }); }
+export const dropAbout = (key: string) => talk(key, { about: undefined, aboutTitle: undefined });
+
 const same = (a: string, b: string) => a.trim().toLowerCase().replace(/[?.!\s]+$/, '') === b.trim().toLowerCase().replace(/[?.!\s]+$/, '');
 /** Words that match a ready-made question are sent as that question, which is answered at once. */
 function readyMade(key: string, question: string): AskSuggestion | undefined {
@@ -108,27 +123,28 @@ function readyMade(key: string, question: string): AskSuggestion | undefined {
   return s && [...s.starters, ...s.groups.flatMap((g) => g.items)].find((x) => same(x.question, question) || same(x.label, question));
 }
 
-export async function sendQuestion(key: string, text: string, suggestionId?: string): Promise<void> {
+export async function sendQuestion(key: string, text: string, suggestionId?: string, about?: AskAbout): Promise<void> {
   const question = text.trim();
   if (!question || get().running) return;
-  const id = suggestionId ?? readyMade(key, question)?.id;
+  // a question about something in particular is never a ready-made one, even in the same words
+  const id = about ? undefined : suggestionId ?? readyMade(key, question)?.id;
   const me = new AbortController();
   stop = me;
-  set({ running: { key, question, suggestionId: id, startedAt: Date.now() }, failed: { ...get().failed, [key]: undefined } });
+  set({ running: { key, question, suggestionId: id, about, startedAt: Date.now() }, failed: { ...get().failed, [key]: undefined } });
   const mine = () => stop === me;
   try {
-    const e = await askServer(key, { question, ...(id ? { suggestionId: id } : {}) }, me.signal, (step) => { const r = get().running; if (r && mine()) set({ running: { ...r, step } }); });
+    const e = await askServer(key, { question, ...(id ? { suggestionId: id } : {}), ...(about ? { about } : {}) }, me.signal, (step) => { const r = get().running; if (r && mine()) set({ running: { ...r, step } }); });
     if (!mine()) return;
     talk(key, { turns: [...(get().talks[key]?.turns ?? []), e.userTurn, e.assistantTurn] });
     set({ running: undefined, unread: !get().open });
   } catch (e) {
     if (!mine()) return;
     const stopped = me.signal.aborted;
-    set({ running: undefined, failed: { ...get().failed, [key]: { question, suggestionId: id, stopped, message: stopped ? 'You stopped this question before it was answered.' : said(e) } } });
+    set({ running: undefined, failed: { ...get().failed, [key]: { question, suggestionId: id, about, stopped, message: stopped ? 'You stopped this question before it was answered.' : said(e) } } });
   } finally { if (mine()) stop = undefined; }
 }
 export const stopAnswer = () => stop?.abort();
-export function tryAgain(key: string) { const f = get().failed[key]; if (f) void sendQuestion(key, f.question, f.suggestionId); }
+export function tryAgain(key: string) { const f = get().failed[key]; if (f) void sendQuestion(key, f.question, f.suggestionId, f.about); }
 
 /** Clears the conversation about one project, on the server too. The words come back when that fails. */
 export async function newChat(key: string): Promise<string | undefined> {

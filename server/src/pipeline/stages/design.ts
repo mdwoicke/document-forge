@@ -7,6 +7,7 @@ import type {
 import { docHashOf, emptyRefs, PipelineError, requirements, type Chunk, type PlanEnv, type StageDef } from '../common.ts';
 import { docHeader, loadDocs, renderSentences, requirementBlock } from '../payload.ts';
 import { heuristicDesign } from '../heuristics.ts';
+import { countOf, type RawDraft } from '../preview.ts';
 
 export const promptVersion = 'design@2';
 export const task = 'design';
@@ -178,6 +179,32 @@ export const designStage: StageDef<DesignOutput, DesignInput> = {
     return { docHash: docHashOf(ctx, project.id), chunks };
   },
   heuristic: (chunk) => heuristicDesign(chunk.input),
+  preview(_chunk, output) {
+    const draft = (kind: RawDraft['kind'], title: string, x: { cites: string[]; requirementIds?: string[] }): RawDraft => ({ kind, title, cites: x.cites, fromIds: x.requirementIds ?? [] });
+    // A capability number given twice is stored once, as in `apply`.
+    const numbers = new Set<string>();
+    const caps = [...output.capabilities].sort((a, b) => a.level - b.level || a.number.localeCompare(b.number, 'en', { numeric: true })).filter((c) => {
+      const number = c.number.trim().replace(/\.$/, '');
+      if (numbers.has(number)) return false;
+      numbers.add(number);
+      return true;
+    });
+    return [
+      ...caps.map((c) => draft('capability', c.title, c)),
+      ...output.components.map((c) => draft('component', c.title, c)),
+      ...output.interfaces.map((i) => draft('interface', i.title, i)),
+      ...output.dataElements.map((d) => draft('data-element', d.name, d)),
+      ...output.mappings.map((m) => draft('mapping', `${m.sourceField} to ${m.targetSystem}.${m.targetField}`, m)),
+      ...output.flows.map((f) => draft('flow', f.title, f)),
+      ...output.risks.map((k) => draft('risk', k.title, k)),
+      ...output.terms.map((t) => draft('term', t.term, t)),
+    ];
+  },
+  reads: (chunk) => {
+    const ids = chunk.input.requirements.map((r) => r.id);
+    const purpose = { all: '', structure: ', for the structure', data: ', for the data fields' }[chunk.input.part];
+    return { label: `${countOf(ids.length, 'requirement')}${purpose}`, sentenceIds: [], itemIds: ids };
+  },
   apply(w, results) {
     for (const { chunk, output } of results) {
       const refs = chunk.refs;

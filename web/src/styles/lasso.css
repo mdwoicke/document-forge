@@ -1,0 +1,76 @@
+/* Lasso anything: the pad that takes the drag, the drawn loop, the lit selection, the panel and the markers of pins.
+   data-lasso is set by lasso/dom.ts. Layers: pad 38, markers 37, dock 37, line and panel 42 (with the Ask panel),
+   below the full-screen views (43, 44), drawers, dialogs and toasts. */
+.lasso-pad { position: fixed; z-index: 38; cursor: crosshair; touch-action: none; user-select: none; box-shadow: inset 0 0 0 1px var(--teal-line); }
+.lasso-line { position: fixed; inset: 0; z-index: 42; width: 100%; height: 100%; pointer-events: none; }
+.lasso-line path { fill: color-mix(in srgb, var(--teal) 9%, transparent); stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 7 4; transform-box: fill-box; transform-origin: center; }
+.lasso-line.cinch path { stroke-dasharray: none; animation: lasso-cinch 260ms var(--ease) forwards; }
+@keyframes lasso-cinch { 45% { opacity: 1; transform: scale(.975); } to { opacity: 0; transform: scale(.96); } }
+.lasso-empty { position: fixed; z-index: 42; padding: 6px var(--s3); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--chrome); box-shadow: var(--shadow-overlay); font-size: var(--fs-sm); pointer-events: none; }
+
+.app .work-scroll [data-lasso='dim'] { opacity: .42; }
+.app .work-scroll [data-lasso='on'] { opacity: 1; }
+.app .work-scroll [data-lasso='on']:not(g) { outline: 1px solid var(--teal-line); outline-offset: -1px; background-color: color-mix(in srgb, var(--teal) 13%, var(--surface)); }
+.app .work-scroll tr[data-lasso='on'] > td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
+.app .work-scroll g[data-lasso='on'] > :is(rect, path, polygon, circle, ellipse):first-child { stroke: var(--teal); stroke-width: 3; }
+
+.lasso-dock { position: fixed; z-index: 37; display: flex; gap: 6px; }
+.lasso-toggle { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: 14px; background: var(--chrome); color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.lasso-toggle:hover { border-color: var(--teal); color: var(--ink); }
+.lasso-toggle[aria-pressed='true'] { border-color: var(--teal); background: var(--teal-tint); color: var(--ink); }
+.lasso-toggle svg { color: var(--teal); }
+.lasso-toggle:focus-visible, .lasso-marker:focus-visible { border-radius: 14px; }
+
+/* a dashed pill with the loop mark, so it never reads as one of the solid numbered pins on a flow */
+.lasso-marker { position: fixed; z-index: 37; display: inline-flex; align-items: center; gap: 2px; height: 20px; min-width: 24px; padding: 0 5px; border: 1px dashed var(--teal-line); border-radius: 10px; background: var(--chrome); color: var(--teal); font-family: var(--font-mono); font-size: 11px; opacity: .72; }
+.lasso-marker:is(:hover, :focus-visible, [data-on]) { opacity: 1; border-style: solid; border-color: var(--teal); background: var(--teal-tint); }
+
+.lasso-panel { position: fixed; z-index: 42; display: flex; flex-direction: column; width: min(380px, calc(100vw - 16px)); max-height: min(560px, calc(100vh - 16px)); border: 1px solid var(--teal-line); border-radius: var(--radius-lg); background: var(--chrome); box-shadow: var(--shadow-overlay); font-size: var(--fs-sm); animation: lasso-in var(--t-med) var(--ease); }
+.lasso-panel[data-view='menu'] { width: min(272px, calc(100vw - 16px)); }
+.lasso-panel:focus { outline: none; }
+@keyframes lasso-in { from { opacity: 0; } }
+.lasso-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s2) var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
+.lasso-panel > header > div { min-width: 0; padding-top: 3px; }
+.lasso-panel h2 { margin: 0; font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 600; }
+.lasso-cap { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--amber); }
+.lasso-away { margin: 0; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+.lasso-menu { display: flex; flex-direction: column; padding: 6px; }
+.lasso-menu button { display: flex; align-items: center; gap: var(--s2); min-height: 34px; padding: 0 var(--s2); border: 0; border-radius: var(--radius); background: none; font-size: var(--fs-sm); text-align: left; }
+.lasso-menu button svg { flex: none; color: var(--teal); }
+.lasso-menu button:hover { background: var(--hover); }
+.lasso-body { flex: 1; min-height: 0; padding: var(--s3); overflow: auto; }
+.lasso-body > p { margin: 0 0 var(--s2); }
+.lasso-form { display: flex; flex-direction: column; min-height: 0; }
+.lasso-form .lasso-body { display: grid; gap: var(--s3); }
+.lasso-body :is(.input, .select, .textarea) { width: 100%; }
+.lasso-panel footer { display: flex; flex-wrap: wrap; gap: 6px; padding: var(--s2) var(--s3); border-top: 1px solid var(--line); }
+.lasso-error { color: var(--red); }
+.lasso-link { padding: 0; border: 0; background: none; color: var(--teal); font-size: var(--fs-xs); text-decoration: underline; text-underline-offset: 3px; }
+
+.lasso-answer h3 { margin: 0; font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; color: var(--teal); }
+.lasso-head { margin: 2px 0 var(--s3); font-size: var(--fs-md); font-weight: 500; }
+.lasso-totals { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0 0 var(--s3); }
+.lasso-totals dd { margin: 0; font-size: var(--fs-xl); line-height: 1.1; }
+.lasso-totals dt { font-size: var(--fs-xs); color: var(--muted); }
+.lasso-answer section { margin-bottom: var(--s3); }
+.lasso-gh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.lasso-gh h4 { margin: 0 0 2px; font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 600; }
+.lasso-gh h4 .num { color: var(--muted); font-weight: 400; }
+.lasso-answer section > p { margin: 0 0 2px; }
+.lasso-answer section > ul, .lasso-list { margin: 0; padding: 0; list-style: none; }
+.lasso-answer li > button, .lasso-list button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s2); width: 100%; padding: 5px var(--s2); border: 0; border-left: 2px solid var(--line); background: none; font-size: var(--fs-sm); text-align: left; }
+.lasso-answer li > button:hover, .lasso-list button:hover { background: var(--hover); }
+.lasso-answer li .id, .lasso-list .num { color: var(--teal); white-space: nowrap; }
+.lasso-t { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lasso-n { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--muted); }
+.lasso-answer [data-tone='amber'] { border-left-color: var(--amber); }
+.lasso-answer [data-tone='red'] { border-left-color: var(--red); }
+.lasso-answer [data-tone='green'] { border-left-color: var(--green); }
+.lasso-notes { margin: 0 0 var(--s2); padding: var(--s2) 0 0 var(--s4); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+.lasso-by, .lasso-asof { font-size: var(--fs-xs); color: var(--muted); }
+.lasso-note, .lasso-quote { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border-left: 2px solid var(--teal-line); background: var(--teal-tint); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .lasso-line.cinch { display: none; } .lasso-panel { animation: none; } }
+@media print { .lasso-dock, .lasso-marker, .lasso-panel { display: none; } }
+
+/* the button floats over the page, so it stays faint until it is wanted and the text under it can still be read */
+.lasso-toggle:not(:hover):not(:focus-visible):not([aria-pressed='true']) { opacity: .6; }

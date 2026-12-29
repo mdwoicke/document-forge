@@ -1,0 +1,97 @@
+/* Quick-fire cards (#/p/KEY/quickfire): one large card, two choices side by side, and what happened to the others beside it.
+   The two choices look alike on purpose: neither is marked as the right one. Teal is only the choice under the pointer. */
+.qf { gap: var(--s5); container-type: inline-size; }
+.qf .page-head { margin-bottom: 0; }
+.qf p { margin: 0; }
+.qf-label { display: block; font-size: var(--fs-xs); color: var(--muted); }
+
+.qf-progress { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); font-size: var(--fs-sm); }
+.qf-bar { height: 6px; margin-top: var(--s2); border-radius: 3px; background: var(--line); overflow: hidden; }
+.qf-bar span { display: block; height: 100%; border-radius: 3px; background: var(--teal); transition: width var(--t-slow) var(--ease); }
+.qf-bar.work span { background: var(--green); }
+
+.qf-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s6); align-items: start; }
+.qf-main { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+
+/* ---------- the card ---------- */
+.qf-card { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: var(--s6) var(--s8); display: flex; flex-direction: column; gap: var(--s4); animation: qf-in var(--t-slow) var(--ease); }
+.qf-card:focus { outline: none; }
+.qf-card:focus-visible { box-shadow: var(--focus-ring); }
+@keyframes qf-in { from { opacity: 0; transform: translateX(48px); } }
+@keyframes qf-out-a { to { opacity: 0; transform: translateX(-90px) rotate(-1.5deg); } }
+@keyframes qf-out-b { to { opacity: 0; transform: translateX(90px) rotate(1.5deg); } }
+@keyframes qf-out-aside { to { opacity: 0; transform: translateY(28px); } }
+@keyframes qf-fade-in { from { opacity: 0; } }
+@keyframes qf-fade-out { to { opacity: 0; } }
+.qf-card.out-A { animation: qf-out-a var(--t-med) var(--ease) forwards; }
+.qf-card.out-B { animation: qf-out-b var(--t-med) var(--ease) forwards; }
+.qf-card.out-aside { animation: qf-out-aside var(--t-med) var(--ease) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .qf .qf-card { animation: qf-fade-in 140ms linear !important; }
+  .qf .qf-card[class*='out-'] { animation: qf-fade-out 140ms linear forwards !important; }
+}
+
+.qf-meta { display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap; font-size: var(--fs-sm); }
+.qf-place { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qf-prompt { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.25rem, 2.6cqi, 1.75rem); line-height: 1.3; margin: 0; text-wrap: balance; }
+.qf-words { display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); color: var(--muted); max-width: 78ch; }
+.qf-words .qf-asks { color: var(--ink); }
+.qf-id { background: none; border: 0; padding: 0; margin-right: var(--s2); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.qf-id:focus-visible, .qf-choice:focus-visible, .qf-group-head button:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius); }
+.qf-words summary { cursor: pointer; width: fit-content; }
+.qf-words details[open] { display: flex; flex-direction: column; gap: var(--s2); }
+.qf-words details p { margin-top: var(--s2); }
+.qf-words blockquote { margin: var(--s2) 0 0; padding-left: var(--s3); border-left: 2px solid var(--line-strong); }
+.qf-words cite { display: block; font-size: var(--fs-xs); font-style: normal; }
+.qf-case { background: var(--surface-2); border-radius: var(--radius); padding: var(--s3) var(--s4); font-size: var(--fs-lg); line-height: 1.5; }
+.qf-case p + p { margin-top: var(--s1); }
+.qf-none { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-sm); }
+.qf-none svg { width: 16px; height: 16px; flex: none; }
+
+.qf-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.qf-choice { display: flex; flex-direction: column; gap: var(--s3); text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-lg); padding: var(--s4) var(--s5); cursor: pointer; transition: border-color var(--t-fast), background var(--t-fast); }
+.qf-choice:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-tint); }
+.qf-choice:disabled { cursor: not-allowed; }
+.qf-choice-top { display: flex; gap: var(--s3); align-items: baseline; }
+.qf-key { flex: none; font-family: var(--font-mono); font-size: var(--fs-sm); width: 24px; height: 24px; line-height: 22px; text-align: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
+.qf-reading { font-size: var(--fs-lg); font-weight: 600; line-height: 1.4; }
+.qf-works { font-size: var(--fs-md); color: var(--muted); line-height: 1.5; }
+.qf-result { margin-top: auto; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.qf-result strong { display: block; font-family: var(--font-serif); font-weight: 600; font-size: var(--fs-xl); line-height: 1.3; }
+
+.qf-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4) var(--s6); flex-wrap: wrap; }
+.qf-says { flex: 1 1 320px; font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
+.qf-says summary { cursor: pointer; width: fit-content; }
+.qf-says ul { margin: var(--s1) 0; padding-left: var(--s4); }
+.qf-check { color: var(--amber); }
+.qf-acts, .qf-flag-row { display: flex; gap: var(--s2); align-items: center; }
+.qf-flag { display: flex; flex-direction: column; gap: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s4); font-size: var(--fs-sm); }
+.qf-flag-row .input { flex: 1; min-width: 0; }
+.qf-hints { display: flex; gap: var(--s4); flex-wrap: wrap; font-size: var(--fs-xs); }
+.qf-browse { align-self: flex-end; display: flex; gap: var(--s1); }
+/* one row above the card: the keys, or what the last action did with its Undo. It keeps its height, so the card never jumps */
+.qf-row { min-height: 46px; display: flex; align-items: center; }
+.qf-strip { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--s2) var(--s3); font-size: var(--fs-md); animation: qf-fade-in var(--t-med) linear; }
+
+.qf-end { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: var(--s8); display: flex; flex-direction: column; gap: var(--s4); }
+.qf-end h2 { font-family: var(--font-serif); font-size: var(--fs-2xl); font-weight: 500; margin: 0; }
+.qf-end h2:focus, .qf-end h2:focus-visible { outline: none; box-shadow: none; }
+.qf-end dl { display: flex; gap: var(--s10); margin: 0; }
+.qf-end dt { color: var(--muted); font-size: var(--fs-sm); }
+.qf-end dd { margin: 0; font-family: var(--font-serif); font-size: 2.25rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.qf-end .actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+/* ---------- beside the deck ---------- */
+.qf-side { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+.qf-group-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
+.qf-group-head h2 { margin: 0; font-size: var(--fs-md); }
+.qf-group-head h2 button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.qf-n { color: var(--muted); font-weight: 400; margin-left: 2px; }
+.qf-group ul { list-style: none; margin: 0; padding: 0; }
+.qf-group li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); padding: var(--s3) 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.qf-li-top { display: flex; gap: var(--s2); align-items: baseline; }
+.qf-li-top .id { flex: none; }
+.qf-note { padding-left: var(--s2); border-left: 2px solid var(--line-strong); }
+
+@container (max-width: 900px) { .qf-cols { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 620px) { .qf-choices, .qf-progress { grid-template-columns: 1fr; } .qf-card { padding: var(--s4); } .qf-flag-row { flex-wrap: wrap; } }
