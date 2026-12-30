@@ -84,7 +84,7 @@ export function acceptProposal(ctx: Ctx, projectId: string, id: string, user: Pi
     const role = (p.addressedTo ?? '').trim() || 'Business owner';
     const cited = citedSentenceId(ctx, projectId, p);
     const related = p.relatedId ? repo.node(projectId, p.relatedId) : undefined;
-    let q!: GraphNode<QuestionData>;
+    let q = null as unknown as GraphNode<QuestionData>;
     repo.transaction(() => {
       q = repo.createNode<QuestionData>(projectId, {
         kind: 'question', title: text.slice(0, 200), stage: 'quality', origin: 'human', confidence: 'high', assumption: false,

@@ -4,7 +4,7 @@ Synthetic test document. Not real programme data.
 
 Cedar Ridge Dental Administrators (invented) replaces its weekly fixed-width paid claims extract to the National Veterans Care Agency (invented) with a daily encounter feed into the NVCA Encounter Data Repository (invented): paid and denied claims, adjustments and voids, procedure code validation against an invented procedure list (codes K3011 and so on), payment and interest fields, late-arriving adjustments, NVCA rejects and resubmission, and balancing totals. Every organisation, system, person, code and figure is invented.
 
-Built by `node --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from `test-docs/src/02-claims-encounter-outbound-feed/`.
+Built by `node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from `test-docs/src/02-claims-encounter-outbound-feed/`.
 
 | File | Intended document type (`SourceDocType`) | What it is |
 |---|---|---|

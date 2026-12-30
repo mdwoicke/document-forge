@@ -8,6 +8,7 @@ import type {
 import { unresolvedRequirements, questionState, notTestableReason } from '../signals.ts';
 import { computePlan } from '../../plan/planner.ts';
 import { resultView, people as tcPeople, type Person as TcPerson } from './testing-common.ts';
+import { longDay } from '../../../../shared/long-day.ts';
 
 // ---------- text ----------
 
@@ -35,7 +36,7 @@ export function longDate(iso?: string): string {
   if (!iso) return '';
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return longDay(d);
 }
 
 /** Move a date by whole working days (Monday to Friday); negative goes back. */

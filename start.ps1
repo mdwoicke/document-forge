@@ -8,13 +8,15 @@ Set-Location -LiteralPath $PSScriptRoot
 
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {
-  Write-Host 'Node.js is not installed or not on PATH. Install Node.js 24 or later from https://nodejs.org, then run this again.' -ForegroundColor Red
+  Write-Host 'Node.js is not installed or not on PATH. Install Node.js 22.6 or later from https://nodejs.org, then run this again.' -ForegroundColor Red
   exit 1
 }
 $version = (& node -v).Trim()
-$major = [int]($version.TrimStart('v').Split('.')[0])
-if ($major -lt 24) {
-  Write-Host "Delivery Forge needs Node.js 24 or later; this computer has $version. Install a newer Node.js from https://nodejs.org, then run this again." -ForegroundColor Red
+$parts = $version.TrimStart('v').Split('.')
+$major = [int]$parts[0]
+$minor = [int]$parts[1]
+if ($major -lt 22 -or ($major -eq 22 -and $minor -lt 6)) {
+  Write-Host "Delivery Forge needs Node.js 22.6 or later; this computer has $version. Install a newer Node.js from https://nodejs.org, then run this again." -ForegroundColor Red
   exit 1
 }
 

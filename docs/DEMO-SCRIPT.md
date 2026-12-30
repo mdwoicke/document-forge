@@ -18,13 +18,13 @@ Every number below was read from the owner's running app (`GET /api/projects/HEF
    ```
 
    ```powershell
-   node --disable-warning=ExperimentalWarning server/src/index.ts --data C:\ForgeDemo\data --port 4870
+   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/index.ts --data C:\ForgeDemo\data --port 4870
    ```
 
 2. **Fake Jira**, in a second PowerShell window in the project folder:
 
    ```powershell
-   node --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts --project HEFI
+   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts --project HEFI
    ```
 
 3. **Prepare the project** in a third window. This loads the sample, runs and approves every stage with replay, fails if anything had to be drafted by the built-in rules, and loads all 12 recorded test runs. It does **not** load BRD version 2; that happens live in the last beat.

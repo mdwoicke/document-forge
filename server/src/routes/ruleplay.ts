@@ -56,7 +56,7 @@ export function register(app: Express, ctx: RuleplayCtx): void {
       } finally { drafting.delete(p.id); res.off('close', onClose); }
     }
     // read again after the wait: someone may have confirmed a rule in the meantime
-    const statements = new Map(liveRequirements(ctx, p.id).map((r) => [r.id, r.data.statement])); let m!: ReturnType<typeof mergeDraft>;
+    const statements = new Map(liveRequirements(ctx, p.id).map((r) => [r.id, r.data.statement])); let m = null as unknown as ReturnType<typeof mergeDraft>;
     ctx.repo.transaction(() => {
       m = mergeDraft(store.rules(), drafted, by, statements);
       const notes = [

@@ -4,7 +4,7 @@ Synthetic test document. Not real programme data.
 
 Cedar Ridge Dental Administrators (invented) replaces a monthly provider roster spreadsheet, e-mailed to the National Veterans Care Agency (invented), with a near-real-time directory feed from ProvMaster (invented) to the NVCA Provider Directory Service (invented): adds, changes and terminations, credential dates, location and specialty logic, accepting-new-patients status and a quarterly network adequacy extract. Every organisation, system, person, code and figure is invented. Test providers are named TESTPROVIDER and numbered from 7700000001.
 
-Built by `node --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from `test-docs/src/03-provider-network-directory-feed/`.
+Built by `node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from `test-docs/src/03-provider-network-directory-feed/`.
 
 | File | Intended document type (`SourceDocType`) | What it is |
 |---|---|---|

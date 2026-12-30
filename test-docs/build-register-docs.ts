@@ -3,9 +3,9 @@
 // person, system and number in the pack. Only this pack is written: the other packs are left alone (their builder,
 // build-test-docs.ts, is not imported because it rebuilds them when loaded).
 //
-//   node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts               build and verify
-//   node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --verify-only verify what is on disk
-//   node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --wave2       build only the wave 2 files
+//   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts               build and verify
+//   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --verify-only verify what is on disk
+//   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --wave2       build only the wave 2 files
 //                                                         (flows/*.drawio, current-system-baseline.xlsx) and verify
 //
 // The wave 1 files (requirements-register.xlsx, feature-form-template.docx) are live test data: their sha256 is pinned

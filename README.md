@@ -44,12 +44,13 @@ Document Forge turns a BRD or FRD, plus optional context files, into a delivery 
 ## Requirements
 
 - Windows 10 or Windows 11.
-- Node.js 24 or later. Check your version:
+- Node.js 22.6 or later. Check your version:
 
 ```powershell
 node -v
 ```
 
+- On Node 22.6, start the server with `npm start` or `start.cmd`. A plain `node server/src/index.ts` fails there, because 22.6 needs the `--experimental-strip-types` and `--experimental-sqlite` options that those commands pass. `npm install` prints an "Unsupported engine" warning for `mermaid`; it can be ignored, because that package only runs in the browser.
 - Optional, for live model runs: the Claude command-line tool (`claude`), installed and signed in on the same computer. This is the default way the app reaches a live model. Without it, the app still runs: it replays recorded model output or drafts with built-in rules.
 - Optional: an Anthropic API key (selectable instead of the command-line tool), or an OpenAI-compatible or Azure OpenAI endpoint and key.
 
@@ -63,7 +64,7 @@ Open PowerShell in the project folder and run:
 .\start.cmd
 ```
 
-This is the only command you need. On the first run it checks that Node 24 or later is installed, runs `npm install`, and builds the web app into `web\dist`. Later runs skip both steps and start the server straight away. The server listens on port **4850** by default, on every network adapter (it binds `0.0.0.0`), and prints the addresses to open, including a QR code for phones and tablets.
+This is the only command you need. On the first run it checks that Node 22.6 or later is installed, runs `npm install`, and builds the web app into `web\dist`. Later runs skip both steps and start the server straight away. The server listens on port **4850** by default, on every network adapter (it binds `0.0.0.0`), and prints the addresses to open, including a QR code for phones and tablets.
 
 `start.cmd` calls `start.ps1` with the execution policy bypassed for that one script, so you do not need to change your PowerShell execution policy.
 
@@ -530,7 +531,7 @@ The fake Jira is a small local server that behaves like Jira Cloud for the calls
 Its default projects are `FRG` and `DEMO`. The sample project's Jira key is `HEFI`, so start it with that project (in a second PowerShell window, from the project folder):
 
 ```powershell
-node --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts --project HEFI
+node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts --project HEFI
 ```
 
 `npm run fake-jira` also works but creates only `FRG` and `DEMO`; then set the project key in the Jira field mapping to `FRG`.
@@ -1224,7 +1225,7 @@ Pack 04 is built by a script, not by hand, and the same build gives the same byt
 Rebuild only the wave 2 files (the flow files and the baseline workbook) with the line below. The sha256 of `requirements-register.xlsx` and `feature-form-template.docx` is pinned in the script: no build writes either file if its bytes would change, and the other packs are not touched.
 
 ```powershell
-node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --wave2
+node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts --wave2
 ```
 
 Packs 01 to 03 were each processed end to end with live model calls through the Claude command-line tool, using `scripts\run-pack.ts`. That script uploads the files, then runs **and approves every gate automatically**. In those runs no person reviewed any gate: treat their output as an unreviewed draft. With the server running:

@@ -553,7 +553,7 @@ export const PAGES = [
   { type: 'html', chapter: 17, id: 'ref-run', title: 'Start, find your data, fix problems', lede: 'Document Forge runs on one Windows computer and serves everyone on the same network. No database server and no Docker are needed.',
     html: () => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm;margin-top:6mm;flex:1;min-height:0">
       <div class="ref"><div class="grp"><div class="eyebrow">Start it</div>
-        <p style="font-size:8.6pt;margin-bottom:2mm">Needs Node.js 24 or later. In PowerShell, in the project folder:</p>
+        <p style="font-size:8.6pt;margin-bottom:2mm">Needs Node.js 22.6 or later. In PowerShell, in the project folder:</p>
         <div class="cmd"><span class="pr">&gt;</span> .\\start.cmd</div>
         <p style="font-size:8.6pt;margin:2mm 0">The first run installs and builds; later runs start at once. Teammates open the <b>On your network</b> address the server prints, for example <code>http://192.168.1.50:4850</code>. Stop it with <kbd>Ctrl</kbd> <kbd>C</kbd>.</p>
         <div class="cmd"><span class="pr">&gt;</span> .\\start.cmd -Port 4860</div>

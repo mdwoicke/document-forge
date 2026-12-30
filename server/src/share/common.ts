@@ -7,6 +7,7 @@ import type { Graph } from '../docs/graph.ts';
 import type { DocBuilder } from '../docs/builder.ts';
 import { plainWords, roleOrUnassigned } from '../docs/renderers/plain.ts';
 import { sourceIdText } from '../docs/signals.ts';
+import { longDay } from '../../../shared/long-day.ts';
 
 /** The DocType of every pack. Not one of the registered documents. */
 export const PACK_TYPE = 'share-pack' as const;
@@ -95,7 +96,7 @@ export class Candidates {
 const DATE_WORDS = (iso?: string): string | undefined => {
   if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return undefined;
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return longDay(d);
 };
 export const dateWords = DATE_WORDS;
 

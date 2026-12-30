@@ -4,7 +4,7 @@ Synthetic test document. Not real programme data.
 
 Cedar Ridge Dental Administrators (invented) replaces the nightly fixed-width VEES eligibility extract from the National Veterans Care Agency (invented) into its DENTRAC mainframe claims platform (invented) with an 834-style daily change feed from UEP (invented): new person identifier (EPID) with a crosswalk, four coverage tiers, retroactive changes, dependants linked to a sponsor, file and record acknowledgements, resubmission, reconciliation and a parallel run. Every organisation, programme, system, person, file name, volume and date is invented. Test members are named TESTMEMBER and numbered from 900000001 (VEES) and 9000000001 (EPID).
 
-Built by `node --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from the sources in `test-docs/src/01-eligibility-enrollment-feed/`.
+Built by `node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts` from the sources in `test-docs/src/01-eligibility-enrollment-feed/`.
 
 | File | Intended document type (`SourceDocType`) | What it is |
 |---|---|---|

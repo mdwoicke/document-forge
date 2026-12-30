@@ -5,15 +5,15 @@
   "type": "module",
   "description": "BRD/FRD to full delivery package. Internal delivery use only.",
   "engines": {
-    "node": ">=24"
+    "node": ">=22.6.0"
   },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server/src/index.ts",
+    "start": "node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/index.ts",
     "build": "npm --prefix web install && npm --prefix web run build",
     "typecheck": "tsc --noEmit -p server/tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test -c tests/e2e/playwright.config.ts",
-    "fake-jira": "node --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts"
+    "fake-jira": "node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/jira/fake-server.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -38,7 +38,9 @@
     "@types/node": "^26.6.12",
     "@types/pako": "^3.0.0",
     "@types/pdfkit": "^0.17.7",
+    "amaro": "^2.0.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
   }
 }

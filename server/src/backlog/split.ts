@@ -254,7 +254,7 @@ export function splitStory(ctx: Ctx, projectId: string, id: string, body: SplitB
   const copyOut = edges.filter((e) => e.from === id && e.type === 'implements');
   const g0 = loadGraph(ctx, projectId);
   const testsToCheck = g0.in(id, 'tests').filter((t) => t.kind === 'test').map((t) => t.id);
-  let created!: GraphNode<BacklogData>;
+  let created = null as unknown as GraphNode<BacklogData>;
   ctx.repo.transaction(() => {
     const data: BacklogData = {
       level: 3, description: (body.description ?? '').trim() || orig.data.description || '', acceptance: moved,

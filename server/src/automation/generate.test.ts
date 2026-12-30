@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { stripTypeScriptTypes } from 'node:module';
+import { transformSync } from 'amaro';
 import { FakeRepo, fakeCtx } from './test-support/fake-repo.ts';
 import { seedEligibilityGraph } from './test-support/seed-graph.ts';
 import { generateProject, writeProject, automatedTestIds, type GeneratedProject } from './generate.ts';
@@ -47,7 +47,7 @@ describe('generated project structure', () => {
     const code = project.files.filter((f) => /\.(ts|mjs)$/.test(f.path));
     expect(code.length).toBeGreaterThan(20);
     for (const f of code) {
-      expect(() => stripTypeScriptTypes(f.content, { mode: 'strip' }), f.path).not.toThrow();
+      expect(() => transformSync(f.content, { mode: 'strip-only' }), f.path).not.toThrow();
     }
   });
 

@@ -4,7 +4,7 @@ Synthetic test document. Not real programme data.
 
 A reviewed requirements register for the Veterans Community Dental Program (invented), kept by Cedar Ridge Dental Administrators (invented), for the register lane of Document Forge (Intake, tick "This workbook is a requirements register"). Every organisation, programme, system, person, file and number is invented. One row is one requirement that must reach Jira word for word; the workbook is messy on purpose, so the Jira debt check has something to find.
 
-Built by `node --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts` (deterministic: two builds give the same bytes; the other packs are not rebuilt). `--wave2` builds only the wave 2 files. The sha256 of requirements-register.xlsx and feature-form-template.docx is pinned in the script: every run checks it and no build writes either file if its bytes would change. The rows are defined in `server/src/reqregister/fixture.ts`, so the unit tests seed exactly what is in the workbook.
+Built by `node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-register-docs.ts` (deterministic: two builds give the same bytes; the other packs are not rebuilt). `--wave2` builds only the wave 2 files. The sha256 of requirements-register.xlsx and feature-form-template.docx is pinned in the script: every run checks it and no build writes either file if its bytes would change. The rows are defined in `server/src/reqregister/fixture.ts`, so the unit tests seed exactly what is in the workbook.
 
 | File | What it is |
 |---|---|

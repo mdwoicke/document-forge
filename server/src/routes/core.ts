@@ -366,7 +366,7 @@ export function register(app: Express, ctx: CoreCtx): void {
       }
     }
     const u = who(req);
-    let n!: GraphNode;
+    let n = null as unknown as GraphNode;
     const made: GraphEdge[] = [];
     repo.transaction(() => {
       n = repo.createNode(p.id, {

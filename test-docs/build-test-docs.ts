@@ -4,8 +4,8 @@
 // (server/src/intake/parse.ts parseFile, then segment.ts segment) and checks that it opens, that the
 // synthetic-data notice is on it and that every requirement id defined in its source survives.
 //
-//   node --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts               build and verify
-//   node --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts --verify-only verify what is on disk
+//   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts               build and verify
+//   node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning test-docs/build-test-docs.ts --verify-only verify what is on disk
 //
 // The approach follows samples/build-samples.ts (Markdown sources converted with docx and exceljs); its helpers are
 // copied here rather than imported because they are not exported and running that script rewrites samples/.

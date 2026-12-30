@@ -1,4 +1,4 @@
-// Entry point: node --disable-warning=ExperimentalWarning server/src/index.ts [--port 4850]
+// Entry point: node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning server/src/index.ts [--port 4850]
 import type { Server } from 'node:http';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -39,6 +39,10 @@ async function main() {
   const { app, ctx, close } = await createApp({ port, dataDir: parseDataDir(argv) });
 
   const server: Server = app.listen(port, '0.0.0.0');
+  // Node 22.6 closes an idle connection after exactly 5 seconds, so a browser or proxy that reuses one at that moment gets a
+  // reset (later versions add a grace period). Outlast the usual 60 second idle limit of a proxy instead.
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') console.error(`Port ${port} is already in use. Stop the other program, or start Document Forge on another port with --port <number>.`);
     else console.error(`The server could not start: ${err.message}`);

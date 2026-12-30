@@ -36,7 +36,7 @@ async function call(service: string, url: string, init: RequestInit & { secret?:
 }
 
 export class XrayCloud implements XrayApi {
-  #baseUrl: string; #clientId: string; #clientSecret: string; #o: HttpOpts; #token?: string;
+  #baseUrl: string; #clientId: string; #clientSecret: string; #o: HttpOpts; #token: string | undefined;
   constructor(o: { baseUrl: string; clientId: string; clientSecret: string } & HttpOpts) {
     this.#baseUrl = o.baseUrl.replace(/\/+$/, ''); this.#clientId = o.clientId; this.#clientSecret = o.clientSecret; this.#o = o;
   }

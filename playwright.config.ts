@@ -32,7 +32,7 @@ function chromiumPath(): string | undefined {
   }
   return undefined;
 }
-const node = 'node --disable-warning=ExperimentalWarning';
+const node = 'node --experimental-strip-types --experimental-sqlite --disable-warning=ExperimentalWarning';
 
 export default defineConfig({
   testDir: join(ROOT, 'tests', 'e2e'),

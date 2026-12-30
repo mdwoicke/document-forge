@@ -2,6 +2,7 @@
 // choices. Returned text is data: it is cleaned and matched, never interpreted, executed or sent to a model.
 import { INTERNAL_LINE } from '../../export/common.ts';
 import type { PackItem, PackItemKind, PackModel, SharePack, ReplyTableHint } from '../../../../shared/share.ts';
+import { longDay } from '../../../../shared/long-day.ts';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TEXT_CHARS = 200 * 1024;
@@ -104,6 +105,9 @@ function dateForms(iso: string): string[] {
   for (const opts of [{ day: 'numeric', month: 'long', year: 'numeric' }, { day: 'numeric', month: 'short', year: 'numeric' }, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }] as Intl.DateTimeFormatOptions[]) {
     for (const loc of ['en-GB', 'en-US']) out.add(d.toLocaleDateString(loc, { ...opts, timeZone: 'UTC' }));
   }
+  // the comma after the weekday comes and goes with the Node version, so both forms count
+  const day = longDay(d);
+  out.add(day); out.add(day.replace(',', ''));
   return [...out];
 }
 
