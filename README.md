@@ -313,6 +313,8 @@ An admin chooses the provider in **Settings > Model provider**, under "Which mod
 
 To run live with Claude, an admin must select **Claude** as the active provider. Under **How to reach Claude**, **Signed-in claude command (default)** uses the `claude` command already signed in on this computer, and **API key** calls the Anthropic API with a key stored in the app instead. Check it is ready on the same page: it shows "Uses the signed-in Claude CLI ... No API key is needed." when the `claude` command answers.
 
+Every call through the `claude` command, from the pipeline stages and from Ask Forge, runs through the **cli-llm skill** in [`skills/cli-llm/scripts/cli-llm.mjs`](skills/cli-llm/). The app imports that script directly, so there is one copy. Each call switches off the signed-in person's tools, MCP servers, plugins, slash commands and settings. To check the command on its own, run `node skills\cli-llm\scripts\cli-llm.mjs --status`.
+
 The model badge in the top bar says which provider is active: **Replay · recorded outputs** in replay, **Claude (local CLI) · live, opus** when Claude runs through the command-line tool (the model name is the one set in Settings), and **Claude (Anthropic API) · live, ...** with the API key transport. It turns red with "not reachable" when the provider does not answer.
 
 Every live result is recorded, so a project processed live can later be replayed offline. Replay matches a recording by the exact request (task, prompt version, instructions and payload); a step with no exact match falls back to the built-in rules and is labelled so.

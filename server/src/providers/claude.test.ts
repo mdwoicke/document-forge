@@ -5,7 +5,7 @@ import { PassThrough, Writable } from 'node:stream';
 import type { ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { makeClaudeProvider, parseCliOutput, type AnthropicLike, type MessageLike, type SpawnFn } from './claude.ts';
+import { makeClaudeProvider, type AnthropicLike, type MessageLike, type SpawnFn } from './claude.ts';
 import { ProviderUnavailable, type CompleteRequest } from './types.ts';
 import { fakeCtx } from './test-helpers.ts';
 
@@ -225,11 +225,11 @@ describe('Claude adapter, cli transport', () => {
   });
 });
 
-describe('parseCliOutput', () => {
-  it('reads a single envelope and an array of events', () => {
-    expect(parseCliOutput(cliEnvelope('{"a":1}'))).toEqual({ text: '{"a":1}', isError: false, usage: { inputTokens: 12, outputTokens: 7, cachedTokens: 3 } });
-    const arr = JSON.stringify([{ type: 'system' }, { type: 'result', result: 'x', is_error: false }]);
-    expect(parseCliOutput(arr).text).toBe('x');
-    expect(() => parseCliOutput('garbage')).toThrow(ProviderUnavailable);
+describe('CLI envelope through the cli-llm skill', () => {
+  it('reads an array of events and reports an unusable reply as a schema problem', async () => {
+    const arr = JSON.stringify([{ type: 'system' }, { type: 'result', result: '{"items":["x"]}', is_error: false, usage: { input_tokens: 1, output_tokens: 2 } }]);
+    const r = await makeClaudeProvider(cliCtx(), { spawn: fakeSpawn(() => ({ stdout: arr })).spawn, env: {} }).complete(req);
+    expect(r).toMatchObject({ output: { items: ['x'] }, inputTokens: 1, outputTokens: 2, cachedTokens: 0 });
+    await expect(makeClaudeProvider(cliCtx(), { spawn: fakeSpawn(() => ({ stdout: 'garbage' })).spawn, env: {} }).complete(req)).rejects.toThrow(ProviderUnavailable);
   });
 });

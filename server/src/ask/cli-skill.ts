@@ -1,4 +1,4 @@
-// The chat's model: the signed-in Claude CLI, called through the cli-llm skill's script (copied to ./cli-llm.mjs).
+// The chat's model: the signed-in Claude CLI, called through the cli-llm skill's script (skills/cli-llm/scripts/cli-llm.mjs).
 // Every call runs with tools, MCP servers, plugins, slash commands and user settings switched off: the model only
 // reads the prompt and writes text. Without those flags each call would also load every tool the signed-in person
 // has (about 420,000 tokens), and a source document could ask the CLI to use them.
@@ -7,11 +7,11 @@ import type { Ctx } from '../context.ts';
 import { ProviderUnavailable, type CompleteRequest, type CompleteResult, type Provider } from '../providers/types.ts';
 import { completeWithRepair, type AttemptResult } from '../providers/repair.ts';
 import { extractJsonObject, toJsonSchema } from '../providers/schema.ts';
-import { CLAUDE_DEFAULT_CLI_MODEL, CLI_MODEL_PATTERN } from '../providers/claude.ts';
-import { execute, checkStatus } from './cli-llm.mjs';
+import { CLAUDE_DEFAULT_CLI_MODEL, CLI_MODEL_PATTERN, CLI_SAFE_ARGS } from '../providers/claude.ts';
+import { execute, checkStatus } from '../../../skills/cli-llm/scripts/cli-llm.mjs';
 
-/** --tools takes a variable number of values, so it stays last. */
-export const SAFE_ARGS = ['--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--tools', ''];
+/** The same flags the pipeline's Claude CLI transport uses (--tools stays last). */
+export const SAFE_ARGS = CLI_SAFE_ARGS;
 export const ASK_CLI_TIMEOUT_MS = 90_000;
 
 export interface CliSkill { execute: typeof execute; checkStatus: typeof checkStatus }

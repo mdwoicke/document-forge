@@ -2,16 +2,15 @@
 // The SDK client factory and the spawn function are injectable so tests never reach a real model or CLI.
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import { spawn as nodeSpawn, type ChildProcess } from 'node:child_process';
-import { unlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import type { ChildProcess } from 'node:child_process';
 import type { z } from 'zod';
 import type { ProviderStatus } from '../../../shared/types.ts';
 import type { Ctx } from '../context.ts';
 import { ProviderUnavailable, type CompleteRequest, type CompleteResult, type Provider } from './types.ts';
 import { completeWithRepair, type AttemptResult, type Usage } from './repair.ts';
 import { extractJsonObject, toJsonSchema, toStrictJsonSchema } from './schema.ts';
+// The CLI transport runs every call through the cli-llm skill shipped in this repository.
+import * as cliLlm from '../../../skills/cli-llm/scripts/cli-llm.mjs';
 
 export const CLAUDE_DEFAULT_MODEL = 'claude-opus-5-5';
 export const CLAUDE_DEFAULT_CLI_MODEL = 'opus';
@@ -19,6 +18,13 @@ export const CLAUDE_DEFAULT_MAX_TOKENS = 32000;
 export const CLAUDE_DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 /** cliModel ends up on a shell command line on Windows, so only plain model names are allowed. */
 export const CLI_MODEL_PATTERN = /^[A-Za-z0-9._:\-[\]]{1,80}$/;
+/**
+ * Flags added to every CLI call. --strict-mcp-config, --setting-sources "" and --disable-slash-commands keep the
+ * signed-in user's MCP servers, plugins, skills and settings out of the call: without them every call carried about
+ * 420,000 tokens of tool definitions, and a source document could ask the CLI to use them. --tools takes a variable
+ * number of values, so it stays last.
+ */
+export const CLI_SAFE_ARGS = ['--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--tools', ''];
 
 // ---------- injectable seams ----------
 export interface MessageLike {
@@ -38,12 +44,10 @@ export interface ClaudeDeps {
 }
 
 type Transport = 'api' | 'cli';
-const IS_WIN = process.platform === 'win32';
-const quote = (s: string) => (s === '' ? '""' : IS_WIN && /[\s"&|<>^%]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
 
 export function makeClaudeProvider(ctx: Ctx, deps: ClaudeDeps = {}): Provider {
   const env = deps.env ?? process.env;
-  const spawnFn: SpawnFn = deps.spawn ?? (nodeSpawn as unknown as SpawnFn);
+  const spawnFn: SpawnFn | undefined = deps.spawn;
   const makeClient = deps.makeClient ?? ((apiKey: string) => new Anthropic({ apiKey }) as unknown as AnthropicLike);
 
   const apiKey = () => ctx.repo.getSecret('anthropic_api_key') || env.ANTHROPIC_API_KEY || undefined;
@@ -169,114 +173,31 @@ function toAttempt(text: string, usage: Usage, model?: string): AttemptResult {
   try { return { value: extractJsonObject(text), usage, model }; } catch (e) { return { parseError: (e as Error).message, usage, model }; }
 }
 
-// ---------- cli transport ----------
+// ---------- cli transport (through the cli-llm skill) ----------
 
 export interface CliRun { prompt: string; systemPrompt: string; model: string; timeoutMs: number; signal?: AbortSignal }
 
-/** Parse the stdout of `claude --print --output-format json`. */
-export function parseCliOutput(stdout: string): { text: string; isError: boolean; usage: Usage } {
-  let j: unknown;
-  try { j = JSON.parse(stdout.trim()); } catch {
-    throw new ProviderUnavailable('The Claude CLI did not return the expected JSON envelope. Check that the installed CLI is up to date.');
-  }
-  const res = (Array.isArray(j) ? j.find((x) => x && x.type === 'result') ?? j[j.length - 1] : j) as
-    { result?: unknown; is_error?: boolean; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number } } | undefined;
-  if (!res || typeof res !== 'object') throw new ProviderUnavailable('The Claude CLI reply had no result.');
-  return {
-    text: typeof res.result === 'string' ? res.result : '',
-    isError: !!res.is_error,
-    usage: {
-      inputTokens: res.usage?.input_tokens ?? 0,
-      outputTokens: res.usage?.output_tokens ?? 0,
-      cachedTokens: res.usage?.cache_read_input_tokens ?? 0,
-    },
-  };
-}
-
-function spawnClaude(spawnFn: SpawnFn, args: string[]): ChildProcess {
-  return spawnFn(IS_WIN ? 'claude ' + args.map(quote).join(' ') : 'claude', IS_WIN ? [] : args,
-    { shell: IS_WIN, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], env: process.env });
-}
-
-// On Windows the CLI runs under cmd.exe (shell: true); killing cmd.exe alone leaves claude running. taskkill /T ends the tree.
-function killTree(spawnFn: SpawnFn, proc: ChildProcess | undefined) {
-  if (!proc || proc.exitCode !== null) return;
-  try {
-    if (IS_WIN && proc.pid) spawnFn('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-    else proc.kill();
-  } catch { /* already gone */ }
-}
-
-const notFound = (s: string) => /ENOENT|not recognized|command not found/i.test(s);
 const CLI_MISSING = 'The Claude CLI is not installed or not on PATH. Install it with "npm install -g @anthropic-ai/claude-code", then run "claude login".';
 
-export function runCli(spawnFn: SpawnFn, run: CliRun): Promise<{ text: string; usage: Usage }> {
-  if (run.signal?.aborted) return Promise.reject(new ProviderUnavailable('The Claude request was cancelled before it started.'));
-  const t0 = Date.now();
-  const sysFile = join(tmpdir(), `delivery-forge-sys-${process.pid}-${t0}-${Math.random().toString(36).slice(2)}.txt`);
-  writeFileSync(sysFile, run.systemPrompt, 'utf8');
-  // --strict-mcp-config, --setting-sources "" and --disable-slash-commands keep the signed-in user's MCP servers,
-  // plugins, skills and settings out of the call: without them every call carried about 420,000 tokens of tool
-  // definitions. --tools takes a variable number of values, so it stays last.
-  const args = ['--print', '--output-format', 'json', '--model', run.model, '--system-prompt-file', sysFile,
-    '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--tools', ''];
-  return new Promise<{ text: string; usage: Usage }>((resolve, reject) => {
-    let proc: ChildProcess | undefined;
-    let stdout = '', stderr = '', done = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const onAbort = () => { killTree(spawnFn, proc); finish(new ProviderUnavailable('The Claude request was cancelled before it finished.')); };
-    const finish = (err?: Error, value?: { text: string; usage: Usage }) => {
-      if (done) return; done = true;
-      if (timer) clearTimeout(timer);
-      run.signal?.removeEventListener('abort', onAbort);
-      try { unlinkSync(sysFile); } catch { /* ignore */ }
-      if (err) reject(err); else resolve(value!);
-    };
-    try { proc = spawnClaude(spawnFn, args); } catch (e) {
-      return finish(new ProviderUnavailable(notFound(String(e)) ? CLI_MISSING : `The Claude CLI could not be started: ${(e as Error).message}`));
-    }
-    timer = setTimeout(() => {
-      killTree(spawnFn, proc);
-      finish(new ProviderUnavailable(`The Claude CLI did not finish within ${Math.round(run.timeoutMs / 1000)} seconds, so it was stopped. Try a smaller document section or raise the timeout.`));
-    }, run.timeoutMs);
-    run.signal?.addEventListener('abort', onAbort, { once: true });
-    proc.stdout?.setEncoding('utf8'); // keep multi-byte characters intact across chunks
-    proc.stderr?.setEncoding('utf8');
-    proc.stdout?.on('data', (d) => (stdout += d));
-    proc.stderr?.on('data', (d) => (stderr += d));
-    proc.on('error', (e) => finish(new ProviderUnavailable(notFound(e.message) ? CLI_MISSING : `The Claude CLI failed: ${e.message}`)));
-    proc.on('close', (code) => {
-      if (done) return;
-      if (code !== 0 && !stdout.trim()) {
-        const msg = stderr.trim();
-        return finish(new ProviderUnavailable(notFound(msg) ? CLI_MISSING : `The Claude CLI exited with code ${code}${msg ? `: ${msg.slice(0, 400)}` : '.'}`));
-      }
-      try {
-        const out = parseCliOutput(stdout);
-        if (out.isError) return finish(new ProviderUnavailable(`The Claude CLI reported an error: ${out.text || 'no detail was given'}. If it says you are not logged in, run "claude login" on this machine.`));
-        finish(undefined, { text: out.text, usage: out.usage });
-      } catch (e) { finish(e as Error); }
-    });
-    proc.stdin?.on('error', () => { /* the close handler reports the failure */ });
-    proc.stdin?.end(run.prompt, 'utf8');
+export async function runCli(spawnFn: SpawnFn | undefined, run: CliRun): Promise<{ text: string; usage: Usage }> {
+  if (run.signal?.aborted) throw new ProviderUnavailable('The Claude request was cancelled before it started.');
+  const out = await cliLlm.execute({
+    prompt: run.prompt, model: run.model, systemPrompt: run.systemPrompt, timeout: run.timeoutMs,
+    extraArgs: CLI_SAFE_ARGS, signal: run.signal, spawn: spawnFn,
   });
+  if (out.aborted) throw new ProviderUnavailable('The Claude request was cancelled before it finished.');
+  if (out.timedOut) throw new ProviderUnavailable(`The Claude CLI did not finish within ${Math.round(run.timeoutMs / 1000)} seconds, so it was stopped. Try a smaller document section or raise the timeout.`);
+  if (out.isError) throw new ProviderUnavailable(`The Claude CLI reported an error: ${out.error || 'no detail was given'}. If it says you are not logged in, run "claude login" on this machine.`);
+  if (!out.success) {
+    const msg = String(out.error ?? '').trim();
+    throw new ProviderUnavailable(cliLlm.isNotFound(msg) ? CLI_MISSING : `The Claude CLI failed${msg ? `: ${msg.slice(0, 400)}` : '.'}`);
+  }
+  const u = out.usage;
+  return { text: out.result ?? '', usage: { inputTokens: u?.inputTokens ?? 0, outputTokens: u?.outputTokens ?? 0, cachedTokens: u?.cachedTokens ?? 0 } };
 }
 
-export function cliVersion(spawnFn: SpawnFn, timeoutMs: number): Promise<{ ok: boolean; version?: string; error?: string }> {
-  return new Promise((resolve) => {
-    let proc: ChildProcess;
-    let out = '', err = '', done = false;
-    const finish = (r: { ok: boolean; version?: string; error?: string }) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
-    const timer = setTimeout(() => { killTree(spawnFn, proc); finish({ ok: false, error: `"claude --version" did not answer within ${Math.round(timeoutMs / 1000)} seconds.` }); }, timeoutMs);
-    try { proc = spawnClaude(spawnFn, ['--version']); } catch (e) { return finish({ ok: false, error: (e as Error).message }); }
-    proc.stdout?.setEncoding('utf8');
-    proc.stderr?.setEncoding('utf8');
-    proc.stdout?.on('data', (d) => (out += d));
-    proc.stderr?.on('data', (d) => (err += d));
-    proc.on('error', (e) => finish({ ok: false, error: notFound(e.message) ? CLI_MISSING : e.message }));
-    proc.on('close', (code) => finish(code === 0
-      ? { ok: true, version: out.trim().split(/\s+/)[0] || 'unknown version' }
-      : { ok: false, error: notFound(err) ? CLI_MISSING : (err.trim() || `It exited with code ${code}.`) }));
-    proc.stdin?.end();
-  });
+export async function cliVersion(spawnFn: SpawnFn | undefined, timeoutMs: number): Promise<{ ok: boolean; version?: string; error?: string }> {
+  const s = await cliLlm.checkStatus({ timeoutMs, spawn: spawnFn });
+  if (!s.installed) return { ok: false, error: cliLlm.isNotFound(s.error) || /not found/i.test(s.error ?? '') ? CLI_MISSING : s.error };
+  return { ok: true, version: s.version || 'unknown version' };
 }

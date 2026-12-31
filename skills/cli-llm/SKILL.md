@@ -50,9 +50,11 @@ const res = await execute({
   systemPrompt: 'Answer in two sentences.',    // optional
   timeout: 120000,                             // ms, optional
 });
-if (res.success) console.log(res.result, res.usage);   // usage: { inputTokens, outputTokens, costUsd }
+if (res.success) console.log(res.result, res.usage);   // usage: { inputTokens, outputTokens, cachedTokens, costUsd }
 else console.error(res.error);
 ```
+
+Optional `execute` fields for servers: `extraArgs` (CLI flags appended last, for example `['--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--tools', '']` to keep the caller's tools, MCP servers and settings out of the call), `signal` (an `AbortSignal`; aborting ends the CLI, and on Windows its whole process tree) and `spawn` (a stand-in for `child_process.spawn` in tests). A failed result may carry `timedOut`, `aborted` or `isError` (the CLI answered but flagged an error, such as not being signed in). `checkStatus({ timeoutMs, spawn })` takes the same seams. TypeScript types are in `scripts/cli-llm.d.mts`.
 
 ## How it works
 
