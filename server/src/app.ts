@@ -324,7 +324,8 @@ export async function createApp(opts: CreateAppOptions = {}): Promise<{ app: Exp
     app.use((req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(join(dist, 'index.html'));
+      // With root, only 'index.html' is checked for dot segments, so the app still serves from a checkout under a dot-folder (e.g. .claude/worktrees).
+      res.sendFile('index.html', { root: dist });
     });
   } else {
     app.use((req, res, next) => {
