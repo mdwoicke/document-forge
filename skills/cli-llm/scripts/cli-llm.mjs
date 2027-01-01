@@ -170,5 +170,7 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main().then((c) => process.exit(c), (e) => { console.error('[cli-llm] Fatal:', e); process.exit(1); });
+  // exitCode, not exit(): after a timeout the taskkill that ends the CLI is still running, and exit() would cut it off
+  // and leave the CLI running. Node exits on its own once that child is done.
+  main().then((c) => { process.exitCode = c; }, (e) => { console.error('[cli-llm] Fatal:', e); process.exitCode = 1; });
 }
