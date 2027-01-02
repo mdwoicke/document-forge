@@ -29,10 +29,8 @@ function useDock(wide: boolean, open: boolean): Dock | undefined {
       const area = document.querySelector('.app > .work > .work-scroll')?.getBoundingClientRect();
       if (!area) return;
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      const bars = [...document.querySelectorAll('.app > .work > .gate-slot, .app > .work > .gate')].map((e) => e.getBoundingClientRect().top);
-      const strip = document.querySelector('.app > .work > .lineage:not(.size-full)');
-      const traceHead = strip ? (strip.querySelector('.lineage-head') ?? strip).getBoundingClientRect().bottom : undefined;
-      const next = place({ vw, vh, top: area.top, right: area.right, bottom: area.bottom, gateTop: Math.min(vh, ...bars), traceHead }, wide, open);
+      const head = document.querySelector('.app > .topbar')?.getBoundingClientRect().bottom ?? 0;
+      const next = place({ vw, vh, top: area.top, right: area.right, bottom: area.bottom, head }, wide, open);
       setDock((d) => (JSON.stringify(d) === JSON.stringify(next) ? d : next));
       const root = document.documentElement.style;
       const t = next.toasts;

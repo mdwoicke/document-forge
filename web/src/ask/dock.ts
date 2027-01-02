@@ -1,13 +1,12 @@
-// Where the pill and the panel go. Both stay inside the scrolling part of the work area, so they never lie over the
-// bars pinned under it (approval gate, "Next" bar, trace strip) or over the source panel on the right.
+// Where the pill and the panel go. The pill stays inside the scrolling part of the work area, so it never lies over the
+// bars pinned under it (approval gate, "Next" bar, trace strip). The open panel spans the window's height, from just
+// under the top bar to the bottom, and stays left of the source panel on the right.
 export interface Room {
   vw: number; vh: number;
   /** the scrolling part of the work area: its top, right and bottom edges in the window */
   top: number; right: number; bottom: number;
-  /** top edge of the approval gate or "Next" bar; the window's bottom when there is none */
-  gateTop: number;
-  /** bottom of the trace strip's own header when a strip is open */
-  traceHead?: number;
+  /** bottom edge of the app's top bar; 0 when there is none */
+  head: number;
 }
 export interface Dock { phone: boolean; pill: { right: number; bottom: number }; panel: { right: number; bottom: number; width: number; height: number }; toasts: { right: number; bottom: number } | { right: number; top: number } }
 
@@ -24,11 +23,9 @@ export function place(r: Room, wide: boolean, open: boolean): Dock {
   const width = Math.min(wide ? WIDE : WIDTH, r.vw - 2 * GAP);
   // where the work area is narrower than the panel, the panel moves right until its left edge is in the window
   const right = Math.max(GAP, Math.min(r.vw - r.right + GAP, r.vw - GAP - width));
-  // above the trace strip when that leaves enough height, else over its cards, below its header and above the gate
-  let floor = r.bottom, ceil = r.top;
-  if (floor - ceil - 2 * GAP < LEAST && r.traceHead !== undefined) { floor = r.gateTop; if (floor - r.traceHead - 2 * GAP >= LEAST) ceil = r.traceHead; }
-  let height = floor - ceil - 2 * GAP; // as tall as the work area, with a small gap above and below
-  let bottom = r.vh - floor + GAP;
+  // the window's full height under the top bar, with a small gap above and below
+  let height = r.vh - r.head - 2 * GAP;
+  let bottom = GAP;
   if (height < LEAST) { height = Math.min(LEAST, r.vh - 2 * 8); bottom = Math.min(bottom, r.vh - 8 - height); }
   const panel = { right, bottom, width, height };
 

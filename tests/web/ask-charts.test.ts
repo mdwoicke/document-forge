@@ -26,34 +26,33 @@ describe('ring and line', () => {
 });
 
 describe('place', () => {
-  const desk: Room = { vw: 1440, vh: 900, top: 52, right: 1060, bottom: 840, gateTop: 840 };
-  it('the pill and the panel sit in the work area, clear of the gate and the source panel', () => {
+  const desk: Room = { vw: 1440, vh: 900, top: 52, right: 1060, bottom: 840, head: 52 };
+  it('the pill sits in the work area; the panel spans the window under the top bar, clear of the source panel', () => {
     const d = place(desk, false, true);
     expect(d.pill.right).toBeGreaterThanOrEqual(1440 - 1060); expect(d.pill.bottom).toBeGreaterThanOrEqual(900 - 840);
-    expect(d.panel).toEqual({ right: 396, bottom: 76, width: 420, height: 756 });
+    expect(d.panel).toEqual({ right: 396, bottom: 16, width: 420, height: 816 });
     expect(place(desk, true, true).panel.width).toBe(760);
   });
-  it('above a short trace strip; over the cards of a tall one, still above the gate', () => {
-    expect(place({ ...desk, bottom: 600, traceHead: 640 }, false, true).panel).toMatchObject({ bottom: 316, height: 516 });
-    // a short window: the panel shrinks above the strip instead of lying on its buttons
-    const small = place({ vw: 1024, vh: 600, top: 52, right: 988, bottom: 392, gateTop: 536, traceHead: 427 }, false, true).panel;
-    expect(600 - small.bottom).toBeLessThanOrEqual(392); expect(small.height).toBeGreaterThanOrEqual(300);
-    const tall = place({ ...desk, bottom: 100, traceHead: 140 }, false, true);
-    expect(tall.panel).toMatchObject({ bottom: 76, height: 668 }); expect(tall.panel.height + tall.panel.bottom).toBeLessThanOrEqual(900 - 140);
-    expect(tall.pill.bottom + 38).toBeLessThanOrEqual(900 - 52);
+  it('the panel keeps the full height whatever the banner, trace strip or "Next" bar leave of the work area', () => {
+    for (const work of [{ top: 128, bottom: 836 }, { top: 52, bottom: 600 }, { top: 52, bottom: 100 }]) {
+      const d = place({ ...desk, ...work }, false, true);
+      expect(d.panel).toMatchObject({ bottom: 16, height: 816 });
+      expect(d.panel.bottom + d.panel.height).toBe(900 - 52 - 16);
+      expect(d.pill.bottom).toBeGreaterThanOrEqual(900 - work.bottom);
+    }
   });
   it('never leaves the window, whatever its size', () => {
     for (const vw of [700, 820, 1024, 1440]) for (const vh of [420, 600, 900]) for (const wide of [true, false]) {
-      const p = place({ vw, vh, top: 52, right: vw - 380, bottom: vh - 60, gateTop: vh - 60 }, wide, true).panel;
+      const p = place({ vw, vh, top: 52, right: vw - 380, bottom: vh - 60, head: 52 }, wide, true).panel;
       expect(p.right).toBeGreaterThanOrEqual(0); expect(p.bottom).toBeGreaterThanOrEqual(0);
       expect(p.right + p.width).toBeLessThanOrEqual(vw); expect(p.bottom + p.height).toBeLessThanOrEqual(vh);
     }
   });
   it('toasts: above the pill, beside the open panel, or at the top when there is no room', () => {
     expect(place(desk, false, false).toasts).toMatchObject({ bottom: 124 });
-    expect(place(desk, false, true).toasts).toEqual({ right: 828, bottom: 76 });
+    expect(place(desk, false, true).toasts).toEqual({ right: 828, bottom: 16 });
     expect(place({ ...desk, vw: 900, right: 864 }, true, true).toasts).toHaveProperty('top');
-    const phone = place({ vw: 390, vh: 844, top: 52, right: 354, bottom: 700, gateTop: 700 }, false, true);
+    const phone = place({ vw: 390, vh: 844, top: 52, right: 354, bottom: 700, head: 52 }, false, true);
     expect(phone.phone).toBe(true); expect(phone.toasts).toHaveProperty('top');
   });
 });
